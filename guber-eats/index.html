@@ -574,7 +574,7 @@ function makeTexture(canvas, repeat = 1) {
    SynthAudio — everything procedural; nothing is loaded.
    ====================================================================== */
 class SynthAudio {
-  constructor() { this.ctx = null; this.muted = new URLSearchParams(location.search).has('mute'); this.music = null; this.themeOn = false; this.themeEl = null; this.themeTried = false; this.dec = null; this.step = 0; this.nextT = 0; this.timer = null; }
+  constructor() { this.ctx = null; this.muted = new URLSearchParams(location.search).has('mute'); this.music = null; this.themeOn = false; this.themeEl = null; this.themeTried = false; this.themeDone = false; this.dec = null; this.step = 0; this.nextT = 0; this.timer = null; }
   init() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -607,6 +607,12 @@ class SynthAudio {
     if (!this.timer) this.timer = setInterval(() => this.schedule(), 25);
     this.startTheme(); this.applyEra();
   }
+  /** True once there is music to hear: the song is actually playing, or every source failed and the synth (running context) takes over, or sound is off. startRun waits on this. */
+  get ready() {
+    if (this.muted || this.themeOn) return true;
+    if (!(window.AudioContext || window.webkitAudioContext)) return true;
+    return this.themeDone && !!this.ctx && this.ctx.state === 'running' && !window.LAKEHORSE_BOX;
+  }
   /** Currency is the game's main theme. Streamed through an <audio> element (a 126 MB WAV is far too big to decode into a buffer).
       Tries the compressed copy first, then the master; if neither loads, the procedural synth takes over so the game is never silent. */
   startTheme() {
@@ -637,7 +643,7 @@ class SynthAudio {
       this.themeEl = el; let cur = null;
       const attempt = (requeue) => {
         if (cur && requeue) srcs.push(cur);
-        cur = srcs.shift(); if (!cur) { this.themeOn = false; return; }
+        cur = srcs.shift(); if (!cur) { this.themeOn = false; this.themeDone = true; return; }
         el.src = encodeURI(cur); el.play().catch(() => {});
       };
       /* Currency always begins 8 s in (skips the lead-in), on every start and every loop. Other tracks start at 0. */
@@ -2377,7 +2383,10 @@ class Game {
 
   /* ---- run lifecycle ---- */
   startRun(mode) {
-    this.audio.init(); this.mode = mode; const dec = Decades.list[this.startIdx]; this.delivered = 0; this.runDecadeIdx = this.startIdx;
+    this.audio.init();
+    /* Never start a shift into silence: wait until the song is playing (phones only allow it after a tap, and a big file takes a moment to buffer). frame() starts the run once audio.ready. */
+    if (!this.demo && !this.audio.ready) { this.pendingStart = mode; const a = this.audio; if (a.ctx) a.ctx.resume(); if (a.themeEl && a.themeEl.paused) a.themeEl.play().catch(() => {}); return; }
+    this.pendingStart = null; this.mode = mode; const dec = Decades.list[this.startIdx]; this.delivered = 0; this.runDecadeIdx = this.startIdx;
     this.eco = new Economy(this.diff, dec); this.loadDecade(dec, dec.year); this.car.health = 100; this.car.reset(this.W.cRoad(4) - GameConfig.LANE, this.W.cRoad(4) - 20, 0); this.chase.snap(this.car);
     $('scTitle').classList.add('hide'); $('scOver').classList.add('hide'); $('scPause').classList.add('hide'); this.hud.show(true); this.state = 'play'; this.audio.setDecade(dec); this.last = performance.now(); this.levelT = 0; this.hud.lastWorth = null; this.stats = { smashed: 0, tickets: 0 }; this.crashN = 0;
     this.hud.banner(dec.id, dec.tag + ' · ' + GameConfig.order.quota + ' DELIVERIES', 3000);
@@ -2698,7 +2707,7 @@ class Game {
         this.deadT -= dt; this.traffic.update(dt, { x: 1e5, z: 1e5, speed: 0, vx: 0, vz: 0, grounded: false }, { honk() {}, nearMiss() {}, hit() {} }); this.chase.yaw += dt * 0.4; this.chase.update(dt, Object.assign(Object.create(this.car), { speed: 0, boostT: 0 }), this.wq); if (this.deadT <= 0) this.showEstate();
       } else if (this.state === 'over' && this.demo) { this.demo.over += dt; if (this.demo.over > 5) { this.demo.over = 0; this.startRun('normal'); }
       } else if (this.state === 'trans') { this.transT -= dt; this.chase.yaw += dt * 0.3; if (this.transT <= 0) this.applyPending(); }
-      else if (this.state === 'title') { this.title.a += dt * 0.08; const R = 220, ax = Math.sin(this.title.a) * R, az = Math.cos(this.title.a) * R; this.camera.position.set(ax, 70, az); this.camera.lookAt(0, 10, 0); this.traffic.update(dt, { x: 1e5, z: 1e5, speed: 0, vx: 0, vz: 0, grounded: false }, { honk() {}, nearMiss() {}, hit() {} }); this.peds.update(dt, { x: 1e5, z: 1e5, speed: 0 }, this.wq); this.carMesh.visible = false; }
+      else if (this.state === 'title') { const rd = this.audio.ready, bs = $('btnStart'), lbl = rd ? 'Start shift (Enter)' : this.pendingStart ? 'Loading music…' : 'Tap to load music'; if (bs.textContent !== lbl) bs.textContent = lbl; if (rd && this.pendingStart) this.startRun(this.pendingStart); this.title.a += dt * 0.08; const R = 220, ax = Math.sin(this.title.a) * R, az = Math.cos(this.title.a) * R; this.camera.position.set(ax, 70, az); this.camera.lookAt(0, 10, 0); this.traffic.update(dt, { x: 1e5, z: 1e5, speed: 0, vx: 0, vz: 0, grounded: false }, { honk() {}, nearMiss() {}, hit() {} }); this.peds.update(dt, { x: 1e5, z: 1e5, speed: 0 }, this.wq); this.carMesh.visible = false; }
       if (this.state !== 'title' && this.state !== 'dead') this.carMesh.visible = true;
       this.render(dt);
     } catch (e) { console.error(e); const p = $('err'); p.style.display = 'block'; p.querySelector('pre').textContent += (e.stack || e) + '\n'; this.state = 'crashed'; }

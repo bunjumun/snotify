@@ -335,6 +335,18 @@ const GameConfig = {
   /* Currency, the Lakehorse song that is the game's main theme. The master is gitignored (126 MB, 24-bit WAV), so it only
      plays when served from this checkout. For the live site, encode a copy to tracks/lakehorse/Currency/theme.m4a and the
      first entry picks it up with no code change. If both fail the synth plays instead. */
+  /* Audio engine. `latencyHint` 'interactive' (the browser default) asks for the smallest output buffer the device allows, and a
+     heavy WebGL frame then makes the audio thread miss its deadline: that is the crackle and dropout. 'balanced' roughly doubles the
+     buffer (tens of ms of SFX delay, inaudible in a driving game) and is what Chrome's own Web Audio profiling guide recommends for
+     glitches. Override per load with ?audiolat=interactive|balanced|playback|<seconds> to compare.
+     `lookahead`: seconds of synth music queued ahead; at 0.14 s any frame longer than that left a gap. `glideEps`: relative change a
+     per-frame param target must make before it is re-sent (see SynthAudio.glide). */
+  audio: { latencyHint: 'balanced', lookahead: 0.3, glideEps: 0.01,
+    /* memTheme: decode the song into RAM and hand over from the stream (ThemeBuffer). memMaxMB caps the decoded size (Currency is
+       ~170 MB at 48 kHz stereo float); off on iOS/iPadOS and the box, where that much memory can kill the tab. xfade: seconds of
+       crossfade at the handover. stallKickMs: a playing stream whose position has not moved for this long is reloaded where it
+       stopped, and the synth covers the gap (SynthAudio.watch). */
+    memTheme: true, memMaxMB: 320, xfade: 0.12, stallKickMs: 2500 },
   theme: {
     startAt: 8, // seconds: Currency skips its first 8 s whenever it starts
     sources: ['../tracks/lakehorse/Currency/theme.m4a', '../lakehorse-radio/music/Currency Mix 8-24-26.wav'],
@@ -571,6 +583,38 @@ function makeTexture(canvas, repeat = 1) {
 }
 
 /* ======================================================================
+   ThemeBuffer — the song decoded into memory, played on the audio thread.
+   Reported 2026-12-18 on his Mac: minutes of gameplay with no music. Chrome logged zero output underruns, so the silence was
+   upstream of the speaker, in the <audio> element. The desk server (python http.server) answers a Range request with the whole
+   126 MB WAV, and Chrome is known to stall big media it cannot seek; a stalled element keeps `themeOn` true, which also keeps the
+   synth fallback quiet, so nothing filled the gap. The proven cure is the one web.dev's game-audio guide gives: decode once, play
+   an AudioBufferSourceNode. Then no disk, network or decoder sits between the song and the speaker once the shift is under way.
+   The stream still starts the music at once; this takes over when decoding finishes (see SynthAudio.toMemory). It mimics the
+   handful of <audio> members the game uses (play, pause, paused, currentTime, playbackRate, currentSrc) so every caller,
+   including the tap/visibility hooks at the bottom of the file, works unchanged. Costs ~170 MB of RAM for Currency, so phones,
+   iPads and the box keep streaming (GameConfig.audio.memTheme).
+   ====================================================================== */
+class ThemeBuffer {
+  constructor(ctx, buf, dest, src, loopStart) {
+    this.ctx = ctx; this.buf = buf; this.dest = dest; this.currentSrc = src; this.ls = loopStart < buf.duration ? loopStart : 0;
+    this.node = null; this.paused = true; this.off = 0; this.t0 = 0; this.rate = 1;
+  }
+  /** A position past the end folds back into the loop, which starts at loopStart (Currency's 8 s lead-in is played once, never again). */
+  fold(p) { const d = this.buf.duration; return p < d ? p : this.ls + (p - this.ls) % (d - this.ls); }
+  get currentTime() { return this.paused ? this.off : this.fold(this.off + (this.ctx.currentTime - this.t0) * this.rate); }
+  set currentTime(p) { const was = !this.paused; if (was) this.pause(); this.off = this.fold(Math.max(0, p)); if (was) this.play(); }
+  get playbackRate() { return this.rate; }
+  set playbackRate(r) { if (r === this.rate) return; this.off = this.currentTime; this.t0 = this.ctx.currentTime; this.rate = r; if (this.node) this.node.playbackRate.value = r; }
+  play() {
+    if (!this.paused) return Promise.resolve();
+    const n = this.node = this.ctx.createBufferSource(); n.buffer = this.buf; n.loop = true; n.loopStart = this.ls; n.loopEnd = this.buf.duration;
+    n.playbackRate.value = this.rate; n.connect(this.dest); this.t0 = this.ctx.currentTime; n.start(this.t0, this.off); this.paused = false;
+    return Promise.resolve();
+  }
+  pause() { if (this.paused) return; this.off = this.currentTime; this.node.stop(); this.node.disconnect(); this.node = null; this.paused = true; }
+}
+
+/* ======================================================================
    SynthAudio — everything procedural; nothing is loaded.
    ====================================================================== */
 class SynthAudio {
@@ -580,7 +624,9 @@ class SynthAudio {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     /* iOS 16.4+: without this the iPhone's silent switch mutes everything routed through Web Audio, which includes the soundtrack. */
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* older iOS: the silent switch still applies */ }
-    this.ctx = new AC(); const c = this.ctx;
+    const q = new URLSearchParams(location.search).get('audiolat'), hint = q ? (isFinite(+q) ? +q : q) : GameConfig.audio.latencyHint;
+    try { this.ctx = new AC({ latencyHint: hint }); } catch (e) { this.ctx = new AC(); /* old Safari: no options bag */ }
+    const c = this.ctx; this.glideLast = new Map();
     this.master = c.createGain(); this.master.gain.value = this.muted ? 0 : 0.6; this.master.connect(c.destination);
     this.musicGain = c.createGain(); this.musicGain.gain.value = 0.32; this.musicGain.connect(this.master);
     this.sfxGain = c.createGain(); this.sfxGain.gain.value = 0.8; this.sfxGain.connect(this.master);
@@ -604,7 +650,8 @@ class SynthAudio {
     let ph = this.themeLp; this.phLfo = c.createOscillator(); this.phLfo.frequency.value = 0.22; this.phDepth = c.createGain(); this.phDepth.gain.value = 700; this.phLfo.connect(this.phDepth); this.phLfo.start();
     for (let i = 0; i < 4; i++) { const a = c.createBiquadFilter(); a.type = 'allpass'; a.frequency.value = 500 + i * 350; a.Q.value = 0.8; this.phDepth.connect(a.frequency); ph.connect(a); ph = a; }
     this.phWet = c.createGain(); this.phWet.gain.value = 0; ph.connect(this.phWet).connect(this.themeGain); this.tripV = 0;
-    if (!this.timer) this.timer = setInterval(() => this.schedule(), 25);
+    if (!this.timer) this.timer = setInterval(() => { this.watch(); this.schedule(); }, 25);
+    if (!this.recT) { this.recLast = performance.now(); this.recT = setInterval(() => this.record(), 250); }
     this.startTheme(); this.applyEra();
   }
   /** True once there is music to hear: the song is actually playing, or every source failed and the synth (running context) takes over, or sound is off. startRun waits on this. */
@@ -642,7 +689,8 @@ class SynthAudio {
          from track two onward, and play() after the async /api/sd fetch above is already outside the tap, so a rejection keeps the element
          and the gesture hook at the bottom of the file calls play() again on the next touch. */
       const el = new Audio(); el.crossOrigin = 'anonymous'; el.loop = false; el.preload = 'auto'; el.preservesPitch = false;
-      try { this.ctx.createMediaElementSource(el).connect(this.themeHp); } catch (e) { /* plays straight to the speaker, without era filters */ }
+      this.elGain = this.ctx.createGain(); this.elGain.connect(this.themeHp);
+      try { this.ctx.createMediaElementSource(el).connect(this.elGain); this.elRouted = true; } catch (e) { /* plays straight to the speaker, without era filters, and can never hand over to memory */ }
       this.themeEl = el; let cur = null;
       const attempt = (requeue) => {
         if (cur && requeue) srcs.push(cur);
@@ -651,28 +699,96 @@ class SynthAudio {
       };
       /* Currency always begins 8 s in (skips the lead-in), on every start and every loop. Other tracks start at 0. */
       const startAt = () => /currency/i.test(cur || '') ? GameConfig.theme.startAt : 0;
-      el.addEventListener('loadedmetadata', () => { const t = startAt(); if (t && el.duration > t) el.currentTime = t; });
-      el.addEventListener('error', () => attempt(false));
-      el.addEventListener('playing', () => { this.themeOn = true; });
+      /* A watchdog reload (watch) resumes where the stream stopped; anything else starts at the track's own start point. */
+      el.addEventListener('loadedmetadata', () => { const t = this.resumeAt != null ? this.resumeAt : startAt(); this.resumeAt = null;
+        /* Only seek where the server lets us: without Range support (the desk's python http.server) a seek hangs the element at 0, silent, for good. */
+        if (t && el.duration > t && el.seekable.length && el.seekable.end(0) > t) el.currentTime = t; });
+      el.addEventListener('error', () => { if (!this.themeMem) attempt(false); });
+      el.addEventListener('playing', () => { if (this.themeMem) return; this.themeOn = true; this.everPlayed = true; this.kicks = 0; if (!playlist) this.toMemory(el, startAt()); });
       /* Dropout log, read in the console as GuberEats.game.audio.stalls: `waiting` and `stalled` mean the stream ran dry (the box's Wi-Fi), and
          sinceCrashMs says whether a collision sound was just made. No stall entry while you hear a dropout points at the page's main thread instead. */
       this.stalls = this.stalls || [];
       ['waiting', 'stalled'].forEach(n => el.addEventListener(n, () => this.stalls.push({ ev: n, pos: +el.currentTime.toFixed(1), sinceCrashMs: Math.round(performance.now() - (this.lastCrashAt || -1e9)) })));
-      el.addEventListener('ended', () => { if (playlist) attempt(true); else { el.currentTime = startAt(); el.play().catch(() => {}); } });
+      el.addEventListener('ended', () => { if (this.themeMem) return; if (playlist) attempt(true); else { el.currentTime = startAt(); el.play().catch(() => {}); } });
       attempt(false);
     });
+  }
+  /** Fetch and decode the playing song, then hand over to ThemeBuffer. Any failure (too big, no memory, decode error) leaves the
+      stream playing exactly as before, guarded by watch(); `memErr` says why in the console. */
+  toMemory(el, loopStart) {
+    const A = GameConfig.audio, iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+    if (this.memTried || !A.memTheme || new URLSearchParams(location.search).has('stream') /* test the stream path alone */ || !this.elRouted || window.LAKEHORSE_BOX || iOS || (navigator.deviceMemory || 8) < 4) return;
+    const mb = el.duration * this.ctx.sampleRate * 2 * 4 / 1e6; if (!(mb <= A.memMaxMB)) return; // NaN (unknown length) lands here too
+    this.memTried = true; const src = el.currentSrc;
+    /* no-store: Chrome's HTTP cache lets one request per URL write at a time, so a plain fetch queues behind the element's own
+       download, which media paces to playback (measured 20 s for 14 MB on localhost). Bypassing the cache took that to under a second. */
+    fetch(src, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+      .then(ab => new Promise((res, rej) => this.ctx.decodeAudioData(ab, res, rej))) // callback form: older Safari has no promise form
+      .then(buf => this.handOver(el, new ThemeBuffer(this.ctx, buf, null, src, loopStart)))
+      .catch(e => { this.memErr = String(e); });
+  }
+  /** Crossfade stream to memory at the stream's own position, then silence and empty the element so it stops downloading. */
+  handOver(el, tb) {
+    const c = this.ctx, t = c.currentTime, X = GameConfig.audio.xfade, g = c.createGain(); g.connect(this.themeHp);
+    tb.dest = g; tb.rate = el.playbackRate;
+    /* Never inside the lead-in: a server without Range support (the desk's python http.server) cannot seek, so the stream's own
+       skip to startAt silently fails and it plays from 0. Memory can seek, so it lands where the song is meant to begin. */
+    tb.off = tb.fold(Math.max(el.currentTime, tb.ls));
+    this.themeMem = true; this.themeEl = tb; this.themeOn = true;
+    if (el.paused) { g.gain.value = 1; this.elGain.gain.value = 0; }
+    else { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + X); this.elGain.gain.setValueAtTime(1, t); this.elGain.gain.linearRampToValueAtTime(0, t + X); tb.play(); }
+    setTimeout(() => { el.pause(); el.removeAttribute('src'); el.load(); }, X * 1000 + 100);
+  }
+  /** Stream watchdog, run with the scheduler every 25 ms. A stream that claims to be playing but whose position has stopped moving
+      is reloaded where it stopped, and themeOn drops so the synth plays through the gap until `playing` fires again. Waits for the
+      first `playing` (a slow first load is not a stall) and backs off after each kick so a dead server is not hammered. */
+  watch() {
+    const el = this.themeEl;
+    if (!el || this.themeMem || !this.everPlayed || el.paused || this.muted || !this.ctx || this.ctx.state !== 'running') { this.wd = null; return; }
+    const now = performance.now(), p = el.currentTime;
+    if (!this.wd || p !== this.wd.p) { this.wd = { p, at: now }; return; }
+    if (now - this.wd.at < GameConfig.audio.stallKickMs * Math.pow(2, Math.min(this.kicks || 0, 3))) return;
+    this.wd.at = now; this.kicks = (this.kicks || 0) + 1; this.themeOn = false;
+    this.stalls.push({ ev: 'kick', pos: +p.toFixed(1) });
+    this.resumeAt = p; el.src = el.currentSrc; el.play().catch(() => {});
+  }
+  /** Audio flight recorder. 2026-12-18: he heard a real dropout mid-shift that no test here reproduced, so the music path is sampled
+      4x a second and the last 10 minutes kept in localStorage['guberEats.audioLog'], readable from any tab on the same origin.
+      Row: [clock time, game state, s(tream)/m(emory), song position, theme gain, music level 0..1, underruns, context state,
+      ms the main thread was late (this timer is due every 250 ms)]. Reading it: level near 0 while the position moves = something
+      in the graph went quiet; position stuck = the source stopped; underruns rising = the audio thread missed deadlines. */
+  record() {
+    const now = performance.now(), late = Math.round(now - this.recLast - 250); this.recLast = now;
+    if (!this.ctx) return; const el = this.themeEl, ps = this.ctx.playbackStats, g = window.GuberEats && window.GuberEats.game;
+    const row = [new Date().toTimeString().slice(0, 8), g ? g.state : '?', this.themeMem ? 'm' : el ? 's' : '-', el ? +el.currentTime.toFixed(2) : -1,
+      this.themeGain ? +this.themeGain.gain.value.toFixed(2) : -1, +this.level().toFixed(3), ps ? ps.underrunEvents : -1, this.ctx.state, Math.max(0, late)];
+    const L = this.rec || (this.rec = []); L.push(row); if (L.length > 2400) L.shift();
+    if (L.length % 8 === 0) try { localStorage.setItem('guberEats.audioLog', JSON.stringify({ build: 'rec1', muted: this.muted, stalls: this.stalls || [], memErr: this.memErr || null, rows: L })); } catch (e) { /* storage full or blocked: the log still lives in memory as GuberEats.game.audio.rec */ }
   }
   /** Each era hears the same record through its own speaker: AM radio in the 40s, a gramophone in the Depression, full range from the 80s. */
   applyEra() {
     if (!this.ctx || !this.themeHp) return; const t = this.ctx.currentTime, id = this.dec ? this.dec.id : '1970s';
     const E = GameConfig.theme.era[id] || GameConfig.theme.era.full;
+    this.glideLast.delete(this.themeLp.frequency); // set directly below, so glide's cached target for it is stale
     this.eraLp = E.lp; this.themeHp.frequency.setTargetAtTime(E.hp, t, 0.4); this.themeLp.frequency.setTargetAtTime(E.lp * (1 - (this.tripV || 0) * 0.85), t, 0.4); this.themeGain.gain.setTargetAtTime(0.85, t, 0.3);
     if (this.themeEl) this.themeEl.playbackRate = E.rate;
   }
   /** v is the trip value 0..1. Phaser wet and the lowpass both follow it; called every frame only while it is moving. */
   trip(v) {
     if (!this.ctx || !this.phWet) return; this.tripV = v; const t = this.ctx.currentTime;
-    this.phWet.gain.setTargetAtTime(v * 0.45, t, 0.08) /* half the wetness it used to have (was 0.9) */; this.themeLp.frequency.setTargetAtTime(Math.max(500, (this.eraLp || 20000) * (1 - v * 0.85)), t, 0.12);
+    this.glide(this.phWet.gain, v * 0.45, 0.08) /* half the wetness it used to have (was 0.9) */; this.glide(this.themeLp.frequency, Math.max(500, (this.eraLp || 20000) * (1 - v * 0.85)), 0.12);
+  }
+  /** Steer an AudioParam toward v from the frame loop without growing its automation timeline. A bare setTargetAtTime every frame
+      piles up ~60 events a second per param (engine + skid + trip = up to 360/s); every browser walks that list on the audio thread,
+      and Firefox's fix for exactly this CPU climb (bug 1273009) notes setTargetAtTime chains are the case it cannot prune. So: skip
+      targets that barely moved, and cancel-and-hold before each new one so the timeline stays one event long. Firefox lacks
+      cancelAndHoldAtTime; the fallback pins the current value first so the cancel cannot jump. */
+  glide(p, v, tc) {
+    const last = this.glideLast.get(p);
+    if (last !== undefined && Math.abs(v - last) <= Math.abs(last) * GameConfig.audio.glideEps + 1e-4) return;
+    const t = this.ctx.currentTime; this.glideLast.set(p, v);
+    if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); }
+    p.setTargetAtTime(v, t, tc);
   }
   /** The hit itself: a low thump with a long noise exhale, the doink's version of the bong sound. */
   doinkHit() { if (!this.ctx) return; const t = this.ctx.currentTime; this.tone(t, 55, 0.6, 'sine', 0.35); this.tone(t, 82, 0.4, 'triangle', 0.18); this.burst(t, 1.8, 0.28, 900, 'lowpass'); this.arpeggio(true); }
@@ -680,7 +796,7 @@ class SynthAudio {
   /** Loudness of the music right now, 0..1 (mean of the low bins, where kick and bass live). 0 until audio has started. */
   level() { if (!this.an) return 0; this.an.getByteFrequencyData(this.anBuf); let s = 0; for (let i = 1; i < 8; i++) s += this.anBuf[i]; return s / (7 * 255); }
   setDecade(dec) { this.dec = dec; this.music = dec ? dec.music : null; this.step = 0; if (this.ctx) { this.nextT = this.ctx.currentTime + 0.1; this.applyEra(); } }
-  stopAll() { this.music = null; if (this.engG) this.engG.gain.value = 0; if (this.skidG) this.skidG.gain.value = 0; if (this.themeGain) this.themeGain.gain.setTargetAtTime(0.18, this.ctx.currentTime, 0.3); /* duck, don't cut: the record keeps playing under the menus */ }
+  stopAll() { this.music = null; if (this.glideLast) this.glideLast.clear(); /* gains below are set directly */ if (this.engG) this.engG.gain.value = 0; if (this.skidG) this.skidG.gain.value = 0; if (this.themeGain) this.themeGain.gain.setTargetAtTime(0.18, this.ctx.currentTime, 0.3); /* duck, don't cut: the record keeps playing under the menus */ }
   freq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   tone(t, f, dur, type, vol, dest, slide) {
     const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, slide), t + dur);
@@ -694,7 +810,8 @@ class SynthAudio {
   schedule() {
     if (!this.ctx || !this.music || this.themeOn || this.ctx.state !== 'running') return;
     const m = this.music, c = this.ctx, stepLen = 60 / m.bpm / 4;
-    while (this.nextT < c.currentTime + 0.14) {
+    if (this.nextT < c.currentTime) this.nextT = c.currentTime + 0.02; // after a stall, resume on time rather than firing a burst of late notes at once
+    while (this.nextT < c.currentTime + GameConfig.audio.lookahead) {
       const s = this.step, bar = Math.floor(s / 16) % 4, i = s % 16, t = this.nextT + ((i % 2) ? stepLen * m.swing * 0.5 : 0), sc = m.scale;
       const deg = [0, 3, 1, 4][bar] % sc.length, note = (d, oct) => m.root + oct * 12 + sc[((d % sc.length) + sc.length) % sc.length] + 12 * Math.floor(d / sc.length);
       if ([0, 3, 6, 8, 11, 14].includes(i)) this.tone(t, this.freq(note(deg, 0)), stepLen * 1.6, m.bass, 0.22, this.musicGain);
@@ -715,11 +832,11 @@ class SynthAudio {
     }
   }
   engine(speed, throttle, drift, boosting) {
-    if (!this.ctx) return; const t = this.ctx.currentTime;
-    this.engOsc.frequency.setTargetAtTime(48 + speed * 3.4 + (boosting ? 30 : 0), t, 0.05);
-    this.engF.frequency.setTargetAtTime(320 + speed * 22, t, 0.08);
-    this.engG.gain.setTargetAtTime(0.045 + throttle * 0.05, t, 0.08);
-    this.skidG.gain.setTargetAtTime(drift ? 0.11 : 0, t, 0.05);
+    if (!this.ctx) return;
+    this.glide(this.engOsc.frequency, 48 + speed * 3.4 + (boosting ? 30 : 0), 0.05);
+    this.glide(this.engF.frequency, 320 + speed * 22, 0.08);
+    this.glide(this.engG.gain, 0.045 + throttle * 0.05, 0.08);
+    this.glide(this.skidG.gain, drift ? 0.11 : 0, 0.05);
   }
   honk(vol = 1) { if (!this.ctx) return; const t = this.ctx.currentTime, v = 0.07 * vol; this.tone(t, 392, 0.35, 'square', v); this.tone(t, 494, 0.35, 'square', v); }
   crash(power) { if (!this.ctx) return; this.lastCrashAt = performance.now(); const t = this.ctx.currentTime; this.burst(t, 0.25 + power * 0.3, 0.3 + power * 0.4, 400, 'lowpass'); this.burst(t, 0.08, 0.3, 3000, 'highpass'); this.tone(t, 110, 0.2, 'square', 0.2, null, 50); }

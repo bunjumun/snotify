@@ -1,0 +1,21 @@
+/* The baked map and the real driving code, loaded once for the tests. Three comes from the vendored copy. */
+import { readFileSync } from 'node:fs';
+import { register } from 'node:module';
+import { CityQuery, readStreets } from '../src/city-query.js';
+import { Config } from '../src/config.js';
+import { RoadGraph } from '../src/roads.js';
+import { pairs, pointInRing } from '../src/util.js';
+
+register(`data:text/javascript,${encodeURIComponent(`export async function resolve(s, c, n) { return s === 'three' ? { url: ${JSON.stringify(new URL('../../vendor/three.module.min.js', import.meta.url).href)}, shortCircuit: true } : n(s, c); }`)}`);
+const { VehiclePhysics } = await import('../src/driving.js');
+
+const map = JSON.parse(readFileSync(new URL('../data/columbus.json', import.meta.url), 'utf8'));
+const buildings = map.buildings.map(([h, , block, name, , flat], id) => { const pts = pairs(flat), xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]); return { id, h: h / 10, block, name, pts, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; });
+const streets = readStreets(map.streets, map.names), bounds = map.bounds.map((v) => v / 10);
+const freshCity = () => new CityQuery({ buildings, rails: map.rails, streets, bounds, curb: Config.curb }), city = freshCity(), graph = new RoadGraph(streets);
+const holes = Object.values(map.tiles).flatMap((t) => [...(t.water || []), ...(t.trench || [])]).map((rings) => rings.map(pairs));
+const within = (list) => (x, z) => list.some(([outer, ...inner]) => pointInRing(x, z, outer) && !inner.some((r) => pointInRing(x, z, r)));
+const inHole = within(holes), onDeck = within(Object.values(map.tiles).flatMap((t) => [...(t.street || []), ...(t.walk || [])]).map((rings) => rings.map(pairs))); // bridge pavements are ground too
+const overDrop = (x, z) => inHole(x, z) && !onDeck(x, z);
+
+export { bounds, buildings, city, freshCity, graph, holes, map, overDrop, streets, VehiclePhysics };

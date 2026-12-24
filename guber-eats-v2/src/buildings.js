@@ -1,0 +1,92 @@
+/* Real footprints raised to real heights. One mesh per tile; each building keeps its vertex range, so a single one can be taken down later
+   (the gentrification mechanic needs exactly that). */
+import * as THREE from 'three';
+import { SKIN, facadeMaterial } from './facade.js';
+import { mulberry32, pairs } from './util.js';
+
+const PARAPET = 0.5, EAVE = 0.45, HOUSE_STYLES = new Set([1, 2]);
+
+export class Shell {
+  constructor() { this.pos = []; this.nor = []; this.wall = []; this.skin = []; }
+  get count() { return this.pos.length / 3; }
+  vert(x, y, z, n, u, v, L, H, st, sd) { this.pos.push(x, y, z); this.nor.push(n[0], n[1], n[2]); this.wall.push(u, v, L, H); this.skin.push(st, sd); }
+  /** An upright wall a to b, seen from outside. `v0` is what the shader counts as street level. */
+  wallQuad(a, b, y0, y1, st, sd, H = y1, v0 = 0) {
+    const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < 0.02) return; const n = [dz / L, 0, -dx / L];
+    for (const [p, y, u] of [[a, y0, 0], [a, y1, 0], [b, y1, L], [a, y0, 0], [b, y1, L], [b, y0, L]]) this.vert(p[0], y, p[1], n, u, y - v0, L, H - v0, st, sd);
+  }
+  prism(pts, y0, y1, st, sd, v0 = 0) { pts.forEach((a, i) => this.wallQuad(a, pts[(i + 1) % pts.length], y0, y1, st, sd, y1, v0)); }
+  flat(pts, y, st, sd) {
+    const c = pts.map(([x, z]) => new THREE.Vector2(x, z));
+    for (const f of THREE.ShapeUtils.triangulateShape(c, [])) {
+      const [a, b, d] = f.map((i) => pts[i]), up = (b[1] - a[1]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[1] - a[1]) > 0;
+      for (const p of up ? [a, b, d] : [a, d, b]) this.vert(p[0], y, p[1], [0, 1, 0], p[0], p[1], 0, 0, st, sd);
+    }
+  }
+  /** A free quad or triangle; normal from the winding. */
+  face(pts, st, sd) {
+    const [a, b, c] = pts.map((p) => new THREE.Vector3(...p)), n = b.clone().sub(a).cross(c.clone().sub(a)).normalize(), t = [0, 1, 2, ...(pts.length === 4 ? [0, 2, 3] : [])], along = b.clone().sub(a), L = along.length(); along.normalize();
+    for (const i of t) { const q = new THREE.Vector3(...pts[i]).sub(a), u = q.dot(along); this.vert(...pts[i], [n.x, n.y, n.z], u, q.addScaledVector(along, -u).length(), L, 0, st, sd); }
+  }
+  box(cx, y0, cz, w, h, d, ang, st, sd) { const p = rect(cx, cz, w, d, ang); this.prism(p, y0, y0 + h, st, sd, y0); this.flat(p, y0 + h, st < SKIN.ROOF ? SKIN.ROOF : st, sd); /* a wall skin laid flat would divide by its zero height */ }
+  mesh(mat) {
+    const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', this.pos, 3], ['normal', this.nor, 3], ['aWall', this.wall, 4], ['aSkin', this.skin, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n));
+    const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m;
+  }
+}
+export const rect = (cx, cz, w, d, ang) => { const c = Math.cos(ang), s = Math.sin(ang); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [cx + i * w / 2 * c - j * d / 2 * s, cz + i * w / 2 * s + j * d / 2 * c]); };
+const centre = (pts) => pts.reduce((s, p) => [s[0] + p[0] / pts.length, s[1] + p[1] / pts.length], [0, 0]);
+const shrink = (pts, k, c = centre(pts)) => pts.map(([x, z]) => [c[0] + (x - c[0]) * k, c[1] + (z - c[1]) * k]);
+const ringPoly = (c, r, n) => Array.from({ length: n }, (_, i) => [c[0] + Math.cos(i / n * 6.2832) * r, c[1] + Math.sin(i / n * 6.2832) * r]);
+
+function gable(s, b, sd, rng) {
+  const [cx, cz, L, W, a] = [b.roof[0] / 10, b.roof[1] / 10, b.roof[2] / 10, b.roof[3] / 10, b.roof[4] / 1000], c = Math.cos(a), sn = Math.sin(a), y = b.h, rise = Math.min(4.2, W * (0.32 + rng() * 0.16));
+  const P = (i, j, h) => [cx + i * c - j * sn, y + h, cz + i * sn + j * c], l = L / 2, w = W / 2, drop = -EAVE * rise / w, le = l + 0.3, we = w + EAVE;
+  s.face([P(-le, -we, drop), P(-le, 0, rise), P(le, 0, rise), P(le, -we, drop)].reverse(), SKIN.SHINGLE, sd); s.face([P(-le, we, drop), P(le, we, drop), P(le, 0, rise), P(-le, 0, rise)], SKIN.SHINGLE, sd);
+  s.face([P(-l, -w, 0), P(-l, w, 0), P(-l, 0, rise)], SKIN.PLAIN, b.style === 1 ? 0.1 : sd); s.face([P(l, w, 0), P(l, -w, 0), P(l, 0, rise)], SKIN.PLAIN, b.style === 1 ? 0.1 : sd);
+  if (rng() < 0.7) { const q = P(l * (rng() - 0.5), w * 0.3, 0); s.box(q[0], y, q[2], 0.8, rise + 0.9, 0.6, a, SKIN.PLAIN, 0.1); }
+}
+
+/* Two buildings people know by outline get their own shape. */
+const SPECIAL = {
+  'LeVeque Tower': (s, b, sd) => {
+    const c = centre(b.pts), w = Math.min(30, Math.sqrt(area(b.pts)) * 0.55); s.prism(b.pts, 0, 58, 3, sd); s.flat(b.pts, 58, SKIN.ROOF, sd);
+    s.box(c[0], 58, c[1], w, 78, w, 0.14, 3, sd); const o = [ringPoly(c, w * 0.52, 8), ringPoly(c, w * 0.42, 8), ringPoly(c, w * 0.3, 8)]; s.prism(o[0], 136, 150, 3, sd); s.flat(o[0], 150, SKIN.ROOF, sd); s.prism(o[1], 150, 160, 3, sd); s.flat(o[1], 160, SKIN.ROOF, sd); s.prism(o[2], 160, 167, 3, sd); s.flat(o[2], 167, SKIN.COPPER, sd);
+  },
+  'Ohio Statehouse': (s, b, sd) => { const c = centre(b.pts), d = ringPoly(c, 11, 28); s.prism(b.pts, 0, 17, 3, sd); s.flat(b.pts, 17, SKIN.ROOF, sd); s.prism(ringPoly(c, 13, 28), 17, 20, SKIN.STONE, sd); s.prism(d, 20, 35, 3, 0.3); s.flat(d, 35, SKIN.ROOF, sd); s.prism(ringPoly(c, 8, 28), 35, 37, SKIN.STONE, sd); s.flat(ringPoly(c, 8, 28), 37, SKIN.ROOF, sd); },
+};
+function area(p) { return Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2; }
+
+function raise(s, b, rng) {
+  const sd = b.seed, special = Object.keys(SPECIAL).find((k) => b.name.includes(k)); if (special) return SPECIAL[special](s, b, sd);
+  if (b.roof) { s.prism(b.pts, 0, b.h, b.style, sd); s.flat(b.pts, b.h, SKIN.ROOF, sd); return gable(s, b, sd, rng); }
+  const a = area(b.pts), setback = b.h > 70 && b.style !== 6 && a > 500, y1 = setback ? b.h * (0.78 + rng() * 0.12) : b.h;
+  s.prism(b.pts, 0, y1, b.style, sd); s.flat(b.pts, y1 - (HOUSE_STYLES.has(b.style) ? 0.1 : PARAPET), SKIN.ROOF, sd);
+  const c = centre(b.pts);
+  if (setback) { const t = shrink(b.pts, 0.8, c); s.prism(t, y1 - PARAPET, b.h, b.style, sd, y1 - 6); s.flat(t, b.h - PARAPET, SKIN.ROOF, sd); s.box(c[0], b.h - PARAPET, c[1], 9, 5, 7, 0.1, SKIN.METAL, sd); }
+  else if (a > 160 && b.style !== 6) { const n = Math.min(7, 1 + Math.floor(a / 420)), w = Math.sqrt(a) * 0.28; for (let i = 0; i < n; i++) { const x = c[0] + (rng() - 0.5) * w * 2, z = c[1] + (rng() - 0.5) * w * 2; if (inside(x, z, b.pts, 2)) s.box(x, y1 - PARAPET, z, 1.4 + rng() * 2.6, 1.1 + rng() * 1.7, 1.3 + rng() * 2, 0.14, SKIN.METAL, rng()); } }
+}
+function inside(x, z, p, m) { let k = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if (Math.abs(x - xi) + Math.abs(z - zi) < m) return false; if (zi > z !== zj > z && x < (xj - xi) * (z - zi) / (zj - zi) + xi) k = !k; } return k; }
+
+/** Parse the baked rows into objects the rest of the game uses. */
+export const readBuildings = (rows) => rows.map(([h, style, block, name, roof, flat], i) => {
+  const pts = pairs(flat), xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
+  return { id: i, h: h / 10, style, block, name: name || '', roof, pts, seed: mulberry32(i * 7919 + 13)(), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+});
+
+export function* buildBuildings(list, tileSize) {
+  const mat = facadeMaterial(), tiles = new Map();
+  for (const b of list) { const k = `${Math.floor((b.x0 + b.x1) / 2 / tileSize)},${Math.floor((b.z0 + b.z1) / 2 / tileSize)}`; if (!tiles.has(k)) tiles.set(k, []); tiles.get(k).push(b); }
+  for (const group of tiles.values()) {
+    const s = new Shell(), ranges = new Map(); for (const b of group) { const from = s.count; raise(s, b, mulberry32(b.id + 99)); ranges.set(b.id, [from, s.count - from]); }
+    const m = s.mesh(mat); m.userData.ranges = ranges; yield m;
+  }
+}
+
+/** Embankments, bridge edges and the wall look they share. */
+export function buildBanks(banks, rails, depth, deck) {
+  const s = new Shell(), both = (a, b, y0, y1) => { s.wallQuad(a, b, y0, y1, SKIN.STONE, 0.5); };
+  for (const l of banks) { const p = pairs(l); for (let i = 1; i < p.length; i++) both(p[i - 1], p[i], depth, -0.06) /* below the road, or it shows as a step across every bridge */; }
+  for (const l of rails) { const p = pairs(l); for (let i = 1; i < p.length; i++) both(p[i - 1], p[i], -deck, 0.16); }
+  return s.mesh(facadeMaterial());
+}

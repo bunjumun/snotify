@@ -1,0 +1,101 @@
+/* Guber Eats v2: Columbus at sunset. Loads the baked map, builds the city, drives the van. */
+import * as THREE from 'three';
+import { SUN, buildLights, buildSky, followSun, installHaze } from './atmosphere.js';
+import { buildBanks, buildBuildings, readBuildings } from './buildings.js';
+import { CityQuery, readStreets } from './city-query.js';
+import { Config, QUALITY } from './config.js';
+import { ChaseCamera, VehiclePhysics } from './driving.js';
+import { buildGroundTile, groundMaterial, newSheet, paintStreet } from './ground.js';
+import { Autopilot } from './autopilot.js';
+import { Hud, money } from './hud.js';
+import { Input } from './input.js';
+import { OrderBook } from './orders.js';
+import { PostFX } from './postfx.js';
+import { buildArches, buildLamps, buildParkedCars, buildRailings, buildTrees, cullProps } from './props.js';
+import { RoadGraph } from './roads.js';
+import { Traffic } from './traffic.js';
+import { Beacons, TrafficView } from './traffic-view.js';
+import { mulberry32 } from './util.js';
+import { buildVan } from './van.js';
+import { River } from './water.js';
+
+const $ = (id) => document.getElementById(id), params = new URLSearchParams(location.search);
+const STEP = 1 / 120, SLOW_MS = 27, WINDOW_MS = 4000, PAINT_TILE = 480;
+const nextFrame = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
+
+class Game {
+  constructor() {
+    this.state = 'load'; this.time = 0; this.acc = 0; this.quality = Number(params.get('q')) || 0; this.perf = { ms: 0, sum: 0, n: 0, since: 0 };
+    const r = this.renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false;
+    this.scene = new THREE.Scene(); this.scene.fog = new THREE.FogExp2(0x9a7a72, 0.001); this.camera = new THREE.PerspectiveCamera(58, 1, 0.3, Config.view);
+    this.sky = buildSky(); this.scene.add(this.sky); this.sun = buildLights(this.scene, r); this.post = new PostFX(r); this.car = new VehiclePhysics(); this.chase = new ChaseCamera(this.camera); this.hud = new Hud(); this.input = new Input((a) => this.act(a));
+    addEventListener('resize', () => this.resize()); document.addEventListener('visibilitychange', () => { this.last = 0; });
+  }
+  async load() {
+    const say = (t, k) => { $('loadText').textContent = t; $('bar').style.width = `${Math.round(k * 100)}%`; }; say('Reading the map', 0.05);
+    const res = await fetch('data/columbus.json'); if (!res.ok) throw new Error(`Map file answered ${res.status}`); const map = await res.json(); $('credit').textContent = map.credit;
+    const buildings = readBuildings(map.buildings), streets = readStreets(map.streets, map.names), bounds = map.bounds.map((v) => v / 10); this.map = { buildings, streets, food: map.food, blocks: map.blocks };
+    this.query = new CityQuery({ buildings, rails: map.rails, streets, bounds, curb: Config.curb }); const blocked = (x, z, r) => this.query.pointInBuilding(x, z, 1, r), add = (o) => this.scene.add(o);
+    say('Pouring streets', 0.15); await nextFrame(); const gm = groundMaterial(); gm.shadowSide = THREE.FrontSide; let t0 = performance.now();
+    const breathe = async (text, k) => { if (performance.now() - t0 > 60) { say(text, k); await nextFrame(); t0 = performance.now(); } };
+    const tiles = Object.values(map.tiles); for (const [i, t] of tiles.entries()) { const m = buildGroundTile(t, gm); if (m) add(m); await breathe('Pouring streets', 0.15 + 0.2 * i / tiles.length); }
+    const sheets = new Map(); for (const s of streets) { const p = s.at(s.length / 2), k = `${Math.floor(p.x / PAINT_TILE)},${Math.floor(p.z / PAINT_TILE)}`; if (!sheets.has(k)) sheets.set(k, newSheet()); paintStreet(sheets.get(k), s); } for (const s of sheets.values()) if (s.pos.length) add(s.mesh(gm));
+    let n = 0; for (const m of buildBuildings(buildings, map.tile)) { add(m); n += 1; await breathe('Raising buildings', 0.4 + Math.min(0.35, n / 250 * 0.35)); }
+    add(buildBanks(map.banks, map.rails, Config.waterY, Config.deck)); add(buildRailings(map.rails)); this.river = new River(tiles); add(this.river.mesh);
+    say('Planting trees', 0.8); await nextFrame(); const cars = buildParkedCars(streets, blocked), arches = buildArches(streets); this.props = [...buildTrees(map.trees), ...buildLamps(streets, blocked), ...cars.meshes]; this.props.forEach(add); add(arches.group);
+    for (const c of cars.solids) for (const o of [-1.25, 0, 1.25]) this.query.post(c.x + Math.sin(c.h) * o, c.z + Math.cos(c.h) * o, 0.9, 1.4); for (const p of arches.posts) this.query.post(p.x, p.z, 0.2, 6);
+    this.van = buildVan({ year: 2020, accent: '#ff5a36', night: false }, mulberry32(9), 'struggle'); add(this.van); this.scene.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o !== this.van) o.updateMatrixWorld(); });
+    const rng = mulberry32(Date.now() >>> 0); this.graph = new RoadGraph(streets); this.traffic = new Traffic(this.graph, this.query, rng); this.query.movers = (x, z) => this.traffic.solids(x, z); this.trafficView = new TrafficView(Config.traffic.count); this.beacons = new Beacons(); add(this.trafficView.group); add(this.beacons.group); this.orders = new OrderBook({ food: map.food, graph: this.graph, city: this.query, rng });
+    if (params.has('demo')) { const auto = new Autopilot(this.graph, this.orders, this.traffic); this.pilot = (c, dt) => { const inp = auto.drive(c, dt); if (inp.reset) this.act('reset'); return inp; }; }
+    say('Waiting for the light', 0.92); await nextFrame(); this.place(Config.start.x, Config.start.z, Config.start.heading); this.traffic.populate({ x: this.car.x, z: this.car.z, h: this.car.h }, true); this.resize(); this.update(0); await this.renderer.compileAsync(this.scene, this.camera); this.draw(0);
+    say('Ready', 1); document.body.dataset.state = this.state = 'title'; if (params.has('go') || params.has('demo')) this.act('start');
+  }
+  place(x, z, h) { const p = this.graph.pose(x, z, h); this.car.reset(p.x, p.z, p.h); this.chase.snap(this.car); }
+  act(a) {
+    if (a === 'start' && this.state === 'title') { document.body.dataset.state = this.state = 'play'; this.last = 0; }
+    else if (a === 'pause' && (this.state === 'play' || this.state === 'pause')) { document.body.dataset.state = this.state = this.state === 'play' ? 'pause' : 'play'; }
+    else if (a === 'start' && this.state === 'pause') this.act('pause');
+    else if (this.state === 'play' && a === 'boost') this.car.tryBoost(); else if (this.state === 'play' && a === 'reset') this.place(this.car.x, this.car.z, this.car.h);
+  }
+  setQuality(q) { this.quality = Math.min(q, QUALITY.length - 1); this.resize(); }
+  resize() {
+    const w = innerWidth || 2, h = innerHeight || 2, Q = QUALITY[this.quality], dpr = Math.min(devicePixelRatio || 1, Q.pixelRatio); this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.post.setSize(w, h, dpr); this.river?.setSize(w, h, Q.reflection);
+    this.sun.castShadow = Q.shadow > 0; if (Q.shadow && this.sun.shadow.mapSize.x !== Q.shadow) { this.sun.shadow.mapSize.set(Q.shadow, Q.shadow); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
+    this.renderer.toneMapping = Q.post ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+  }
+  update(dt) {
+    const c = this.car; this.input.poll();
+    if (this.state === 'play' && dt) { this.acc = Math.min(0.1, this.acc + dt); const inp = this.pilot ? this.pilot(c, dt) : this.input.state; while (this.acc >= STEP) { for (const e of c.step(STEP, inp, this.query)) this.react(e); this.acc -= STEP; } this.steer = inp.steer; this.play(dt); } else if (dt) this.traffic.update(dt, c, { x: c.x, z: c.z, h: this.chase.yaw });
+    this.time += dt; if (this.state === 'title' || this.state === 'load') { const a = c.h + 0.42 + Math.sin(this.time * 0.12) * 0.12; this.chase.orbit = true; this.chase.yaw = a; } else this.chase.orbit = false;
+    this.chase.update(dt || 1e-3, c, this.query); if (this.free) { this.camera.position.set(...this.free[0]); this.camera.up.set(0, 1, 0); this.camera.lookAt(...this.free[1]); } const v = this.van; v.position.set(c.x, c.y, c.z); v.rotation.set(c.pitch, c.h, c.roll, 'YXZ'); v.userData.wheels.forEach((w, i) => { w.rotation.set(c.wheelSpin, i < 2 ? (this.steer || 0) * 0.42 : 0, 0); }); v.userData.flames.visible = c.boostT > 0; v.userData.speakers.update(0.12, this.time);
+    this.trafficView.update(this.traffic.cars, this.camera.position.x, this.camera.position.z); if (this.state === 'play') this.beacons.update(this.orders, this.time); if (dt) this.hud.update(dt, this);
+  }
+  /** Orders, traffic and what they do to the van. */
+  play(dt) {
+    const c = this.car, O = this.orders; this.traffic.update(dt, c, { x: c.x, z: c.z, h: this.chase.yaw }, { nearMiss: () => this.stunt('Near miss', Config.order.nearMiss) });
+    for (const e of O.update(dt, c)) {
+      if (e.type === 'pickup') this.hud.toast('Order up', `Take it to ${e.order.who}`); else if (e.type === 'late') this.hud.toast('Too late', `${e.order.who} cancelled`, 'bad');
+      else this.hud.toast(`+${money(e.total)}`, [`${money(e.order.base)} fare`, `${money(e.bonus)} for speed`, e.tips > 0.005 ? `${money(e.tips)} tip` : ''].filter(Boolean).join(', '), 'good');
+    }
+  }
+  stunt(name, amount) { const got = this.orders.tip(amount); if (got) this.hud.toast(`${name} +${money(got)}`, '', 'good'); }
+  /** What the physics reported this step. */
+  react(e) {
+    if (e.type === 'driftEnd') this.stunt('Drift', Config.order.drift); if (e.type !== 'impact' && e.type !== 'crash') return; if (e.speed > 6) this.chase.shake = Math.min(0.5, e.speed * 0.02); this.spillCd = this.spillCd || 0;
+    if (e.speed > 9 && this.time > this.spillCd) { this.spillCd = this.time + 1.2; const lost = this.orders.spill(); if (lost > 0.005) this.hud.toast(`Spilled ${money(lost)}`, 'Hard hits cost you tip', 'bad'); }
+  }
+  draw(dt) {
+    const cam = this.camera, r = this.renderer; r.info.reset(); this.sky.material.uniforms.uTime.value = this.time; cullProps(this.props, cam.position.x, cam.position.z); cam.updateMatrixWorld(); followSun(this.sun, this.car.x, this.car.z, this.chase.yaw);
+    if (!this.sun.castShadow || this.sun.shadow.map) this.river.render(r, this.scene, cam, this.time, []); /* the mirror borrows the last shadow map, so it waits for the first */ const dash = this.dash = THREE.MathUtils.damp(this.dash || 0, this.car.boostT > 0 ? 1 : 0, 6, dt); if (QUALITY[this.quality].post) this.post.render(this.scene, cam, this.time, dash); else { r.setRenderTarget(null); r.render(this.scene, cam); }
+  }
+  frame(now) {
+    const ms = this.last ? now - this.last : 16; this.last = now; const dt = Math.min(0.05, ms / 1000); if (this.state !== 'pause') this.update(dt); this.draw(dt);
+    const p = this.perf; if (this.state === 'play' && document.visibilityState === 'visible') { p.sum += ms; p.n += 1; if (p.sum > WINDOW_MS) { p.ms = p.sum / p.n; if (p.ms > SLOW_MS && !params.has('q')) this.setQuality(this.quality + 1); p.sum = p.n = 0; } }
+  }
+}
+
+installHaze(); const game = window.GuberV2 = new Game(); game.SUN = SUN;
+/** Test handle: put the van somewhere and let the camera settle. */
+game.look = (x, z, h, snap = true) => { if (snap) game.place(x, z, h); else { game.car.reset(x, z, h); game.chase.snap(game.car); } for (let i = 0; i < 40; i++) game.chase.update(0.05, game.car, game.query); return [Math.round(game.car.x), Math.round(game.car.z), game.query.street(game.car.x, game.car.z)?.street.name]; };
+$('play').addEventListener('click', () => game.act('start')); $('resume').addEventListener('click', () => game.act('start'));
+game.load().then(() => { const loop = (t) => { game.frame(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }).catch((e) => { console.error('Guber Eats v2 could not start', e); document.body.dataset.state = 'error'; $('errorText').textContent = e.message; });

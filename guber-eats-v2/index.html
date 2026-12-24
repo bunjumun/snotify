@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Guber Eats v2: Columbus</title>
+<link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+<style>
+:root { --cream: #f6ead2; --ink: #17120f; --orange: #ff5a36; --sign: #0b6b4a; }
+* { box-sizing: border-box; margin: 0; } body { height: 100vh; overflow: hidden; background: #2b2029; color: var(--cream); font: 500 16px/1.45 "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.panel { position: fixed; left: clamp(20px, 5vw, 72px); bottom: clamp(56px, 11vh, 110px); max-width: 520px; display: none; text-shadow: 0 1px 14px rgba(20, 10, 14, .55); }
+h1 { font: 900 clamp(52px, 8vw, 104px)/.86 "Avenir Next Condensed", "Arial Narrow", Impact, sans-serif; text-transform: uppercase; letter-spacing: -.01em; } h1 small { display: block; font-size: .34em; line-height: 1.3; color: #ffc48a; letter-spacing: .02em; }
+.panel p { margin: 16px 0 22px; max-width: 42ch; } button { font: 800 19px/1 "Avenir Next", Avenir, Arial, sans-serif; color: var(--ink); background: #ffb35c; border: 0; border-radius: 4px; padding: 16px 26px; cursor: pointer; } button:hover { background: #ffc682; } button:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+[data-state=title] #title, [data-state=pause] #pause, [data-state=load] #loading, [data-state=error] #error { display: block; }
+.track { height: 6px; background: rgba(246, 234, 210, .2); border-radius: 3px; overflow: hidden; margin-top: 12px; width: min(420px, 70vw); } #bar { height: 100%; width: 0; background: #ffb35c; transition: width .2s; }
+[data-state=load] #gl { opacity: 0; } #gl { transition: opacity 1.2s; }
+.hud { display: none; } [data-state=play] .hud, [data-state=pause] .hud { display: flex; }
+.sign { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); flex-direction: column; align-items: center; background: var(--sign); color: #fff; border: 3px solid #fff; border-radius: 9px; padding: 8px 26px 9px; box-shadow: 0 0 0 3px var(--sign), 0 8px 26px rgba(20, 8, 12, .45); min-width: 220px; } #street { font-weight: 700; font-size: 25px; line-height: 1.15; white-space: nowrap; } #area { font-size: 14px; opacity: .88; }
+.speed { position: fixed; right: 34px; bottom: 38px; align-items: baseline; gap: 6px; text-shadow: 0 2px 14px rgba(20, 8, 12, .7); font-variant-numeric: tabular-nums; } #mph { font: 900 58px/1 "Avenir Next Condensed", "Arial Narrow", sans-serif; }
+.wallet { position: fixed; left: 34px; top: 26px; flex-direction: column; text-shadow: 0 2px 14px rgba(20, 8, 12, .7); } #wallet { font: 900 54px/1 "Avenir Next Condensed", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; } #tally { font-size: 16px; }
+#job { position: fixed; right: 34px; top: 28px; width: min(340px, 36vw); flex-direction: column; background: #f8efdc; color: var(--ink); border-radius: 3px; padding: 14px 18px 15px; box-shadow: 0 10px 30px rgba(20, 8, 12, .4); } #jobTitle { font-weight: 800; font-size: 20px; line-height: 1.2; padding-right: 58px; } #jobSub { font-size: 15px; } #tip { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; } #clock { position: absolute; right: 18px; top: 13px; font-weight: 800; font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; } #job .fuse { height: 5px; background: rgba(23, 18, 15, .14); margin: 9px 0 8px; } #fuse { height: 100%; background: #0b6b4a; transform-origin: left; transition: transform .12s linear; } #job.late #fuse { background: #c4240c; } #job.late #clock { color: #c4240c; } #job[data-kind=pickup] .fuse, #job[data-kind=pickup] #tip { display: none; }
+#nav { position: fixed; left: 50%; top: 22px; transform: translateX(-50%); flex-direction: column; align-items: center; text-align: center; perspective: 420px; text-shadow: 0 2px 12px rgba(20, 8, 12, .8); color: #ffb648; } #nav[data-kind=drop] { color: #5dffa0; } #nav[data-kind=none] { visibility: hidden; } #arrow { width: 92px; height: 92px; filter: drop-shadow(0 6px 8px rgba(20, 8, 12, .55)); } #turn { font-weight: 800; font-size: 23px; line-height: 1.2; color: #fff; } #togo { font-size: 15px; color: #fff; min-height: 22px; }
+#toast { position: fixed; left: 50%; top: 31%; transform: translateX(-50%); flex-direction: column; align-items: center; opacity: 0; pointer-events: none; text-shadow: 0 3px 18px rgba(20, 8, 12, .85); } #toast b { font: 900 46px/1.05 "Avenir Next Condensed", "Arial Narrow", sans-serif; } #toast[data-kind=good] b { color: #7dffb0; } #toast[data-kind=bad] b { color: #ff8468; } #toast.on { animation: pop 1.9s ease-out; } @keyframes pop { 0% { opacity: 0; } 7%, 72% { opacity: 1; } 100% { opacity: 0; } } @media (prefers-reduced-motion: no-preference) { @keyframes pop { 0% { opacity: 0; margin-top: 16px; } 7%, 72% { opacity: 1; margin-top: 0; } 100% { opacity: 0; margin-top: -10px; } } }
+kbd { font: inherit; font-weight: 700; color: #ffc48a; } #credit { position: fixed; right: 12px; bottom: 8px; font-size: 11px; opacity: .8; text-shadow: 0 1px 4px #000; }
+</style>
+</head>
+<body data-state="load">
+<canvas id="gl"></canvas>
+<section class="panel" id="loading"><div id="loadText">Loading</div><div class="track"><div id="bar"></div></div></section>
+<section class="panel" id="title"><h1>Guber Eats<small>v2: Columbus, Ohio</small></h1><p>Pick up from real Columbus restaurants, beat the clock, get paid. Near misses and drifts raise the tip. Hard crashes spill it.</p><button id="play">Drive</button><p><kbd>W A S D</kbd> or arrows, <kbd>Space</kbd> drift, <kbd>Shift</kbd> dash, <kbd>R</kbd> back to the street, <kbd>P</kbd> pause</p></section>
+<section class="panel" id="pause"><h1>Paused</h1><p></p><button id="resume">Keep driving</button></section>
+<section class="panel" id="error"><h1>Stalled</h1><p>The city could not load. Reload the page to try again.</p><p id="errorText"></p></section>
+<div class="hud sign"><div id="street">Columbus</div><div id="area"></div></div><div class="hud speed"><span id="mph">0</span><span>mph</span></div>
+<div class="hud wallet"><div id="wallet">$0.00</div><div id="tally"></div></div>
+<div class="hud" id="nav" data-kind="none"><svg id="arrow" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 92 54H67V94H33V54H8Z" fill="currentColor" stroke="#17120f" stroke-width="5" stroke-linejoin="round"/></svg><div id="turn"></div><div id="togo"></div></div>
+<div class="hud" id="job" data-kind="pickup"><div id="jobTitle"></div><div id="clock"></div><div id="jobSub"></div><div class="fuse"><div id="fuse"></div></div><div id="tip"></div></div>
+<div class="hud" id="toast"></div>
+<div id="credit">© OpenStreetMap contributors</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

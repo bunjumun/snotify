@@ -1,0 +1,83 @@
+/* Procedural building skin. Every wall knows its length, height, style and a seed; the shader lays out floors, bays, windows, shopfronts and
+   brick from those, so thousands of real footprints get detail with no texture files. Attributes: aWall = (metres along, metres up, wall length,
+   building height), aSkin = (style, seed). Styles 0-8 come from tools/bake.py; the rest are parts. */
+import * as THREE from 'three';
+
+export const SKIN = { ROOF: 20, SHINGLE: 21, PLAIN: 22, METAL: 23, STONE: 24, COPPER: 25 };
+
+const GLSL = `
+varying vec4 vWall; varying vec2 vSkin; varying vec3 vPosW;
+float fBox(float f, float a, float b, float w) { return smoothstep(a - w, a + w, f) * (1. - smoothstep(b - w, b + w, f)); }
+float fH(vec2 p) { return aHash(p + vSkin.y * 71.7); }
+vec3 pick(float r, vec3 a, vec3 b, vec3 c, vec3 d) { return r < .25 ? a : r < .5 ? b : r < .75 ? c : d; }
+vec3 fCol; float fRough, fMetal; vec3 fGlow;
+void facade() {
+  float st = floor(vSkin.x + .5), sd = vSkin.y, u = vWall.x, v = vWall.y, L = vWall.z, H = vWall.w, fu = fwidth(u) + 1e-4, fv = fwidth(v) + 1e-4;
+  float blot = aFbm(vec2(u * .16 + sd * 90., v * .1)), near = 1. - smoothstep(.02, .09, max(fu, fv));
+  fRough = .88; fMetal = 0.; fGlow = vec3(0.); vec3 wall;
+  if (st > 19.5) {
+    if (st < 20.5) { float n = aFbm(vPosW.xz * .35), g = aNoise(vPosW.xz * 9.); fCol = mix(vec3(.11, .10, .10), vec3(.27, .25, .24), n * .8 + sd * .3) * (.85 + .3 * g * near); fRough = .95; return; }
+    if (st < 21.5) { float row = fract(v / .24), k = aHash(vec2(floor(u / .4), floor(v / .24))); fCol = pick(sd, vec3(.12, .11, .115), vec3(.17, .12, .10), vec3(.14, .15, .17), vec3(.10, .09, .09)) * (1. - near * (.4 * smoothstep(.8, 1., row) + .25 * k)) * (.75 + .5 * blot); fRough = .92; return; }
+    if (st < 22.5) { fCol = pick(sd, vec3(.24, .11, .08), vec3(.40, .38, .34), vec3(.36, .33, .27), vec3(.26, .30, .33)) * (.75 + .5 * blot); return; }
+    if (st < 23.5) { fCol = vec3(.33, .33, .34) * (.7 + .5 * blot) * (1. - .35 * near * step(.7, fract(v * 6.))); fRough = .5; fMetal = .5; return; }
+    if (st < 24.5) { float cu = (abs(vPosW.x) + abs(vPosW.z)) * .5, row = floor(v / .7), jv = fract(v / .7), ju = fract(cu / 1.1 + .5 * mod(row, 2.)); float j = max(fBox(jv, .0, .05, fv), fBox(ju, .0, .03, fu));
+      fCol = vec3(.36, .33, .29) * (.65 + .6 * aFbm(vec2(cu * .3, v * .5))) * (1. - .45 * j * near); fCol *= mix(vec3(.35, .4, .3), vec3(1.), smoothstep(-7., -4.6, v)); return; }
+    fCol = vec3(.16, .33, .27) * (.7 + .5 * blot); fRough = .6; return;
+  }
+  // layout per style: floor height, bay width, window share of the bay, shopfront height
+  float fh = 3.6, bw = 3., ww = .42, wh = .58, shop = 0.;
+  if (st < .5) { fh = 3.9; bw = 2.5; ww = .44; wh = .6; shop = 4.4; wall = pick(fract(sd * 7.), vec3(.25, .105, .075), vec3(.31, .17, .115), vec3(.18, .085, .07), vec3(.40, .29, .20)); }
+  else if (st < 1.5) { fh = 3.1; bw = 2.7; ww = .34; wh = .58; wall = pick(fract(sd * 7.), vec3(.26, .115, .08), vec3(.32, .165, .115), vec3(.21, .095, .075), vec3(.36, .22, .165)); }
+  else if (st < 2.5) { fh = 2.9; bw = 2.9; ww = .34; wh = .54; wall = pick(sd, vec3(.62, .59, .52), vec3(.36, .42, .44), vec3(.55, .48, .33), vec3(.32, .38, .30)); }
+  else if (st < 3.5) { fh = 3.8; bw = 2.7; ww = .46; wh = .62; shop = 5.4; wall = pick(sd, vec3(.56, .50, .41), vec3(.62, .57, .49), vec3(.50, .43, .35), vec3(.47, .44, .40)); }
+  else if (st < 4.5) { fh = 3.9; bw = 1.6; ww = .92; wh = .80; shop = 5.5; wall = pick(sd, vec3(.10, .12, .15), vec3(.20, .22, .24), vec3(.13, .11, .10), vec3(.24, .27, .30)); }
+  else if (st < 5.5) { fh = 3.8; bw = 1.9; ww = .58; wh = .66; shop = 5.; wall = pick(sd, vec3(.44, .41, .37), vec3(.34, .31, .29), vec3(.50, .46, .40), vec3(.30, .24, .21)); }
+  else if (st < 6.5) { fh = 3.1; bw = 8.; ww = .93; wh = .48; wall = vec3(.42, .40, .37) * (.85 + .3 * sd); }
+  else if (st < 7.5) { fh = 5.; bw = 5.2; ww = .5; wh = .34; wall = pick(sd, vec3(.40, .38, .34), vec3(.33, .15, .10), vec3(.33, .36, .38), vec3(.47, .43, .36)); }
+  else { fh = 3.2; bw = 3.4; ww = .56; wh = .68; shop = 4.6; wall = pick(sd, vec3(.30, .28, .27), vec3(.52, .48, .43), vec3(.34, .17, .12), vec3(.24, .27, .29)); if (fract(u / 13.6 + sd) > .5) wall = mix(wall, vec3(.55, .51, .46), .75); }
+  if (L < 1.5) ww = 0.; L = max(L, .01); H = max(H, 1.);
+  bool brick = st < 1.5 || (st > 6.5 && sd > .25 && sd < .5) || (st > 7.5 && sd > .5 && sd < .75);
+  if (H < shop + fh) shop = 0.;
+  float top = H - (st > .5 && st < 2.5 ? .25 : 1.05), floors = max(1., floor((top - shop) / fh)); fh = (top - shop) / floors; float bays = max(1., floor(L / bw)); bw = L / bays;
+  wall *= .74 + .5 * blot; wall *= 1. - .28 * smoothstep(2.2, 0., v) - .12 * smoothstep(H - 3., H, v);
+  if (brick) { float row = floor(v / .078), bu = u / .225 + .5 * mod(row, 2.), j = max(fBox(fract(v / .078), .0, .14, fv / .078), fBox(fract(bu), .0, .05, fu / .225)); float bn = 1. - smoothstep(.01, .035, max(fu, fv)); wall = mix(wall, wall * (.72 + .6 * aHash(vec2(floor(bu), row))), bn); wall = mix(wall, vec3(.42, .37, .32), j * bn * .6); }
+  if (st > 1.5 && st < 2.5) wall *= 1. - .35 * fBox(fract(v / .19), .0, .16, fv / .19) * (1. - smoothstep(.03, .12, fv));
+  fCol = wall;
+  float cu = u / bw, wu = fu / bw, x = fract(cu), glass = 0., frame = 0.; vec2 id = vec2(floor(cu), 0.); float lit = 0.;
+  if (v < shop) { // shopfront: big panes, a dark stall riser, a sign band or awning
+    float sbw = L / max(1., floor(L / 5.5)), sx = u / sbw, sf = fract(sx); id = vec2(floor(sx), -3.); float kind = fH(id);
+    glass = fBox(sf, .06, .94, fu / sbw) * fBox(v, .55, shop * .66, fv); frame = glass * (1. - fBox(fract(sx * 3.), .03, .97, 3. * fu / sbw) * (1. - fBox(v, 2.45, 2.55, fv)));
+    float band = fBox(v, shop * .68, shop * .86, fv) * fBox(sf, .04, .96, fu / sbw); vec3 bc = pick(fH(id + 9.), vec3(.06, .17, .13), vec3(.36, .06, .05), vec3(.05, .07, .15), vec3(.05, .045, .04));
+    fCol = mix(fCol * .7, bc, band * .92); lit = kind > .3 ? .55 + .9 * fH(id + 3.) : .06;
+    fCol = mix(fCol, vec3(.05), glass); vec3 inside = mix(vec3(1., .36, .09), vec3(1., .55, .24), fH(id + 5.)) * (.25 + .75 * aNoise(vec2(u * 2.3, v * 1.7)) * smoothstep(-.6, 2.8, v)); fGlow = inside * lit * glass * (1. - frame) * .72;
+    fRough = mix(fRough, .08, glass); fMetal = mix(0., .55, glass); fCol = mix(fCol, vec3(.03), frame); fRough = mix(fRough, .5, frame); return;
+  }
+  if (v < top && ww > 0.) {
+    float cv = (v - shop) / fh, y = fract(cv), wv = fv / fh; id.y = floor(cv); float x0 = .5 - ww * .5, x1 = .5 + ww * .5, y0 = .5 - wh * .5 + .02, y1 = y0 + wh;
+    glass = fBox(x, x0, x1, wu) * fBox(y, y0, y1, wv); float far = smoothstep(.35, .9, max(wu, wv)); glass = mix(glass, ww * wh, far);
+    if (st > 6.5 && st < 7.5 && fH(vec2(id.x, 1.)) > .55) glass = 0.;
+    float mull = st > 3.5 && st < 4.5 ? 0. : fBox(x, .5 - .02, .5 + .02, wu) + fBox(y, y0 + wh * .5 - .012, y0 + wh * .5 + .012, wv); frame = glass * clamp(mull, 0., 1.) * (1. - far);
+    float trim = (fBox(x, x0 - .05, x1 + .05, wu) * (fBox(y, y0 - .055, y0, wv) + fBox(y, y1, y1 + .06, wv))) * (1. - far) * (st < 3.5 ? 1. : .25); fCol = mix(fCol, st > 1.5 && st < 2.5 ? vec3(.68) : vec3(.55, .50, .43), trim * .8);
+    if (st > 2.5 && st < 3.5) fCol *= 1. - .3 * fBox(x, .0, .05, wu) * (1. - far);
+    float shade = 1. - .75 * smoothstep(y1 - .17, y1 - .02, y) * (1. - far); // the lintel's shadow on recessed glass
+    float r = fH(id), office = st > 2.5 && st < 5.5 ? fH(vec2(floor(id.x / 5.), id.y)) : r; lit = (st > 2.5 && st < 5.5 ? (office > .80 && r > .3) : r > .82) ? .3 + .7 * fH(id + 2.) : 0.;
+    if (st > 5.5 && st < 6.5) { fCol = mix(fCol, vec3(.035), glass); fGlow = vec3(.9, .75, .5) * glass * .16 * smoothstep(y1 - .22, y1, y); return; }
+    vec3 g = st > 3.5 && st < 4.5 ? pick(sd, vec3(.38, .45, .54), vec3(.52, .50, .47), vec3(.50, .36, .25), vec3(.42, .52, .55)) * (.82 + .3 * r) : vec3(.20, .21, .24) * (.7 + .6 * r);
+    fCol = mix(fCol, g, glass); fMetal = glass * (st > 3.5 && st < 4.5 ? .92 : .6); fRough = mix(fRough, st > 3.5 && st < 4.5 ? .07 : .12, glass);
+    fCol = mix(fCol, st > 1.5 && st < 2.5 ? vec3(.6) : vec3(.07), frame); fMetal *= 1. - frame; fCol *= mix(1., shade, glass);
+    float drape = mix(1., .45, smoothstep(.55, .5, abs(x - .5) / ww * 2. * .55)) * (.55 + .45 * smoothstep(y1, y0, y)); fGlow = mix(vec3(1., .34, .07), vec3(1., .52, .20), fH(id + 7.)) * lit * glass * (1. - frame) * mix(shade, 1., .4) * mix(drape, .7, far) * .5;
+  } else if (v >= top) { float c = fBox(v, H - .32, H + 1., fv) + fBox(v, top, top + .16, fv); fCol = mix(fCol, fCol * 1.35 + .05, clamp(c, 0., 1.)); fCol *= 1. - .45 * fBox(v, H - .46, H - .32, fv); }
+}`;
+
+export function facadeMaterial() {
+  const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aWall; attribute vec2 aSkin; varying vec4 vWall; varying vec2 vSkin; varying vec3 vPosW;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWall = aWall; vSkin = aSkin; vPosW = (modelMatrix * vec4(position, 1.)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <fog_pars_fragment>', `#include <fog_pars_fragment>\n${GLSL}`)
+      .replace('#include <color_fragment>', 'facade(); diffuseColor.rgb = fCol;')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = fRough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = fMetal;')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += fGlow;');
+  };
+  return m;
+}

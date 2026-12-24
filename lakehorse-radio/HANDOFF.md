@@ -1,6 +1,6 @@
 # Lakehorse Radio — handoff
 
-Written 2026-09-15. **Newest entries are at the END of this file** (last: 2026-12-23); the
+Written 2026-09-15. **Newest entries are at the END of this file** (last: 2026-12-23, 1.1.1); the
 "START HERE" headings below are dated and older. Read those last entries, then `README.md`.
 
 ## 2026-11-21: baseline before Bluetooth work (Module 0)
@@ -1331,3 +1331,26 @@ From a read-through of the whole build. Four fixes:
 - A setup boot still applies the Bluetooth send cap and stream limit (`btspeaker::enabled()` is the saved setting; `needsModemSleep()` is what this boot runs).
 - `/sd/<missing song>` closes a running stream before it finds out the file is not there.
 - Library versions still float (`^`), and the baked-in playlist still points at the restricted Supabase project.
+
+## 2026-12-23 (later): Two phones share the box, version 1.1.1 - FLASHED, checked on the box with one phone's worth of streams
+
+Closes three items of the "not done" list above.
+- **Per-phone stream limit** (`src/stream_gate.h`, `test/test_streamgate`, 11 cases). A phone is its IP address. Within one phone newest wins, as before. Between phones, whoever is playing keeps playing and the new phone gets a 503 with `Retry-After`. Limits: Bluetooth on 1 stream in all; off 3 per phone, 4 in all. Another phone's stream gives way once nothing was read from it for 20 s (a paused phone), and a phone keeps its place for 3 s after a stream ends (the gap between two ranges of a WAV).
+- **"The box is busy playing for someone else"** in the player (`player-browser.js` `waitForBox`). It asks again every 5 s and starts the song by itself, at the same second. Pause stops the asking, play asks at once. Only a 503 WITH `Retry-After` means busy (`wavstream.js` `isBusy`): do not add that header to other 503s. Before this, a refused fast copy sat on "Buffering 0" for ever.
+- **Small send window from the third stream on** (`SONG_STREAMS_FULL_WINDOW`). A full-window stream costs ~14 KB of internal RAM; three left 36 KB free (low 28 KB). With the cap three leave ~50 KB.
+- **A missing song costs nobody their stream:** the file is looked up before any stream is closed.
+- **A setup boot no longer applies the Bluetooth limits:** both places now ask `needsModemSleep()` (what this boot runs), not `enabled()` (the saved setting).
+
+**Tests:** native 237/237, all page and Python files pass.
+**Measured on the box:** Bluetooth off, 3 streams plus one more from the Mac: only the Mac's oldest closed, `/api/status` 4 of 4 at every step. Bluetooth on (speaker off): the new stream replaced the old, 8 of 8 polls answered, minFreeHeap 18,296. A running stream survived a request for a missing song in both modes. Bluetooth put back off. In the real page, with the refusal faked in `fetch`: message, wait, automatic start.
+**Not verified:**
+- A REAL second phone. The Mac has one address, so the box's own refusal has only run in native tests. Do it: Bluetooth on, play on the iPhone, then on the Mac `curl -i -r 0-0 http://192.168.0.15/sd/Currency.m4a` should answer 503 with `Retry-After: 5`.
+- Four streams at once (two phones on WAVs, Bluetooth off). Extrapolated to ~35-45 KB free, not measured.
+- That Safari's `<audio>` fires `error` on the 503 (the fast-copy path relies on it), and a setup boot.
+
+**Noticed:**
+- One of about ten two-stream runs, 3 s after a boot, had a stream end early with nothing explaining it (no serial log for that run). Four logged repeats were clean. The page retries such ranges.
+- One-stream speed swung between 96 and 286 KB/s within a minute with 0% ping loss, so compare speeds only over several runs.
+- Two old bugs in `wavstream.js`, read from the code, not fixed: after "Lost the connection to the box", pressing play never asks again for the chunk that failed, so it can sit on Buffering; and pausing before the first sound shows a wrong position (0:18 seen at the start of a song).
+
+**Still open from the review:** the guest book with `SD_WRITES_NEED_KEY` on, floating library versions, the baked-in playlist pointing at Supabase.

@@ -12,9 +12,10 @@
 #include <SD.h>
 #include <WiFi.h>
 
-#include <deque>
+#include <algorithm>
 #include <memory>
 #include <new>
+#include <vector>
 
 #include "alignment_box.h"
 #include "flac_convert.h"
@@ -1039,37 +1040,96 @@ bool parseRange(const String& header, size_t total, size_t& first, size_t& last)
   return first <= last;
 }
 
-// Song streams running now, oldest first (stream_gate.h says why there is a
-// limit). Touched only on the AsyncTCP task: handlers run there, and so does
-// the response teardown that ends a stream.
-struct SongSlot {
-  uint32_t id;
-  AsyncClient* client;
+// Song streams, oldest first: the running ones, and the last one each phone
+// finished (stream_gate.h says why). Touched only on the AsyncTCP task: handlers
+// run there, and so do the filler and the response teardown that ends a stream.
+struct SongStream {
+  streamgate::Slot slot;
+  AsyncClient* client;  // only good while slot.running
 };
-std::deque<SongSlot> g_songStreams;
+std::vector<SongStream> g_songStreams;
 uint32_t g_nextSongId = 1;
 
-void forgetSongStream(uint32_t id) {
-  for (auto it = g_songStreams.begin(); it != g_songStreams.end(); ++it) {
-    if (it->id == id) {
-      g_songStreams.erase(it);
-      return;
-    }
-  }
+void eraseSongStream(uint32_t id) {
+  g_songStreams.erase(std::remove_if(g_songStreams.begin(), g_songStreams.end(),
+                                     [id](const SongStream& s) { return s.slot.id == id; }),
+                      g_songStreams.end());
 }
 
-// Newest wins: closes the oldest song streams until a new one fits. abort()
-// rather than close() so their buffers come back at once (RST), not after the
-// listener acknowledges what was still in flight.
-void makeRoomForSongStream() {
-  int n = streamgate::toClose(static_cast<int>(g_songStreams.size()), btspeaker::enabled(),
-                              cfg::SONG_STREAMS_MAX_WITH_BT, cfg::SONG_STREAMS_MAX);
-  for (; n > 0 && !g_songStreams.empty(); --n) {
-    AsyncClient* oldest = g_songStreams.front().client;
-    g_songStreams.pop_front();  // before abort(), which tears the stream down synchronously
-    Serial.println(F("[sd] closing an older song stream to make room"));
-    if (oldest != nullptr) oldest->abort();
+SongStream* findSongStream(uint32_t id) {
+  for (SongStream& s : g_songStreams) {
+    if (s.slot.id == id) return &s;
   }
+  return nullptr;
+}
+
+// Marked on every read, so a paused phone's idle stream can be told from one in use.
+void touchSongStream(uint32_t id) {
+  if (SongStream* s = findSongStream(id)) s->slot.lastActiveMs = millis();
+}
+
+// The stream keeps its phone's place for a moment (stream_gate.h). One such
+// marker per phone is enough, so the list cannot grow with each range.
+void endSongStream(uint32_t id) {
+  SongStream* s = findSongStream(id);
+  if (s == nullptr) return;  // closed by makeRoomForSongStream
+  s->slot.running = false;
+  s->slot.lastActiveMs = millis();
+  s->client = nullptr;
+  const uint32_t phone = s->slot.phone;
+  g_songStreams.erase(std::remove_if(g_songStreams.begin(), g_songStreams.end(),
+                                     [id, phone](const SongStream& o) {
+                                       return !o.slot.running && o.slot.phone == phone &&
+                                              o.slot.id != id;
+                                     }),
+                      g_songStreams.end());
+}
+
+uint32_t phoneOf(AsyncWebServerRequest* request) {
+  return request->client() ? static_cast<uint32_t>(request->client()->remoteIP()) : 0;
+}
+
+// Closes what stream_gate.h says must go. False means the box is busy with
+// another phone. abort() rather than close() so the buffers come back at once
+// (RST), not after the listener acknowledges what was still in flight.
+bool makeRoomForSongStream(uint32_t phone) {
+  // What this boot runs, not the saved setting: a setup boot has no Bluetooth.
+  const bool bluetooth = btspeaker::needsModemSleep();
+  const streamgate::Limits limits{
+      bluetooth ? cfg::SONG_STREAMS_MAX_WITH_BT : cfg::SONG_STREAMS_PER_PHONE,
+      bluetooth ? cfg::SONG_STREAMS_MAX_WITH_BT : cfg::SONG_STREAMS_MAX,
+      cfg::SONG_STREAM_STALLED_MS, cfg::SONG_STREAM_HOLD_MS};
+  std::vector<streamgate::Slot> slots;
+  slots.reserve(g_songStreams.size());
+  for (const SongStream& s : g_songStreams) slots.push_back(s.slot);
+
+  const streamgate::Decision decision = streamgate::decide(slots, phone, millis(), limits);
+  if (decision.refuse) {
+    Serial.println(F("[sd] song refused: busy with another listener"));
+    return false;
+  }
+  for (const uint32_t id : decision.drop) {
+    const SongStream* s = findSongStream(id);
+    AsyncClient* client = s != nullptr && s->slot.running ? s->client : nullptr;
+    eraseSongStream(id);  // before abort(), which tears the stream down synchronously
+    if (client == nullptr) continue;
+    Serial.println(F("[sd] closing an older song stream to make room"));
+    client->abort();
+  }
+  return true;
+}
+
+int runningSongStreams() {
+  return static_cast<int>(std::count_if(g_songStreams.begin(), g_songStreams.end(),
+                                        [](const SongStream& s) { return s.slot.running; }));
+}
+
+void sendSongBusy(AsyncWebServerRequest* request) {
+  AsyncWebServerResponse* response =
+      request->beginResponse(503, "text/plain", "busy with another listener");
+  response->addHeader("Retry-After", cfg::SONG_BUSY_RETRY_SECONDS);
+  response->addHeader("Cache-Control", "no-store");
+  request->send(response);
 }
 
 // One song being sent: the open file and the block of it last read.
@@ -1080,7 +1140,7 @@ struct SdStream {
   size_t blockLen = 0;
   uint32_t songId = 0;  // non-zero while listed in g_songStreams
   ~SdStream() {
-    if (songId != 0) forgetSongStream(songId);
+    if (songId != 0) endSongStream(songId);
   }
 };
 
@@ -1100,8 +1160,19 @@ void handleSdFile(AsyncWebServerRequest* request) {
     request->send(404, "text/plain", "not found");
     return;
   }
-  // Before opening the file, so the old stream's RAM is back first.
-  makeRoomForSongStream();
+  // A song that is not there must not cost anyone their stream. Checked without
+  // keeping the file open, so the old stream's RAM is back before this one's.
+  if (!SD.exists(sdstore::path(safe))) {
+    request->send(404, "text/plain", "not found");
+    return;
+  }
+  if (!makeRoomForSongStream(phoneOf(request))) {
+    sendSongBusy(request);
+    return;
+  }
+  if (request->client() && runningSongStreams() >= cfg::SONG_STREAMS_FULL_WINDOW) {
+    sendwindow::cap(request->client());
+  }
   File opened = SD.open(sdstore::path(safe), FILE_READ);
   if (!opened || opened.isDirectory()) {
     request->send(404, "text/plain", "not found");
@@ -1189,7 +1260,8 @@ void sendOpenedFile(AsyncWebServerRequest* request, File opened, const char* mim
   }
   if (isSong) {
     stream->songId = g_nextSongId++;
-    g_songStreams.push_back(SongSlot{stream->songId, request->client()});
+    g_songStreams.push_back(
+        SongStream{{stream->songId, phoneOf(request), millis(), true}, request->client()});
   }
 
   // The filler is asked for a TCP segment's worth at a time. Reading the card
@@ -1201,6 +1273,7 @@ void sendOpenedFile(AsyncWebServerRequest* request, File opened, const char* mim
       mime, length,
       [stream, first, length](uint8_t* buffer, size_t maxLen, size_t sent) -> size_t {
         if (sent >= length) return 0;
+        if (stream->songId != 0) touchSongStream(stream->songId);
         const size_t pos = first + sent;
         if (pos < stream->blockStart || pos >= stream->blockStart + stream->blockLen) {
           const size_t want = min((size_t)cfg::SD_READ_BLOCK_BYTES, first + length - pos);
@@ -1307,8 +1380,8 @@ void begin() {
 #if LAKEHORSE_BT
   // Before any handler writes a byte; see send_window.h for why. Only while
   // Bluetooth runs: switched off, RAM is plentiful and the cap only slows
-  // pages down.
-  if (btspeaker::enabled()) {
+  // pages down. A setup boot skips Bluetooth whatever the saved setting says.
+  if (btspeaker::needsModemSleep()) {
     g_server.addMiddleware([](AsyncWebServerRequest* request, ArMiddlewareNext next) {
       sendwindow::cap(request->client());
       next();

@@ -37,7 +37,7 @@ constexpr const char* AP_PASSWORD = nullptr;
 // /api/status shows it, and tools/make_release.py refuses an image that does
 // not carry it. It sat at 1.0.0 from September to December, so no two builds
 // could be told apart.
-constexpr const char* FIRMWARE_VERSION = "1.1.0";
+constexpr const char* FIRMWARE_VERSION = "1.1.1";
 
 // ---------- Networking ----------
 
@@ -203,12 +203,26 @@ constexpr size_t SD_WRITE_BLOCK_BYTES = 16384;
 // Allocated per listener for the length of the song; 16 KB reads measured
 // about 1 MB/s from this card, far above what Wi-Fi can carry.
 constexpr size_t SD_READ_BLOCK_BYTES = 16384;
-// Song streams (/sd/*) kept running at once; a new one closes the oldest
-// (stream_gate.h). With Bluetooth up, two parallel streams left the box deaf
-// on the network for ~45 s (2026-12-13). Without it RAM is plentiful: the
-// page's two connections plus one spare for a seek that overlaps them.
+// Song streams (/sd/*) kept running at once (stream_gate.h has the rules).
+// With Bluetooth up, two parallel streams left the box deaf on the network for
+// ~45 s (2026-12-13). Without it, one phone gets the page's two connections
+// plus a spare for a seek that overlaps them, and two phones fit together.
 constexpr int SONG_STREAMS_MAX_WITH_BT = 1;
-constexpr int SONG_STREAMS_MAX = 3;
+constexpr int SONG_STREAMS_MAX = 4;
+constexpr int SONG_STREAMS_PER_PHONE = 3;
+// From this many running streams on, a new one gets the small send window
+// (send_window.h). Measured 2026-12-23, Bluetooth off: a full-window stream
+// costs ~14 KB of internal RAM and three left 36 KB free (low 28 KB), so a
+// fourth would have come close to where the box stops answering.
+constexpr int SONG_STREAMS_FULL_WINDOW = 2;
+// A stream nothing was read from for this long gives way to another phone.
+constexpr uint32_t SONG_STREAM_STALLED_MS = 20000;
+// How long a phone keeps its place after a stream ends: longer than the gap
+// between two ranges of a WAV (~1.5 s when the page is fully buffered).
+constexpr uint32_t SONG_STREAM_HOLD_MS = 3000;
+// Sent as Retry-After when a song is refused. The page reads its presence as
+// "busy with another listener" (wavstream.js), so other 503s must not carry it.
+constexpr const char* SONG_BUSY_RETRY_SECONDS = "5";
 // URL prefix the stored files are served under.
 constexpr const char* SD_URL_PREFIX = "/sd/";
 // The browser game (Lakehorse Swimulator) is plain files in <SD>/game/, served

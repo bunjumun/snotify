@@ -6,8 +6,8 @@
  * element only ever uses one connection, so a WAV drains any cushion and
  * stalls: 9.5 s to start, then a stall at 90 s that outlasted 30 s. Two
  * connections in parallel measured 190-300 KB/s together, which is enough.
- * PARALLEL stays at 2: the box keeps at most 3 song streams and closes the
- * oldest for a new one (src/stream_gate.h).
+ * PARALLEL stays at 2: the box allows one phone 3 song streams and closes that
+ * phone's oldest for a new one (src/stream_gate.h).
  *
  * Except while the box runs Bluetooth: then it keeps ONE song stream, because
  * two left it deaf on the network for ~45 s (2026-12-13), so the page uses one
@@ -134,10 +134,18 @@
 
   /* ---- network ---- */
 
+  /* The box is serving another phone (src/stream_gate.h). Retry-After is what
+   * tells it from the other 503s: no card, or out of memory. */
+  function isBusy(r) { return r.status === 503 && !!r.headers.get('Retry-After'); }
+
   function fetchRange(url, first, last, signal) {
     return fetch(url, { headers: { Range: 'bytes=' + first + '-' + last }, cache: 'no-store', signal: signal })
       .then(function (r) {
-        if (r.status !== 206 && r.status !== 200) throw new Error('HTTP ' + r.status);
+        if (r.status !== 206 && r.status !== 200) {
+          var err = new Error('HTTP ' + r.status);
+          err.busy = isBusy(r);
+          throw err;
+        }
         return r.arrayBuffer().then(function (buf) {
           return { buf: buf, total: totalFromContentRange(r.headers.get('Content-Range')) };
         });
@@ -146,10 +154,12 @@
 
   function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
 
-  /* Retries a chunk: the box answers 503 when its heap is briefly short. */
+  /* Retries a chunk: the box answers 503 when its heap is briefly short. Busy
+   * with another phone is not a fault and can last minutes, so it is passed
+   * straight up for the page to wait on (player-browser.js). */
   function fetchRangeRetrying(url, first, last, signal, tries) {
     return fetchRange(url, first, last, signal).catch(function (err) {
-      if (signal.aborted || (tries || 0) >= MAX_RETRIES) throw err;
+      if (signal.aborted || err.busy || (tries || 0) >= MAX_RETRIES) throw err;
       return wait(RETRY_MS).then(function () {
         return fetchRangeRetrying(url, first, last, signal, (tries || 0) + 1);
       });
@@ -182,6 +192,7 @@
     this.limit = limitChunks || Infinity;
     this.inFlight = 0;
     this.failed = false;
+    this.busy = false;             // failed because another phone has the box
     this.ctrl = new AbortController();
     this.onChunk = null;
     this.ahead = FETCH_AHEAD_SECONDS;
@@ -227,8 +238,9 @@
           if (r2) lastRate = r2;
           self.pump();
           if (self.onChunk) self.onChunk();
-        }, function () {
+        }, function (err) {
           self.inFlight--;
+          if (err && err.busy) self.busy = true;
           if (!self.ctrl.signal.aborted) { self.failed = true; if (self.onChunk) self.onChunk(); }
         });
       })(this.next);
@@ -249,7 +261,8 @@
   /* hooks: status(text), ended(), progress(position, duration, playing), and
    * optionally stalled(position) when playback ran dry, and
    * tooSlow(position, cushionSeconds) when the link needs a long wait, and
-   * bluetooth() giving the box's Bluetooth state (see connectionsFor). */
+   * bluetooth() giving the box's Bluetooth state (see connectionsFor), and
+   * busy(position) when the box is serving another phone. */
   function createPlayer(hooks) {
     function connections() {
       return connectionsFor(hooks.bluetooth ? hooks.bluetooth() : null);
@@ -414,6 +427,16 @@
 
     function tick() {
       if (!dl) return;
+      if (dl.failed && dl.busy && hooks.busy) {
+        // What is already downloaded still plays; only then does the song wait.
+        if (state === 'playing' && (dl.chunks.has(schedIndex) || scheduledAhead() > LOW_WATER_SECONDS)) {
+          scheduleReady();
+          report();
+          return;
+        }
+        if (state !== 'paused') hooks.busy(position());
+        return;
+      }
       if (dl.failed) {
         hooks.status('Lost the connection to the box.');
         state = 'paused';
@@ -568,6 +591,7 @@
   var api = {
     createPlayer: createPlayer,
     connectionsFor: connectionsFor,
+    isBusy: isBusy,
     cushionFor: cushionFor,
     needRate: needRate,
     lastRate: function () { return lastRate; },

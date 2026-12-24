@@ -74,6 +74,12 @@ const tests = {
     assert.strictEqual(W.connectionsFor(true), 1);
     assert.strictEqual(W.connectionsFor(false), 2);
     assert.strictEqual(W.connectionsFor(null), 2);
+  },
+  'only a 503 with Retry-After means busy with another phone'() {
+    const res = (status, retry) => ({ status, headers: { get: (h) => (h === 'Retry-After' ? retry : null) } });
+    assert.strictEqual(W.isBusy(res(503, '5')), true);
+    assert.strictEqual(W.isBusy(res(503, null)), false, 'no SD card, or out of memory');
+    assert.strictEqual(W.isBusy(res(206, null)), false);
   }
 };
 

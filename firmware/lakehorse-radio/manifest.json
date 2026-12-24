@@ -1,6 +1,6 @@
 {
   "name": "Lakehorse Radio",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "chip": "esp32",
   "flashSize": "4MB",
   "flashMode": "dio",
@@ -33,15 +33,15 @@
       "path": "firmware.bin",
       "offset": 65536,
       "offsetHex": "0x10000",
-      "bytes": 1945264,
-      "sha256": "f6e93154f7bc817ac2fc376caa7343d6e55094064e5c00065ac67c0fe5e5d236"
+      "bytes": 1945760,
+      "sha256": "cde9f66949eb38266977c909754f70eac93c7344f0d617aab9d2b5076f1e3eaa"
     },
     {
       "path": "littlefs.bin",
       "offset": 3604480,
       "offsetHex": "0x370000",
       "bytes": 524288,
-      "sha256": "7cb9932d2679f8deb2c2326a5197e0eb30b26c0fc499fdb3e7312ee2bb5159a7"
+      "sha256": "c4b02b898c46c31d582578dbd90839ec9aa290f819c54b7889ec395a92c14906"
     }
   ]
 }

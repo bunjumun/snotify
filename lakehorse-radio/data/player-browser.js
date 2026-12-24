@@ -20,6 +20,10 @@
  *     at the same point in the song and stays on fast copies this session.
  * The Bluetooth speaker is not involved: the box always plays the WAV.
  *
+ * The box streams to a limited number of phones (src/stream_gate.h) and refuses
+ * the next one. Then the page says so, asks again every few seconds, and starts
+ * the song by itself, at the same point, once the box has room.
+ *
  * Both engines report through the same events, so player.js gets one shape of
  * progress whichever is playing. mode(text) says which quality is playing.
  *
@@ -43,6 +47,9 @@
   var WAV_FLOOR = 0.9;             // below this share of the WAV's rate, go straight to the fast copy
   var FAST_CUSHION = 4;            // seconds buffered before a fast copy starts
   var SLOW_STORE = 'lakehorse.radio.slowLink';   // sessionStorage: switched once already
+
+  var BUSY_RETRY_MS = 5000;        // how often a waiting page asks the box again
+  var BUSY_TEXT = 'The box is busy playing for someone else. Your song starts when it is free.';
 
   function urlFor(track) { return '/sd/' + encodeURIComponent(track); }
 
@@ -104,6 +111,75 @@
     var current = null;       // the track name playing, as player.js knows it
     var switched = false;     // this song already moved to its fast copy
 
+    var elementUrl = null;    // the song on the <audio> element
+    var elementStart = 0;     // seconds it was asked to start from
+    var waiting = null;       // {url, go, timer} while the box is busy with another phone
+
+    function stopWaiting() {
+      if (waiting) clearTimeout(waiting.timer);
+      waiting = null;
+    }
+
+    /* Asks for one byte of `url`. true = another phone has the box. */
+    function boxIsBusy(url) {
+      return root.fetch(url, { headers: { Range: 'bytes=0-0' }, cache: 'no-store' })
+        .then(function (r) { return root.LakehorseWavStream.isBusy(r); });
+    }
+
+    /* Says the box is busy and calls go() once it has room for this phone. */
+    function waitForBox(url, go) {
+      stopWaiting();
+      var w = waiting = { url: url, go: go, timer: null };
+      events.status(BUSY_TEXT);
+      w.timer = setTimeout(checkBox, BUSY_RETRY_MS);
+    }
+
+    function checkBox() {
+      var w = waiting;
+      if (!w) return;
+      clearTimeout(w.timer);
+      // A box that does not answer at all is asked again too.
+      boxIsBusy(w.url).catch(function () { return true; }).then(function (busy) {
+        if (waiting !== w) return;   // stopped, or another song was picked meanwhile
+        if (busy) { waitForBox(w.url, w.go); return; }
+        waiting = null;
+        events.status('');
+        w.go();
+      });
+    }
+
+    /* <audio> does not say why a song would not load, so ask the box. */
+    function elementFailed() {
+      if (engine !== 'element' || !elementUrl || waiting) return;
+      var url = elementUrl;
+      var at = audio.currentTime || elementStart;
+      boxIsBusy(url).then(function (busy) {
+        if (!busy || engine !== 'element' || elementUrl !== url || waiting) return;
+        buffer.cancel();
+        waitForBox(url, function () { playOnElement(url, { startAt: at, cushion: FAST_CUSHION }); });
+      }).catch(function () { /* the box is not answering at all; nothing more to say */ });
+    }
+
+    function waitForWav(url, position) {
+      wav.stop();
+      waitForBox(url, function () {
+        startWav(url).then(function () {
+          if (engine === 'wav' && position > 0) wav.seek(position);
+        });
+      });
+    }
+
+    function startWav(url) {
+      return wavPlayer().start(url).catch(function (e) {
+        if (engine !== 'wav') return true;   // already switched to the fast copy
+        if (e && e.busy) { waitForWav(url, 0); return true; }
+        // A WAV wavstream cannot parse still plays, just through the element.
+        events.status(e && e.message ? e.message + '; playing the plain way.' : '');
+        playOnElement(url);
+        return true;
+      });
+    }
+
     function useFast(track) {
       return chooseFast({
         hasFastCopy: !!fastCopyFor(track),
@@ -140,6 +216,7 @@
         stalled: function (pos) {
           switchToFast(pos, 'Switched to the fast stream to keep playing.');
         },
+        busy: function (pos) { if (engine === 'wav') waitForWav(urlFor(current), pos); },
         bluetooth: bluetooth
       });
       wav.setVolume(volume);
@@ -171,6 +248,8 @@
     function playOnElement(url, startOpts) {
       if (wav) wav.stop();
       engine = 'element';
+      elementUrl = url;
+      elementStart = (startOpts && startOpts.startAt) || 0;
       audio.loop = false;
       if (!buffer) buffer = root.LakehorseBuffer.attach(audio, function (t) { events.status(t); });
       buffer.start(url, startOpts);
@@ -185,10 +264,12 @@
         ['timeupdate', 'play', 'pause', 'durationchange'].forEach(function (type) {
           audio.addEventListener(type, elementProgress);
         });
+        audio.addEventListener('error', elementFailed);
         audio.addEventListener('ended', function () { if (engine === 'element') events.ended(); });
       },
 
       play: function (track, nextTrack) {
+        stopWaiting();
         current = track;
         switched = false;
         var fast = isWav(track) && useFast(track) ? fastCopyFor(track) : null;
@@ -212,21 +293,20 @@
         var w = wavPlayer();
         // Only prefetch the next song when it will be played as a WAV too.
         w.setNext(nextTrack && isWav(nextTrack) && !useFast(nextTrack) ? urlFor(nextTrack) : null);
-        // A WAV wavstream cannot parse still plays, just through the element.
-        return w.start(url).catch(function (e) {
-          if (engine !== 'wav') return true;   // already switched to the fast copy
-          events.status(e && e.message ? e.message + '; playing the plain way.' : '');
-          playOnElement(url);
-          return true;
-        });
+        return startWav(url);
       },
 
       pause: function () {
+        if (waiting) {   // stop asking; pressing play asks again at once
+          clearTimeout(waiting.timer);
+          events.status('');
+        }
         if (engine === 'wav') wav.pause();
         audio.pause();
       },
 
       resume: function () {
+        if (waiting) { events.status(BUSY_TEXT); checkBox(); return; }
         if (engine === 'wav') {
           holdSessionOpen();
           wav.resume();
@@ -257,6 +337,7 @@
       },
 
       stop: function () {
+        stopWaiting();
         if (wav) wav.stop();
         stopElement();
         engine = null;

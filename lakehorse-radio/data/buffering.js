@@ -115,6 +115,12 @@
         var p = audio.play();   // inside the tap: unlocks the element on iOS
         if (p && p.catch) p.catch(function () { /* interrupted by hold(), expected */ });
         hold();
+      },
+      /* Stops waiting for the cushion (the song could not be fetched). */
+      cancel: function () {
+        holding = false;
+        starting = false;
+        clearTimeout(timer);
       }
     };
   }

@@ -12,6 +12,7 @@ import { buildGroundTile, groundMaterial, newSheet, paintStreet } from './ground
 import { Autopilot } from './autopilot.js';
 import { Hud, money } from './hud.js';
 import { Input } from './input.js';
+import { Music } from './music.js';
 import { OrderBook } from './orders.js';
 import { PostFX } from './postfx.js';
 import { buildArches, buildLamps, buildParkedCars, buildRailings, buildTrees, cullProps } from './props.js';
@@ -31,7 +32,7 @@ class Game {
     this.state = 'load'; this.time = 0; this.acc = 0; this.quality = Number(params.get('q')) || 0; this.perf = { ms: 0, sum: 0, n: 0, since: 0 };
     const r = this.renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false;
     this.scene = new THREE.Scene(); this.scene.fog = new THREE.FogExp2(0x9a7a72, 0.001); this.camera = new THREE.PerspectiveCamera(58, 1, 0.3, Config.view);
-    this.sky = buildSky(); this.scene.add(this.sky); this.sun = buildLights(this.scene, r); this.post = new PostFX(r); this.car = new VehiclePhysics(); this.chase = new ChaseCamera(this.camera); this.hud = new Hud(); this.input = new Input((a) => this.act(a));
+    this.sky = buildSky(); this.scene.add(this.sky); this.sun = buildLights(this.scene, r); this.post = new PostFX(r); this.car = new VehiclePhysics(); this.chase = new ChaseCamera(this.camera); this.hud = new Hud(); this.music = new Music({ muted: params.has('mute') }); this.input = new Input((a) => this.act(a));
     addEventListener('resize', () => this.resize()); document.addEventListener('visibilitychange', () => { this.last = 0; });
   }
   async load() {
@@ -55,8 +56,9 @@ class Game {
   }
   place(x, z, h) { const p = this.graph.pose(x, z, h); this.car.reset(p.x, p.z, p.h); this.chase.snap(this.car); }
   act(a) {
-    if (a === 'start' && this.state === 'title') { document.body.dataset.state = this.state = 'play'; this.last = 0; }
-    else if (a === 'pause' && (this.state === 'play' || this.state === 'pause')) { document.body.dataset.state = this.state = this.state === 'play' ? 'pause' : 'play'; }
+    if (a === 'mute') { this.music.toggle(); return; }
+    if (a === 'start' && this.state === 'title') { document.body.dataset.state = this.state = 'play'; this.last = 0; this.music.play(); }
+    else if (a === 'pause' && (this.state === 'play' || this.state === 'pause')) { document.body.dataset.state = this.state = this.state === 'play' ? 'pause' : 'play'; if (this.state === 'play') this.music.play(); else this.music.pause(); }
     else if (a === 'start' && this.state === 'pause') this.act('pause');
     else if (this.state === 'play' && a === 'boost') this.car.tryBoost(); else if (this.state === 'play' && a === 'reset') this.place(this.car.x, this.car.z, this.car.h);
   }
@@ -105,5 +107,6 @@ class Game {
 installHaze(); const game = window.GuberV2 = new Game(); game.SUN = SUN;
 /** Test handle: put the van somewhere and let the camera settle. */
 game.look = (x, z, h, snap = true) => { if (snap) game.place(x, z, h); else { game.car.reset(x, z, h); game.chase.snap(game.car); } for (let i = 0; i < 40; i++) game.chase.update(0.05, game.car, game.query); return [Math.round(game.car.x), Math.round(game.car.z), game.query.street(game.car.x, game.car.z)?.street.name]; };
+addEventListener('pointerdown', () => { if (game.state === 'play' && !game.music.wanted && !game.musicAsked) { game.musicAsked = true; game.music.play(); } });
 $('play').addEventListener('click', () => game.act('start')); $('resume').addEventListener('click', () => game.act('start'));
 game.load().then(() => { const loop = (t) => { game.frame(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }).catch((e) => { console.error('Guber Eats v2 could not start', e); document.body.dataset.state = 'error'; $('errorText').textContent = e.message; });

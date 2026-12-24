@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Guber Eats v2: Columbus</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><title>Guber Eats v2: Columbus</title>
 <link rel="icon" href="data:,">
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
 <style>
@@ -22,6 +22,24 @@ h1 { font: 900 clamp(52px, 8vw, 104px)/.86 "Avenir Next Condensed", "Arial Narro
 #nav { position: fixed; left: 50%; top: 22px; transform: translateX(-50%); flex-direction: column; align-items: center; text-align: center; perspective: 420px; text-shadow: 0 2px 12px rgba(20, 8, 12, .8); color: #ffb648; } #nav[data-kind=drop] { color: #5dffa0; } #nav[data-kind=none] { visibility: hidden; } #arrow { width: 92px; height: 92px; filter: drop-shadow(0 6px 8px rgba(20, 8, 12, .55)); } #turn { font-weight: 800; font-size: 23px; line-height: 1.2; color: #fff; } #togo { font-size: 15px; color: #fff; min-height: 22px; }
 #toast { position: fixed; left: 50%; top: 31%; transform: translateX(-50%); flex-direction: column; align-items: center; opacity: 0; pointer-events: none; text-shadow: 0 3px 18px rgba(20, 8, 12, .85); } #toast b { font: 900 46px/1.05 "Avenir Next Condensed", "Arial Narrow", sans-serif; } #toast[data-kind=good] b { color: #7dffb0; } #toast[data-kind=bad] b { color: #ff8468; } #toast.on { animation: pop 1.9s ease-out; } @keyframes pop { 0% { opacity: 0; } 7%, 72% { opacity: 1; } 100% { opacity: 0; } } @media (prefers-reduced-motion: no-preference) { @keyframes pop { 0% { opacity: 0; margin-top: 16px; } 7%, 72% { opacity: 1; margin-top: 0; } 100% { opacity: 0; margin-top: -10px; } } }
 kbd { font: inherit; font-weight: 700; color: #ffc48a; } #credit { position: fixed; right: 12px; bottom: 8px; font-size: 11px; opacity: .8; text-shadow: 0 1px 4px #000; }
+#pads { display: none; }
+@media (pointer: coarse) {
+  body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+  [data-state=play] #pads { display: block; }
+  #pads button { position: fixed; z-index: 5; touch-action: none; padding: 0; width: 76px; height: 76px; border-radius: 50%; font-size: 15px; color: var(--cream); background: rgba(23, 18, 15, .5); border: 2px solid rgba(246, 234, 210, .7); bottom: calc(18px + env(safe-area-inset-bottom)); }
+  #pads button:active { background: rgba(255, 179, 92, .8); }
+  #pads #pad-left { left: calc(14px + env(safe-area-inset-left)); } #pads #pad-right { left: calc(100px + env(safe-area-inset-left)); }
+  #pads #pad-gas { right: calc(14px + env(safe-area-inset-right)); width: 92px; height: 92px; } #pads #pad-brake { right: calc(116px + env(safe-area-inset-right)); }
+  #pads #pad-hand { right: calc(22px + env(safe-area-inset-right)); bottom: calc(122px + env(safe-area-inset-bottom)); width: 68px; height: 68px; } #pads #pad-boost { right: calc(104px + env(safe-area-inset-right)); bottom: calc(106px + env(safe-area-inset-bottom)); width: 68px; height: 68px; }
+  #pads #pad-pause, #pads #pad-mute, #pads #pad-reset { bottom: auto; top: 128px; width: 46px; height: 40px; border-radius: 6px; font-size: 14px; }
+  #pads #pad-pause { left: 14px; } #pads #pad-mute { left: 66px; } #pads #pad-reset { left: 118px; width: 66px; }
+  .sign, .speed { bottom: auto; top: auto; } .speed { display: none !important; } .sign { display: none !important; }
+  .wallet { left: 14px; top: 10px; } #wallet { font-size: 32px; } #tally, #town, #high { font-size: 12px; } #high.on { font-size: 17px; }
+  #job { right: 10px; top: 10px; width: min(220px, 40vw); padding: 8px 10px; font-size: 12px; } #nav { top: 10px; transform: translateX(-50%) scale(.7); transform-origin: top center; }
+  #credit { left: 0; right: 0; bottom: 0; text-align: center; font-size: 8px; }
+  .panel p { margin: 8px 0 12px; font-size: 13px; }
+}
+@media (pointer: coarse) and (orientation: portrait) { #nav { top: 190px; } }
 </style>
 </head>
 <body data-state="load">

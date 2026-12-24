@@ -47,3 +47,8 @@ Feel by hand, whether pay and clock are fun, a gamepad, Safari/Firefox, weaker m
 2. Decide whether gentrification carries across eras.
 3. Eras, baggies, Bernstain files, music. Then facade variety, signs, freeway ramps.
 4. Before publishing: Overture's height data mixes OSM (ODbL), Esri Community Maps (CC BY 4.0), Microsoft and USGS; confirm the credit line covers them.
+
+## Phones and music (2026-12-24)
+- `src/touch.js`: on-screen buttons on touch screens (steer, gas, brake, drift, boost, reset, pause, music).
+- `src/music.js`: on the radio box the card's songs play (Currency first, `.m4a` copies preferred); elsewhere silent. M toggles, `?mute` disables. This replaces the "no audio" notes above; there are still no engine or effect sounds.
+- Checked: 38 tests; touch layout and the gas button in the in-app browser at 740x360. NOT checked: a real phone (speed above all), portrait, real sound through the box.

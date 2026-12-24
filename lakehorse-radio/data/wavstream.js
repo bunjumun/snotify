@@ -191,7 +191,8 @@
     this.want = firstChunk;        // next chunk index the player needs
     this.limit = limitChunks || Infinity;
     this.inFlight = 0;
-    this.failed = false;
+    this.missed = [];              // chunks given up on, fetched first after a retry()
+    this.failed = false;           // stops requesting until retry()
     this.busy = false;             // failed because another phone has the box
     this.ctrl = new AbortController();
     this.onChunk = null;
@@ -213,22 +214,35 @@
   };
 
   Download.prototype.done = function () {
-    return this.next >= this.info.chunkCount && this.inFlight === 0;
+    return this.next >= this.info.chunkCount && this.inFlight === 0 && !this.missed.length;
+  };
+
+  /* Carries on after a failure, starting with the chunks that were missed. */
+  Download.prototype.retry = function () {
+    this.failed = false;
+    this.busy = false;
+    this.pump();
+  };
+
+  /* The next chunk to request, or -1 when there is nothing to ask for now. */
+  Download.prototype.takeNext = function () {
+    if (this.missed.length) return this.missed.shift();
+    var last = Math.min(this.info.chunkCount, this.limit,
+                        this.want + Math.ceil(this.ahead / this.info.chunkSeconds));
+    return this.next < last ? this.next++ : -1;
   };
 
   Download.prototype.pump = function () {
     var self = this;
-    var aheadChunks = Math.ceil(this.ahead / this.info.chunkSeconds);
-    while (!this.ctrl.signal.aborted && this.inFlight < this.parallel &&
-           this.next < this.info.chunkCount && this.next < this.want + aheadChunks &&
-           this.next < this.limit) {
+    while (!this.failed && !this.ctrl.signal.aborted && this.inFlight < this.parallel) {
+      var index = this.takeNext();
+      if (index < 0) return;
       (function (i) {
         var r = chunkRange(self.info, i);
         // A pause in requesting (fetch-ahead full, or the player paused) is
         // not slowness, so the clock restarts when a request goes out idle.
         if (self.inFlight === 0) self.arrivals = [{ t: Date.now(), bytes: 0 }];
         self.inFlight++;
-        self.next++;
         fetchRangeRetrying(self.url, r[0], r[1], self.ctrl.signal).then(function (res) {
           self.inFlight--;
           self.chunks.set(i, res.buf);
@@ -240,10 +254,14 @@
           if (self.onChunk) self.onChunk();
         }, function (err) {
           self.inFlight--;
+          if (self.ctrl.signal.aborted) return;
           if (err && err.busy) self.busy = true;
-          if (!self.ctrl.signal.aborted) { self.failed = true; if (self.onChunk) self.onChunk(); }
+          self.missed.push(i);
+          self.missed.sort(function (x, y) { return x - y; });
+          self.failed = true;
+          if (self.onChunk) self.onChunk();
         });
-      })(this.next);
+      })(index);
     }
   };
 
@@ -340,14 +358,18 @@
       sources = [];
     }
 
+    /* Nothing of this song (or since this seek) has been scheduled yet, so
+     * baseTime and schedTime still belong to whatever played before. */
+    function unanchored() { return schedIndex === baseIndex; }
+
     function position() {
       if (!dl) return 0;
+      if (unanchored()) return baseIndex * dl.info.chunkSeconds;
       var p = baseIndex * dl.info.chunkSeconds + Math.max(0, ctx.currentTime - baseTime);
-      if (state === 'holding' && schedIndex === baseIndex) p = baseIndex * dl.info.chunkSeconds;
       return Math.min(p, dl.info.duration);
     }
 
-    function scheduledAhead() { return state === 'holding' && schedIndex === baseIndex ? 0 : schedTime - ctx.currentTime; }
+    function scheduledAhead() { return unanchored() ? 0 : schedTime - ctx.currentTime; }
 
     function scheduleReady() {
       var info = dl.info;
@@ -393,7 +415,7 @@
 
     function release() {
       // Anchor the clock: the first unscheduled chunk starts a moment from now.
-      if (schedIndex === baseIndex) {
+      if (unanchored()) {
         schedTime = ctx.currentTime + 0.05;
         baseTime = schedTime;
       }
@@ -421,6 +443,7 @@
       if (wanted > SLOW_CUSHION_SECONDS && !slowReported && hooks.tooSlow) {
         slowReported = true;
         hooks.tooSlow(position(), wanted);
+        if (!dl) return;   // the page moved the song to its fast copy
       }
       dl.ahead = Math.min(MAX_AHEAD_SECONDS, Math.max(FETCH_AHEAD_SECONDS, target + 10));
     }
@@ -485,7 +508,7 @@
       target = START_SECONDS;
       slowReported = false;
       state = 'holding';
-      dl.pump();
+      dl.retry();   // an adopted prefetch may have failed
       if (ctx.state !== 'running') ctx.resume();
       clearInterval(timer);
       timer = setInterval(tick, TICK_MS);
@@ -539,9 +562,9 @@
         if (!dl) return;
         if (state === 'ended') { this.seek(0); return; }
         if (state !== 'paused') return;
-        state = 'playing';
-        dl.failed = false;
-        dl.pump();
+        // Paused before its first sound: back to buffering, which sets the clock.
+        state = unanchored() ? 'holding' : 'playing';
+        dl.retry();
         ctx.resume();
         tick();
       },

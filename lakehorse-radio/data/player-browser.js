@@ -251,7 +251,7 @@
       elementUrl = url;
       elementStart = (startOpts && startOpts.startAt) || 0;
       audio.loop = false;
-      if (!buffer) buffer = root.LakehorseBuffer.attach(audio, function (t) { events.status(t); });
+      if (!buffer) buffer = root.LakehorseBuffer.attach(audio, function (t) { if (engine === 'element') events.status(t); });
       buffer.start(url, startOpts);
     }
 
@@ -286,6 +286,7 @@
           return Promise.resolve(true);
         }
         if (engine === 'element') audio.pause();
+        if (buffer) buffer.cancel();   // the element is about to loop silence, not a song
         engine = 'wav';
         mode(fastCopyFor(track) ? 'High quality' : '');
         if (root.navigator && root.navigator.audioSession) root.navigator.audioSession.type = 'playback';

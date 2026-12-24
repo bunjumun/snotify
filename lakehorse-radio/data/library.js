@@ -135,6 +135,7 @@
   var player = null;
   var reporter = null;
   var seekDragging = false;
+  var volumeDragging = false;
   var duration = 0;
 
   function playerStatus(text) {
@@ -174,21 +175,21 @@
   }
 
   // Where songs play: this device's browser, or the box's own Bluetooth
-  // speaker. Remembered per device. Switching stops the old backend first, so
-  // the two never play at once.
-  var PLAY_ON_STORE = 'lakehorse.radio.playOn';
+  // speaker, which every device on the network shares as a remote
+  // (player-box.js). While that speaker is connected it is where a device
+  // starts out; a choice made here is remembered per device. (Not the old
+  // 'playOn' key: that one was also written when Bluetooth went off, so it
+  // does not say what the listener picked.)
+  var PLAY_ON_STORE = 'lakehorse.radio.playOnChoice';
   var trackNames = [];
+  var playKind = 'browser';
 
-  function savedPlayOn() {
-    try { return localStorage.getItem(PLAY_ON_STORE) === 'box' ? 'box' : 'browser'; }
-    catch (e) { return 'browser'; }
+  function playOnChoice() {
+    try {
+      var c = localStorage.getItem(PLAY_ON_STORE);
+      return c === 'box' || c === 'browser' ? c : null;
+    } catch (e) { return null; }
   }
-
-  // The box remembers its own volume across power cuts, so when the page
-  // takes over the box it adopts that volume instead of pushing the page's.
-  // (The slider writes localStorage only when moved, so adopting is not
-  // saving.) Falls back to the page's volume if the box does not answer.
-  var buildToken = 0;
 
   function makePlayer(kind, volume) {
     var backend = kind === 'box'
@@ -207,7 +208,8 @@
       progress: function (pos, dur, isPlaying) { showProgress(pos, dur, isPlaying); if (tracker) tracker.progress(pos, dur, isPlaying); },
       status: playerStatus,
       mode: function (text) { $('playQuality').textContent = text || ''; },
-      track: function (name) { showTrack(name); if (tracker) tracker.track(name); }
+      track: function (name) { showTrack(name); if (tracker) tracker.track(name); },
+      volume: function (v) { if (!volumeDragging) $('playVolume').value = Math.round(v * 100); }
     }, volume);
     // The matrix window asks this for bars while this page is the one playing.
     window.LakehorsePhoneBands = kind === 'box' ? null : function () { return backend.bands ? backend.bands() : null; };
@@ -218,19 +220,20 @@
   window.addEventListener('pagehide', function () { if (reporter) reporter.flush(); });
 
   function buildPlayer(kind) {
-    var carried = player ? player.volume() : savedVolume();
-    if (player) player.stop();
-    var token = ++buildToken;
-    if (kind !== 'box') { makePlayer(kind, carried); return; }
-    fetch('/api/player', { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
-      .then(function (d) { return d && d.ok && isFinite(d.volume) ? d.volume : carried; })
-      .catch(function () { return carried; })
-      .then(function (v) { if (token === buildToken) makePlayer(kind, v); });
+    // The box's volume is not this device's, so it is not carried over.
+    var volume = player && playKind !== 'box' ? player.volume() : savedVolume();
+    if (player) player.leave();
+    playKind = kind;
+    $('playOn').value = kind;
+    $('playQuality').textContent = '';
+    playerStatus('');
+    makePlayer(kind, volume);
+    showQualityRow();
   }
 
   // With Bluetooth switched off the box has no speaker, so "the box's
   // speaker" is greyed out and anyone left on it is moved to this device.
+  // Otherwise a device moves by itself only while it has no song on.
   function matchPlayOnToBluetooth(info) {
     // Bluetooth just went off: the link is faster now, so forget that this
     // session had to fall back to fast copies.
@@ -240,11 +243,10 @@
     bluetoothOn = !!info.bluetooth;
     var boxOption = $('playOn').querySelector('option[value="box"]');
     boxOption.disabled = !info.bluetooth;
-    if (!info.bluetooth && $('playOn').value === 'box') {
-      $('playOn').value = 'browser';
-      try { localStorage.setItem(PLAY_ON_STORE, 'browser'); } catch (e) { /* private mode */ }
-      buildPlayer('browser');
-    }
+    var want = window.LakehorseBoxPlayer.choosePlayOn({
+      choice: playOnChoice(), bluetooth: bluetoothOn, connected: !!info.connected
+    });
+    if (want !== playKind && (!bluetoothOn || !player.current())) buildPlayer(want);
   }
 
   function setupPlayOn() {
@@ -252,14 +254,12 @@
       if (!built) return;
       $('playOnRow').hidden = false;
       window.LakehorseSpeakerPanel.attach($, { onChange: matchPlayOnToBluetooth }).refresh();
-      $('playOn').value = savedPlayOn();
-      if (savedPlayOn() === 'box') buildPlayer('box');
       showQualityRow();
       $('playOn').addEventListener('change', function () {
+        var wasPlayingOnBox = playKind === 'box' && player.isPlaying();
         try { localStorage.setItem(PLAY_ON_STORE, this.value); } catch (e) { /* private mode */ }
         buildPlayer(this.value);
-        showQualityRow();
-        playerStatus('');
+        if (wasPlayingOnBox) playerStatus('The speaker plays on. Choose the box\'s speaker again to control it.');
       });
     });
   }
@@ -297,8 +297,11 @@
       seekDragging = false;
       player.seek(duration * this.value / 1000);
     });
+    $('playVolume').addEventListener('change', function () { volumeDragging = false; });
     $('playVolume').addEventListener('input', function () {
+      volumeDragging = true;
       var v = player.setVolume(this.value / 100);
+      if (playKind === 'box') return;   // the box remembers its own
       try { localStorage.setItem(VOLUME_STORE, String(v)); } catch (e) { /* private mode */ }
     });
   }

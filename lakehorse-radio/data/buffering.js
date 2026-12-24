@@ -50,6 +50,7 @@
     var starting = false;   // between start() and the first real play
     var seeking = false;
     var timer = null;
+    var active = false;     // from start() to cancel(): the element is playing a song of ours
 
     function release() {
       holding = false;
@@ -80,7 +81,7 @@
     // The buffer ran dry mid-song. A seek into unloaded audio also fires this
     // and is not the link's fault, so only a genuine stall grows the cushion.
     audio.addEventListener('waiting', function () {
-      if (holding || audio.paused) return;
+      if (!active || holding || audio.paused) return;
       if (!seeking) target = Math.min(MAX_SECONDS, target * 2);
       hold();
     });
@@ -98,6 +99,7 @@
        * instead of START_SECONDS. */
       start: function (url, opts) {
         opts = opts || {};
+        active = true;
         clearTimeout(timer);
         target = opts.cushion || START_SECONDS;
         seeking = false;
@@ -116,8 +118,10 @@
         if (p && p.catch) p.catch(function () { /* interrupted by hold(), expected */ });
         hold();
       },
-      /* Stops waiting for the cushion (the song could not be fetched). */
+      /* Lets go of the element: the song could not be fetched, or something
+       * else is using the element now. */
       cancel: function () {
+        active = false;
         holding = false;
         starting = false;
         clearTimeout(timer);

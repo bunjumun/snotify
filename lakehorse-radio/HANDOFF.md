@@ -1,6 +1,6 @@
 # Lakehorse Radio — handoff
 
-Written 2026-09-15. **Newest entries are at the END of this file** (last: 2026-12-23, 1.1.1); the
+Written 2026-09-15. **Newest entries are at the END of this file** (last: 2026-12-23, 1.2.0); the
 "START HERE" headings below are dated and older. Read those last entries, then `README.md`.
 
 ## 2026-11-21: baseline before Bluetooth work (Module 0)
@@ -1351,6 +1351,27 @@ Closes three items of the "not done" list above.
 **Noticed:**
 - One of about ten two-stream runs, 3 s after a boot, had a stream end early with nothing explaining it (no serial log for that run). Four logged repeats were clean. The page retries such ranges.
 - One-stream speed swung between 96 and 286 KB/s within a minute with 0% ping loss, so compare speeds only over several runs.
-- Two old bugs in `wavstream.js`, read from the code, not fixed: after "Lost the connection to the box", pressing play never asks again for the chunk that failed, so it can sit on Buffering; and pausing before the first sound shows a wrong position (0:18 seen at the start of a song).
+- Two old bugs in `wavstream.js` (stuck on Buffering after a lost connection, wrong position after an early pause): fixed in 1.2.0, next entry.
 
 **Still open from the review:** the guest book with `SD_WRITES_NEED_KEY` on, floating library versions, the baked-in playlist pointing at Supabase.
+
+## 2026-12-23 (night): Every device is a remote for the speaker, and WAV player fixes, version 1.2.0 - FLASHED, checked on the box
+
+**Shared remote** (owner's request: with Bluetooth on, any device on the network controls the speaker). Page only; the `/api/player/*` routes were already open to every device.
+- `player-box.js`: a page on "the box's speaker" polls from the moment it joins, so it shows a song another device started and follows song, pause, seek and volume. Every 2 s while playing (it moves the clock itself in between), every 4 s otherwise, nothing while hidden. An answer older than the last command is ignored.
+- The box alone picks the next song. Pages used to start it themselves when one ended; several open at once would each have started one.
+- Joining sends no command (it used to push a volume). Leaving no longer stops the speaker: it may be someone else's song (`player.leave()`, `detach()`).
+- **Where a device starts out** (`choosePlayOn`): speaker connected and nothing chosen on that device = remote. A choice in "Play songs on" is remembered per device. A device moves by itself only while it has no song on. New localStorage key `lakehorse.radio.playOnChoice`, so everyone starts fresh: the old `playOn` was also written when Bluetooth went off and does not say what anyone picked. A page with the Speaker window closed looks at the speaker every 30 s, so it can take that long to become a remote when the speaker connects.
+
+**WAV player fixes**
+- After "Lost the connection to the box", play now fetches the piece that failed (`Download.missed`, `retry()`). It used to skip it and sit on Buffering.
+- Pausing before the first sound shows the right place, and playing on starts from the top at once. Both used the previous song's clock.
+- The fast copy's buffer code let go of the `<audio>` element when a WAV took over; it kept wiping the "Buffering" message and could pause the silent loop iPhones need.
+- A harmless crash (`setting 'ahead'` of null) when a slow WAV moved to its fast copy.
+
+**Tests:** new `test/wavstream-player.test.js` (stand-in Web Audio and box); `player-box.test.js` rewritten around several remotes. Native 237/237, all page and Python files pass.
+**Checked on the box, Bluetooth on, ML301 off:** two pages: one plays, the other shows it; the other pauses, the first shows it; next is followed; one leaves, the box plays on. Six remotes for 20 to 40 s: every request answered (median ~0.1 s), minFreeHeap 17,408 from a clean boot. Volume (0.4) and Bluetooth off were put back.
+**Not verified:**
+- With ML301 connected: sound while several remotes poll, the clock between polls, the automatic switch to remote (unit tested only).
+- A real iPhone as the second remote, and the real two-phone refusal from the entry above.
+- minFreeHeap touched 9,088 with two whole page loads plus six remotes on Bluetooth. Page loads cause it, not remotes; the box kept answering.

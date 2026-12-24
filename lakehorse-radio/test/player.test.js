@@ -25,6 +25,38 @@ function fakeBackend({ available = true, failPlay = false } = {}) {
 }
 
 const tests = {
+  async 'a shared backend is joined and left without touching it'() {
+    const b = fakeBackend();
+    b.sharesVolume = true;
+    b.detach = () => { b.calls.push(['detach']); };
+    const seen = [];
+    const p = P.createPlayer(b, { volume: (v) => seen.push(v) }, 0.9);
+    assert.deepStrictEqual(b.calls, [], 'its own volume is not pushed');
+    b.events.advanced('a');
+    b.events.volume(0.4);
+    assert.strictEqual(p.volume(), 0.4);
+    assert.deepStrictEqual(seen, [0.4]);
+    p.leave();
+    assert.deepStrictEqual(b.calls, [['detach']]);
+    assert.strictEqual(p.current(), null);
+  },
+  async 'leaving a backend of its own stops it'() {
+    const b = fakeBackend();
+    const p = P.createPlayer(b, {});
+    await p.play('a');
+    p.leave();
+    assert.deepStrictEqual(b.calls.at(-1), ['stop']);
+  },
+  async 'stopped clears the song and starts nothing'() {
+    const b = fakeBackend();
+    const p = P.createPlayer(b, {});
+    p.setTracks(['a', 'b']);
+    await p.play('a');
+    b.calls.length = 0;
+    b.events.stopped();
+    assert.strictEqual(p.current(), null);
+    assert.deepStrictEqual(b.calls, []);
+  },
   async 'the backend moving on by itself updates the current track without playing'() {
     const b = fakeBackend();
     const seen = [];

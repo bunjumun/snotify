@@ -69,7 +69,8 @@ function rig({ fast = { 'A.wav': 'A.m4a' }, high = false, bt = false, busy = [],
       };
     }
   };
-  globalThis.LakehorseBuffer = { attach: () => ({ start(u, o) { log.push(['element', u, o || null]); }, cancel() { log.push(['cancel']); } }) };
+  let say = null;
+  globalThis.LakehorseBuffer = { attach: (a, onStatus) => (say = onStatus, { start(u, o) { log.push(['element', u, o || null]); }, cancel() { log.push(['cancel']); } }) };
   const audio = {
     addEventListener(t, fn) { heard[t] = fn; }, currentTime: 0, play: () => Promise.resolve(), pause() {}, load() {},
     getAttribute: () => null, removeAttribute() {}, loop: false
@@ -81,7 +82,7 @@ function rig({ fast = { 'A.wav': 'A.m4a' }, high = false, bt = false, busy = [],
     timers.splice(0).forEach((fn) => { if (fn) fn(); });
     await settle();
   };
-  return { b, log, ev, audio, hooks: () => wavHooks, fire: (t) => heard[t](), runTimers };
+  return { b, log, ev, audio, bufferSays: (t) => say(t), hooks: () => wavHooks, fire: (t) => heard[t](), runTimers };
 }
 
 Object.assign(tests, {
@@ -172,6 +173,19 @@ Object.assign(tests, {
       await r.runTimers();
       assert.strictEqual(r.log.length, before);
     }
+  },
+  async 'going back to a WAV lets go of the fast copy buffer'() {
+    // It stayed attached, took the silent loop for a song, and wiped the WAV's messages.
+    const fast = { 'A.wav': 'A.m4a' };
+    const r = rig({ fast });
+    r.b.play('A.wav', null);
+    r.hooks().tooSlow(0, 200);
+    delete fast['A.wav'];
+    r.b.play('A.wav', null);
+    assert.deepStrictEqual(r.log.filter((l) => l[0] === 'cancel').length, 1);
+    r.hooks().status('Buffering 1 of 4 s');
+    r.bufferSays('');
+    assert.strictEqual(r.ev.status.at(-1), 'Buffering 1 of 4 s');
   },
   async 'pause stops asking the box; play asks at once'() {
     const r = rig({ bt: true, busy: [true, false] });

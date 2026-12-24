@@ -20,6 +20,9 @@
  *                            advanced: the backend moved on to `name` by
  *                            itself (the box does, with no page open to say
  *                            what is next), so the page only follows.
+ *                            stopped(): the backend has no song any more and
+ *                            nothing should be started after it.
+ *                            volume(v): the volume was changed elsewhere.
  *                            mode(text) (optional): which quality is
  *                            playing, e.g. 'Fast stream', or ''.
  *   play(track, nextTrack)   starts track; nextTrack (or null) may be
@@ -28,6 +31,10 @@
  *   seek(seconds)
  *   setVolume(v)             v from 0 to 1
  *   stop()
+ *   detach() (optional)      let go without stopping the sound, for a backend
+ *                            others share (the box's speaker)
+ *   sharesVolume (optional)  true if the volume is not this page's to set at
+ *                            the start
  *
  * Pure apart from the backend it is given, so test/player.test.js runs it in
  * node against a fake backend.
@@ -43,7 +50,8 @@
   }
 
   /* hooks (all optional): progress(pos, dur, playing), status(text), mode(text),
-   * track(name or null) when the current track changes. */
+   * track(name or null) when the current track changes, volume(v) when another
+   * device moved it. */
   function createPlayer(backend, hooks, initialVolume) {
     hooks = hooks || {};
     var tracks = [];
@@ -80,9 +88,17 @@
       advanced: function (name) {
         playing = true;
         setCurrent(name);
+      },
+      stopped: function () {
+        playing = false;
+        setCurrent(null);
+      },
+      volume: function (v) {
+        volume = clampVolume(v);
+        emit('volume', volume);
       }
     });
-    backend.setVolume(volume);
+    if (!backend.sharesVolume) backend.setVolume(volume);
 
     var api = {
       backendName: function () { return backend.name; },
@@ -145,6 +161,15 @@
       stop: function () {
         playing = false;
         backend.stop();
+        if (current) setCurrent(null);
+      },
+
+      /* Lets go of the backend when the page switches where songs play: a
+       * shared one plays on, this page's own goes quiet. */
+      leave: function () {
+        if (!backend.detach) { api.stop(); return; }
+        playing = false;
+        backend.detach();
         if (current) setCurrent(null);
       },
 

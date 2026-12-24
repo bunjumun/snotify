@@ -2,7 +2,7 @@
   "version": 1,
   "entries": {
     "whatsthis": { "title": "What's this?", "text": "Tap the ? in any window's title bar, then tap anything: a button, a slider, an icon, a song, a taskbar item, a Start menu entry. You get a short explanation instead of the thing happening. Tap ? and then a title bar to hear about the whole window. The Start menu has its own What's this? entry, so you can ask about menu items too." },
-    "win-close": { "title": "Close (skull)", "text": "Closes this window. Nothing is lost: songs keep playing and the box keeps running. Open it again from the desktop icons or the Start menu." },
+    "win-close": { "title": "Close (skull)", "text": "Puts the player back on the big screen. Nothing is lost: songs keep playing and the box keeps running. Tap a small screen to bring a source back." },
     "win-player": { "title": "PLAYER.EXE", "text": "The music player. It opens first. It lists the songs on the box's SD card and plays them either on this phone or, if the box has Bluetooth, out of the box's own speaker." },
     "win-speaker": { "title": "SPEAKER.EXE", "text": "The box's Bluetooth speaker: find a speaker, choose it, and see whether it is connected. Also has the Optimize switch. Only boxes built with Bluetooth have a speaker to set up." },
     "win-network": { "title": "NETWORK.EXE", "text": "Which Wi-Fi the box is on, the networks it remembers, and adding a new one. Changing anything needs this phone to be paired with the box first." },
@@ -122,11 +122,19 @@
     "gb-purge": { "title": "Delete forever", "text": "Removes a trashed message and its picture for good, after you confirm. It cannot be brought back." },
     "gb-confirm-yes": { "title": "Confirm", "text": "Yes, go ahead with the change you were asked about." },
     "gb-confirm-no": { "title": "Cancel", "text": "Leaves everything as it was." },
-    "gb-trash": { "title": "Trash can", "text": "Messages you deleted wait here until you delete them forever or restore them. Only the phone that wrote a message sees it here. If the book fills up, the oldest trashed message makes room." }
+    "gb-trash": { "title": "Trash can", "text": "Messages you deleted wait here until you delete them forever or restore them. Only the phone that wrote a message sees it here. If the book fills up, the oldest trashed message makes room." },
+    "icon-help": { "title": "HELP", "text": "Puts the Help pages on the big screen: every part of the box explained, one line at a time." },
+    "deck-menu": { "title": "MENU switch", "text": "Shows the menu on the big screen. Flip it back to return to what you were looking at." },
+    "deck-screen": { "title": "SCREEN switch", "text": "Steps the big screen on to the next source. It springs back by itself, so flick it again for the one after." },
+    "deck-play": { "title": "PLAY switch", "text": "Up plays, down pauses. With no song chosen yet it starts the first one on the card." },
+    "deck-next": { "title": "NEXT switch", "text": "Skips to the next song. It springs back by itself." },
+    "deck-lights": { "title": "LIGHTS switch", "text": "Turns the box's matrix lights on and off. On brings back the last pattern you used, or Bars." },
+    "deck-volume": { "title": "VOLUME lever", "text": "Push it up for louder and pull it down for quieter. It is the same volume as the slider in the player." },
+    "deck-dim": { "title": "DIM lever", "text": "Sets how bright the matrix lights are. The box changes when you let go." }
   },
   "index": [
     { "group": "Windows", "ids": ["win-player", "win-driveb", "win-network", "win-speaker", "win-matrix", "win-games", "win-guestbook", "win-help"] },
-    { "group": "Using the page", "ids": ["whatsthis", "start-button", "start-lens", "tube-look", "taskbar-task", "win-close"] },
+    { "group": "Using the page", "ids": ["whatsthis", "start-button", "start-lens", "tube-look", "taskbar-task", "win-close", "deck-menu", "deck-screen", "deck-play", "deck-next", "deck-lights", "deck-volume", "deck-dim"] },
     { "group": "Songs and the speaker", "ids": ["play-on", "always-high", "sd-pick", "sd-fast-copies", "sd-pause", "sd-cancel", "sd-key", "spk-optimize", "speaker-buttons"] },
     { "group": "Wi-Fi and pairing", "ids": ["boot-button-pairing", "power-on-pairing", "saved-networks", "phone-hotspot", "hotspot-setup-boot", "net-help"] },
     { "group": "ENIAS alignment", "ids": ["alignment-scoring", "band-tracks-json", "driveb-net", "alignment-pattern", "drive-b-json"] }

@@ -16,6 +16,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(os.path.dirname(HERE), "data")
+SKIN = os.path.join(os.path.dirname(HERE), "skin")  # on the box: /game/hull/ on the SD card
 BOX = sys.argv[1] if len(sys.argv) > 1 else "192.168.0.38"
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8765
 
@@ -50,6 +51,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(data)
+
+    def translate_path(self, path):
+        if path.startswith("/game/hull/"):
+            return os.path.join(SKIN, "hull", os.path.basename(path.split("?")[0]))
+        return super().translate_path(path)
 
     def do_GET(self):
         if self.path.startswith(("/api/", "/sd/")):

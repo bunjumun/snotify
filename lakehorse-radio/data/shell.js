@@ -180,7 +180,8 @@
     attach: attach,
     // Called by app.js with /api/status; a no-op until the shell exists.
     onStatus: function (s) { if (api) api.onStatus(s); },
-    open: function (id) { if (api) api.open(id); }
+    open: function (id) { if (api) api.open(id); },
+    close: function (id) { if (api) api.close(id); }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = exported;
   else root.LakehorseShell = exported;

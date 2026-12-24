@@ -1375,3 +1375,30 @@ Closes three items of the "not done" list above.
 - With ML301 connected: sound while several remotes poll, the clock between polls, the automatic switch to remote (unit tested only).
 - A real iPhone as the second remote, and the real two-phone refusal from the entry above.
 - minFreeHeap touched 9,088 with two whole page loads plus six remotes on Bluetooth. Page loads cause it, not remotes; the box kept answering.
+
+## 2026-12-23 (late): Dashboard look - BUILT locally, NOT flashed, NOT committed
+
+The page is one photoreal dashboard with the live screens set into it. Drawn metal, lit scans, steel
+photos in CSS boxes and separate hardware panels were all turned down before this ("looks like a video
+game"). Rule that follows: **no metal, bevel, shadow or shine in CSS**; only light on glass and parts that move.
+
+- **Picture:** `skin/photos/dashboard.jpg`, AI-generated in Canva, his pick. `tools/make_hull.py` cuts it into
+  `skin/hull/*.webp` (needs Pillow, numpy). They live on the SD card at `/game/hull/`; `data/hull.js` loads them
+  one at a time after the page, and only the set the screen shape needs. No card = same layout on plain brown.
+- **Layout:** `data/hull.css`, in units of the 1600-wide picture. Upright screens (`max-aspect-ratio: 5/4`, the
+  same line is in hull.js) get the hardware regrouped: monitor, eight small screens, switches.
+- **Screens (`data/swap.js`):** one source on the big screen, the rest on the small ones. Tapping a small one
+  swaps the two. The player starts on the big screen and comes back when another is closed. The eighth small
+  screen is START and the clock.
+- **Switches (`data/deck.js`):** MENU, SCREEN (next source), PLAY, NEXT, LIGHTS; levers VOLUME and DIM (matrix
+  brightness). Each works the existing control, so the page and the switch cannot disagree. The four lamps do nothing.
+- **Glare (`data/glare.js`):** one reflection per screen. It follows the mouse; with a tilt sensor, the lamp is
+  straight overhead and the phone's angle moves it. **Tilt does not work from the box:** Chrome hides the sensor
+  from plain http pages (checked against 192.168.0.15: `DeviceOrientationEvent` is undefined). There it follows
+  the finger. It works with no change on any https copy. "Screen: clean" turns the glare off.
+- **Firmware:** `src/game_files.cpp` gained the webp type, so this needs a flash as well as a page upload.
+- **Preview:** `tools/devserver.py` serves `skin/hull/` at `/game/hull/`.
+- **To ship, once he approves:** commit (both repos), raise `FIRMWARE_VERSION`, flash firmware and filesystem,
+  `tools/push_game.py` for the pictures, then load the page cold on the box.
+- **Not checked:** sound through the PLAY and NEXT switches (wiring tested with playback blocked), a real phone,
+  the box itself. Canva's image credits are used up.

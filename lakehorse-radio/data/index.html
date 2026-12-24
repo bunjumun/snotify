@@ -7,6 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📻</text></svg>" />
 <!-- inline-critical -->
 <link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="hull.css" />
 </head>
 <body>
   <!-- The shell (shell.js): a desktop of windows, a taskbar and a Start menu
@@ -320,8 +321,21 @@
       <button type="button" class="icon" data-help="icon-games" data-open="win-game"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44"><rect x="5" y="8" width="34" height="28" fill="#0d2b2e" stroke="#e9e5d6" stroke-width="2"/><path d="M9 28 q6-8 12 0 t12 0" fill="none" stroke="#e9e5d6" stroke-width="3"/></svg><span>GAMES</span></button>
       <button type="button" class="icon" data-help="icon-driveb" data-open="win-driveb"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44"><rect x="5" y="9" width="34" height="26" fill="#3b3d39" stroke="#e9e5d6" stroke-width="2"/><rect x="9" y="26" width="12" height="3" fill="#0c0e0d"/><circle cx="31" cy="27.5" r="2.5" fill="#ff6b2c"/><path d="M9 15 l5 3 l5 -4 l5 5 l6 -4" fill="none" stroke="#5fd0b0" stroke-width="2"/></svg><span>?##% $▓▓? %#??# #▓%# #%%?%</span></button>
       <button type="button" class="icon" data-help="icon-guestbook" data-open="win-guestbook"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44"><rect x="8" y="6" width="28" height="32" fill="#e9e5d6" stroke="#0c0e0d" stroke-width="2"/><path d="M13 14 h18 M13 20 h18 M13 26 h11" stroke="#0c0e0d" stroke-width="2" fill="none"/><path d="M28 36 l10-12 l3 3 l-10 12 z" fill="#ff6b2c" stroke="#0c0e0d" stroke-width="1.5"/></svg><span>GUEST BOOK</span></button>
+      <button type="button" class="icon" data-help="icon-help" data-open="win-help"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44"><path d="M14 16 q0-9 8-9 t8 8 q0 5-8 8 v5" fill="none" stroke="#e9e5d6" stroke-width="4"/><rect x="20" y="32" width="5" height="5" fill="#ff6b2c"/></svg><span>HELP</span></button>
     </nav>
   </main>
+
+  <!-- The dashboard's own switches and levers (deck.js). They work controls that
+       exist elsewhere on the page, so nothing depends on them. -->
+  <div class="deck" id="deck">
+    <button type="button" class="toggle" id="swMenu" data-help="deck-menu" style="--n:0;--c:348" aria-pressed="false"><b>MENU</b></button>
+    <button type="button" class="toggle" id="swScreen" data-help="deck-screen" style="--n:1;--c:440" aria-pressed="false"><b>SCREEN</b></button>
+    <button type="button" class="toggle" id="swPlay" data-help="deck-play" style="--n:2;--c:525" aria-pressed="false"><b>PLAY</b></button>
+    <button type="button" class="toggle" id="swNext" data-help="deck-next" style="--n:3;--c:607" aria-pressed="false"><b>NEXT</b></button>
+    <button type="button" class="toggle" id="swLights" data-help="deck-lights" style="--n:4;--c:691" aria-pressed="false"><b>LIGHTS</b></button>
+    <button type="button" class="lever" id="lvVolume" data-help="deck-volume" data-drives="playVolume" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" style="--n:0"><i></i><b>VOLUME</b></button>
+    <button type="button" class="lever" id="lvDim" data-help="deck-dim" data-drives="matrixBright" role="slider" aria-label="Matrix lights brightness" aria-valuemin="1" aria-valuemax="100" style="--n:1"><i></i><b>DIM</b></button>
+  </div>
 
   <div class="callout" id="callout" hidden>No home Wi-Fi saved yet. Tap Network.</div>
 
@@ -355,7 +369,11 @@
   <div class="lens" aria-hidden="true"><i class="l-noise"></i><i class="l-scan"></i><i class="l-roll"></i><i class="l-tear"></i><i class="l-vig"></i></div>
 
   <script src="dazzle.js"></script>
+  <script src="hull.js"></script>
   <script src="shell.js"></script>
+  <script src="swap.js"></script>
+  <script src="deck.js"></script>
+  <script src="glare.js"></script>
   <script src="frame.js"></script>
   <script src="lens.js"></script>
   <script src="help.js" data-late></script>

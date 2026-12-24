@@ -1433,3 +1433,15 @@ light from the torch. Still no drawn metal.
   phone size, music buttons work with the guest book open (playback blocked), Wi-Fi and saved networks kept. A restart
   puts the matrix lights back to off at brightness 20, so note `/api/matrix` before flashing and set it again after.
 - **Not checked:** a real phone (speed of the torch above all), real sound through the buttons, Bluetooth on.
+
+## 2026-12-24: 1.5.0, Guber Eats v2 is the fourth game
+- **What:** `/game/guber-eats-v2/`, fourth icon in GAMES. `pack_game.py` (`pack_v2`) bundles its 30 modules into one
+  `src/main.js`, ships `index.html` and `data/columbus.json`, and reuses `/game/vendor/`. Source and design notes are on
+  branch `guber-eats-v2` (folder `../guber-eats-v2/`); the pack skips it, and says so, without that folder or esbuild.
+- **Limits:** needs a computer with a keyboard or gamepad. No touch controls, no sound, no songs from the card. Phone speed
+  untried.
+- **To update only v2 on the card:** pack, copy `build/sd-game/guber-eats-v2` into an empty folder, `push_game.py <host> <folder>`.
+  A full push also re-sends v1 and the Swimulator from the working tree, uncommitted edits included.
+- **On the box (Bluetooth off):** three files byte-identical; in Chrome the game loads in about 6 s with no console errors,
+  and all four icons are lit. Matrix lights set back to bars, brightness 100 after flashing. Not checked: playing it from
+  the box by hand, Bluetooth on.

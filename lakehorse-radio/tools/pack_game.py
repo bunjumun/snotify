@@ -77,6 +77,26 @@ def bundle(game_src, out_dir):
     return True
 
 
+def pack_v2(site, out_dir):
+    """Guber Eats v2: page, map and its modules as ONE file (the box drops some of 30).
+
+    Its import map points at ../vendor/, which is /game/vendor/ here, and it
+    reads data/columbus.json next to the page, so nothing needs rewriting.
+    Left out when the folder or esbuild is missing."""
+    src = os.path.join(site, "guber-eats-v2")
+    exe = shutil.which("esbuild")
+    if not os.path.isdir(src) or not exe:
+        print("pack_game: Guber Eats v2 not packed (needs its folder and esbuild)")
+        return
+    out = os.path.join(out_dir, "guber-eats-v2")
+    subprocess.run([exe, "src/main.js", "--bundle", "--format=esm", "--external:three", "--minify",
+                    "--target=es2020", "--outfile=" + os.path.join(out, "src", "main.js")],
+                   cwd=src, check=True, stdout=subprocess.DEVNULL)
+    os.makedirs(os.path.join(out, "data"))
+    shutil.copy(os.path.join(src, "data", "columbus.json"), os.path.join(out, "data"))
+    shutil.copy(os.path.join(src, "index.html"), out)
+
+
 def gz_bytes(data):
     """Deterministic gzip (no timestamp, no name), like gzip_data.py."""
     return gzip.compress(data, compresslevel=9, mtime=0)
@@ -100,6 +120,8 @@ def pack(site, out_dir):
         assert IMPORTMAP_TAG in guber, "guber-eats import map not found"
         with open(os.path.join(out_dir, "guber-eats", "index.html"), "w", encoding="utf-8") as f:
             f.write(guber.replace(IMPORTMAP_TAG, BOX_MARK + IMPORTMAP_TAG, 1))
+
+    pack_v2(site, out_dir)
 
     bundled = bundle(game_src, out_dir)
     index = os.path.join(out_dir, "index.html")

@@ -11,6 +11,7 @@
 
   var GAME_URL = '/game/';
   var KELPIE_URL = '/game/kelpie/';
+  var GUBER2_URL = '/game/guber-eats-v2/';
 
   // Pure: what the window should say, from the probe of /game/index.html.
   // `probe` is { status } (HTTP status) or null when the request itself failed.
@@ -45,6 +46,8 @@
         var guber = el('guberLaunch');  // ships in the same pack, so same readiness
         enable(link, d.ready);
         enable(guber, d.ready);
+        var v2 = el('guber2Launch');  // copied to the card on its own, so it gets its own look
+        if (v2) look(GUBER2_URL).then(function (p) { enable(v2, describe(p).ready); });
         var kelpie = el('kelpieLaunch');  // pushed to the card on its own, so it gets its own look
         if (!kelpie) return d;
         return look(KELPIE_URL).then(function (k) { enable(kelpie, describe(k).ready); return d; });

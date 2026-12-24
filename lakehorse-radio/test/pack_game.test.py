@@ -48,6 +48,21 @@ class PackGame(unittest.TestCase):
             with open(os.path.join(out, "index.html"), encoding="utf-8") as f:
                 self.assertIn("LAKEHORSE_BOX", f.read())
 
+    def test_pack_v2_writes_one_bundle_and_the_map(self):
+        if not shutil.which("esbuild"):
+            self.skipTest("v2 is only packed when esbuild is there")
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "game")
+            pack_game.pack(pack_game.SITE, out)
+            v2 = os.path.join(out, "guber-eats-v2")
+            found = sorted(os.path.relpath(os.path.join(r, n), v2) for r, _d, names in os.walk(v2) for n in names)
+            self.assertEqual(found, ["data/columbus.json", "data/columbus.json.gz", "index.html", "index.html.gz",
+                                     "src/main.js", "src/main.js.gz"])
+            with open(os.path.join(v2, "src", "main.js"), encoding="utf-8") as f:
+                js = f.read()
+            self.assertNotRegex(js, r'from\s*["\']\./')  # no separate modules left to fetch
+            self.assertRegex(js, r'from\s*["\']three["\']')
+
 
 if __name__ == "__main__":
     unittest.main()

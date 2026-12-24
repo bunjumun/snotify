@@ -38,5 +38,12 @@ function page() {
     assert.strictEqual(k.attrs['aria-disabled'], kelpie === 206 ? undefined : 'true');
     assert.strictEqual(d.ready, game === 200);
   }
+  // Guber Eats v2 is copied to the card on its own: lit only when its own page answers.
+  for (const status of [200, 404]) {
+    p = page(); const v2 = page().link;
+    await G.attach((id) => (id === 'guber2Launch' ? v2 : p.el(id)), (url) => Promise.resolve({ status: url === '/game/guber-eats-v2/index.html' ? status : 200 }));
+    await new Promise((r) => setImmediate(r));
+    assert.strictEqual(v2.attrs['aria-disabled'], status === 200 ? undefined : 'true');
+  }
   console.log('game-window: ok');
 })();

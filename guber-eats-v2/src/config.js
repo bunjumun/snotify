@@ -8,6 +8,9 @@ export const Config = {
   traffic: { count: 110, far: 430, gone: 480, hidden: 330, clear: 28 }, // metres from the camera
   // base, fastBonus, hold, stunts and combo are v1's; distances and pace are set for the real map
   order: { radius: 9, stopSpeed: 10, hold: 0.35, board: 4, boardRange: 700, maxWalk: 60, minDrop: 280, maxDrop: 900, pace: 11.5, slack: 16, minTime: 30, base: 14, perMetre: 0.06, fastBonus: 0.6, spill: 0.25, nearMiss: 2, drift: 5, driftTime: 0.4, comboWindow: 4.5, maxCombo: 30 },
+  // rent per delivery for each replaced building; tip share and open orders for each finished block (the user's go-ahead, 2026-12-24)
+  gentrify: { rentStep: 5, tipStep: 0.25, orderStep: 1, minBlock: 3, hitSpeed: 3, slender: 3, minHeight: 26, maxHeight: 84 },
+  doink: { time: 14, taper: 3, radius: 5.5, relight: 45, height: 15, minApart: 280, setback: 15 },
   curb: 0.14, waterY: -7, trenchY: -6, deck: 1.1,
   view: 2600, treeNear: 260, treeFar: 1300, propFar: 420,
   shadow: { size: 4096, extent: 170, depth: 900 },

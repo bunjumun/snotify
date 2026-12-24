@@ -30,10 +30,11 @@ class Beacon {
 export class Beacons {
   constructor() {
     const column = new THREE.CylinderGeometry(3.6, 3.6, 70, 28, 1, true); column.translate(0, 35, 0); const ring = new THREE.RingGeometry(Config.order.radius - 2.1, Config.order.radius - 1.5, 56); ring.rotateX(-Math.PI / 2); const geo = { column, ring };
-    this.group = new THREE.Group(); this.pick = Array.from({ length: Config.order.board }, () => new Beacon(geo, 0xff7a1a)); this.drop = new Beacon(geo, 0x3dff8a); for (const b of [...this.pick, this.drop]) { b.group.visible = false; this.group.add(b.group); }
+    this.group = new THREE.Group(); this.make = () => new Beacon(geo, 0xff7a1a); this.pick = Array.from({ length: Config.order.board }, this.make); this.drop = new Beacon(geo, 0x3dff8a); for (const b of [...this.pick, this.drop]) { b.group.visible = false; this.group.add(b.group); }
   }
   update(orders, time) {
     const pulse = 1 + Math.sin(time * 3.6) * 0.05, show = (b, p) => { b.group.visible = !!p; if (!p) return; b.group.position.set(p.x, 0, p.z); b.ring.scale.set(pulse, 1, pulse); };
+    while (this.pick.length < orders.board.length) { const b = this.make(); this.pick.push(b); this.group.add(b.group); }
     this.pick.forEach((b, i) => show(b, orders.order ? null : orders.board[i])); show(this.drop, orders.order?.to);
   }
 }

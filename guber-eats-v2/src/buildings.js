@@ -35,6 +35,7 @@ export class Shell {
   }
 }
 export const rect = (cx, cz, w, d, ang) => { const c = Math.cos(ang), s = Math.sin(ang); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [cx + i * w / 2 * c - j * d / 2 * s, cz + i * w / 2 * s + j * d / 2 * c]); };
+export const footprintCentre = (pts) => centre(pts);
 const centre = (pts) => pts.reduce((s, p) => [s[0] + p[0] / pts.length, s[1] + p[1] / pts.length], [0, 0]);
 const shrink = (pts, k, c = centre(pts)) => pts.map(([x, z]) => [c[0] + (x - c[0]) * k, c[1] + (z - c[1]) * k]);
 const ringPoly = (c, r, n) => Array.from({ length: n }, (_, i) => [c[0] + Math.cos(i / n * 6.2832) * r, c[1] + Math.sin(i / n * 6.2832) * r]);

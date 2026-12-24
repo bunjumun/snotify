@@ -4,6 +4,9 @@ import { SUN, buildLights, buildSky, followSun, installHaze } from './atmosphere
 import { buildBanks, buildBuildings, readBuildings } from './buildings.js';
 import { CityQuery, readStreets } from './city-query.js';
 import { Config, QUALITY } from './config.js';
+import { Doinks } from './doinks.js';
+import { DoinkView, GentrifyView } from './gentrify-view.js';
+import { Town } from './gentrify.js';
 import { ChaseCamera, VehiclePhysics } from './driving.js';
 import { buildGroundTile, groundMaterial, newSheet, paintStreet } from './ground.js';
 import { Autopilot } from './autopilot.js';
@@ -40,12 +43,12 @@ class Game {
     const breathe = async (text, k) => { if (performance.now() - t0 > 60) { say(text, k); await nextFrame(); t0 = performance.now(); } };
     const tiles = Object.values(map.tiles); for (const [i, t] of tiles.entries()) { const m = buildGroundTile(t, gm); if (m) add(m); await breathe('Pouring streets', 0.15 + 0.2 * i / tiles.length); }
     const sheets = new Map(); for (const s of streets) { const p = s.at(s.length / 2), k = `${Math.floor(p.x / PAINT_TILE)},${Math.floor(p.z / PAINT_TILE)}`; if (!sheets.has(k)) sheets.set(k, newSheet()); paintStreet(sheets.get(k), s); } for (const s of sheets.values()) if (s.pos.length) add(s.mesh(gm));
-    let n = 0; for (const m of buildBuildings(buildings, map.tile)) { add(m); n += 1; await breathe('Raising buildings', 0.4 + Math.min(0.35, n / 250 * 0.35)); }
+    let n = 0; const shells = []; for (const m of buildBuildings(buildings, map.tile)) { add(m); shells.push(m); n += 1; await breathe('Raising buildings', 0.4 + Math.min(0.35, n / 250 * 0.35)); }
     add(buildBanks(map.banks, map.rails, Config.waterY, Config.deck)); add(buildRailings(map.rails)); this.river = new River(tiles); add(this.river.mesh);
     say('Planting trees', 0.8); await nextFrame(); const cars = buildParkedCars(streets, blocked), arches = buildArches(streets); this.props = [...buildTrees(map.trees), ...buildLamps(streets, blocked), ...cars.meshes]; this.props.forEach(add); add(arches.group);
     for (const c of cars.solids) for (const o of [-1.25, 0, 1.25]) this.query.post(c.x + Math.sin(c.h) * o, c.z + Math.cos(c.h) * o, 0.9, 1.4); for (const p of arches.posts) this.query.post(p.x, p.z, 0.2, 6);
     this.van = buildVan({ year: 2020, accent: '#ff5a36', night: false }, mulberry32(9), 'struggle'); add(this.van); this.scene.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o !== this.van) o.updateMatrixWorld(); });
-    const rng = mulberry32(Date.now() >>> 0); this.graph = new RoadGraph(streets); this.traffic = new Traffic(this.graph, this.query, rng); this.query.movers = (x, z) => this.traffic.solids(x, z); this.trafficView = new TrafficView(Config.traffic.count); this.beacons = new Beacons(); add(this.trafficView.group); add(this.beacons.group); this.orders = new OrderBook({ food: map.food, graph: this.graph, city: this.query, rng });
+    const rng = mulberry32(Date.now() >>> 0); this.graph = new RoadGraph(streets); this.traffic = new Traffic(this.graph, this.query, rng); this.query.movers = (x, z) => this.traffic.solids(x, z); this.trafficView = new TrafficView(Config.traffic.count); this.beacons = new Beacons(); add(this.trafficView.group); add(this.beacons.group); this.town = new Town(buildings, map.sealed); this.orders = new OrderBook({ food: map.food, graph: this.graph, city: this.query, rng, town: this.town }); this.doinks = new Doinks(this.graph, this.query, rng); this.doinkView = new DoinkView(this.doinks.list); this.gentry = new GentrifyView(shells); add(this.doinkView.group); add(this.gentry.group);
     if (params.has('demo')) { const auto = new Autopilot(this.graph, this.orders, this.traffic); this.pilot = (c, dt) => { const inp = auto.drive(c, dt); if (inp.reset) this.act('reset'); return inp; }; }
     say('Waiting for the light', 0.92); await nextFrame(); this.place(Config.start.x, Config.start.z, Config.start.heading); this.traffic.populate({ x: this.car.x, z: this.car.z, h: this.car.h }, true); this.resize(); this.update(0); await this.renderer.compileAsync(this.scene, this.camera); this.draw(0);
     say('Ready', 1); document.body.dataset.state = this.state = 'title'; if (params.has('go') || params.has('demo')) this.act('start');
@@ -68,25 +71,30 @@ class Game {
     if (this.state === 'play' && dt) { this.acc = Math.min(0.1, this.acc + dt); const inp = this.pilot ? this.pilot(c, dt) : this.input.state; while (this.acc >= STEP) { for (const e of c.step(STEP, inp, this.query)) this.react(e); this.acc -= STEP; } this.steer = inp.steer; this.play(dt); } else if (dt) this.traffic.update(dt, c, { x: c.x, z: c.z, h: this.chase.yaw });
     this.time += dt; if (this.state === 'title' || this.state === 'load') { const a = c.h + 0.42 + Math.sin(this.time * 0.12) * 0.12; this.chase.orbit = true; this.chase.yaw = a; } else this.chase.orbit = false;
     this.chase.update(dt || 1e-3, c, this.query); if (this.free) { this.camera.position.set(...this.free[0]); this.camera.up.set(0, 1, 0); this.camera.lookAt(...this.free[1]); } const v = this.van; v.position.set(c.x, c.y, c.z); v.rotation.set(c.pitch, c.h, c.roll, 'YXZ'); v.userData.wheels.forEach((w, i) => { w.rotation.set(c.wheelSpin, i < 2 ? (this.steer || 0) * 0.42 : 0, 0); }); v.userData.flames.visible = c.boostT > 0; v.userData.speakers.update(0.12, this.time);
-    this.trafficView.update(this.traffic.cars, this.camera.position.x, this.camera.position.z); if (this.state === 'play') this.beacons.update(this.orders, this.time); if (dt) this.hud.update(dt, this);
+    this.trafficView.update(this.traffic.cars, this.camera.position.x, this.camera.position.z); if (this.state === 'play') this.beacons.update(this.orders, this.time); this.doinkView.update(this.time); if (dt) this.gentry.update(dt, this.renderer.domElement.height); if (dt) this.hud.update(dt, this);
   }
   /** Orders, traffic and what they do to the van. */
   play(dt) {
     const c = this.car, O = this.orders; this.traffic.update(dt, c, { x: c.x, z: c.z, h: this.chase.yaw }, { nearMiss: () => this.stunt('Near miss', Config.order.nearMiss) });
+    for (const e of this.doinks.update(dt, c)) if (e.type === 'doink') { this.hud.toast('DOINK', 'Hit a building. Any building.', 'good'); this.chase.shake = 0.3; }
     for (const e of O.update(dt, c)) {
       if (e.type === 'pickup') this.hud.toast('Order up', `Take it to ${e.order.who}`); else if (e.type === 'late') this.hud.toast('Too late', `${e.order.who} cancelled`, 'bad');
-      else this.hud.toast(`+${money(e.total)}`, [`${money(e.order.base)} fare`, `${money(e.bonus)} for speed`, e.tips > 0.005 ? `${money(e.tips)} tip` : ''].filter(Boolean).join(', '), 'good');
+      else this.hud.toast(`${e.total < 0 ? '' : '+'}${money(e.total)}`, [`${money(e.order.base)} fare`, `${money(e.bonus)} for speed`, e.tips > 0.005 ? `${money(e.tips)} tip` : '', e.rent ? `${money(e.rent)} rent taken` : ''].filter(Boolean).join(', '), e.total < 0 ? 'bad' : 'good');
     }
   }
   stunt(name, amount) { const got = this.orders.tip(amount); if (got) this.hud.toast(`${name} +${money(got)}`, '', 'good'); }
+  gentrify(b) {
+    const g = this.town.take(b); if (!g) return; this.gentry.replace(b, g.height); b.h = g.height; this.chase.shake = 0.6; // the walls stay where they were, only taller
+    if (g.finished) this.hud.toast('Block finished', `Tips +${Math.round(this.town.tipBoost * 100)}%, ${this.orders.open} orders open at once`, 'good'); else this.hud.toast('Gentrified', `Rent now ${money(this.town.rent)} a delivery${g.counts ? `, ${g.got} of ${g.need} on this block` : ''}`, 'bad');
+  }
   /** What the physics reported this step. */
   react(e) {
-    if (e.type === 'driftEnd') this.stunt('Drift', Config.order.drift); if (e.type !== 'impact' && e.type !== 'crash') return; if (e.speed > 6) this.chase.shake = Math.min(0.5, e.speed * 0.02); this.spillCd = this.spillCd || 0;
+    if (e.type === 'driftEnd') this.stunt('Drift', Config.order.drift); if (e.type !== 'impact' && e.type !== 'crash') return; if (e.speed > 6) this.chase.shake = Math.min(0.5, e.speed * 0.02); this.spillCd = this.spillCd || 0; if (this.doinks.trip > 0) { if (e.building && e.speed > Config.gentrify.hitSpeed) this.gentrify(e.building); return; } // nothing spills during a trip
     if (e.speed > 9 && this.time > this.spillCd) { this.spillCd = this.time + 1.2; const lost = this.orders.spill(); if (lost > 0.005) this.hud.toast(`Spilled ${money(lost)}`, 'Hard hits cost you tip', 'bad'); }
   }
   draw(dt) {
     const cam = this.camera, r = this.renderer; r.info.reset(); this.sky.material.uniforms.uTime.value = this.time; cullProps(this.props, cam.position.x, cam.position.z); cam.updateMatrixWorld(); followSun(this.sun, this.car.x, this.car.z, this.chase.yaw);
-    if (!this.sun.castShadow || this.sun.shadow.map) this.river.render(r, this.scene, cam, this.time, []); /* the mirror borrows the last shadow map, so it waits for the first */ const dash = this.dash = THREE.MathUtils.damp(this.dash || 0, this.car.boostT > 0 ? 1 : 0, 6, dt); if (QUALITY[this.quality].post) this.post.render(this.scene, cam, this.time, dash); else { r.setRenderTarget(null); r.render(this.scene, cam); }
+    if (!this.sun.castShadow || this.sun.shadow.map) this.river.render(r, this.scene, cam, this.time, []); /* the mirror borrows the last shadow map, so it waits for the first */ const dash = this.dash = THREE.MathUtils.damp(this.dash || 0, this.car.boostT > 0 ? 1 : 0, 6, dt); if (QUALITY[this.quality].post) this.post.render(this.scene, cam, this.time, dash, this.doinks.trip > 0 ? Math.max(0, this.doinks.level) : 0); else { r.setRenderTarget(null); r.render(this.scene, cam); }
   }
   frame(now) {
     const ms = this.last ? now - this.last : 16; this.last = now; const dt = Math.min(0.05, ms / 1000); if (this.state !== 'pause') this.update(dt); this.draw(dt);

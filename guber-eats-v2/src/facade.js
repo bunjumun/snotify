@@ -10,6 +10,12 @@ varying vec4 vWall; varying vec2 vSkin; varying vec3 vPosW;
 float fBox(float f, float a, float b, float w) { return smoothstep(a - w, a + w, f) * (1. - smoothstep(b - w, b + w, f)); }
 float fH(vec2 p) { return aHash(p + vSkin.y * 71.7); }
 vec3 pick(float r, vec3 a, vec3 b, vec3 c, vec3 d) { return r < .25 ? a : r < .5 ? b : r < .75 ? c : d; }
+/* Dazzle camouflage: skewed panels, hard stripes that change angle, width and order from panel to panel, the odd accent panel. */
+vec3 dazzle(vec2 p, float sd, float px) {
+  vec2 c = floor(vec2((p.x + p.y * .32) / 8.5, (p.y - p.x * .22) / 12.5)); float r = aHash(c + sd * 53.), q = aHash(c * 1.7 + 9. + sd * 31.), a = (r > .5 ? 1. : -1.) * (.45 + .75 * q), w = mix(1.3, 3.1, aHash(c + 4.4 + sd * 17.));
+  float s = (p.x * cos(a) + p.y * sin(a)) / w, e = clamp(px / w, .002, .5), f = fract(s), k = smoothstep(.5 - e, .5 + e, f) * (1. - smoothstep(1. - e, 1., f)); k = mix(k, .5, smoothstep(.3, .9, px / w)); if (q > .5) k = 1. - k;
+  vec3 dark = r > .43 && r < .56 ? pick(sd, vec3(.62, .13, .04), vec3(.03, .24, .30), vec3(.60, .33, .03), vec3(.30, .05, .22)) : vec3(.018, .018, .022); return mix(dark, vec3(.74, .73, .70), k);
+}
 vec3 fCol; float fRough, fMetal; vec3 fGlow;
 void facade() {
   float st = floor(vSkin.x + .5), sd = vSkin.y, u = vWall.x, v = vWall.y, L = vWall.z, H = vWall.w, fu = fwidth(u) + 1e-4, fv = fwidth(v) + 1e-4;
@@ -34,12 +40,13 @@ void facade() {
   else if (st < 5.5) { fh = 3.8; bw = 1.9; ww = .58; wh = .66; shop = 5.; wall = pick(sd, vec3(.44, .41, .37), vec3(.34, .31, .29), vec3(.50, .46, .40), vec3(.30, .24, .21)); }
   else if (st < 6.5) { fh = 3.1; bw = 8.; ww = .93; wh = .48; wall = vec3(.42, .40, .37) * (.85 + .3 * sd); }
   else if (st < 7.5) { fh = 5.; bw = 5.2; ww = .5; wh = .34; wall = pick(sd, vec3(.40, .38, .34), vec3(.33, .15, .10), vec3(.33, .36, .38), vec3(.47, .43, .36)); }
+  else if (st > 8.5) { fh = 3.1; bw = 3.3; ww = .5; wh = .58; shop = 4.6; wall = dazzle(vec2(u, v), sd, max(fu, fv)); }
   else { fh = 3.2; bw = 3.4; ww = .56; wh = .68; shop = 4.6; wall = pick(sd, vec3(.30, .28, .27), vec3(.52, .48, .43), vec3(.34, .17, .12), vec3(.24, .27, .29)); if (fract(u / 13.6 + sd) > .5) wall = mix(wall, vec3(.55, .51, .46), .75); }
   if (L < 1.5) ww = 0.; L = max(L, .01); H = max(H, 1.);
-  bool brick = st < 1.5 || (st > 6.5 && sd > .25 && sd < .5) || (st > 7.5 && sd > .5 && sd < .75);
+  bool brick = st < 1.5 || (st > 6.5 && sd > .25 && sd < .5) || (st > 7.5 && st < 8.5 && sd > .5 && sd < .75);
   if (H < shop + fh) shop = 0.;
   float top = H - (st > .5 && st < 2.5 ? .25 : 1.05), floors = max(1., floor((top - shop) / fh)); fh = (top - shop) / floors; float bays = max(1., floor(L / bw)); bw = L / bays;
-  wall *= .74 + .5 * blot; wall *= 1. - .28 * smoothstep(2.2, 0., v) - .12 * smoothstep(H - 3., H, v);
+  if (st < 8.5) wall *= .74 + .5 * blot; wall *= 1. - .28 * smoothstep(2.2, 0., v) - .12 * smoothstep(H - 3., H, v);
   if (brick) { float row = floor(v / .078), bu = u / .225 + .5 * mod(row, 2.), j = max(fBox(fract(v / .078), .0, .14, fv / .078), fBox(fract(bu), .0, .05, fu / .225)); float bn = 1. - smoothstep(.01, .035, max(fu, fv)); wall = mix(wall, wall * (.72 + .6 * aHash(vec2(floor(bu), row))), bn); wall = mix(wall, vec3(.42, .37, .32), j * bn * .6); }
   if (st > 1.5 && st < 2.5) wall *= 1. - .35 * fBox(fract(v / .19), .0, .16, fv / .19) * (1. - smoothstep(.03, .12, fv));
   fCol = wall;

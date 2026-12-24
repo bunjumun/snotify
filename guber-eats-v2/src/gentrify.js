@@ -1,0 +1,24 @@
+/* The gentrification rules: what a hit building becomes, what it does to rent, and when a block is finished. No rendering. */
+import { Config } from './config.js';
+import { clamp } from './util.js';
+
+const G = Config.gentrify;
+const area = (p) => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2;
+/** A generic apartment tower for this footprint: never a needle on a cottage, never lower than what stood there. */
+export const towerHeight = (b) => Math.max(b.h, clamp(Math.sqrt(area(b.pts)) * G.slender, G.minHeight, G.maxHeight) * (0.85 + b.seed * 0.3));
+
+export class Town {
+  /** sealed = ids of buildings the van cannot reach (tools/reach.py); they do not hold a block back. */
+  constructor(buildings, sealed = []) {
+    const shut = new Set(sealed); this.taken = new Set(); this.done = new Set(); this.blocks = new Map();
+    for (const b of buildings) { if (!this.blocks.has(b.block)) this.blocks.set(b.block, { size: 0, need: 0, got: 0 }); const k = this.blocks.get(b.block); k.size += 1; if (!shut.has(b.id)) k.need += 1; }
+  }
+  get rent() { return this.taken.size * G.rentStep; }
+  get tipBoost() { return this.done.size * G.tipStep; }
+  get extraOrders() { return this.done.size * G.orderStep; }
+  /** A building was hit during a trip. Null if it is already a tower; otherwise what changed. */
+  take(b) {
+    if (!b || this.taken.has(b.id)) return null; this.taken.add(b.id); const k = this.blocks.get(b.block); k.got += 1;
+    const finished = k.size >= G.minBlock && k.got >= k.need && !this.done.has(b.block); if (finished) this.done.add(b.block); return { building: b, height: towerHeight(b), got: k.got, need: Math.max(k.need, k.got), counts: k.size >= G.minBlock, finished };
+  }
+}

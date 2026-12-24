@@ -32,7 +32,7 @@ export class CityQuery {
     if (movers && this.movers && y < 1.4) for (const o of this.movers(p.x, p.z)) { const ox = p.x - o.x, oz = p.z - o.z, d = Math.hypot(ox, oz) || 1e-4; if (d < r + o.r) push(ox / d, oz / d, r + o.r - d, null, o.mover); } // first, so walls have the last word
     for (let pass = 0; pass < 2; pass++) {
       for (const w of this.walls.at(p.x, p.z)) {
-        if (y > w.h - 0.4) continue; const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], l2 = dx * dx + dz * dz; if (l2 < 1e-6) continue;
+        if (y > (w.building?.h ?? w.h) - 0.4) continue; const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], l2 = dx * dx + dz * dz; if (l2 < 1e-6) continue;
         const t = Math.min(1, Math.max(0, ((p.x - w.a[0]) * dx + (p.z - w.a[1]) * dz) / l2)), ox = p.x - w.a[0] - dx * t, oz = p.z - w.a[1] - dz * t, d = Math.hypot(ox, oz); if (d >= r) continue;
         if (d > 1e-4) push(ox / d, oz / d, r - d, w.building); else { const l = Math.sqrt(l2); push(dz / l, -dx / l, r, w.building); }
       }

@@ -49,7 +49,7 @@ export class VehiclePhysics {
       for (const hh of hits) { if (hh.mover) { const m = hh.mover, rel = (s.vx - m.vx) * hh.nx + (s.vz - m.vz) * hh.nz; if (rel < 0) { s.vx -= 0.5 * rel * hh.nx; s.vz -= 0.5 * rel * hh.nz; Traffic.shove(m, -hh.nx, -hh.nz, -rel * 0.75, Math.sign((s.x - m.x) * Math.cos(m.h) - (s.z - m.z) * Math.sin(m.h)) || 1); ev.push({ type: 'crash', speed: -rel, mover: m }); } continue; } const vn = s.vx * hh.nx + s.vz * hh.nz; if (vn < 0) { s.vx -= d.wall * vn * hh.nx; s.vz -= d.wall * vn * hh.nz; if (-vn > worst) { worst = -vn; wn = hh; } } }
       const sp = Math.hypot(s.vx, s.vz); if (sp > 2 && wn) s.h = dampAngle(s.h, Math.atan2(s.vx, s.vz), 6, dt); // nudge along the wall so it never wedges
       s.vx *= 0.985; s.vz *= 0.985;
-      if (wn) ev.push({ type: 'impact', speed: worst, nx: wn.nx, nz: wn.nz });
+      if (wn) ev.push({ type: 'impact', speed: worst, nx: wn.nx, nz: wn.nz, building: wn.building });
     }
     const gy = wq.groundAt(s.x, s.z);
     if (s.grounded) {

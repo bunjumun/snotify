@@ -18,6 +18,8 @@ export class OrderBook {
     this.places = food.map(([x, z, name], id) => ({ id, name, ...this.stop(x / 10, z / 10), used: 0 })).filter((p) => p.at && p.at.gap < O.maxWalk && this.inside(p));
     const st = (e) => e.st.name && graph.main.has(e.a) && e.len > 24; this.homes = graph.edges.filter(st).flatMap((e) => [0.3, 0.7].map((t) => { const p = e.st.at(e.len * t); return { x: p.x, z: p.z, at: { e, d: e.len * t, x: p.x, z: p.z, gap: 0 } }; })).filter((p) => this.inside(p) && city.houses.near(p.x, p.z).size > 0);
   }
+  /** Money that is not a fare, such as the bonus for a finished block. */
+  credit(amount) { this.wallet += amount; }
   /** How many pickups are open at once: every finished block adds some. */
   get open() { return O.board + (this.town?.extraOrders || 0); }
   inside(p) { const b = this.city.bounds; return p.x > b[0] + 25 && p.x < b[2] - 25 && p.z > b[1] + 25 && p.z < b[3] - 25; }

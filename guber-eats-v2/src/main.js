@@ -85,7 +85,7 @@ class Game {
   stunt(name, amount) { const got = this.orders.tip(amount); if (got) this.hud.toast(`${name} +${money(got)}`, '', 'good'); }
   gentrify(b) {
     const g = this.town.take(b); if (!g) return; this.gentry.replace(b, g.height); b.h = g.height; this.chase.shake = 0.6; // the walls stay where they were, only taller
-    if (g.finished) this.hud.toast('Block finished', `Tips +${Math.round(this.town.tipBoost * 100)}%, ${this.orders.open} orders open at once`, 'good'); else this.hud.toast('Gentrified', `Rent now ${money(this.town.rent)} a delivery${g.counts ? `, ${g.got} of ${g.need} on this block` : ''}`, 'bad');
+    if (g.finished) { this.orders.credit(g.bonus); this.hud.toast(`Block bonus +${money(g.bonus)}`, `Guber Eats thanks you. Tips +${Math.round(this.town.tipBoost * 100)}%, ${this.orders.open} orders open at once`, 'good'); } else this.hud.toast('Gentrified', `Rent now ${money(this.town.rent)} a delivery${g.counts ? `, ${g.got} of ${g.need} on this block` : ''}`, 'bad');
   }
   /** What the physics reported this step. */
   react(e) {

@@ -19,6 +19,6 @@ export class Town {
   /** A building was hit during a trip. Null if it is already a tower; otherwise what changed. */
   take(b) {
     if (!b || this.taken.has(b.id)) return null; this.taken.add(b.id); const k = this.blocks.get(b.block); k.got += 1;
-    const finished = k.size >= G.minBlock && k.got >= k.need && !this.done.has(b.block); if (finished) this.done.add(b.block); return { building: b, height: towerHeight(b), got: k.got, need: Math.max(k.need, k.got), counts: k.size >= G.minBlock, finished };
+    const finished = k.size >= G.minBlock && k.got >= k.need && !this.done.has(b.block); if (finished) this.done.add(b.block); return { building: b, height: towerHeight(b), got: k.got, need: Math.max(k.need, k.got), counts: k.size >= G.minBlock, finished, bonus: finished ? k.got * G.blockPay : 0 };
   }
 }

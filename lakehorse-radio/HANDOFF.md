@@ -1429,4 +1429,7 @@ light from the torch. Still no drawn metal.
   from a folder holding only `hull/`. The page needs the new pictures: an old `switches.webp` or `knobs.webp` looks broken.
 - **Checked in Chrome only:** all controls with the guest book on the big screen and playback blocked, every source,
   desktop, phone, small phone and landscape; 60 fps in headless Chrome.
-- **Not checked:** the box, a real phone (speed of the torch above all), real sound through the buttons, Bluetooth on.
+- **On the box since 2026-12-24 (Bluetooth off):** nine pictures byte-identical, page loaded cold in Chrome at desktop and
+  phone size, music buttons work with the guest book open (playback blocked), Wi-Fi and saved networks kept. A restart
+  puts the matrix lights back to off at brightness 20, so note `/api/matrix` before flashing and set it again after.
+- **Not checked:** a real phone (speed of the torch above all), real sound through the buttons, Bluetooth on.

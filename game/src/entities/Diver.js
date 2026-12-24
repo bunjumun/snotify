@@ -39,6 +39,7 @@
 
 import * as THREE from 'three';
 import { CFG } from '../../config.js';
+import { art } from '../core/Look.js';
 
 /** One verlet particle. */
 class Point {
@@ -210,6 +211,7 @@ export class Diver {
     tex.repeat.set(2 * dz, 1.4 * dz);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
+    art.skin('suit', cv, () => { tex.needsUpdate = true; });   // the user's own art, if any
     return tex;
   }
 

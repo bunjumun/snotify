@@ -23,6 +23,7 @@
 
 import * as THREE from 'three';
 import { CFG } from '../../config.js';
+import { art } from '../core/Look.js';
 
 export class Wreck {
   /**
@@ -122,6 +123,7 @@ export class Wreck {
     tex.repeat.set(3, 5);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
+    art.skin('hull', cv, () => { tex.needsUpdate = true; });   // the user's own art, if any
     return tex;
   }
 

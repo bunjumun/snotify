@@ -1376,7 +1376,7 @@ Closes three items of the "not done" list above.
 - A real iPhone as the second remote, and the real two-phone refusal from the entry above.
 - minFreeHeap touched 9,088 with two whole page loads plus six remotes on Bluetooth. Page loads cause it, not remotes; the box kept answering.
 
-## 2026-12-23 (late): Dashboard look - BUILT locally, NOT flashed, NOT committed
+## 2026-12-23 (late): Dashboard look - version 1.3.0, on the box and on GitHub
 
 The page is one photoreal dashboard with the live screens set into it. Drawn metal, lit scans, steel
 photos in CSS boxes and separate hardware panels were all turned down before this ("looks like a video
@@ -1398,7 +1398,10 @@ game"). Rule that follows: **no metal, bevel, shadow or shine in CSS**; only lig
   the finger. It works with no change on any https copy. "Screen: clean" turns the glare off.
 - **Firmware:** `src/game_files.cpp` gained the webp type, so this needs a flash as well as a page upload.
 - **Preview:** `tools/devserver.py` serves `skin/hull/` at `/game/hull/`.
-- **To ship, once he approves:** commit (both repos), raise `FIRMWARE_VERSION`, flash firmware and filesystem,
-  `tools/push_game.py` for the pictures, then load the page cold on the box.
-- **Not checked:** sound through the PLAY and NEXT switches (wiring tested with playback blocked), a real phone,
-  the box itself. Canva's image credits are used up.
+- **Shipped 2026-12-24:** firmware, page, then pictures. The order matters: firmware before 1.3.0 refuses webp uploads.
+  To replace pictures: put them in a folder holding only `hull/`, then `tools/push_game.py 192.168.0.15 <folder>`,
+  and raise `VERSION` in `data/hull.js` so phones fetch them again.
+- **Checked on the box (Bluetooth off):** all six pictures byte-identical, page loaded cold at desktop and phone size,
+  every source opens and fits, volume lever drags, guest book photo shows; Wi-Fi, saved networks, playlist and alignment kept.
+- **Not checked:** sound through the PLAY and NEXT switches (wiring tested with playback blocked), dragging DIM,
+  a real phone, and the page with Bluetooth on. Canva's image credits are used up.

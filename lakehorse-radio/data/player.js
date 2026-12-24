@@ -43,6 +43,8 @@
 (function (root) {
   'use strict';
 
+  var RESTART_AFTER_S = 3;
+
   function clampVolume(v) {
     v = Number(v);
     if (!isFinite(v)) return 1;
@@ -57,6 +59,7 @@
     var tracks = [];
     var current = null;
     var playing = false;
+    var position = 0;
     var volume = clampVolume(initialVolume === undefined ? 1 : initialVolume);
 
     function emit(name) {
@@ -69,14 +72,21 @@
       return i >= 0 && i + 1 < tracks.length ? tracks[i + 1] : null;
     }
 
+    function before(name) {
+      var i = tracks.indexOf(name);
+      return i > 0 ? tracks[i - 1] : null;
+    }
+
     function setCurrent(name) {
       current = name;
+      position = 0;
       emit('track', name);
     }
 
     backend.connect({
       progress: function (pos, dur, isPlaying) {
         playing = !!isPlaying;
+        position = pos;
         emit('progress', pos, dur, playing);
       },
       status: function (text) { emit('status', text); },
@@ -143,6 +153,16 @@
         var n = after(current);
         if (!n) return false;
         api.play(n);
+        return true;
+      },
+
+      /* Like any player: a few seconds in, back to the start of the song;
+       * right at the start, the song before. */
+      previous: function () {
+        if (!current) return false;
+        var p = position > RESTART_AFTER_S ? null : before(current);
+        if (p) api.play(p);
+        else api.seek(0);
         return true;
       },
 

@@ -18,7 +18,7 @@
 
   var BASE = '/game/hull/';
   // Raise this when a picture changes: a browser may hold the old one for long.
-  var VERSION = '3';
+  var VERSION = '4';
   // In the order they are noticed. `when` is the shape that needs the piece.
   var PARTS = [
     { file: 'dash.webp', name: '--hull-dash', when: 'wide' },
@@ -26,6 +26,9 @@
     { file: 'screens.webp', name: '--hull-screens', when: 'tall' },
     { file: 'deck.webp', name: '--hull-deck', when: 'tall' },
     { file: 'knobs.webp', name: '--hull-knobs' },
+    { file: 'keys.webp', name: '--hull-keys' },
+    { file: 'scuffs.webp', name: '--hull-scuffs' },
+    { file: 'patina.webp', name: '--hull-patina' },
     { file: 'switches.webp', name: '--hull-switches' }
   ];
   // The same line hull.css draws between the two layouts.

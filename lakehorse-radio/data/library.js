@@ -291,6 +291,7 @@
     setupPlayOn();
     $('playVolume').value = Math.round(player.volume() * 100);
     $('playToggle').addEventListener('click', function () { player.toggle(); });
+    $('playPrev').addEventListener('click', function () { player.previous(); });
     $('playNext').addEventListener('click', function () { player.next(); });
     $('playSeek').addEventListener('input', function () { seekDragging = true; });
     $('playSeek').addEventListener('change', function () {

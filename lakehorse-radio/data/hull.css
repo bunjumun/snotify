@@ -21,7 +21,7 @@
   --hot: #ff9a66;
   --line: rgba(255,197,131,.34);
   --halo: rgba(255,150,60,.45);
-  --lines: repeating-linear-gradient(0deg, rgba(0,0,0,.3) 0 1px, transparent 1px 3px);
+  --lines: repeating-linear-gradient(0deg, rgba(0,0,0,.46) 0 1px, transparent 1px 2px);
   --vh: 100vh;
   /* As big as covers the page, but never so big that a screen falls off the side
      or the switches off the bottom. */
@@ -45,7 +45,7 @@ body { padding: 0; background: linear-gradient(90deg, #0d0805 var(--ox), transpa
 .win, .startmenu {
   position: absolute; left: var(--tx); top: var(--ty); width: var(--tw); height: var(--th); max-width: none; margin: 0;
   display: flex; flex-direction: column; overflow: hidden;
-  border: 0; border-radius: 8% / 9%; background: none; box-shadow: none; mix-blend-mode: screen;
+  border: 0; border-radius: 4% / 4%; background: none; box-shadow: none; mix-blend-mode: screen;
   color: var(--amber); text-shadow: 0 0 7px var(--halo);
   animation: warmup .34s ease-out;
 }
@@ -136,6 +136,11 @@ hr { height: 1px; border: 0; background: var(--line); }
 .win progress::-moz-progress-bar { background: repeating-linear-gradient(90deg, var(--amber) 0 6px, transparent 6px 8px); }
 
 .win input[type=range] { margin-inline: 0; }
+.win .playerbar { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+.win .playerbar .btn { padding-inline: 4px; }
+.win .playerbar .nowplaying { grid-column: 1 / 4; }
+.win .playerbar #playQuality { grid-column: 4; justify-self: end; }
+.win .playerbar #playVolume { grid-column: 2 / -1; }
 
 /* ---- The small screens ---- */
 .icons {
@@ -152,8 +157,9 @@ hr { height: 1px; border: 0; background: var(--line); }
 /* A lit tube: a little light in the middle, and its lines. */
 .icon::before, .startbtn::before {
   content: ""; position: absolute; left: 12%; right: 14%; top: 17%; bottom: 17%; border-radius: 22% / 26%; pointer-events: none;
-  background: var(--lines), radial-gradient(ellipse, var(--halo), transparent 72%); opacity: .3;
+  background: radial-gradient(ellipse, var(--halo), transparent 72%); opacity: .3;
 }
+.icons > .icon::after, .startbtn::after { content: ""; position: absolute; left: 11%; right: 13%; top: 16%; bottom: 16%; border-radius: 22% / 26%; pointer-events: none; background: var(--lines); }
 .icon svg { position: relative; width: auto; height: 38%; max-width: 60%; flex: none; filter: drop-shadow(0 0 5px var(--halo)); }
 .icon svg [fill="#e9e5d6"] { fill: var(--glow); }
 .icon svg [stroke="#e9e5d6"] { stroke: var(--glow); }
@@ -192,47 +198,124 @@ body:has(.startmenu:not([hidden])) .win { visibility: hidden; }
 .startitems button.needs { background: var(--amber); color: #160802; text-shadow: none; }
 .callout { left: calc(var(--tx) + var(--tw) * .1); top: calc(var(--ty) + var(--th) - 52px); bottom: auto; width: calc(var(--tw) * .8); background: #ffc583; }
 
-/* ---- The light on the glass (glare.js moves it) ----
-   A lamp and the soft light round it, kept low enough to read through. */
+/* ---- The torch (glare.js holds it) ----
+   Its pool on the steel: past the edge of the beam the dashboard sinks into the dark,
+   but never so far that a label is lost. The screens make their own light, so they
+   sit above it. */
+.torch {
+  position: absolute; z-index: 1; left: -150vmax; top: -150vmax; width: 300vmax; height: 300vmax; pointer-events: none; will-change: transform;
+  background: radial-gradient(circle, transparent 4%, rgba(5,3,2,.12) 12%, rgba(5,3,2,.32) 21%, rgba(5,3,2,.46) 32%, rgba(5,3,2,.54) 44%);
+}
+.torch::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,226,184,.5), rgba(255,206,150,.24) 6%, transparent 17%); mix-blend-mode: overlay; }
+body { position: relative; }
+.pane { position: absolute; z-index: 2; pointer-events: none; background: rgba(9,6,4,.62); }
+/* Soft at the rim, where the glass curves away under its frame. */
+.pane, .glare, .desktop::after, .icons > .icon::after, .startbtn::after {
+  --rim: linear-gradient(90deg, transparent, #000 7% 93%, transparent), linear-gradient(transparent, #000 8% 92%, transparent);
+  -webkit-mask-image: var(--rim); mask-image: var(--rim); -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.win, .icons, .startbtn, .tray, .callout { z-index: 3; }
+.startmenu { z-index: 4; }
+
+/* ---- What it does on the glass ---- */
 .glare { position: absolute; z-index: 6; overflow: hidden; pointer-events: none; mix-blend-mode: screen; }
-.desktop > .glare { left: calc(var(--tx) - 34 * var(--u)); top: calc(var(--ty) - 22 * var(--u)); width: calc(var(--tw) + 68 * var(--u)); height: calc(var(--th) + 44 * var(--u)); border-radius: 13% / 15%; }
+.desktop > .glare, .pane { left: calc(var(--tx) - 34 * var(--u)); top: calc(var(--ty) - 22 * var(--u)); width: calc(var(--tw) + 68 * var(--u)); height: calc(var(--th) + 44 * var(--u)); border-radius: 13% / 15%; }
 .icon > .glare, .startbtn > .glare { left: 12%; right: 14%; top: 17%; bottom: 17%; border-radius: 22% / 26%; }
-.glare > b {
-  position: absolute; inset: -60%; will-change: transform;
+.glare::after {
+  content: ""; position: absolute; inset: -60%; opacity: calc(.35 + .65 * var(--lit, 1)); transform: translate(calc(var(--gx, 0) * 34%), calc(var(--gy, 0) * 34%));
   background:
     radial-gradient(ellipse 5% 1.7% at 50% 50%, rgba(255,240,214,.42), rgba(255,226,184,.2) 45%, transparent),
     radial-gradient(ellipse 11% 9% at 50% 50%, rgba(255,222,180,.13), transparent),
     radial-gradient(ellipse 34% 32% at 50% 50%, rgba(255,206,156,.12), transparent);
 }
-.icon > .glare > b, .startbtn > .glare > b {
+.icon > .glare::after, .startbtn > .glare::after {
   background: radial-gradient(ellipse 8% 5% at 50% 50%, rgba(255,240,214,.4), transparent), radial-gradient(ellipse 26% 26% at 50% 50%, rgba(255,214,166,.2), transparent);
 }
+/* Wear shows where the light rakes it, and only just elsewhere. The small screens
+   each keep their own, whatever source is behind the glass. */
+.wear {
+  position: absolute; inset: 0; background: var(--hull-scuffs, none) 50% 50% / cover; opacity: .8;
+  --near: radial-gradient(ellipse 60% 70% at calc(50% + var(--gx, 0) * 75%) calc(50% + var(--gy, 0) * 75%), #000, rgba(0,0,0,.34) 100%);
+  -webkit-mask-image: var(--near); mask-image: var(--near);
+}
+.icon .wear, .startbtn .wear { background: var(--hull-patina, none) calc(mod(var(--slot, 7), 4) * 33.333%) calc(round(down, var(--slot, 7) / 4, 1) * 100%) / 400% 200%; }
 html.lens-clean .glare, .desktop:has(.matrixwin.full:not([hidden])) .glare { display: none; }
 
-/* ---- Switches and levers (deck.js) ---- */
-.deck button { position: absolute; border: 0; padding: 0; background: none; cursor: pointer; }
-/* The picture has every switch up. Down is a picture of its own, laid over it. */
-.toggle { left: calc(var(--dx) + (var(--c) - 46) * var(--k)); top: calc(var(--dy) + 594 * var(--k)); width: calc(92 * var(--k)); height: calc(170 * var(--k)); }
-.toggle::before {
-  content: ""; position: absolute; inset: 0; background: var(--hull-switches, none) calc(var(--n) * 25%) 0 / 500% 100%;
+/* ---- Switches, lever and buttons (deck.js) ----
+   Bottom to top: the picture, a part's shadow, the part, its glint. Names are
+   on the label tape in the picture, or moulded into the button. */
+.deck button { position: absolute; border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.deck b, .deck i { position: absolute; pointer-events: none; }
+.toggle { left: calc(var(--dx) + (var(--c) - 46 - var(--from-switches, 0)) * var(--k)); top: calc(var(--dy) + 594 * var(--k)); width: calc(92 * var(--k)); height: calc(206 * var(--k)); }
+.toggle::before, .stem { content: ""; left: 0; top: 0; width: 100%; height: calc(170 * var(--k)); background: var(--hull-switches, none) calc(var(--n) * 25%) 0 / 500% 300%; }
+.toggle::before { position: absolute; }
+.stem { background-position-y: 50%; }
+.toggle[aria-pressed="false"] .stem { background-position-y: 100%; }
+/* SCREEN rests up and flicks down. */
+#swScreen .stem { background-position-y: 50%; }
+#swScreen.sprung .stem { background-position-y: 100%; }
+.toggle .shade {
+  left: calc(46 * var(--k)); top: calc(76 * var(--k)); width: calc(66 * var(--k)); height: calc(26 * var(--k)); border-radius: 30% 50% 50% 30%;
+  background: linear-gradient(90deg, rgba(0,0,0,.85), rgba(0,0,0,.55) 60%, rgba(0,0,0,.25)); filter: blur(calc(3.5 * var(--k)));
+  transform-origin: 0 50%; transform: rotate(var(--turn, 90deg)) scaleX(calc(.35 + var(--long, 1)));
 }
-.toggle[aria-pressed="true"]::before { opacity: 0; }
-#swScreen::before, #swNext::before { opacity: 0; }
-#swScreen[aria-pressed="true"]::before, #swNext[aria-pressed="true"]::before { opacity: 1; }
-.lever { --at: 1; left: calc(var(--dx) + (787 + 132 * var(--n)) * var(--k)); top: calc(var(--dy) + 572 * var(--k)); width: calc(140 * var(--k)); height: calc(184 * var(--k)); touch-action: none; cursor: grab !important; }
+.glint { border-radius: 50%; mix-blend-mode: screen; opacity: calc(.25 + .75 * var(--lit, 1)); }
+.toggle .glint {
+  left: calc(30 * var(--k)); top: calc(6 * var(--k)); width: calc(33 * var(--k)); height: calc(33 * var(--k));
+  background: radial-gradient(circle at calc(50% + var(--gx, 0) * 62%) calc(50% + var(--gy, 0) * 62%), #fff3dc, rgba(255,226,186,.55) 16%, transparent 44%);
+}
+.toggle[aria-pressed="false"]:not(#swScreen) .glint, #swScreen.sprung .glint { top: calc(130 * var(--k)); }
+/* The stem is a rod, so its glint is a line that only slides sideways. */
+.toggle .stem::after {
+  content: ""; position: absolute; left: calc(33 * var(--k)); top: calc(34 * var(--k)); width: calc(26 * var(--k)); height: calc(48 * var(--k)); mix-blend-mode: screen;
+  background: linear-gradient(90deg, transparent calc(28% + var(--gx, 0) * 50%), rgba(255,226,186,.42) calc(50% + var(--gx, 0) * 50%), transparent calc(72% + var(--gx, 0) * 50%));
+  -webkit-mask-image: linear-gradient(transparent, #000 25% 75%, transparent); mask-image: linear-gradient(transparent, #000 25% 75%, transparent);
+}
+.toggle[aria-pressed="false"]:not(#swScreen) .stem::after, #swScreen.sprung .stem::after { top: calc(90 * var(--k)); height: calc(40 * var(--k)); }
+
+.lever { --at: 1; left: calc(var(--dx) + (787 - var(--from-lever, 0)) * var(--k)); top: calc(var(--dy) + 572 * var(--k)); width: calc(140 * var(--k)); height: calc(184 * var(--k)); touch-action: none; cursor: grab !important; }
 .lever:active { cursor: grabbing !important; }
 .lever i {
-  position: absolute; left: 0; top: 0; width: 100%; height: calc(90 * var(--k)); background: var(--hull-knobs, none) calc(var(--n) * 100%) 0 / 200% 100%;
-  /* The slots lean, the second one more. */
-  transform: translate(calc((1 - var(--at)) * (6 + 14 * var(--n)) * var(--k)), calc((1 - var(--at)) * 94 * var(--k))); filter: drop-shadow(0 calc(5 * var(--k)) calc(4 * var(--k)) rgba(0,0,0,.6));
+  left: 0; top: 0; width: 100%; height: calc(90 * var(--k));
+  /* The slot leans. */
+  transform: translate(calc((1 - var(--at)) * 6 * var(--k)), calc((1 - var(--at)) * 94 * var(--k)));
 }
-/* Punched label tape. */
-.deck b {
-  position: absolute; left: 50%; transform: translateX(-50%) rotate(-.6deg); padding: .15em .45em; white-space: nowrap; pointer-events: none;
-  font: 700 clamp(8px, calc(11.5 * var(--k)), 13px)/1.25 ui-monospace, Menlo, monospace; letter-spacing: .06em; color: #e6dcc6; background: #17110d; border-radius: 1px; box-shadow: 0 1px 2px rgba(0,0,0,.7);
+.lever i::before {
+  content: ""; position: absolute; left: 5%; top: 8%; width: 89%; height: 84%; border-radius: calc(38 * var(--k)); background: rgba(0,0,0,.72); filter: blur(calc(7 * var(--k)));
+  transform: translate(calc(var(--sx, 0) * 24 * var(--k)), calc(var(--sy, .6) * 24 * var(--k)));
 }
-.toggle b { top: calc(180 * var(--k)); }
-.lever b { top: calc(231 * var(--k)); }
+.lever i::after { content: ""; position: absolute; inset: 0; background: var(--hull-knobs, none) 0 0 / 100% 100%; }
+.lever .glint {
+  z-index: 1; left: 5%; top: 7%; width: 88%; height: 85%; border-radius: calc(39 * var(--k)); overflow: hidden;
+  background:
+    radial-gradient(ellipse 15% 13% at calc(50% + var(--gx, 0) * 78%) calc(46% + var(--gy, 0) * 70%), rgba(255,236,206,.72), transparent),
+    radial-gradient(ellipse 46% 38% at calc(50% + var(--gx, 0) * 60%) calc(46% + var(--gy, 0) * 60%), rgba(255,214,166,.24), transparent);
+}
+
+.lamp { left: calc(var(--dx) + (var(--x) - 61 - var(--from-lamps, 0)) * var(--k)); top: calc(var(--dy) + (var(--y) - 40) * var(--k)); width: calc(122 * var(--k)); height: calc(74 * var(--k)); border-radius: 40%; }
+.lamp .shade {
+  /* The button is part of the picture, so its shadow is cut out round it. */
+  inset: calc(-24 * var(--k)); --hole: radial-gradient(ellipse calc(53 * var(--k)) calc(37 * var(--k)) at 50% 54%, transparent 78%, #000);
+  -webkit-mask-image: var(--hole); mask-image: var(--hole);
+}
+.lamp .shade::before {
+  content: ""; position: absolute; left: calc(32 * var(--k)); top: calc(28 * var(--k)); width: calc(106 * var(--k)); height: calc(66 * var(--k)); border-radius: 50%; background: rgba(0,0,0,.66); filter: blur(calc(5 * var(--k)));
+  transform: translate(calc(var(--sx, 0) * 15 * var(--k)), calc(var(--sy, .6) * 15 * var(--k)));
+}
+.lamp .glow, .lamp .glint { left: calc(25 * var(--k)); top: calc(12 * var(--k)); width: calc(72 * var(--k)); height: calc(52 * var(--k)); border-radius: 50% / 46%; }
+/* The symbols are moulded into the buttons in the picture; this is how they look lit. */
+.lamp .key { left: calc((21 + var(--fx, 0)) * var(--k)); top: calc((18 + var(--fy, -7)) * var(--k)); width: calc(80 * var(--k)); height: calc(44 * var(--k)); background: var(--hull-keys, none) calc(var(--n) * 33.333%) 0 / 400% 100%; opacity: 0; z-index: 3; }
+#btMute { --fx: .5; --fy: -4; }
+#btPrev { --fx: 1.5; --fy: -5; }
+#btNext { --fx: 1; --fy: -4; }
+.lamp[aria-pressed="true"] .key, .lamp.sprung .key { opacity: 1; }
+.lamp .glint { background: radial-gradient(ellipse 17% 14% at calc(50% + var(--gx, 0) * 66%) calc(36% + var(--gy, 0) * 50%), rgba(255,244,224,.9), rgba(255,226,186,.3) 50%, transparent); }
+.lamp { --bulb: 255,158,34; --hot-bulb: 255,222,140; }
+.lamp.red { --bulb: 240,36,18; --hot-bulb: 255,140,104; }
+.lamp .glow { opacity: 0; transition: opacity .12s; background: radial-gradient(ellipse at 50% 48%, rgba(var(--hot-bulb),.95), rgba(var(--bulb),.8) 40%, rgba(var(--bulb),.5) 60%, transparent 72%); z-index: 3; }
+.lamp::after { content: ""; position: absolute; inset: calc(-26 * var(--k)); z-index: 3; opacity: 0; transition: opacity .12s; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(ellipse, rgba(var(--bulb),.55), rgba(var(--bulb),.14) 45%, transparent 68%); }
+.lamp[aria-pressed="true"] .glow, .lamp.sprung .glow, .lamp[aria-pressed="true"]::after, .lamp.sprung::after { opacity: 1; }
+.lamp:active .glint { opacity: .1; }
 
 /* Full view is a black room with the lights in it, not a screen on a dashboard. */
 .matrixwin.full { position: fixed; left: 0; top: 0; width: 100%; height: 100%; background: #000; border-radius: 0; mix-blend-mode: normal; animation: none; }
@@ -242,13 +325,14 @@ html.lens-clean .glare, .desktop:has(.matrixwin.full:not([hidden])) .glare { dis
 /* ---- Upright screens: the same hardware, regrouped ---- */
 @media (max-aspect-ratio: 5/4) {
   :root {
-    --u: calc(100vw / 835); --k: calc(100vw / 760); --s: calc(100vw / 712);
-    --mh: calc(var(--vh) - 264 * var(--s) - 240 * var(--k));       /* what is left for the monitor */
+    --u: calc(100vw / 835); --k: calc(100vw / 724); --s: calc(100vw / 712);
+    --mh: calc(var(--vh) - 264 * var(--s) - 260 * var(--k));       /* what is left for the monitor */
     --ox: calc(-150 * var(--u));
     --tx: calc(100 * var(--u)); --tw: calc(650 * var(--u)); --ty: calc(94 * var(--u)); --th: calc(var(--mh) - 172 * var(--u));
-    --dx: calc(-300 * var(--k)); --dy: calc(var(--vh) - 806 * var(--k));
+    --dx: 0px; --dy: calc(var(--vh) - 832 * var(--k));
+    --from-switches: 300; --from-lever: 505; --from-lamps: 692;      /* where make_hull.py's phone deck starts each group */
   }
-  body { background: var(--hull-deck, none) 0 calc(var(--vh) - 240 * var(--k)) / 100% auto no-repeat, #0d0805; }
+  body { background: var(--hull-deck, none) 0 calc(var(--vh) - 260 * var(--k)) / 100% auto no-repeat, #0d0805; }
   /* Only the middle rows stretch, so the corners keep their shape at any height. */
   .desktop::before {
     content: ""; position: absolute; left: 0; top: 0; width: 100%; height: var(--mh);
@@ -260,7 +344,7 @@ html.lens-clean .glare, .desktop:has(.matrixwin.full:not([hidden])) .glare { dis
   .startbtn, .tray { left: 75%; width: 25%; }
   .startbtn { top: calc(var(--mh) + 132 * var(--s)); height: calc(132 * var(--s)); padding-bottom: calc(26 * var(--s)); }
   .tray { top: calc(var(--mh) + 198 * var(--s)); }
-  .lever b { top: calc(205 * var(--k)); }
+  #swTube, #swAsk { display: none; }      /* both are in the START menu */
   .win-title { padding: 0; }
   .win-body { padding: 8px 0 24px; }
   .track .state { flex: 0 1 82px; }

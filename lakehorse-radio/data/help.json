@@ -32,6 +32,7 @@
     "tray": { "title": "Clock", "text": "The time on this phone. It reads NO WI-FI in orange when the box has no network saved." },
 
     "play-toggle": { "title": "Play and Pause", "text": "Pauses the song, or plays it again. It reads Pause while a song is playing and Play while it is paused." },
+    "play-prev": { "title": "Prev", "text": "Goes back to the start of the song. Press it in the first three seconds and it goes to the song before." },
     "play-next": { "title": "Next", "text": "Skips to the next song in the list. On the last song there is no next." },
     "play-seek": { "title": "Position slider", "text": "Shows how far into the song you are. Drag it to jump to another point in the song." },
     "play-volume": { "title": "Volume slider", "text": "Volume for the song playing, on this phone or on the box's speaker, whichever is playing it. This phone remembers its own setting; the speaker has one volume that every device shares." },
@@ -126,15 +127,18 @@
     "icon-help": { "title": "HELP", "text": "Puts the Help pages on the big screen: every part of the box explained, one line at a time." },
     "deck-menu": { "title": "MENU switch", "text": "Shows the menu on the big screen. Flip it back to return to what you were looking at." },
     "deck-screen": { "title": "SCREEN switch", "text": "Steps the big screen on to the next source. It springs back by itself, so flick it again for the one after." },
-    "deck-play": { "title": "PLAY switch", "text": "Up plays, down pauses. With no song chosen yet it starts the first one on the card." },
-    "deck-next": { "title": "NEXT switch", "text": "Skips to the next song. It springs back by itself." },
+    "deck-play": { "title": "PLAY button", "text": "Plays and pauses, whatever is on the big screen. It glows while music plays. With no song chosen yet it starts the first one on the card." },
+    "deck-next": { "title": "NEXT button", "text": "Skips to the next song, whatever is on the big screen." },
+    "deck-prev": { "title": "PREV button", "text": "Goes back to the start of the song, or to the song before if this one has only just begun." },
+    "deck-mute": { "title": "MUTE button", "text": "Silences the music without stopping it, and glows while it does. Press it again for the volume you had." },
+    "deck-tube": { "title": "TUBE switch", "text": "Turns the old-television look of the screens on or off: the scan lines, the scuffs and the glare." },
+    "deck-ask": { "title": "ASK switch", "text": "Flick it, then tap anything on the page to hear what it does. The same as What's this? in the menu." },
     "deck-lights": { "title": "LIGHTS switch", "text": "Turns the box's matrix lights on and off. On brings back the last pattern you used, or Bars." },
-    "deck-volume": { "title": "VOLUME lever", "text": "Push it up for louder and pull it down for quieter. It is the same volume as the slider in the player." },
-    "deck-dim": { "title": "DIM lever", "text": "Sets how bright the matrix lights are. The box changes when you let go." }
+    "deck-volume": { "title": "VOLUME lever", "text": "Push it up for louder and pull it down for quieter, whatever is on the big screen. It is the same volume as the slider in the player." }
   },
   "index": [
     { "group": "Windows", "ids": ["win-player", "win-driveb", "win-network", "win-speaker", "win-matrix", "win-games", "win-guestbook", "win-help"] },
-    { "group": "Using the page", "ids": ["whatsthis", "start-button", "start-lens", "tube-look", "taskbar-task", "win-close", "deck-menu", "deck-screen", "deck-play", "deck-next", "deck-lights", "deck-volume", "deck-dim"] },
+    { "group": "Using the page", "ids": ["whatsthis", "start-button", "start-lens", "tube-look", "taskbar-task", "win-close", "deck-menu", "deck-screen", "deck-lights", "deck-tube", "deck-ask", "deck-play", "deck-mute", "deck-prev", "deck-next", "deck-volume"] },
     { "group": "Songs and the speaker", "ids": ["play-on", "always-high", "sd-pick", "sd-fast-copies", "sd-pause", "sd-cancel", "sd-key", "spk-optimize", "speaker-buttons"] },
     { "group": "Wi-Fi and pairing", "ids": ["boot-button-pairing", "power-on-pairing", "saved-networks", "phone-hotspot", "hotspot-setup-boot", "net-help"] },
     { "group": "ENIAS alignment", "ids": ["alignment-scoring", "band-tracks-json", "driveb-net", "alignment-pattern", "drive-b-json"] }

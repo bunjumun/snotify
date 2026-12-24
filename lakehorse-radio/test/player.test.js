@@ -90,6 +90,22 @@ const tests = {
     assert.strictEqual(p.next(), false);
   },
 
+  async 'previous restarts the song, or steps back when it has only just begun'() {
+    const b = fakeBackend();
+    const p = P.createPlayer(b);
+    p.setTracks(['a.wav', 'b.wav']);
+    assert.strictEqual(p.previous(), false, 'nothing playing');
+    await p.play('b.wav');
+    b.events.progress(40, 100, true);
+    p.previous();
+    assert.deepStrictEqual(b.calls.at(-1), ['seek', 0]);
+    b.events.progress(1, 100, true);
+    p.previous();
+    assert.deepStrictEqual(b.calls.at(-1), ['play', 'a.wav', 'b.wav']);
+    p.previous();
+    assert.deepStrictEqual(b.calls.at(-1), ['seek', 0], 'the first song has none before it');
+  },
+
   async 'a track ending plays the next one, and the last clears the current track'() {
     const b = fakeBackend();
     const seen = [];

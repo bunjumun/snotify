@@ -1,11 +1,15 @@
-/* Lakehorse Radio: the dashboard's switches and levers.
+/* Lakehorse Radio: the dashboard's switches, lever and buttons.
+ *
+ * The switches on the left choose what is on the screens. The lever and the four
+ * buttons on the right are the music, and they work whatever the big screen shows.
  *
  * Every one of them works a control that already exists on the page, by clicking
  * it or moving it as a finger would. So a switch owns no feature and cannot
  * disagree with the button it stands for: its position is read back from the page
  * twice a second, whoever changed it.
  *
- * SCREEN and NEXT are spring switches: they do one thing and flick back.
+ * SCREEN is a spring switch: it does one thing and flicks back. MUTE is the lever
+ * pulled to nothing, so the box and the slider in the player agree with it.
  *
  * The one request made here asks the box, once, whether its lights are on. The
  * matrix window only learns that when it is opened, and a switch has to be up or
@@ -19,6 +23,7 @@
   var ASK_LIGHTS_MS = 4000;       // after the page and its pictures have had the radio
   var KEY_STEP = 5;
   var DEFAULT_PATTERN = 'bars';
+  var DEFAULT_VOLUME = 70;        // for a MUTE that was on before this page was opened
 
   // Pure: where on a lever's travel (0 bottom, 1 top) a finger is.
   function travel(y, top, height) {
@@ -37,6 +42,7 @@
     var el = function (id) { return doc.getElementById(id); };
     var mode = '';
     var lastPattern = '';
+    var loud = 0;                 // the volume MUTE gives back
 
     function playing() { return !el('playerBar').hidden && el('playToggle').textContent === 'Pause'; }
     function startFirst() { var row = doc.querySelector('#sdList li.track'); if (row) row.click(); }
@@ -49,7 +55,19 @@
 
     var held = {
       swMenu: { up: function () { return !el('startMenu').hidden; }, press: function () { el('startBtn').click(); } },
-      swPlay: { up: playing, press: function () { if (el('playerBar').hidden) startFirst(); else el('playToggle').click(); } },
+      swTube: { up: function () { return !doc.documentElement.classList.contains('lens-clean'); }, press: function () { el('startLens').click(); } },
+      swAsk: { up: function () { return doc.documentElement.classList.contains('asking'); }, press: function () { el('startWhat').click(); } },
+      btPlay: { up: playing, press: function () { if (el('playerBar').hidden) startFirst(); else el('playToggle').click(); } },
+      btMute: {
+        up: function () { return +el('playVolume').value === 0; },
+        press: function () {
+          var input = el('playVolume');
+          var muted = +input.value === 0;
+          if (!muted) loud = +input.value;
+          move(input, muted ? (loud || DEFAULT_VOLUME) : 0);
+          input.dispatchEvent(new root.Event('change', { bubbles: true }));
+        }
+      },
       swLights: {
         up: lights,
         press: function () {
@@ -60,8 +78,10 @@
     };
     var sprung = {
       swScreen: opts.nextScreen,
-      swNext: function () { if (el('playerBar').hidden) startFirst(); else el('playNext').click(); }
+      btPrev: function () { if (el('playerBar').hidden) startFirst(); else el('playPrev').click(); },
+      btNext: function () { if (el('playerBar').hidden) startFirst(); else el('playNext').click(); }
     };
+    function move(input, value) { input.value = String(value); input.dispatchEvent(new root.Event('input', { bubbles: true })); }
     var levers = Array.prototype.slice.call(doc.querySelectorAll('.lever'));
 
     function look() {
@@ -82,8 +102,8 @@
     });
     Object.keys(sprung).forEach(function (id) {
       el(id).addEventListener('click', function () {
-        el(id).setAttribute('aria-pressed', 'true');
-        opts.later(function () { el(id).setAttribute('aria-pressed', 'false'); }, SPRING_MS);
+        el(id).classList.add('sprung');
+        opts.later(function () { el(id).classList.remove('sprung'); }, SPRING_MS);
         sprung[id]();
       });
     });
@@ -91,8 +111,8 @@
     levers.forEach(function (lever) {
       var input = el(lever.dataset.drives);
       var dragging = false;
-      function send(type) { input.dispatchEvent(new root.Event(type, { bubbles: true })); }
-      function set(value) { input.value = String(value); send('input'); look(); }
+      function set(value) { move(input, value); look(); }
+      function send() { input.dispatchEvent(new root.Event('change', { bubbles: true })); }
       function follow(ev) {
         var box = lever.getBoundingClientRect();
         var knob = lever.querySelector('i').getBoundingClientRect().height;
@@ -100,7 +120,7 @@
       }
       lever.addEventListener('pointerdown', function (ev) { dragging = true; lever.setPointerCapture(ev.pointerId); follow(ev); });
       lever.addEventListener('pointermove', function (ev) { if (dragging) follow(ev); });
-      function release() { if (dragging) { dragging = false; send('change'); } }
+      function release() { if (dragging) { dragging = false; send(); } }
       lever.addEventListener('pointerup', release);
       lever.addEventListener('pointercancel', release);
       lever.addEventListener('keydown', function (ev) {
@@ -108,7 +128,7 @@
         if (!step) return;
         ev.preventDefault();
         set(Math.max(+input.min, Math.min(+input.max, +input.value + step)));
-        send('change');
+        send();
       });
     });
 

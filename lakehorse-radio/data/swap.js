@@ -36,6 +36,7 @@
       icons.forEach(function (b) {
         b.hidden = b.dataset.open === state.main;
         b.style.order = String(state.slots.indexOf(b.dataset.open));
+        b.style.setProperty('--slot', b.style.order);   // the wear belongs to the glass, not the source
       });
     }
 

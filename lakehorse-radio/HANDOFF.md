@@ -1405,3 +1405,27 @@ game"). Rule that follows: **no metal, bevel, shadow or shine in CSS**; only lig
   every source opens and fits, volume lever drags, guest book photo shows; Wi-Fi, saved networks, playlist and alignment kept.
 - **Not checked:** sound through the PLAY and NEXT switches (wiring tested with playback blocked), dragging DIM,
   a real phone, and the page with Bluetooth on. Canva's image credits are used up.
+
+## 2026-12-24: Torch, music buttons, worn glass - version 1.4.0, on GitHub, NOT on the box yet
+
+Replaces parts of the 1.3.0 entry above: DIM is gone, and shadows and glints in CSS are now allowed, but only as
+light from the torch. Still no drawn metal.
+
+- **Torch (`data/glare.js`):** the pointer is the one lamp. It lights a pool on the steel, and sets the reflection in
+  every screen, the glint on every switch, knob and button, and the shadow each throws. On the box a phone's torch
+  follows the finger (no tilt sensor on plain http). `make_hull.py` takes the photo's own frozen highlights off
+  those parts first. The loop stops when the light has settled.
+- **Right side is music, whatever is on the big screen:** VOLUME lever, play/pause, mute, back, forward.
+  Mute sets the volume to 0 and gives it back. Back restarts the song, or goes to the one before in its first 3 s
+  (`player.previous()`); the player has a Prev button too. **Left side is the page:** MENU, SCREEN, LIGHTS, TUBE (scan
+  lines, scuffs and glare on or off), ASK (What's this?). TUBE and ASK are hidden on phones; both are in START.
+- **Names:** black label tape for the switches and lever, symbols moulded into the button tops in perspective
+  (`FACES`, `keyed()`). All baked into the picture. Turned down: DOM labels, engraved steel (unreadable), flat
+  symbols, tape beside the buttons.
+- **Glass:** `tools/make_glass.py` makes `scuffs.webp` (big tube) and `patina.webp` (eight small ones). Wear belongs to
+  the screen position (`--slot`), not the source. Scan lines are 2 px apart, over the content.
+- **To install:** `pio run -e radio-core2 -t upload`, then `-t uploadfs`, then the pictures with `tools/push_game.py`
+  from a folder holding only `hull/`. The page needs the new pictures: an old `switches.webp` or `knobs.webp` looks broken.
+- **Checked in Chrome only:** all controls with the guest book on the big screen and playback blocked, every source,
+  desktop, phone, small phone and landscape; 60 fps in headless Chrome.
+- **Not checked:** the box, a real phone (speed of the torch above all), real sound through the buttons, Bluetooth on.

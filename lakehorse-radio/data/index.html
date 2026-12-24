@@ -31,6 +31,7 @@
     <div class="playerbar" id="playerBar" hidden>
       <p class="nowplaying" id="nowPlaying"></p>
       <span class="muted" id="playQuality"></span>
+      <button class="btn" id="playPrev" data-help="play-prev" type="button">Prev</button>
       <button class="btn" id="playToggle" data-help="play-toggle" type="button">Pause</button>
       <button class="btn" id="playNext" data-help="play-next" type="button">Next</button>
       <span class="time" id="playTime">0:00 / 0:00</span>
@@ -325,16 +326,21 @@
     </nav>
   </main>
 
-  <!-- The dashboard's own switches and levers (deck.js). They work controls that
-       exist elsewhere on the page, so nothing depends on them. -->
+  <!-- The dashboard's own controls (deck.js): switches for screens and menus, the
+       lever and the four buttons for music. They work controls that exist elsewhere
+       on the page, so nothing depends on them. Their names are on the label tape in
+       the picture (tools/make_hull.py). -->
   <div class="deck" id="deck">
-    <button type="button" class="toggle" id="swMenu" data-help="deck-menu" style="--n:0;--c:348" aria-pressed="false"><b>MENU</b></button>
-    <button type="button" class="toggle" id="swScreen" data-help="deck-screen" style="--n:1;--c:440" aria-pressed="false"><b>SCREEN</b></button>
-    <button type="button" class="toggle" id="swPlay" data-help="deck-play" style="--n:2;--c:525" aria-pressed="false"><b>PLAY</b></button>
-    <button type="button" class="toggle" id="swNext" data-help="deck-next" style="--n:3;--c:607" aria-pressed="false"><b>NEXT</b></button>
-    <button type="button" class="toggle" id="swLights" data-help="deck-lights" style="--n:4;--c:691" aria-pressed="false"><b>LIGHTS</b></button>
-    <button type="button" class="lever" id="lvVolume" data-help="deck-volume" data-drives="playVolume" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" style="--n:0"><i></i><b>VOLUME</b></button>
-    <button type="button" class="lever" id="lvDim" data-help="deck-dim" data-drives="matrixBright" role="slider" aria-label="Matrix lights brightness" aria-valuemin="1" aria-valuemax="100" style="--n:1"><i></i><b>DIM</b></button>
+    <button type="button" class="toggle" id="swMenu" data-help="deck-menu" aria-label="Menu" style="--n:0;--c:348" aria-pressed="false"></button>
+    <button type="button" class="toggle" id="swScreen" data-help="deck-screen" aria-label="Next screen" style="--n:1;--c:440" aria-pressed="false"></button>
+    <button type="button" class="toggle" id="swLights" data-help="deck-lights" aria-label="Matrix lights" style="--n:2;--c:525" aria-pressed="false"></button>
+    <button type="button" class="toggle" id="swTube" data-help="deck-tube" aria-label="Tube look" style="--n:3;--c:607" aria-pressed="false"></button>
+    <button type="button" class="toggle" id="swAsk" data-help="deck-ask" aria-label="What's this?" style="--n:4;--c:691" aria-pressed="false"></button>
+    <button type="button" class="lever" id="lvVolume" data-help="deck-volume" data-drives="playVolume" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100"><i></i></button>
+    <button type="button" class="lamp amber" id="btPlay" data-help="deck-play" aria-label="Play or pause" style="--n:0;--x:1184;--y:628" aria-pressed="false"></button>
+    <button type="button" class="lamp red" id="btMute" data-help="deck-mute" aria-label="Mute" style="--n:1;--x:1305;--y:625" aria-pressed="false"></button>
+    <button type="button" class="lamp red" id="btPrev" data-help="deck-prev" aria-label="Previous song" style="--n:2;--x:1216;--y:698"></button>
+    <button type="button" class="lamp amber" id="btNext" data-help="deck-next" aria-label="Next song" style="--n:3;--x:1348;--y:696"></button>
   </div>
 
   <div class="callout" id="callout" hidden>No home Wi-Fi saved yet. Tap Network.</div>

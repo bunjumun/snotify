@@ -37,7 +37,7 @@ constexpr const char* AP_PASSWORD = nullptr;
 // /api/status shows it, and tools/make_release.py refuses an image that does
 // not carry it. It sat at 1.0.0 from September to December, so no two builds
 // could be told apart.
-constexpr const char* FIRMWARE_VERSION = "1.3.0";
+constexpr const char* FIRMWARE_VERSION = "1.4.0";
 
 // ---------- Networking ----------
 

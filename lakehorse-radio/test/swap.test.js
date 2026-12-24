@@ -17,7 +17,7 @@ assert.deepStrictEqual(seen, ['b', 'c', 'd', 'a'], 'stepping visits them all');
 // ---- attach, against a fake page ----
 const ids = ['win-player', 'win-speaker', 'win-games'];
 const wins = {}; ids.forEach((id) => { wins[id] = { hidden: id !== 'win-player' }; });
-const icons = ids.map((id) => ({ dataset: { open: id }, style: {}, hidden: false }));
+const icons = ids.map((id) => ({ dataset: { open: id }, style: { setProperty(k, v) { this[k] = v; } }, hidden: false }));
 let settle;
 class Observer { constructor(f) { settle = f; } observe() {} }
 const shell = { open: (id) => { wins[id].hidden = false; }, close: (id) => { wins[id].hidden = true; } };
@@ -28,6 +28,7 @@ shell.open('win-games'); settle();
 assert.deepStrictEqual(open(), ['win-games'], 'only one source is open');
 assert.ok(icons[2].hidden && !icons[0].hidden, 'the player is on a small screen now');
 assert.strictEqual(icons[0].style.order, '1', 'in the place the games came from');
+assert.strictEqual(icons[0].style['--slot'], '1', 'and behind that glass');
 shell.close('win-games'); settle();
 assert.deepStrictEqual(open(), ['win-player'], 'closing brings the player back');
 swap.next(); settle();

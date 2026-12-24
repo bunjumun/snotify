@@ -36,12 +36,14 @@
     "play-seek": { "title": "Position slider", "text": "Shows how far into the song you are. Drag it to jump to another point in the song." },
     "play-volume": { "title": "Volume slider", "text": "Volume for the song playing, on this phone or on the box's speaker, whichever is playing it. The setting is remembered on this phone." },
     "play-on": { "title": "Play songs on", "text": "Where songs come out. This device plays them in this phone's browser. The box's speaker plays them from the SD card out of the box's Bluetooth speaker, and this page becomes a remote. The choice only appears on a box built with Bluetooth, and it is remembered on this phone." },
+    "always-high": { "title": "Always high quality", "text": "Normally each song plays in full quality when the Wi-Fi can keep up, and from its small fast copy when it cannot (for example while the box's Bluetooth is on), so it plays without gaps. Tick this to always get full quality on this device: songs may wait longer before they start. The box's own speaker always plays full quality either way." },
+    "sd-fast-copies": { "title": "Make fast copies", "text": "Songs stored before fast copies existed do not have one yet. This fetches each of them from the box, makes the small copy in this browser and stores it beside the song. It needs Chrome or Edge, and it is much quicker with Optimize ticked in the Speaker window. Cancel stops it; songs already done keep their copy." },
     "matrix-preview": { "title": "Matrix preview", "text": "A tiny picture of the light panel. It makes no requests of its own. Tap it to open the Matrix window." },
-    "sd-track": { "title": "A song on the box", "text": "Tap a song to play it. The one playing is highlighted orange. Songs play in list order and the next one starts by itself." },
-    "sd-delete": { "title": "Delete", "text": "Deletes this song from the box's SD card, after asking you to confirm. It cannot be undone." },
+    "sd-track": { "title": "A song on the box", "text": "Tap a song to play it. The one playing is highlighted orange. Songs play in list order and the next one starts by itself. \"+ fast copy\" means the song also has a small copy for slow Wi-Fi; the player bar says which one is playing." },
+    "sd-delete": { "title": "Delete", "text": "Deletes this song from the box's SD card, with its fast copy if it has one, after asking you to confirm. It cannot be undone." },
     "sd-pause": { "title": "Pause upload", "text": "Stops sending after the piece now in flight and waits. Press Resume to carry on from the same place. A box restart while paused throws the half-sent song away." },
     "sd-cancel": { "title": "Cancel upload", "text": "Stops the upload and removes the half-sent song from the SD card. Songs already stored are not touched." },
-    "sd-pick": { "title": "Upload songs", "text": "Choose audio files on this device to copy onto the box's SD card. Each one is converted to 44.1 kHz 16-bit stereo WAV in your browser first, so it plays on this page and over Bluetooth." },
+    "sd-pick": { "title": "Upload songs", "text": "Choose audio files on this device to copy onto the box's SD card. Each one is converted to 44.1 kHz 16-bit stereo WAV in your browser first, so it plays on this page and over Bluetooth, and a small fast copy is made for phones on slow Wi-Fi." },
     "sd-key": { "title": "Pairing key", "text": "Uploading or deleting can be locked to phones that hold the box's pairing key. Joining the box's own hotspot fills it in for you. Or paste it here. It is saved on this phone only." },
     "sd-key-save": { "title": "Save key", "text": "Saves the pairing key you typed on this phone, so uploads and deletes are accepted." },
 
@@ -124,7 +126,7 @@
   "index": [
     { "group": "Windows", "ids": ["win-player", "win-driveb", "win-network", "win-speaker", "win-matrix", "win-games", "win-guestbook", "win-help"] },
     { "group": "Using the page", "ids": ["whatsthis", "start-button", "start-lens", "tube-look", "taskbar-task", "win-close"] },
-    { "group": "Songs and the speaker", "ids": ["play-on", "sd-pick", "sd-pause", "sd-cancel", "sd-key", "spk-optimize", "speaker-buttons"] },
+    { "group": "Songs and the speaker", "ids": ["play-on", "always-high", "sd-pick", "sd-fast-copies", "sd-pause", "sd-cancel", "sd-key", "spk-optimize", "speaker-buttons"] },
     { "group": "Wi-Fi and pairing", "ids": ["boot-button-pairing", "power-on-pairing", "saved-networks", "phone-hotspot", "hotspot-setup-boot", "net-help"] },
     { "group": "ENIAS alignment", "ids": ["alignment-scoring", "band-tracks-json", "driveb-net", "alignment-pattern", "drive-b-json"] }
   ]

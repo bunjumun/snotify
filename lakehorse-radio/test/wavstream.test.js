@@ -20,6 +20,20 @@ function wav({ channels = 2, rate = 44100, bits = 16, format = 1, dataBytes = 10
 }
 
 const tests = {
+  'no extra cushion when the link beats the WAV'() {
+    assert.strictEqual(W.cushionFor(200, 200000, 176400), 0);
+  },
+  'a link just short of a WAV buffers a short while; a slow one most of the song'() {
+    const need = W.needRate({ blockAlign: 4, sampleRate: 44100 });
+    assert.strictEqual(need, 176400);
+    const near = W.cushionFor(240, 160000, need);   // 4 min song at 160 KB/s
+    assert.ok(near > 20 && near < 40, 'near: ' + near);
+    const slow = W.cushionFor(240, 30000, need);    // Bluetooth on, 30 KB/s
+    assert.ok(slow > 200 && slow <= 240, 'slow: ' + slow);
+  },
+  'the cushion is never more than the rest of the song'() {
+    assert.strictEqual(W.cushionFor(10, 1000, 176400), 10);
+  },
   'parses a 16-bit stereo header and finds data after a LIST chunk'() {
     const info = W.parseWavHeader(wav({ listBytes: 26, dataBytes: 4000 }), 0);
     assert.strictEqual(info.dataStart, 12 + 24 + 8 + 26 + 8);
@@ -54,6 +68,12 @@ const tests = {
   'reads the total size from Content-Range, and 0 when absent'() {
     assert.strictEqual(W.totalFromContentRange('bytes 0-65535/84097716'), 84097716);
     assert.strictEqual(W.totalFromContentRange(null), 0);
+  },
+  'uses one connection while the box runs Bluetooth, two otherwise'() {
+    // Two parallel streams with Bluetooth up left the box deaf (2026-12-13).
+    assert.strictEqual(W.connectionsFor(true), 1);
+    assert.strictEqual(W.connectionsFor(false), 2);
+    assert.strictEqual(W.connectionsFor(null), 2);
   }
 };
 

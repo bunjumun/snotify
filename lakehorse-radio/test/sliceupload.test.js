@@ -143,6 +143,23 @@ const tests = {
     await u.run(blobOf(SLICE * 2), 'a.wav', (p) => seen.push(p));
     assert.strictEqual(seen[seen.length - 1], 1);
     assert.ok(seen.every((p, i) => i === 0 || p >= seen[i - 1]));
+  },
+
+  'a WAV needs room for itself; a FLAC also for the WAV the box makes from it': () => {
+    assert.strictEqual(S.bytesNeeded('Song.wav', 80, 80), 80);
+    assert.strictEqual(S.bytesNeeded('Song.flac', 50, 80), 130 + S.CONVERT_MARGIN);
+  },
+
+  'a full card is refused before sending, with both sizes in the message': () => {
+    const mb = (n) => n + ' MB';
+    assert.strictEqual(S.noRoom('Song.wav', 80, 80, 80, mb), '');
+    const msg = S.noRoom('Song.wav', 80, 80, 79, mb);
+    assert.ok(/80 MB/.test(msg) && /79 MB/.test(msg), msg);
+    assert.ok(S.noRoom('Song.wav', 1, 1, 0, mb), 'a completely full card must refuse');
+  },
+
+  'an unknown free space does not block an upload': () => {
+    [undefined, null, NaN].forEach((free) => assert.strictEqual(S.noRoom('Song.wav', 80, 80, free, String), ''));
   }
 };
 

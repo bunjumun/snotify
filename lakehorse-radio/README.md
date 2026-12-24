@@ -55,7 +55,7 @@ Needs PlatformIO. The platform is the **pioarduino** fork, because the official
 ESPAsyncWebServer 3.x requires it.
 
 ```bash
-pio run -e radio          # compile
+pio run                   # compile (radio-core2, the Bluetooth build)
 pio run -t upload         # bootloader, partitions, boot_app0 and app in one go
 pio run -t uploadfs       # the data/ folder as a LittleFS image
 pio device monitor        # 115200

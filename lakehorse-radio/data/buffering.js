@@ -93,12 +93,24 @@
     });
 
     return {
-      start: function (url) {
+      /* opts (optional): startAt, seconds into the song to begin from (a
+       * switch to the fast copy mid-song); cushion, seconds to buffer first
+       * instead of START_SECONDS. */
+      start: function (url, opts) {
+        opts = opts || {};
         clearTimeout(timer);
-        target = START_SECONDS;
+        target = opts.cushion || START_SECONDS;
         seeking = false;
         audio.preload = 'auto';
         audio.src = url;
+        if (opts.startAt > 0) {
+          var at = opts.startAt;
+          var jump = function () {
+            audio.removeEventListener('loadedmetadata', jump);
+            if (audio.src.indexOf(url) >= 0 || url.indexOf('blob:') === 0) audio.currentTime = at;
+          };
+          audio.addEventListener('loadedmetadata', jump);
+        }
         starting = true;
         var p = audio.play();   // inside the tap: unlocks the element on iOS
         if (p && p.catch) p.catch(function () { /* interrupted by hold(), expected */ });

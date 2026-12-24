@@ -29,6 +29,7 @@
     <audio id="player" preload="auto"></audio>
     <div class="playerbar" id="playerBar" hidden>
       <p class="nowplaying" id="nowPlaying"></p>
+      <span class="muted" id="playQuality"></span>
       <button class="btn" id="playToggle" data-help="play-toggle" type="button">Pause</button>
       <button class="btn" id="playNext" data-help="play-next" type="button">Next</button>
       <span class="time" id="playTime">0:00 / 0:00</span>
@@ -37,6 +38,11 @@
       <input id="playVolume" data-help="play-volume" type="range" min="0" max="100" value="100" />
     </div>
     <span class="status" id="playerStatus"></span>
+    <!-- The fast-copy override (player-browser.js). Hidden while songs play on
+         the box's speaker, which always plays the WAV. -->
+    <p class="row" id="qualityRow">
+      <label class="check"><input type="checkbox" id="alwaysHigh" data-help="always-high" /> Always high quality</label>
+    </p>
     <!-- Shown only when the box was built with Bluetooth (player-box.js). -->
     <p class="row" id="playOnRow" hidden>
       <label for="playOn">Play songs on</label>
@@ -68,7 +74,10 @@
             <button class="btn primary" id="sdPick" data-help="sd-pick">Upload songs</button>
             <input type="file" id="sdFile" data-help="sd-pick" accept=".wav,.flac,.mp3,.m4a,.aac,.ogg,.opus,audio/*" multiple hidden />
           </div>
-          <p class="muted">Every song is converted to 44.1 kHz 16-bit stereo WAV in your browser, so it plays on this page and over Bluetooth. It travels as FLAC (smaller) and the box turns it back into the WAV when it arrives. Converting a long song needs a computer; a phone may run out of memory.</p>
+          <p class="muted">Every song is converted to 44.1 kHz 16-bit stereo WAV in your browser, so it plays on this page and over Bluetooth. It travels as FLAC (smaller) and the box turns it back into the WAV when it arrives. A small fast copy is made too, for phones on slow Wi-Fi. Converting a long song needs a computer (Chrome or Edge); a phone may run out of memory.</p>
+          <div class="row">
+            <button class="btn" id="sdFastCopies" data-help="sd-fast-copies" hidden>Make fast copies</button>
+          </div>
           <progress id="sdBar" max="1" value="0" hidden></progress>
           <div class="row">
             <button class="btn" id="sdPause" data-help="sd-pause" hidden>Pause</button>
@@ -362,6 +371,7 @@
   <script src="game-window.js"></script>
   <script src="drive-b.js" data-late></script>
   <script src="guestbook.js" data-late></script>
+  <script src="m4amux.js" data-late></script>
   <script src="wavconvert.js" data-late></script>
   <script src="align-report.js"></script>
   <script src="sliceupload.js"></script>

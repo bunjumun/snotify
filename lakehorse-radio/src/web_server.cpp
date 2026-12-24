@@ -12,6 +12,7 @@
 #include <SD.h>
 #include <WiFi.h>
 
+#include <deque>
 #include <memory>
 #include <new>
 
@@ -33,7 +34,9 @@
 #include "playlist_store.h"
 #include "playlist_validate.h"
 #include "sd_store.h"
+#include "stream_gate.h"
 #include "track_name.h"
+#include "upload_space.h"
 #include "wifi_manager.h"
 
 namespace web {
@@ -453,6 +456,20 @@ void rejectUpload(UploadState* s, int code, const char* why) {
 // reason, so a dropped phone cannot lock everyone else out.
 const AsyncWebServerRequest* g_uploadOwner = nullptr;
 
+// Room for the whole song is checked on its first slice (upload_space.h).
+bool uploadFits(AsyncWebServerRequest* request, const char* name) {
+  const bool sliced = request->hasParam("offset");
+  const uint32_t offset = paramNumber(request, "offset", 0);
+  uint64_t oldPart = 0;
+  const String part = sdstore::partPath(name);
+  if (sliced && offset == 0 && SD.exists(part)) {
+    File f = SD.open(part, FILE_READ);
+    if (f) oldPart = f.size();
+  }
+  return uploadspace::fits(sliced, offset, paramNumber(request, "size", 0),
+                           request->contentLength(), sdstore::freeBytes(), oldPart);
+}
+
 // Opens the .part file for this request: a fresh one for a whole-song upload or
 // slice 0, and for a later slice the existing one, positioned at the offset. A
 // .part shorter than the offset means an earlier slice never landed; the reply
@@ -512,10 +529,10 @@ void handleUploadChunk(AsyncWebServerRequest* request, uint8_t* data, size_t len
                  (paramNumber(request, "size", 0) == 0 ||
                   paramNumber(request, "offset", 0) + total > paramNumber(request, "size", 0))) {
         rejectUpload(s, 400, "offset and size do not fit this slice");
-      } else if (request->contentLength() > sdstore::freeBytes()) {
-        rejectUpload(s, 507, "not enough space left on the SD card");
       } else if (g_uploadOwner != nullptr) {
         rejectUpload(s, 503, "another upload is already in progress");
+      } else if (!uploadFits(request, s->name)) {
+        rejectUpload(s, 507, "not enough space left on the SD card");
       } else {
         g_uploadOwner = request;
         request->onDisconnect([]() {
@@ -1022,16 +1039,53 @@ bool parseRange(const String& header, size_t total, size_t& first, size_t& last)
   return first <= last;
 }
 
+// Song streams running now, oldest first (stream_gate.h says why there is a
+// limit). Touched only on the AsyncTCP task: handlers run there, and so does
+// the response teardown that ends a stream.
+struct SongSlot {
+  uint32_t id;
+  AsyncClient* client;
+};
+std::deque<SongSlot> g_songStreams;
+uint32_t g_nextSongId = 1;
+
+void forgetSongStream(uint32_t id) {
+  for (auto it = g_songStreams.begin(); it != g_songStreams.end(); ++it) {
+    if (it->id == id) {
+      g_songStreams.erase(it);
+      return;
+    }
+  }
+}
+
+// Newest wins: closes the oldest song streams until a new one fits. abort()
+// rather than close() so their buffers come back at once (RST), not after the
+// listener acknowledges what was still in flight.
+void makeRoomForSongStream() {
+  int n = streamgate::toClose(static_cast<int>(g_songStreams.size()), btspeaker::enabled(),
+                              cfg::SONG_STREAMS_MAX_WITH_BT, cfg::SONG_STREAMS_MAX);
+  for (; n > 0 && !g_songStreams.empty(); --n) {
+    AsyncClient* oldest = g_songStreams.front().client;
+    g_songStreams.pop_front();  // before abort(), which tears the stream down synchronously
+    Serial.println(F("[sd] closing an older song stream to make room"));
+    if (oldest != nullptr) oldest->abort();
+  }
+}
+
 // One song being sent: the open file and the block of it last read.
 struct SdStream {
   File file;
   std::unique_ptr<uint8_t[]> block;
   size_t blockStart = 0;
   size_t blockLen = 0;
+  uint32_t songId = 0;  // non-zero while listed in g_songStreams
+  ~SdStream() {
+    if (songId != 0) forgetSongStream(songId);
+  }
 };
 
 void sendOpenedFile(AsyncWebServerRequest* request, File opened, const char* mime,
-                    bool gzipped, const char* cacheControl);
+                    bool gzipped, const char* cacheControl, bool isSong = false);
 
 void handleSdFile(AsyncWebServerRequest* request) {
   if (!sdstore::mounted()) {
@@ -1046,12 +1100,14 @@ void handleSdFile(AsyncWebServerRequest* request) {
     request->send(404, "text/plain", "not found");
     return;
   }
+  // Before opening the file, so the old stream's RAM is back first.
+  makeRoomForSongStream();
   File opened = SD.open(sdstore::path(safe), FILE_READ);
   if (!opened || opened.isDirectory()) {
     request->send(404, "text/plain", "not found");
     return;
   }
-  sendOpenedFile(request, opened, trackname::contentType(safe), false, nullptr);
+  sendOpenedFile(request, opened, trackname::contentType(safe), false, nullptr, true);
 }
 
 // ---- Guest book (page: data/guestbook.js) ----
@@ -1113,7 +1169,7 @@ void handleGuestbookImageDelete(AsyncWebServerRequest* request) {
 // Streams an open SD file, honouring Range. Shared by the song route (/sd/*)
 // and the game route (/game/*); `gzipped` adds Content-Encoding.
 void sendOpenedFile(AsyncWebServerRequest* request, File opened, const char* mime,
-                    bool gzipped, const char* cacheControl) {
+                    bool gzipped, const char* cacheControl, bool isSong) {
   // Bulk data: never hold a packet back waiting to coalesce it.
   if (request->client()) request->client()->setNoDelay(true);
 
@@ -1130,6 +1186,10 @@ void sendOpenedFile(AsyncWebServerRequest* request, File opened, const char* mim
   if (!stream->block) {
     request->send(503, "text/plain", "busy, try again");
     return;
+  }
+  if (isSong) {
+    stream->songId = g_nextSongId++;
+    g_songStreams.push_back(SongSlot{stream->songId, request->client()});
   }
 
   // The filler is asked for a TCP segment's worth at a time. Reading the card

@@ -13,12 +13,17 @@ automatically and cannot drift.
 import csv
 import hashlib
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parent.parent
-BUILD = PROJECT / ".pio" / "build" / "radio"
+# The shipping build, and platformio.ini's default_envs (test/make_release.test.py
+# holds the two together). This said "radio", the build without Bluetooth, until
+# 2026-12-23, so the web flasher kept installing November's firmware.
+ENV = "radio-core2"
+BUILD = PROJECT / ".pio" / "build" / ENV
 OUT = PROJECT.parent / "firmware" / "lakehorse-radio"
 
 # Fixed by the ESP32 boot ROM, not by us. On a classic ESP32 the second-stage
@@ -53,9 +58,34 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def firmware_version(config_h):
+    """Read FIRMWARE_VERSION out of the text of src/config.h."""
+    found = re.search(r'FIRMWARE_VERSION\s*=\s*"([^"]+)"', config_h)
+    if not found:
+        raise SystemExit("no FIRMWARE_VERSION in src/config.h")
+    return found.group(1)
+
+
+def refuse_credentials(src_dir):
+    """wifi_defaults.h is compiled into the image, and this repo is public."""
+    if (src_dir / "wifi_defaults.h").exists():
+        raise SystemExit(
+            "src/wifi_defaults.h holds a Wi-Fi password that is compiled into the firmware, "
+            "and these files are published. Move it out of src/, rebuild, then run this again."
+        )
+
+
+def check_image(image, version):
+    """Catch a build left over from before the version was raised."""
+    if version.encode() + b"\0" not in image:
+        raise SystemExit(f"firmware.bin is not version {version}; run `pio run -e {ENV}` first")
+
+
 def main():
+    refuse_credentials(PROJECT / "src")
+    version = firmware_version((PROJECT / "src" / "config.h").read_text())
     if not BUILD.exists():
-        raise SystemExit(f"no build at {BUILD}; run `pio run -e radio` first")
+        raise SystemExit(f"no build at {BUILD}; run `pio run -e {ENV}` first")
 
     fs_offset, fs_size = filesystem_offset(PROJECT / "partitions.csv")
 
@@ -75,6 +105,10 @@ def main():
     if not candidates:
         raise SystemExit("could not find boot_app0.bin in the Arduino core package")
     sources["boot_app0.bin"] = (candidates[0], BOOT_APP0_OFFSET)
+
+    if not sources["firmware.bin"][0].exists():
+        raise SystemExit(f"no firmware.bin in {BUILD}")
+    check_image(sources["firmware.bin"][0].read_bytes(), version)
 
     OUT.mkdir(parents=True, exist_ok=True)
 
@@ -102,6 +136,7 @@ def main():
 
     manifest = {
         "name": "Lakehorse Radio",
+        "version": version,
         "chip": "esp32",
         "flashSize": "4MB",
         "flashMode": "dio",

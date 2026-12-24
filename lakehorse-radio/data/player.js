@@ -20,6 +20,8 @@
  *                            advanced: the backend moved on to `name` by
  *                            itself (the box does, with no page open to say
  *                            what is next), so the page only follows.
+ *                            mode(text) (optional): which quality is
+ *                            playing, e.g. 'Fast stream', or ''.
  *   play(track, nextTrack)   starts track; nextTrack (or null) may be
  *                            preloaded. Returns a Promise.
  *   pause() / resume()
@@ -40,7 +42,7 @@
     return Math.min(1, Math.max(0, v));
   }
 
-  /* hooks (all optional): progress(pos, dur, playing), status(text),
+  /* hooks (all optional): progress(pos, dur, playing), status(text), mode(text),
    * track(name or null) when the current track changes. */
   function createPlayer(backend, hooks, initialVolume) {
     hooks = hooks || {};
@@ -70,6 +72,7 @@
         emit('progress', pos, dur, playing);
       },
       status: function (text) { emit('status', text); },
+      mode: function (text) { emit('mode', text); },
       ended: function () {
         playing = false;
         if (!api.next()) setCurrent(null);

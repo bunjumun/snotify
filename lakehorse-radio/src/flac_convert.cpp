@@ -6,6 +6,7 @@
 #include <esp_heap_caps.h>
 
 #include "config.h"
+#include "convert_skips.h"
 #include "pcm_format.h"
 #include "sd_store.h"
 #include "track_name.h"
@@ -27,7 +28,6 @@ constexpr size_t OUT_FRAMES = 4096;       // frames decoded per round
 constexpr size_t WRITE_BLOCK = 16384;     // same block the upload path uses
 constexpr uint32_t BOOT_DELAY_MS = 15000; // let Wi-Fi and Bluetooth settle first
 constexpr uint64_t FREE_MARGIN = 1024 * 1024;
-constexpr size_t MAX_PENDING_SCAN = 16;
 
 void* allocFn(size_t n, void*) {
   if (n >= PSRAM_MIN_BYTES) {
@@ -83,9 +83,9 @@ String wavNameFor(const String& flacName) {
   return flacName.substring(0, flacName.length() - 5) + ".wav";
 }
 
-// First .flac in the music folder not in `skip`, or "". Collect-then-use, like
+// First .flac in the music folder not in `skips`, or "". Collect-then-use, like
 // sd_store: nothing is deleted while the directory is open.
-String nextPending(const String& skip) {
+String nextPending(const convertskips::Skips& skips) {
   File dir = SD.open(cfg::SD_MUSIC_DIR);
   if (!dir) return "";
   String found;
@@ -93,7 +93,7 @@ String nextPending(const String& skip) {
     String n(f.name());
     const int slash = n.lastIndexOf('/');
     if (slash >= 0) n = n.substring(slash + 1);
-    if (f.isDirectory() || !endsWithFlac(n) || n == skip) continue;
+    if (f.isDirectory() || !endsWithFlac(n) || skips.has(n.c_str())) continue;
     found = n;
     break;
   }
@@ -188,7 +188,7 @@ const char* convertOne(const String& flacName) {
 void jobTask(void* arg) {
   const bool atBoot = arg != nullptr;
   if (atBoot) vTaskDelay(pdMS_TO_TICKS(BOOT_DELAY_MS));
-  String failed;
+  convertskips::Skips failed;
   for (;;) {
     const String next = nextPending(failed);
     if (next.length() == 0) break;
@@ -198,7 +198,7 @@ void jobTask(void* arg) {
     if (why) {
       snprintf(g.error, sizeof(g.error), "%s", why);
       Serial.printf("[flac] %s failed: %s\n", next.c_str(), why);
-      failed = next;  // keep the .flac, carry on with any other
+      failed.add(next.c_str());  // keep the .flac, carry on with any other
     } else {
       ++g.converted;
     }
@@ -238,7 +238,7 @@ void handleStatus(AsyncWebServerRequest* request) {
 
 void begin() {
   if (!sdstore::mounted()) return;
-  if (nextPending("").length() > 0) kick(true);
+  if (nextPending({}).length() > 0) kick(true);
 }
 
 bool start() { return kick(false); }

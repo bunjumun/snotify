@@ -3,3 +3,22 @@
 .dummy/
 build/
 .pio/
+
+# PlatformIO output in the spike/test sub-projects too
+**/.pio/
+
+# song files: large, kept on the SD card and in the band's own archive
+music/
+
+# macOS and local tooling
+.DS_Store
+.claude/
+
+# local Wi-Fi credentials (the .example.h is tracked)
+src/wifi_defaults.h
+
+# one-off safety copy made before git existed
+backup-*/
+
+# Python bytecode
+__pycache__/

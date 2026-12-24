@@ -36,6 +36,24 @@ function events() {
 }
 
 const tests = {
+  async 'a hidden page skips the 1 s poll and catches up when shown'() {
+    const box = fakeBox();
+    const page = { visible: true, listeners: {} };
+    const b = B.create(Object.assign(box, {
+      isVisible: () => page.visible,
+      doc: { addEventListener(t, f) { page.listeners[t] = f; } }
+    }));
+    b.connect(events());
+    await b.play('A.wav');
+    const polls = () => box.calls.filter((c) => c[1] === '/api/player').length;
+    page.visible = false;
+    await box.tick(); await box.tick(); await box.tick();
+    assert.strictEqual(polls(), 0, 'no polls while hidden');
+    page.visible = true;
+    page.listeners.visibilitychange();
+    await box.tick();
+    assert.strictEqual(polls(), 2, 'one on return, then the normal poll');
+  },
   async 'play posts the encoded name and starts polling'() {
     const box = fakeBox();
     const b = B.create(box);

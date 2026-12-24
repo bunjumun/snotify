@@ -13,6 +13,12 @@
  * is fine on a computer and may fail on a phone. A song can be paused, resumed
  * or cancelled while it uploads (sliceupload.js).
  *
+ * Fast copies (2026-12-13, FAST-STREAM-PLAN.md): every Song.wav also gets a
+ * Song.m4a beside it, made in this browser at upload (or later with "Make fast
+ * copies"), which phones stream when the Wi-Fi cannot carry the WAV. The list
+ * shows the pair as one song; deleting it deletes both. The box's Bluetooth
+ * speaker only ever plays the WAV.
+ *
  * Writing needs the box's pairing key (header X-Lakehorse-Key), the same one
  * the playlist push uses. It is handed out only on the box's own hotspot, so
  * this page fetches it there once and keeps it in localStorage.
@@ -25,6 +31,10 @@
   var CONVERT_POLL_MS = 3000;
   var KEY_STORE = 'lakehorse.radio.key';
   var files = [];
+  var fastCopies = {};       // 'Song.wav' -> 'Song.m4a' when the card has both
+  var missingFast = [];      // WAVs with no fast copy yet
+  var bluetoothOn = null;    // from the speaker panel; null when unknown
+  var ALWAYS_HIGH_STORE = 'lakehorse.radio.alwaysHigh';
   var playingName = '';
   var uploadEnabled = false;  // from /api/status, like keyRequired
   var keyRequired = false;   // from /api/status; the box decides, not the page
@@ -62,9 +72,14 @@
     }
 
     files.sort(function (a, b) { return a.name.localeCompare(b.name); });
-    trackNames = files.filter(function (f) { return !/\.flac$/i.test(f.name); }).map(function (f) { return f.name; });
+    var paired = window.LakehorseBrowserPlayer.pairFastCopies(files);
+    fastCopies = paired.fast;
+    missingFast = paired.missing;
+    var shown = files.filter(function (f) { return !paired.hidden[f.name]; });
+    trackNames = shown.filter(function (f) { return !/\.flac$/i.test(f.name); }).map(function (f) { return f.name; });
     if (player) player.setTracks(trackNames);
-    files.forEach(function (f) {
+    showFastButton();
+    shown.forEach(function (f) {
       var li = document.createElement('li');
       li.className = 'track' + (f.name === playingName ? ' playing' : '');
       li.dataset.name = f.name;
@@ -75,7 +90,8 @@
       title.textContent = f.name;                       // never innerHTML: a name is data
       var size = document.createElement('span');
       size.className = 'state';
-      size.textContent = /\.flac$/i.test(f.name) ? 'waiting to convert' : megabytes(f.size);
+      size.textContent = /\.flac$/i.test(f.name) ? 'waiting to convert'
+        : megabytes(f.size) + (fastCopies[f.name] ? ' + fast copy' : '');
 
       var del = document.createElement('button');
       del.className = 'btn';
@@ -89,6 +105,18 @@
       li.addEventListener('click', function () { if (!/\.flac$/i.test(f.name)) play(f.name); });
       list.appendChild(li);
     });
+  }
+
+  // AudioEncoder is the browser's; the writer scripts load late, so they are
+  // checked again when a copy is actually made (storeFastCopy).
+  function canMakeFastCopies() { return typeof AudioEncoder === 'function'; }
+
+  function showFastButton() {
+    var btn = $('sdFastCopies');
+    if (!btn) return;
+    var n = missingFast.length;
+    btn.hidden = !n || !uploadEnabled || !canMakeFastCopies() || !!session;
+    btn.textContent = 'Make fast copies (' + n + (n === 1 ? ' song)' : ' songs)');
   }
 
   function load() {
@@ -165,7 +193,11 @@
   function makePlayer(kind, volume) {
     var backend = kind === 'box'
       ? window.LakehorseBoxPlayer.create()
-      : window.LakehorseBrowserPlayer.create($('player'));
+      : window.LakehorseBrowserPlayer.create($('player'), {
+        fastCopyFor: function (name) { return fastCopies[name] || null; },
+        alwaysHigh: alwaysHigh,
+        bluetooth: function () { return bluetoothOn; }
+      });
     // Songs this page plays count toward the alignment total (align-report.js).
     // The box counts its own, so a box player gets no tracker.
     var AR = window.LakehorseAlignReport;
@@ -174,6 +206,7 @@
     player = window.LakehorsePlayer.createPlayer(backend, {
       progress: function (pos, dur, isPlaying) { showProgress(pos, dur, isPlaying); if (tracker) tracker.progress(pos, dur, isPlaying); },
       status: playerStatus,
+      mode: function (text) { $('playQuality').textContent = text || ''; },
       track: function (name) { showTrack(name); if (tracker) tracker.track(name); }
     }, volume);
     // The matrix window asks this for bars while this page is the one playing.
@@ -199,6 +232,12 @@
   // With Bluetooth switched off the box has no speaker, so "the box's
   // speaker" is greyed out and anyone left on it is moved to this device.
   function matchPlayOnToBluetooth(info) {
+    // Bluetooth just went off: the link is faster now, so forget that this
+    // session had to fall back to fast copies.
+    if (bluetoothOn === true && !info.bluetooth) {
+      try { sessionStorage.removeItem('lakehorse.radio.slowLink'); } catch (e) { /* private mode */ }
+    }
+    bluetoothOn = !!info.bluetooth;
     var boxOption = $('playOn').querySelector('option[value="box"]');
     boxOption.disabled = !info.bluetooth;
     if (!info.bluetooth && $('playOn').value === 'box') {
@@ -215,16 +254,40 @@
       window.LakehorseSpeakerPanel.attach($, { onChange: matchPlayOnToBluetooth }).refresh();
       $('playOn').value = savedPlayOn();
       if (savedPlayOn() === 'box') buildPlayer('box');
+      showQualityRow();
       $('playOn').addEventListener('change', function () {
         try { localStorage.setItem(PLAY_ON_STORE, this.value); } catch (e) { /* private mode */ }
         buildPlayer(this.value);
+        showQualityRow();
         playerStatus('');
       });
     });
   }
 
+  // "Always high quality": the listener's override of the automatic choice,
+  // remembered per device. Only meaningful when songs play on this device.
+  function alwaysHigh() {
+    try { return localStorage.getItem(ALWAYS_HIGH_STORE) === '1'; } catch (e) { return false; }
+  }
+
+  function showQualityRow() {
+    $('qualityRow').hidden = $('playOn').value === 'box' && !$('playOnRow').hidden;
+  }
+
+  function setupQuality() {
+    $('alwaysHigh').checked = alwaysHigh();
+    $('alwaysHigh').addEventListener('change', function () {
+      try { localStorage.setItem(ALWAYS_HIGH_STORE, this.checked ? '1' : '0'); } catch (e) { /* private mode */ }
+      if (this.checked) { try { sessionStorage.removeItem('lakehorse.radio.slowLink'); } catch (e) { /* private mode */ } }
+      playerStatus(this.checked ? 'Full quality from the next song. It may buffer longer first.'
+                                : 'From the next song, the fast stream is used when the Wi-Fi is slow.');
+    });
+    showQualityRow();
+  }
+
   function setupPlayer() {
     buildPlayer('browser');
+    setupQuality();
     setupPlayOn();
     $('playVolume').value = Math.round(player.volume() * 100);
     $('playToggle').addEventListener('click', function () { player.toggle(); });
@@ -242,16 +305,20 @@
 
   function play(name) { player.play(name); }
 
-  function remove(name) {
-    if (!confirm('Delete ' + name + ' from the box?')) return;
-    fetch('/api/sd/delete?name=' + encodeURIComponent(name), {
+  function deleteOne(name) {
+    return fetch('/api/sd/delete?name=' + encodeURIComponent(name), {
       method: 'POST', headers: { 'X-Lakehorse-Key': key() }
     })
       .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!d.ok) throw new Error(d.error || 'delete failed');
-        say('Deleted ' + name + '.', 'ok');
-      })
+      .then(function (d) { if (!d.ok) throw new Error(d.error || 'delete failed'); });
+  }
+
+  function remove(name) {
+    if (!confirm('Delete ' + name + ' from the box?')) return;
+    var fast = fastCopies[name];
+    deleteOne(name)
+      .then(function () { return fast ? deleteOne(fast) : null; })
+      .then(function () { say('Deleted ' + name + '.', 'ok'); })
       .catch(function (e) { say(e.message, 'err'); })
       .then(load);
   }
@@ -350,6 +417,7 @@
     if (!session) return;
     session.cancelled = true;
     session.slices.cancel();
+    if (session.abortDownload) session.abortDownload();
     say('Cancelling...', '');
   }
 
@@ -375,49 +443,27 @@
       });
   }
 
-  function uploadAll(list) {
+  /* Runs perItem(item, label, mine, bar) for each item in turn as one upload
+   * session: Pause and Cancel work across all of them, and a cancelled
+   * half-sent file is cleared from the card at the end. */
+  function runSession(items, describe, perItem) {
     if (keyRequired && !key()) { say('Enter the pairing key first (see the note below).', 'err'); return; }
     var bar = $('sdBar');
-    var chosen = Array.prototype.slice.call(list);
     $('sdPick').disabled = true;
     session = {
-      cancelled: false, name: '',
+      cancelled: false, name: '', abortDownload: null,
       slices: window.LakehorseSlices.create({ post: postSlice, delay: delay, say: say, megabytes: megabytes })
     };
     var mine = session;
     showControls(true);
+    showFastButton();
 
-    chosen.reduce(function (chain, file, i) {
+    items.reduce(function (chain, item, i) {
       return chain.then(function () {
         if (mine.cancelled) return;
-        var label = '(' + (i + 1) + '/' + chosen.length + ') ' + file.name;
-        say(label + ': preparing...', '');
+        var label = '(' + (i + 1) + '/' + items.length + ') ' + describe(item);
         bar.hidden = false; bar.value = 0;
-        return window.LakehorseWav.toBlob(file, function (p) { bar.value = p * 0.5; say(label + ': converting...', ''); },
-                                          { format: 'wav44' })
-          .then(function (r) {
-            if (mine.cancelled) return;
-            say(label + ': uploading ' + megabytes(r.blob.size) +
-                (r.note ? ' (' + r.note + ')' : '') + '...', '');
-            return window.LakehorseFlacSend.fromWav(r.blob, r.name, function (p) { bar.value = 0.5 * p; say(label + ': compressing for the trip...', ''); })
-              .then(function (f) { r.blob = f.blob; r.name = f.name; return r; });
-          }).then(function (r) {
-            if (mine.cancelled) return;
-            say(label + ': uploading ' + megabytes(r.blob.size) + '...', '');
-            mine.name = r.name;
-            $('sdPause').disabled = false;
-            var progress = function (p) { bar.value = 0.5 + p * 0.5; };
-            var onPaused = function (isPaused, at) {
-              if (isPaused) say(label + ': paused at ' + megabytes(at) + ' of ' + megabytes(r.blob.size) + '.', '');
-              else say(label + ': uploading ' + megabytes(r.blob.size) + '...', '');
-            };
-            return mine.slices.run(r.blob, r.name, progress, onPaused).then(function (d) {
-              return d && d.legacy ? send(r.blob, r.name, progress) : d;
-            }).then(function () {
-              if (!/\.flac$/i.test(r.name)) { say(label + ': stored.', 'ok'); return load(); }
-              return convertOnBox(label, r.name, bar);
-            });
-          });
+        return perItem(item, label, mine, bar);
       });
     }, Promise.resolve())
       .catch(function (e) {
@@ -440,12 +486,145 @@
       });
   }
 
+  /* Sends one blob as slices under `name`, bar moving from `from` to 1. */
+  function sendBlob(blob, name, label, mine, bar, from) {
+    mine.name = name;
+    $('sdPause').disabled = false;
+    var progress = function (p) { bar.value = from + p * (1 - from); };
+    var onPaused = function (isPaused, at) {
+      if (isPaused) say(label + ': paused at ' + megabytes(at) + ' of ' + megabytes(blob.size) + '.', '');
+      else say(label + ': uploading ' + megabytes(blob.size) + '...', '');
+    };
+    return mine.slices.run(blob, name, progress, onPaused).then(function (d) {
+      return d && d.legacy ? send(blob, name, progress) : d;
+    });
+  }
+
+  /* Makes Song.m4a from a WAV and stores it. A song still plays without one,
+   * so a failure here is reported and the session carries on; only a cancel
+   * stops it. `from` is where on the bar this step starts. */
+  function storeFastCopy(wavBlob, wavName, label, mine, bar, from) {
+    if (!canMakeFastCopies() || !window.LakehorseWav || !window.LakehorseM4a) return Promise.resolve();
+    $('sdPause').disabled = true;   // encoding cannot pause; sending can
+    say(label + ': making the fast copy...', '');
+    var mid = from + (1 - from) / 2;
+    return window.LakehorseWav.toFastCopy(wavBlob, wavName, function (p) { bar.value = from + p * (mid - from); })
+      .then(function (f) {
+        if (mine.cancelled) return;
+        say(label + ': uploading the fast copy (' + megabytes(f.blob.size) + ')...', '');
+        return sendBlob(f.blob, f.name, label, mine, bar, mid).then(function () {
+          mine.name = '';
+          say(label + ': stored with its fast copy.', 'ok');
+        });
+      })
+      .catch(function (e) {
+        if (e && e.cancelled) throw e;
+        say(label + ': stored, but the fast copy failed (' + (e && e.message) + ').', 'err');
+      });
+  }
+
+  /* Stops a song that will not fit before any of it is sent. If the box does
+   * not answer, the upload goes ahead and the box's own check decides. */
+  function checkRoom(name, sendBytes, wavBytes) {
+    return fetch('/api/sd', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return {}; })
+      .then(function (doc) {
+        var why = window.LakehorseSlices.noRoom(name, sendBytes, wavBytes, doc.freeBytes, megabytes);
+        if (why) throw new Error(why);
+      });
+  }
+
+  function uploadAll(list) {
+    var chosen = Array.prototype.slice.call(list);
+    runSession(chosen, function (file) { return file.name; }, function (file, label, mine, bar) {
+      say(label + ': preparing...', '');
+      return window.LakehorseWav.toBlob(file, function (p) { bar.value = p * 0.25; say(label + ': converting...', ''); },
+                                        { format: 'wav44' })
+        .then(function (r) {
+          if (mine.cancelled) return;
+          r.wavBlob = r.blob;    // kept for the fast copy once the WAV is stored
+          r.wavName = r.name;
+          say(label + ': uploading ' + megabytes(r.blob.size) +
+              (r.note ? ' (' + r.note + ')' : '') + '...', '');
+          return window.LakehorseFlacSend.fromWav(r.blob, r.name, function (p) { bar.value = 0.25 * p; say(label + ': compressing for the trip...', ''); })
+            .then(function (f) {
+              r.blob = f.blob;
+              r.name = f.name;
+              return checkRoom(r.name, r.blob.size, r.wavBlob.size);
+            })
+            .then(function () { return r; });
+        }).then(function (r) {
+          if (!r || mine.cancelled) return;
+          say(label + ': uploading ' + megabytes(r.blob.size) + '...', '');
+          var progress = function (p) { bar.value = 0.25 + p * 0.25; };
+          var onPaused = function (isPaused, at) {
+            if (isPaused) say(label + ': paused at ' + megabytes(at) + ' of ' + megabytes(r.blob.size) + '.', '');
+            else say(label + ': uploading ' + megabytes(r.blob.size) + '...', '');
+          };
+          mine.name = r.name;
+          $('sdPause').disabled = false;
+          return mine.slices.run(r.blob, r.name, progress, onPaused).then(function (d) {
+            return d && d.legacy ? send(r.blob, r.name, progress) : d;
+          }).then(function () {
+            mine.name = '';
+            if (/\.flac$/i.test(r.name)) return convertOnBox(label, r.name, bar);
+            say(label + ': stored.', 'ok');
+            return load();
+          }).then(function () {
+            if (mine.cancelled) return;
+            return storeFastCopy(r.wavBlob, r.wavName, label, mine, bar, 0.5);
+          });
+        });
+    });
+  }
+
+  /* Downloads a song from the card as a Blob, for making its fast copy. */
+  function fetchSong(name, mine, onProgress) {
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', '/sd/' + encodeURIComponent(name));
+      xhr.responseType = 'blob';
+      xhr.onprogress = function (e) { if (e.lengthComputable) onProgress(e.loaded / e.total, e.loaded, e.total); };
+      xhr.onerror = function () { reject(new Error('the connection to the box dropped')); };
+      xhr.onabort = function () { var e = new Error('cancelled'); e.cancelled = true; reject(e); };
+      xhr.onload = function () {
+        if (xhr.status === 200) resolve(xhr.response);
+        else reject(new Error('the box answered ' + xhr.status));
+      };
+      mine.abortDownload = function () { xhr.abort(); };
+      xhr.send();
+    });
+  }
+
+  /* "Make fast copies": for songs stored before fast copies existed. Each WAV
+   * comes back from the box, is encoded here and the copy is sent up. The
+   * download is the slow part with Bluetooth on (a 77 MB song is about 40
+   * minutes at 30 KB/s, under 10 with Optimize ticked), so the line says so. */
+  function makeFastCopies() {
+    var names = missingFast.slice();
+    if (!names.length) return;
+    var hint = bluetoothOn ? ' Ticking Optimize in the Speaker window makes this several times faster.' : '';
+    runSession(names, function (n) { return n; }, function (name, label, mine, bar) {
+      $('sdPause').disabled = true;   // a download cannot pause; Cancel still works
+      return fetchSong(name, mine, function (p, got, total) {
+        bar.value = p * 0.5;
+        say(label + ': fetching from the box, ' + megabytes(got) + ' of ' + megabytes(total) + '.' + hint, '');
+      }).then(function (blob) {
+        mine.abortDownload = null;
+        if (mine.cancelled) return;
+        return storeFastCopy(blob, name, label, mine, bar, 0.5);
+      });
+    });
+  }
+
   // ---------- Pairing key ----------
 
   function setupKey(status) {
     var box = $('sdKeyRow');
     keyRequired = !!(status && status.sdNeedsKey);
     uploadEnabled = !!(status && status.sdUpload);
+    showFastButton();
     if (keyRequired && !key() && status.viaAccessPoint) {
       // On the hotspot the box hands the key over by itself.
       fetch('/api/pair').then(function (r) { return r.json(); }).then(function (d) {
@@ -464,6 +643,7 @@
     $('sdPick').addEventListener('click', function () { $('sdFile').click(); });
     $('sdPause').addEventListener('click', togglePause);
     $('sdCancel').addEventListener('click', cancelUpload);
+    $('sdFastCopies').addEventListener('click', makeFastCopies);
     $('sdFile').addEventListener('change', function () {
       if (this.files.length) uploadAll(this.files);
     });

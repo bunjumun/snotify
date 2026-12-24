@@ -48,6 +48,29 @@ function fakeBox(reply) {
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 const tests = {
+  async 'idle pages: 3 s polls only while visible with the Speaker window open, else every 30 s or none'() {
+    const box = fakeBox(info({}));
+    const page = { visible: true, open: false, listeners: {} };
+    const doc = { hidden: false, addEventListener(t, f) { page.listeners[t] = f; } };
+    P.attach(fakeDom().el, Object.assign(box, {
+      doc, isVisible: () => page.visible, isOpen: () => page.open
+    }));
+    const polls = () => box.calls.filter((c) => c[1] === '/api/speaker').length;
+    for (let i = 0; i < 9; i++) box.timers[0]();
+    assert.strictEqual(polls(), 0, 'window closed: nothing for the first 27 s');
+    box.timers[0]();
+    assert.strictEqual(polls(), 1, 'window closed: one check at 30 s');
+    page.open = true;
+    box.timers[0](); box.timers[0]();
+    assert.strictEqual(polls(), 3, 'window open: every poll');
+    page.visible = false;
+    for (let i = 0; i < 20; i++) box.timers[0]();
+    assert.strictEqual(polls(), 3, 'hidden: none at all');
+    page.visible = true;
+    page.listeners.visibilitychange();
+    assert.strictEqual(polls(), 4, 'looked at again: checks straight away');
+    await flush();
+  },
   'hidden when the box has no Bluetooth build'() {
     assert.strictEqual(P.view(info({ built: false })).visible, false);
     assert.strictEqual(P.view(null).visible, false);

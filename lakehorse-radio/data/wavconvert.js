@@ -166,31 +166,39 @@
     return out;
   }
 
-  function aacConfig(h) {
+  /* framing 'adts' (default) gives a plain .aac stream; 'aac' gives raw frames
+   * for m4amux.js to put in an .m4a. */
+  function aacConfig(h, framing) {
     return { codec: 'mp4a.40.2', sampleRate: h.rate, numberOfChannels: h.channels,
-             bitrate: AAC_BITRATE, aac: { format: 'adts' } };
+             bitrate: AAC_BITRATE, aac: { format: framing || 'adts' } };
   }
 
   /* True when this browser can encode this WAV to AAC. */
-  function canEncodeAac(h) {
+  function canEncodeAac(h, framing) {
     if (!readable(h) || typeof AudioEncoder !== 'function') return Promise.resolve(false);
-    return AudioEncoder.isConfigSupported(aacConfig(h))
+    return AudioEncoder.isConfigSupported(aacConfig(h, framing))
       .then(function (r) { return !!r.supported; }, function () { return false; });
   }
 
-  function encodeAac(file, h, sink, onProgress) {
+  function encodeAac(file, h, sink, onProgress, framing) {
     var pending = [];
     var failure = null;
     var bytesOut = 0;
+    var description = null;   // AudioSpecificConfig, handed over with the first raw frame
     var encoder = new AudioEncoder({
-      output: function (chunk) {
+      output: function (chunk, meta) {
         var b = new Uint8Array(chunk.byteLength);
         chunk.copyTo(b);
         pending.push(b);
+        var d = meta && meta.decoderConfig && meta.decoderConfig.description;
+        if (d && !description) {
+          description = d instanceof ArrayBuffer ? new Uint8Array(d.slice(0))
+            : new Uint8Array(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength));
+        }
       },
       error: function (e) { failure = e; }
     });
-    encoder.configure(aacConfig(h));
+    encoder.configure(aacConfig(h, framing));
 
     function check() { if (failure) throw failure; }
 
@@ -237,12 +245,52 @@
       .then(function () { check(); return drain(); })
       .then(function () {
         encoder.close();
-        return { converted: true, codec: 'aac', header: h, bytes: bytesOut };
+        return { converted: true, codec: 'aac', header: h, bytes: bytesOut, description: description };
       }, function (e) {
         try { encoder.close(); } catch (ignored) { /* already closed */ }
         throw e;
       });
   }
+
+  // ---------- AAC in .m4a: the "fast copy" ----------
+  //
+  // Every WAV the box keeps for its Bluetooth speaker gets a small copy beside
+  // it, Song.m4a next to Song.wav, which phones and computers stream when the
+  // Wi-Fi link cannot carry the WAV (FAST-STREAM-PLAN.md). Same encoder as
+  // above; the frames go into an .m4a (m4amux.js) rather than ADTS because
+  // the .m4a carries its own index, so the length is exact and seeking works
+  // in iOS Safari.
+
+  function encodeM4a(file, h, onProgress) {
+    var frames = [];
+    return encodeAac(file, h, function (b) { frames.push(b); }, onProgress, 'aac').then(function (r) {
+      var M = (typeof window !== 'undefined' && window.LakehorseM4a) ||
+              (typeof require === 'function' ? require('./m4amux.js') : null);
+      if (!M) throw new Error('the m4a writer is missing from this page');
+      return { blob: M.mux(frames, { sampleRate: h.rate, channels: h.channels, description: r.description }),
+               header: h };
+    });
+  }
+
+  /* True when this browser can make a fast copy of a WAV with this header. */
+  function canMakeFastCopy(h) { return canEncodeAac(h, 'aac'); }
+
+  /* The fast copy of a WAV (a File or Blob): resolves {blob, name} where name
+   * is the WAV's name with .m4a, or rejects with a sentence to show. */
+  function toFastCopy(wav, name, onProgress) {
+    onProgress = onProgress || function () {};
+    return readHeader(wav).then(function (h) {
+      return canMakeFastCopy(h).then(function (ok) {
+        if (!ok) throw new Error('this browser cannot make fast copies; use Chrome or Edge on a computer');
+        return encodeM4a(wav, h, onProgress);
+      });
+    }).then(function (r) {
+      return { blob: r.blob, name: fastCopyName(name) };
+    });
+  }
+
+  /* Song.wav -> Song.m4a. */
+  function fastCopyName(wavName) { return String(wavName).replace(/\.wav$/i, '') + '.m4a'; }
 
   // ---------- WAV 44.1 kHz / 16-bit / stereo ("Bluetooth-ready") ----------
   //
@@ -469,6 +517,9 @@
     convert: convert,
     toBlob: toBlob,
     canEncodeAac: canEncodeAac,
+    toFastCopy: toFastCopy,
+    fastCopyName: fastCopyName,
+    readHeader: readHeader,
     outputExtension: outputExtension,
     AAC_BITRATE: AAC_BITRATE,
     safeName: safeName,

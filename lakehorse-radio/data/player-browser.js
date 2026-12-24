@@ -5,12 +5,23 @@
  *   - WAVs go through wavstream.js (Web Audio over two parallel Range
  *     requests). One connection from the box is too slow for a WAV; see the
  *     header of wavstream.js for the numbers.
- *   - Everything else (AAC from song-prep), and any WAV wavstream cannot
- *     read (not 16-bit PCM), goes through the hidden <audio> element with
- *     buffering.js holding it behind a cushion.
+ *   - Everything else (the .m4a fast copies, AAC from song-prep), and any WAV
+ *     wavstream cannot read (not 16-bit PCM), goes through the hidden <audio>
+ *     element with buffering.js holding it behind a cushion.
  *
- * Both report through the same three events, so player.js gets one shape of
- * progress whichever engine is playing.
+ * Fast copies (2026-12-13, FAST-STREAM-PLAN.md). A WAV needs 176 KB/s; with
+ * Bluetooth on the box sends 22-40 KB/s, and with it off the margin is thin.
+ * Each Song.wav may have a Song.m4a beside it (AAC 160 kbps, 20 KB/s). Unless
+ * the listener ticked "Always high quality", this picks per song:
+ *   - the fast copy when the box's Bluetooth is on, or when the last measured
+ *     download speed was too slow for a WAV;
+ *   - otherwise the WAV, and if that turns out too slow (wavstream says the
+ *     wait would be long, or playback ran dry) it switches to the fast copy
+ *     at the same point in the song and stays on fast copies this session.
+ * The Bluetooth speaker is not involved: the box always plays the WAV.
+ *
+ * Both engines report through the same events, so player.js gets one shape of
+ * progress whichever is playing. mode(text) says which quality is playing.
  *
  * iPhones (Safari, and Chrome, which is Safari underneath) need two more
  * things, learned when a phone showed "playing" with no sound:
@@ -22,11 +33,16 @@
  *   - iOS lets an element play from a script only if it was first played
  *     inside a tap. Starting the silent loop in the tap primes the element,
  *     so falling back to it later (wavstream rejects when Web Audio will not
- *     start) is allowed to play.
+ *     start, or a switch to the fast copy) is allowed to play.
  */
 
 (function (root) {
   'use strict';
+
+  var WAV_NEED = 44100 * 4;        // bytes per second of a 44.1 kHz 16-bit stereo WAV
+  var WAV_FLOOR = 0.9;             // below this share of the WAV's rate, go straight to the fast copy
+  var FAST_CUSHION = 4;            // seconds buffered before a fast copy starts
+  var SLOW_STORE = 'lakehorse.radio.slowLink';   // sessionStorage: switched once already
 
   function urlFor(track) { return '/sd/' + encodeURIComponent(track); }
 
@@ -47,20 +63,84 @@
   }
   function isWav(track) { return /\.wav$/i.test(track); }
 
-  /* audio: the page's <audio> element (no controls; the player bar drives it). */
-  function create(audio) {
+  function slowLinkSeen() {
+    try { return root.sessionStorage.getItem(SLOW_STORE) === '1'; } catch (e) { return false; }
+  }
+  function markSlowLink() {
+    try { root.sessionStorage.setItem(SLOW_STORE, '1'); } catch (e) { /* private mode */ }
+  }
+
+  /* Pure: should this song play from its fast copy? Tested in
+   * test/player-browser.test.js.
+   *   o.hasFastCopy  the card has Song.m4a beside Song.wav
+   *   o.alwaysHigh   the listener's override
+   *   o.bluetooth    true / false / null (unknown)
+   *   o.rate         last measured download speed, bytes/s, 0 if none
+   *   o.slowSeen     this session already had to switch once */
+  function chooseFast(o) {
+    if (!o.hasFastCopy || o.alwaysHigh) return false;
+    if (o.bluetooth === true || o.slowSeen) return true;
+    // Just under the WAV's rate still plays it after a short sized cushion
+    // (wavstream.js); well under it would mean a long wait, so skip the try.
+    return !!o.rate && o.rate < WAV_NEED * WAV_FLOOR;
+  }
+
+  /* audio: the page's <audio> element (no controls; the player bar drives it).
+   * opts (all optional functions):
+   *   fastCopyFor(track)  name of the song's fast copy on the card, or null
+   *   alwaysHigh()        true when the listener wants the WAV regardless
+   *   bluetooth()         true / false / null for the box's Bluetooth */
+  function create(audio, opts) {
+    opts = opts || {};
+    var fastCopyFor = opts.fastCopyFor || function () { return null; };
+    var alwaysHigh = opts.alwaysHigh || function () { return false; };
+    var bluetooth = opts.bluetooth || function () { return null; };
+
     var events = null;
     var engine = null;        // 'wav' | 'element' | null
     var wav = null;
     var buffer = null;
     var volume = 1;
+    var current = null;       // the track name playing, as player.js knows it
+    var switched = false;     // this song already moved to its fast copy
+
+    function useFast(track) {
+      return chooseFast({
+        hasFastCopy: !!fastCopyFor(track),
+        alwaysHigh: !!alwaysHigh(),
+        bluetooth: bluetooth(),
+        rate: root.LakehorseWavStream ? root.LakehorseWavStream.lastRate() : 0,
+        slowSeen: slowLinkSeen()
+      });
+    }
+
+    function mode(text) { if (events.mode) events.mode(text); }
+
+    /* The WAV was too slow: carry on from the same point on the fast copy. */
+    function switchToFast(position, why) {
+      if (engine !== 'wav' || switched || alwaysHigh()) return;
+      var fast = fastCopyFor(current);
+      if (!fast) return;
+      switched = true;
+      markSlowLink();
+      playOnElement(urlFor(fast), { startAt: position, cushion: FAST_CUSHION });
+      mode('Fast stream');
+      events.status(why);
+    }
 
     function wavPlayer() {
       if (wav) return wav;
       wav = root.LakehorseWavStream.createPlayer({
-        status: function (t) { events.status(t); },
-        ended: function () { events.ended(); },
-        progress: function (pos, dur, playing) { events.progress(pos, dur, playing); }
+        status: function (t) { if (engine === 'wav') events.status(t); },
+        ended: function () { if (engine === 'wav') events.ended(); },
+        progress: function (pos, dur, playing) { if (engine === 'wav') events.progress(pos, dur, playing); },
+        tooSlow: function (pos) {
+          switchToFast(pos, 'The Wi-Fi is too slow for full quality right now, so this is the fast stream.');
+        },
+        stalled: function (pos) {
+          switchToFast(pos, 'Switched to the fast stream to keep playing.');
+        },
+        bluetooth: bluetooth
       });
       wav.setVolume(volume);
       return wav;
@@ -88,12 +168,12 @@
       audio.load();
     }
 
-    function playOnElement(url) {
+    function playOnElement(url, startOpts) {
       if (wav) wav.stop();
       engine = 'element';
       audio.loop = false;
       if (!buffer) buffer = root.LakehorseBuffer.attach(audio, function (t) { events.status(t); });
-      buffer.start(url);
+      buffer.start(url, startOpts);
     }
 
     return {
@@ -109,19 +189,32 @@
       },
 
       play: function (track, nextTrack) {
+        current = track;
+        switched = false;
+        var fast = isWav(track) && useFast(track) ? fastCopyFor(track) : null;
+        if (fast) {
+          // buffering.js calls play() inside this tap, which primes the element on iOS.
+          playOnElement(urlFor(fast), { cushion: FAST_CUSHION });
+          mode('Fast stream');
+          return Promise.resolve(true);
+        }
         var url = urlFor(track);
         if (!root.LakehorseWavStream || !isWav(track)) {
           playOnElement(url);
+          mode('');
           return Promise.resolve(true);
         }
         if (engine === 'element') audio.pause();
         engine = 'wav';
+        mode(fastCopyFor(track) ? 'High quality' : '');
         if (root.navigator && root.navigator.audioSession) root.navigator.audioSession.type = 'playback';
         holdSessionOpen();   // inside the tap: primes the element, un-mutes iOS
         var w = wavPlayer();
-        w.setNext(nextTrack && isWav(nextTrack) ? urlFor(nextTrack) : null);
+        // Only prefetch the next song when it will be played as a WAV too.
+        w.setNext(nextTrack && isWav(nextTrack) && !useFast(nextTrack) ? urlFor(nextTrack) : null);
         // A WAV wavstream cannot parse still plays, just through the element.
         return w.start(url).catch(function (e) {
+          if (engine !== 'wav') return true;   // already switched to the fast copy
           events.status(e && e.message ? e.message + '; playing the plain way.' : '');
           playOnElement(url);
           return true;
@@ -167,9 +260,35 @@
         if (wav) wav.stop();
         stopElement();
         engine = null;
+        current = null;
+        mode('');
       }
     };
   }
 
-  root.LakehorseBrowserPlayer = { create: create };
+  /* Song.wav -> Song.m4a (the same rule as wavconvert.js fastCopyName, which
+   * loads late; the list needs it as soon as the page is up). */
+  function fastCopyName(wavName) { return String(wavName).replace(/\.wav$/i, '') + '.m4a'; }
+
+  /* Pure: which .m4a on the card is the fast copy of which .wav. files is the
+   * card listing ([{name}]). Returns {fast: {wav: m4a}, hidden: {m4a: true},
+   * missing: [wav, ...]}. A .m4a with no WAV of the same name is a song of its
+   * own and stays in the list. */
+  function pairFastCopies(files) {
+    var names = {};
+    files.forEach(function (f) { names[f.name] = true; });
+    var out = { fast: {}, hidden: {}, missing: [] };
+    files.forEach(function (f) {
+      if (!/\.wav$/i.test(f.name)) return;
+      var m4a = fastCopyName(f.name);
+      if (names[m4a]) { out.fast[f.name] = m4a; out.hidden[m4a] = true; }
+      else out.missing.push(f.name);
+    });
+    return out;
+  }
+
+  var api = { create: create, chooseFast: chooseFast, pairFastCopies: pairFastCopies,
+              fastCopyName: fastCopyName, WAV_NEED: WAV_NEED };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.LakehorseBrowserPlayer = api;
 })(typeof window !== 'undefined' ? window : globalThis);

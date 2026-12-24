@@ -19,6 +19,8 @@
   'use strict';
 
   var POLL_MS = 3000;
+
+  var SLOW_EVERY = 10;   // polls between checks while the Speaker window is closed (30 s)
   var RESTART_RELOAD_MS = 12000;
 
   function byStrength(a, b) { return b.rssi - a.rssi; }
@@ -79,6 +81,19 @@
     var ask = opts.confirm || root.confirm.bind(root);
     var reload = opts.reload || function () { root.location.reload(); };
     var onChange = opts.onChange || function () {};
+    // Idle pages cost the box (PERFORMANCE-AUDIT-2026-12-03.md item 4): every
+    // request takes a connection and heap the box needs for streaming. So the
+    // 3 s poll runs only while this page is visible AND the Speaker window is
+    // open; otherwise a visible page checks every 30 s (the player still needs
+    // to know if Bluetooth changed), a hidden one not at all, and it checks
+    // once straight away when the page is looked at again.
+    var doc = opts.doc || root.document;
+    var isVisible = opts.isVisible || function () { return !(doc && doc.hidden); };
+    var isOpen = opts.isOpen || function () {
+      var w = doc && doc.getElementById ? doc.getElementById('win-speaker') : null;
+      return !w || !w.hidden;
+    };
+    var ticks = 0;
     var restarting = false;
     var bluetoothOn = null;  // from the last reply; null until one arrives
 
@@ -161,7 +176,14 @@
       });
     }
 
-    every(refresh, POLL_MS);
+    every(function () {
+      ticks++;
+      if (!isVisible()) return;
+      if (isOpen() || ticks % SLOW_EVERY === 0) refresh();
+    }, POLL_MS);
+    if (doc && doc.addEventListener) {
+      doc.addEventListener('visibilitychange', function () { if (isVisible()) refresh(); });
+    }
     return { refresh: refresh, togglePower: togglePower };
   }
 

@@ -27,6 +27,10 @@
     var doFetch = opts.fetch || root.fetch.bind(root);
     var every = opts.setInterval || root.setInterval.bind(root);
     var cancel = opts.clearInterval || root.clearInterval.bind(root);
+    // A hidden page (another tab, locked screen) skips the 1 s poll so it
+    // costs the box nothing, and catches up the moment it is looked at again.
+    var doc = opts.doc || root.document;
+    var isVisible = opts.isVisible || function () { return !(doc && doc.hidden); };
 
     var events = null;
     var timer = null;
@@ -70,6 +74,7 @@
     }
 
     function poll() {
+      if (!isVisible()) return;
       call('/api/player', 'GET').then(apply).catch(function () {
         say('Lost touch with the box.');
       });
@@ -77,6 +82,10 @@
 
     function startPolling() {
       if (timer === null) timer = every(poll, POLL_MS);
+    }
+
+    if (doc && doc.addEventListener) {
+      doc.addEventListener('visibilitychange', function () { if (timer !== null && isVisible()) poll(); });
     }
 
     function stopPolling() {

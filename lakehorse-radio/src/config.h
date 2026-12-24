@@ -33,7 +33,11 @@ constexpr const char* NVS_KEY_HOST = "host";
 constexpr const char* AP_SSID = "Lakehorse Radio";
 constexpr const char* AP_PASSWORD = nullptr;
 
-constexpr const char* FIRMWARE_VERSION = "1.0.0";
+// Raise this for every build that goes on a box or into the web flasher:
+// /api/status shows it, and tools/make_release.py refuses an image that does
+// not carry it. It sat at 1.0.0 from September to December, so no two builds
+// could be told apart.
+constexpr const char* FIRMWARE_VERSION = "1.1.0";
 
 // ---------- Networking ----------
 
@@ -199,6 +203,12 @@ constexpr size_t SD_WRITE_BLOCK_BYTES = 16384;
 // Allocated per listener for the length of the song; 16 KB reads measured
 // about 1 MB/s from this card, far above what Wi-Fi can carry.
 constexpr size_t SD_READ_BLOCK_BYTES = 16384;
+// Song streams (/sd/*) kept running at once; a new one closes the oldest
+// (stream_gate.h). With Bluetooth up, two parallel streams left the box deaf
+// on the network for ~45 s (2026-12-13). Without it RAM is plentiful: the
+// page's two connections plus one spare for a seek that overlaps them.
+constexpr int SONG_STREAMS_MAX_WITH_BT = 1;
+constexpr int SONG_STREAMS_MAX = 3;
 // URL prefix the stored files are served under.
 constexpr const char* SD_URL_PREFIX = "/sd/";
 // The browser game (Lakehorse Swimulator) is plain files in <SD>/game/, served

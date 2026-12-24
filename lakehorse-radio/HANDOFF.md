@@ -1,6 +1,7 @@
 # Lakehorse Radio — handoff
 
-Written 2026-09-15, updated 2026-09-16. Read this, then `README.md`.
+Written 2026-09-15. **Newest entries are at the END of this file** (last: 2026-12-23); the
+"START HERE" headings below are dated and older. Read those last entries, then `README.md`.
 
 ## 2026-11-21: baseline before Bluetooth work (Module 0)
 
@@ -1254,3 +1255,78 @@ Separate from the guest book (own commit). Page-only (`drive-b.js`, `app.js`, `i
 
 ## 2026-11-27 (later) — FLAC converted at upload
 `data/wavconvert.js`: a `.flac` goes through the existing `encodeBtWav` path (browser `decodeAudioData` -> 44.1 kHz 16-bit stereo WAV), saved with a `.wav` name (`toBlob` now returns `name`; `library.js` sends `r.name`). Page note in `index.html` updated. Tests: `test/wavconvert.test.js` (stub decoder; async cases added). Flashed with `-t uploadfs` only. **Verified on the box:** a 1 s 24-bit mono 22.05 kHz FLAC uploaded through the real page, stored as 176,444 bytes (exactly 44.1 kHz 16-bit stereo, 1 s). Limits: decodes the whole song in memory (~150 MB for 7 min), so use a computer, not a phone; sample rate is always resampled to 44.1 kHz. Not tried: a full-length FLAC.
+
+## 2026-12-13: Fast stream (fast copies) - BUILT and tested, NOT flashed yet
+
+**Why:** phone playback had slow starts and gaps. A WAV needs 176 KB/s; with Bluetooth on the box sends 22-40 KB/s, with it off 190-300 KB/s (thin margin). See PERFORMANCE-AUDIT-2026-12-03.md item 2 and FAST-STREAM-PLAN.md.
+
+**What:** each `Song.wav` gets a `Song.m4a` beside it (AAC-LC 160 kbps in an MP4 container, made in the browser). The Bluetooth speaker is untouched (`nextAfter()` only picks .wav). Page-only change: no firmware build.
+- `data/m4amux.js` (new): writes fast-start .m4a (ftyp, moov, mdat) from WebCodecs raw AAC frames. .m4a rather than ADTS so duration is exact and seeking works in iOS Safari.
+- `wavconvert.js`: `toFastCopy(wav, name)` and `fastCopyName()`; the AAC encoder now also gives raw frames plus the decoder description.
+- `player-browser.js`: picks per song. Fast copy when Bluetooth is on, when this session already had to switch, or when the last measured speed was under 90% of the WAV's rate; otherwise the WAV, and if `wavstream` reports the wait would exceed 20 s (`tooSlow`) or playback runs dry (`stalled`), it switches to the fast copy at the same second. "Always high quality" (per device, localStorage `lakehorse.radio.alwaysHigh`) disables all of that. `pairFastCopies()` lives here because wavconvert loads late.
+- `wavstream.js`: measures download speed from chunk arrivals; when below the WAV's rate the cushion becomes (seconds left) x (1 - speed/need) x 1.2 + 2, and fetch-ahead grows to fit it (cap 480 s). Guarded against being stopped mid-tick by a switch.
+- `buffering.js`: `start(url, {startAt, cushion})`.
+- `library.js`: list shows a pair as one row ("+ fast copy"); delete removes both; upload makes the fast copy after the WAV is stored; "Make fast copies (n songs)" backfills songs already on the card (downloads each WAV from the box, encodes, uploads; much faster with Optimize ticked). Upload code restructured into `runSession` so both share Pause/Cancel.
+- UI: "Always high quality" tick in the player window (hidden while playing on the box's speaker), quality label in the player bar ("Fast stream" / "High quality"), help entries `always-high` and `sd-fast-copies`.
+
+**Tests:** new `test/m4amux.test.js` (ffmpeg reads the .m4a, decodes it sample-identical to the ADTS source, seeks to the exact sample), `test/fastcopy.test.js` (WAV to .m4a end to end with a stand-in encoder fed real AAC frames), `test/player-browser.test.js` (choice rules and switching with stand-in engines); `wavstream.test.js` gained cushion cases. All 21 page suites pass; image stages at 260,714 of 524,288 bytes.
+
+**Not verified:** on the real box and on a phone. Needs `pio run -e radio-core2 -t uploadfs`, then: upload one song from Chrome on the Mac (should end "stored with its fast copy"), press Make fast copies for the rest, play on the iPhone with Bluetooth on (bar should say Fast stream, no gaps, seek works), then Optimize ticked (should say High quality after a short buffer).
+
+## 2026-12-13 (later): Idle pages stop costing the box - BUILT and tested, NOT flashed yet
+
+Audit item 4. Every request takes a connection and heap the box needs for streaming, and an open but unused page kept polling.
+- `speaker-panel.js`: the 3 s `/api/speaker` poll now runs only while the page is visible AND the Speaker window (`#win-speaker`) is open. A visible page with the window closed checks every 30 s (the player needs to notice a Bluetooth change for the fast-copy choice); a hidden page (other tab, locked screen) not at all; it checks once on `visibilitychange` back to visible.
+- `player-box.js`: the 1 s `/api/player` poll (only running while this page drives the box speaker) is skipped while hidden and catches up on return.
+- Tests: one new case in each of `test/speaker-panel.test.js` and `test/player-box.test.js`.
+
+Also on 2026-12-13: four fast copies (Currency, Jupiter Gold, Mango Tree World, This Is War .m4a) were encoded with ffmpeg (native AAC 160k, faststart, at each master's own rate) from the masters in `music/` and pushed to the card over Wi-Fi with the sliced upload; read-back of one was byte-identical. Durations match the card WAVs to the millisecond (Currency and Jupiter Gold are 48 kHz on the card). The elevator track has no master; use Make fast copies for it after `uploadfs`.
+Measured from the Mac with Bluetooth off: 258 KB/s on one connection when idle, 38 KB/s while the iPhone was streaming a WAV at the same time.
+
+## 2026-12-13 (evening): Both changes above are now FLASHED; all 5 songs have fast copies
+
+- `pio run -e radio-core2 -t uploadfs` succeeded; the live page carries the fast-stream and idle-poll code (checked by grepping the served `index.html` + `late.js`: `alwaysHigh`, `pairFastCopies`, `tooSlow`, `win-speaker`, "Make fast copies", the 30 s check). The two headings above still say "NOT flashed"; they are.
+- Elevator track fast copy made with ffmpeg (AAC 160k, faststart) from the card's own WAV (44.1 kHz, 353.59 s) and uploaded with the sliced upload; read back byte-identical. The card now has a `.m4a` beside every `.wav` (5 songs), so "Make fast copies" has nothing left to do.
+- **Still not verified:** the phone test (Bluetooth on: bar says Fast stream, no gaps, seek works; Optimize ticked: High quality) and an upload from Chrome ending "stored with its fast copy".
+
+**Found along the way:**
+- **Sliced upload needs `Content-Type: application/octet-stream`.** Python `urllib` POSTs default to `application/x-www-form-urlencoded`, and the box never answers: the first slice times out every time (it looked like the box was down). `curl --data-binary @slice -H 'Content-Type: application/octet-stream'` takes 256 KB in ~3 s. Any future upload script: set the header.
+- **Long downloads from the box drop repeatedly.** The 62 MB WAV took 21 resumed `curl -r <offset>-` requests; a 7 MB read-back cut out at 610 KB. Range requests resume fine. This is the streaming weakness the fast copies are there for.
+- **Wi-Fi join after boot fails first time.** Every boot today: `Reason: 203 - ASSOC_FAIL` on "pifi", then a later retry joins as 192.168.0.15. The page is unreachable for roughly the first 30 s. Not investigated.
+- **Opening the USB serial port can reset the box** (CP2102 auto-reset; log shows `rst:0x1 POWERON_RESET`, reset reason 1), even with pyserial `dtr=False, rts=False` set before `open()`. Reading serial while testing Wi-Fi can cause the outage you are looking at.
+
+## 2026-12-13 (night): Wi-Fi "instability" = two song streams with Bluetooth on. FIXED, flashed, verified on the box
+
+**Found (measured, Bluetooth on, ML301 off):** one `/sd/` stream ran ~170 KB/s with `/api/status` answering in 20-160 ms. **Two parallel streams (what `wavstream.js` opens for every WAV) fell to ~13 KB/s each and the box stopped answering anything for ~45 s**, then both connections reset; minFreeHeap 9,996. Repeated twice. Not radio: 0% ping loss and a clean join at boot the same evening. It is the internal-RAM exhaustion `send_window.h` describes, reached by two long streams.
+- Boot `ASSOC_FAIL` from the earlier note did **not** reproduce (two boots: BT off joined at 11 s after one `AUTH_EXPIRE` that the core retries by itself; BT on joined first try at 7 s). Left alone.
+- Long single downloads with BT off did not drop either (41 MB complete, 108 KB/s). The earlier drops were most likely this same two-stream case (the iPhone was streaming at the same time).
+
+**Fix: newest stream wins.**
+- Firmware: `src/stream_gate.h` (Arduino-free, `test/test_streamgate`, 5 cases) decides how many of the oldest song streams to close; `web_server.cpp` keeps the running list (`g_songStreams`, entry removed in `~SdStream`) and `abort()`s the oldest before opening a new song. Limits in `config.h`: `SONG_STREAMS_MAX_WITH_BT = 1`, `SONG_STREAMS_MAX = 3`. Only `/sd/*`; `/game/*` and the guestbook are untouched. Refusing (503) was rejected: Safari's `<audio>` (the fast-copy path) does not retry.
+- Page: `wavstream.js` `connectionsFor(bluetooth)` = 1 with Bluetooth on, else 2; `player-browser.js` passes its `bluetooth` getter to the player. So the page's own two connections no longer close each other.
+- Also fixed a test that failed on HEAD under Node 26: its global `sessionStorage` leaked the slow-link flag between `player-browser` tests; the rig clears it.
+
+**Verified on the box after flashing (`-t upload` + `-t uploadfs`, hashes verified, `playlist.json` matched `data/` first):** BT on, same two-stream test: the first stream is closed, the second runs at 180 KB/s, `/api/status` 10 of 10 answered, minFreeHeap 15,272. BT off: two streams both run, box responsive. Served `index.html` carries `connectionsFor`. Native 222/222, all JS and Python suites pass.
+- **Bluetooth was switched on for the test and back off after**, so the box is as the owner left it (BT off).
+- **Not verified:** a phone playing a WAV with "Always high quality" and Bluetooth on (should now play on one connection, no stall-out of the box), and with ML301 actually connected and streaming (the 20% ping loss note; modem sleep is still forced by coex).
+- Branch `fix/one-song-stream-with-bt`. The repo has no remote, so nothing was pushed.
+
+## 2026-12-23: Review fixes, version 1.1.0 - BUILT and tested, NOT flashed yet
+
+From a read-through of the whole build. Four fixes:
+- **Two bad FLACs no longer loop forever.** The convert job remembered only its last failure, so two files it could not convert (24-bit ones copied onto the card, say) took turns for as long as the box was on, and again after every boot. `src/convert_skips.h` keeps every failure for the length of the job (`test/test_convertskips`).
+- **A song that will not fit is refused at the start.** Each 256 KB slice was checked only against its own size. The first slice now needs room for the whole song (`src/upload_space.h`, `test/test_uploadspace`), and the page asks `/api/sd` before sending: a FLAC needs its own size plus the WAV the box makes from it plus 1 MB (`noRoom` in `sliceupload.js`).
+- **The web flasher's files were November's, without Bluetooth.** `make_release.py` packaged `env:radio`; it now packages `radio-core2`, which is also `default_envs`, so a plain `pio run` builds what ships. It refuses to run while `src/wifi_defaults.h` exists (that password is compiled into the image and the repo is public) and refuses an image that does not carry the version in `config.h`.
+- **`FIRMWARE_VERSION` is 1.1.0** and shows in `/api/status` and the flasher. Raise it for every build that goes on a box.
+
+**Tests:** native 231/231, all 26 page and Python files pass, firmware and page image build. RAM 102,028 bytes static, flash 54.8%.
+**Not verified:** nothing here has run on the box. To put it there: `pio run -t upload`, then `pio run -t uploadfs`. Afterwards `/api/status` should say `"firmware":"1.1.0"`. The release files in `../firmware/lakehorse-radio/` have not been flashed through the web flasher either.
+
+**Two git repos cover this folder.** On 2026-12-13 a second repo was started inside `lakehorse-radio/`, with no remote, so that day's work was only on this drive. It is now also on GitHub: `bunjumun/snotify`, branch `lakehorse-radio`. To push, commit in the PARENT folder and add files by name (`git add lakehorse-radio/src/...`); adding the folder itself could record it as a submodule instead of its files.
+
+**Found in the same review, not done:**
+- Two phones playing songs close each other's streams (`stream_gate.h` counts connections, not phones: 1 with Bluetooth on, 3 with it off, and a WAV uses 2). Needs a per-phone rule and a "box busy" message. Read from the code, not tried with two phones.
+- Turning `SD_WRITES_NEED_KEY` on breaks the guest book: it posts through `/api/sd/card-file` with no key. It needs its own rule before the box goes anywhere shared.
+- A setup boot still applies the Bluetooth send cap and stream limit (`btspeaker::enabled()` is the saved setting; `needsModemSleep()` is what this boot runs).
+- `/sd/<missing song>` closes a running stream before it finds out the file is not there.
+- Library versions still float (`^`), and the baked-in playlist still points at the restricted Supabase project.

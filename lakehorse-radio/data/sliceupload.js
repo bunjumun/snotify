@@ -18,11 +18,27 @@
 
   var SLICE_BYTES = 256 * 1024;
   var SLICE_TRIES = 10;
+  var CONVERT_MARGIN = 1024 * 1024;   // what flac_convert.cpp keeps free (FREE_MARGIN)
 
   function cancelled() {
     var e = new Error('upload cancelled');
     e.cancelled = true;
     return e;
+  }
+
+  /* Card space an upload needs. A FLAC stays on the card until the box has
+   * made the whole WAV from it, so both have to fit at once. */
+  function bytesNeeded(name, sendBytes, wavBytes) {
+    return /\.flac$/i.test(name) ? sendBytes + wavBytes + CONVERT_MARGIN : sendBytes;
+  }
+
+  /* Why the song will not fit, or ''. A free space the box did not report never
+   * blocks an upload: the box checks again itself. */
+  function noRoom(name, sendBytes, wavBytes, freeBytes, megabytes) {
+    if (typeof freeBytes !== 'number' || isNaN(freeBytes)) return '';
+    var need = bytesNeeded(name, sendBytes, wavBytes);
+    if (need <= freeBytes) return '';
+    return 'not enough space on the card (needs ' + megabytes(need) + ', ' + megabytes(freeBytes) + ' free)';
   }
 
   /* deps:
@@ -111,7 +127,10 @@
     };
   }
 
-  var api = { create: create, SLICE_BYTES: SLICE_BYTES, SLICE_TRIES: SLICE_TRIES };
+  var api = {
+    create: create, bytesNeeded: bytesNeeded, noRoom: noRoom,
+    SLICE_BYTES: SLICE_BYTES, SLICE_TRIES: SLICE_TRIES, CONVERT_MARGIN: CONVERT_MARGIN
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.LakehorseSlices = api;
 })();

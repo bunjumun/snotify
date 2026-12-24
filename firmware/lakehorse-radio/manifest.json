@@ -1,5 +1,6 @@
 {
   "name": "Lakehorse Radio",
+  "version": "1.1.0",
   "chip": "esp32",
   "flashSize": "4MB",
   "flashMode": "dio",
@@ -11,8 +12,8 @@
       "path": "bootloader.bin",
       "offset": 4096,
       "offsetHex": "0x1000",
-      "bytes": 23520,
-      "sha256": "b2306bbe4af1424d5ea454030d7482774befacaaea068b1add2a621f4328aef8"
+      "bytes": 17536,
+      "sha256": "3d234a7471f67b013686dabd4dee7c1fa915c9928463616a94bc9297acf1abf8"
     },
     {
       "path": "partitions.bin",
@@ -32,15 +33,15 @@
       "path": "firmware.bin",
       "offset": 65536,
       "offsetHex": "0x10000",
-      "bytes": 1170528,
-      "sha256": "dd8c2f701df73890dfcaa0f364ebf0dd91bee793f0ee5ddd2621e62615d4c755"
+      "bytes": 1945264,
+      "sha256": "f6e93154f7bc817ac2fc376caa7343d6e55094064e5c00065ac67c0fe5e5d236"
     },
     {
       "path": "littlefs.bin",
       "offset": 3604480,
       "offsetHex": "0x370000",
       "bytes": 524288,
-      "sha256": "9e30a448fd8a91592a8da2f2647972c1dc52f75248d14eba21f18a266baffd07"
+      "sha256": "7cb9932d2679f8deb2c2326a5197e0eb30b26c0fc499fdb3e7312ee2bb5159a7"
     }
   ]
 }

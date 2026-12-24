@@ -6,8 +6,13 @@
  * element only ever uses one connection, so a WAV drains any cushion and
  * stalls: 9.5 s to start, then a stall at 90 s that outlasted 30 s. Two
  * connections in parallel measured 190-300 KB/s together, which is enough.
- * A third is refused by the box (503, out of heap for its read buffer), so
- * PARALLEL stays at 2.
+ * PARALLEL stays at 2: the box keeps at most 3 song streams and closes the
+ * oldest for a new one (src/stream_gate.h).
+ *
+ * Except while the box runs Bluetooth: then it keeps ONE song stream, because
+ * two left it deaf on the network for ~45 s (2026-12-13), so the page uses one
+ * connection (connectionsFor) rather than have its two close each other. One
+ * measured ~170 KB/s; a WAV that cannot keep up goes to its fast copy as usual.
  *
  * So for WAVs the page fetches the data in fixed-size byte ranges, two at a
  * time, turns each range of 16-bit PCM into an AudioBuffer and schedules them
@@ -20,12 +25,21 @@
  *
  * When a song is fully downloaded the next one's opening seconds are fetched,
  * so the next song starts without a wait.
+ *
+ * Sized to the link (2026-12-13, FAST-STREAM-PLAN.md). The download speed is
+ * measured from the chunks as they land. When it is below what the WAV needs,
+ * a fixed cushion only delays the first stall, so the cushion becomes "enough
+ * that the rest of the song finishes downloading before playback catches up":
+ * (seconds left) x (1 - speed / need), plus a margin. On a link just short of
+ * a WAV that is half a minute; on a far slower one it is most of the song,
+ * which is when the page should use the song's fast copy instead (it asks
+ * through hooks.stalled and rate()).
  */
 
 (function (root) {
   'use strict';
 
-  var PARALLEL = 2;              // the box refuses a third concurrent stream
+  var PARALLEL = 2;              // connections per song; 1 with Bluetooth (connectionsFor)
   var CHUNK_FRAMES = 65536;      // ~1.5 s per range at 44.1 kHz
   var HEADER_BYTES = 65536;      // enough for fmt + any LIST chunk before data
   var START_SECONDS = 4;         // cushion before a song starts
@@ -37,6 +51,12 @@
   var RETRY_MS = 600;
   var RUNNING_WAIT_MS = 2000;   // how long a context may take to start before we give up on it
   var MAX_RETRIES = 8;
+  var RATE_WINDOW = 8;           // chunk arrivals the speed is measured over
+  var RATE_MARGIN = 1.2;         // cushion headroom for a link that wobbles
+  var MAX_AHEAD_SECONDS = 480;   // memory cap: ~80 MB of 44.1 kHz stereo WAV
+  var SLOW_CUSHION_SECONDS = 20; // a wait longer than this is reported as too slow
+
+  var lastRate = 0;              // bytes per second of the last song's download
 
   /* ---- pure helpers (tested in test/wavstream.test.js) ---- */
 
@@ -144,10 +164,17 @@
     });
   }
 
-  /* A song being downloaded: chunks by index, fetched PARALLEL at a time, never
+  /* How many connections one song may use. `bluetooth` is the box's
+   * Bluetooth state: true / false / null (unknown, treated as off). */
+  function connectionsFor(bluetooth) {
+    return bluetooth === true ? 1 : PARALLEL;
+  }
+
+  /* A song being downloaded: chunks by index, fetched `parallel` at a time, never
    * further than FETCH_AHEAD_SECONDS past `want` (the next chunk to play). */
-  function Download(url, info, firstChunk, limitChunks) {
+  function Download(url, info, firstChunk, limitChunks, parallel) {
     this.url = url;
+    this.parallel = parallel || PARALLEL;
     this.info = info;
     this.chunks = new Map();
     this.next = firstChunk;        // next chunk index to request
@@ -157,7 +184,22 @@
     this.failed = false;
     this.ctrl = new AbortController();
     this.onChunk = null;
+    this.ahead = FETCH_AHEAD_SECONDS;
+    this.arrivals = [];            // {t, bytes}; the first marks when requests began
   }
+
+  /* Bytes per second over the last few chunk arrivals, or 0 until there are
+   * enough to say. With two ranges in flight this is the combined speed. */
+  Download.prototype.rate = function () {
+    var a = this.arrivals;
+    if (a.length < 3) return 0;
+    var from = a[Math.max(0, a.length - 1 - RATE_WINDOW)];
+    var to = a[a.length - 1];
+    var bytes = 0;
+    for (var i = a.indexOf(from) + 1; i < a.length; i++) bytes += a[i].bytes;
+    var secs = (to.t - from.t) / 1000;
+    return secs > 0 ? bytes / secs : 0;
+  };
 
   Download.prototype.done = function () {
     return this.next >= this.info.chunkCount && this.inFlight === 0;
@@ -165,17 +207,24 @@
 
   Download.prototype.pump = function () {
     var self = this;
-    var aheadChunks = Math.ceil(FETCH_AHEAD_SECONDS / this.info.chunkSeconds);
-    while (!this.ctrl.signal.aborted && this.inFlight < PARALLEL &&
+    var aheadChunks = Math.ceil(this.ahead / this.info.chunkSeconds);
+    while (!this.ctrl.signal.aborted && this.inFlight < this.parallel &&
            this.next < this.info.chunkCount && this.next < this.want + aheadChunks &&
            this.next < this.limit) {
       (function (i) {
         var r = chunkRange(self.info, i);
+        // A pause in requesting (fetch-ahead full, or the player paused) is
+        // not slowness, so the clock restarts when a request goes out idle.
+        if (self.inFlight === 0) self.arrivals = [{ t: Date.now(), bytes: 0 }];
         self.inFlight++;
         self.next++;
         fetchRangeRetrying(self.url, r[0], r[1], self.ctrl.signal).then(function (res) {
           self.inFlight--;
           self.chunks.set(i, res.buf);
+          self.arrivals.push({ t: Date.now(), bytes: res.buf.byteLength });
+          if (self.arrivals.length > RATE_WINDOW + 2) self.arrivals.shift();
+          var r2 = self.rate();
+          if (r2) lastRate = r2;
           self.pump();
           if (self.onChunk) self.onChunk();
         }, function () {
@@ -197,8 +246,14 @@
 
   /* ---- player ---- */
 
-  /* hooks: status(text), ended(), progress(position, duration, playing) */
+  /* hooks: status(text), ended(), progress(position, duration, playing), and
+   * optionally stalled(position) when playback ran dry, and
+   * tooSlow(position, cushionSeconds) when the link needs a long wait, and
+   * bluetooth() giving the box's Bluetooth state (see connectionsFor). */
   function createPlayer(hooks) {
+    function connections() {
+      return connectionsFor(hooks.bluetooth ? hooks.bluetooth() : null);
+    }
     var ctx = null;
     var out = null;
     var bus = null;             // sources play into this; see ensureContext
@@ -217,6 +272,7 @@
     var generation = 0;
     var timer = null;
     var volume = 1;             // applied when the context is first made
+    var slowReported = false;   // hooks.tooSlow said once per song start or seek
 
     function ensureContext() {
       if (ctx) return;
@@ -338,6 +394,22 @@
       if (grow) target = Math.min(MAX_SECONDS, target * 2);
       state = 'holding';
       if (ctx.state === 'running' && schedIndex !== baseIndex) ctx.suspend();
+      if (grow && hooks.stalled) hooks.stalled(position());
+    }
+
+    /* Raises the cushion to what this link needs for the rest of the song
+     * (see the header), and lets the download run far enough ahead to fill it. */
+    function sizeToLink(restLeft) {
+      var r = dl.rate();
+      var need = needRate(dl.info);
+      if (!r || r >= need) return;
+      var wanted = Math.ceil(cushionFor(restLeft, r, need));
+      if (wanted > target) target = wanted;
+      if (wanted > SLOW_CUSHION_SECONDS && !slowReported && hooks.tooSlow) {
+        slowReported = true;
+        hooks.tooSlow(position(), wanted);
+      }
+      dl.ahead = Math.min(MAX_AHEAD_SECONDS, Math.max(FETCH_AHEAD_SECONDS, target + 10));
     }
 
     function tick() {
@@ -351,12 +423,15 @@
         scheduleReady();
         var allScheduled = schedIndex >= dl.info.chunkCount;
         if (!allScheduled && scheduledAhead() < LOW_WATER_SECONDS) hold(true);
+        if (!dl) return;   // the stall handler moved the song elsewhere and stopped us
       }
       if (state === 'holding') {
         var ready = Math.max(0, scheduledAhead()) + dl.readySeconds(schedIndex);
         var restLeft = (dl.info.chunkCount - schedIndex) * dl.info.chunkSeconds;
+        sizeToLink(restLeft);
+        if (!dl) return;   // too slow: the page moved the song to its fast copy
         if (ready >= Math.min(target, restLeft - 0.01) || (dl.done() && dl.chunks.has(schedIndex))) release();
-        else hooks.status('Buffering ' + Math.floor(ready) + ' of ' + target + ' s');
+        else hooks.status('Buffering ' + Math.floor(ready) + ' of ' + Math.min(target, Math.ceil(restLeft)) + ' s');
       }
       maybePrefetch();
       report();
@@ -369,7 +444,8 @@
       prefetched = slot;
       loadHeader(slot.url, new AbortController().signal).then(function (info) {
         if (prefetched !== slot) return;
-        slot.dl = new Download(slot.url, info, 0, Math.ceil((START_SECONDS + 2) / info.chunkSeconds));
+        slot.dl = new Download(slot.url, info, 0, Math.ceil((START_SECONDS + 2) / info.chunkSeconds),
+                               connections());
         slot.dl.pump();
       }).catch(function () { if (prefetched === slot) prefetched = null; });
     }
@@ -378,12 +454,13 @@
       generation++;
       stopSources();
       if (dl && dl !== adopted) dl.abort();
-      dl = adopted || new Download(url, info, startChunk);
+      dl = adopted || new Download(url, info, startChunk, Infinity, connections());
       dl.limit = Infinity;
       dl.want = startChunk;
       dl.onChunk = tick;
       schedIndex = baseIndex = startChunk;
       target = START_SECONDS;
+      slowReported = false;
       state = 'holding';
       dl.pump();
       if (ctx.state !== 'running') ctx.resume();
@@ -470,12 +547,30 @@
         state = 'idle';
       },
       setNext: function (url) { nextUrl = url; },
+      /* Where the song is, in seconds (for switching to its fast copy). */
+      position: function () { return dl ? position() : 0; },
+      /* Download speed in bytes per second: this song's, else the last one's. */
+      rate: function () { return (dl && dl.rate()) || lastRate; },
       isWav: function (name) { return /\.wav$/i.test(name); }
     };
   }
 
+  /* Bytes per second a WAV with this header plays at. */
+  function needRate(info) { return info.blockAlign * info.sampleRate; }
+
+  /* Seconds to buffer so `restLeft` seconds of audio, downloading at `rate`
+   * while playing at `need`, never run dry (see the header). */
+  function cushionFor(restLeft, rate, need) {
+    if (rate >= need) return 0;
+    return Math.min(restLeft, restLeft * (1 - rate / need) * RATE_MARGIN + 2);
+  }
+
   var api = {
     createPlayer: createPlayer,
+    connectionsFor: connectionsFor,
+    cushionFor: cushionFor,
+    needRate: needRate,
+    lastRate: function () { return lastRate; },
     parseWavHeader: parseWavHeader,
     chunkRange: chunkRange,
     pcm16ToChannels: pcm16ToChannels,

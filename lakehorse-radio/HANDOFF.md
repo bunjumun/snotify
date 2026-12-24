@@ -1311,7 +1311,7 @@ Measured from the Mac with Bluetooth off: 258 KB/s on one connection when idle, 
 - **Not verified:** a phone playing a WAV with "Always high quality" and Bluetooth on (should now play on one connection, no stall-out of the box), and with ML301 actually connected and streaming (the 20% ping loss note; modem sleep is still forced by coex).
 - Branch `fix/one-song-stream-with-bt`. The repo has no remote, so nothing was pushed.
 
-## 2026-12-23: Review fixes, version 1.1.0 - BUILT and tested, NOT flashed yet
+## 2026-12-23: Review fixes, version 1.1.0 - FLASHED and checked on the box (Bluetooth off)
 
 From a read-through of the whole build. Four fixes:
 - **Two bad FLACs no longer loop forever.** The convert job remembered only its last failure, so two files it could not convert (24-bit ones copied onto the card, say) took turns for as long as the box was on, and again after every boot. `src/convert_skips.h` keeps every failure for the length of the job (`test/test_convertskips`).
@@ -1320,7 +1320,8 @@ From a read-through of the whole build. Four fixes:
 - **`FIRMWARE_VERSION` is 1.1.0** and shows in `/api/status` and the flasher. Raise it for every build that goes on a box.
 
 **Tests:** native 231/231, all 26 page and Python files pass, firmware and page image build. RAM 102,028 bytes static, flash 54.8%.
-**Not verified:** nothing here has run on the box. To put it there: `pio run -t upload`, then `pio run -t uploadfs`. Afterwards `/api/status` should say `"firmware":"1.1.0"`. The release files in `../firmware/lakehorse-radio/` have not been flashed through the web flasher either.
+**Verified on the box after `-t upload` + `-t uploadfs` (Bluetooth off, as it was):** status says 1.1.0; Wi-Fi, saved networks and alignment (103) kept; playlist was the shipped one, so nothing was lost. Two unconvertible .flac files plus one good one: the job ended in 2 s, the good one became a sample-identical WAV, the bad ones stayed on the card (test files deleted since, card listing as before). WAV range 235 KB/s, .m4a ranges, both games and the guest book answer. Page loaded cold in Chrome: 5 songs listed with fast copies, no console errors. minFreeHeap 52,692 after the run.
+**Not verified:** a real upload refused for lack of space (the card has 29 GB free; the page's sum was checked against its live figure, the box's only in native tests); anything with Bluetooth on; the web flasher with the new files; an iPhone.
 
 **Two git repos cover this folder.** On 2026-12-13 a second repo was started inside `lakehorse-radio/`, with no remote, so that day's work was only on this drive. It is now also on GitHub: `bunjumun/snotify`, branch `lakehorse-radio`. To push, commit in the PARENT folder and add files by name (`git add lakehorse-radio/src/...`); adding the folder itself could record it as a submodule instead of its files.
 

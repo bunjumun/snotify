@@ -81,6 +81,7 @@
     "matrix-close": { "title": "Close (Matrix)", "text": "Closes the window and stops asking the box for frames." },
 
     "game-swim": { "title": "Lakehorse Swimulator", "text": "Opens the swimming game in a new tab. It loads from the SD card in about 10 seconds. Songs on the card are its soundtrack. Greyed out means the game files are not on the card." },
+    "game-kelpie": { "title": "Kelpie", "text": "Opens the water horse racing game in a new tab, with keyboard, touch or gamepad controls. Songs on the card are its soundtrack. Greyed out means the game files are not on the card." },
     "game-guber": { "title": "Guber Eats", "text": "Opens the delivery driving game in a new tab, with touch or gamepad controls. Songs on the card are its soundtrack. Greyed out means the game files are not on the card." },
 
     "driveb-file": { "title": "A file on Drive B", "text": "Tap a file to open it. While it is still scrambled it shows a damaged name and a status, and tapping only stutters with a read error. Once the ENIAS is aligned enough it reads cleanly and opens: text in a small viewer, downloads as a normal download, links in a new tab." },

@@ -10,6 +10,7 @@
   'use strict';
 
   var GAME_URL = '/game/';
+  var KELPIE_URL = '/game/kelpie/';
 
   // Pure: what the window should say, from the probe of /game/index.html.
   // `probe` is { status } (HTTP status) or null when the request itself failed.
@@ -27,19 +28,26 @@
     var note = el('gameNote');
     if (!link || !note) return Promise.resolve(null);
     // GET with a one-byte Range, not HEAD: the box registers /game/* for GET only, so HEAD 404s even when the game is on the card.
-    return f(GAME_URL + 'index.html', { headers: { Range: 'bytes=0-0' }, cache: 'no-store' })
-      .then(function (r) { return { status: r.status }; })
-      .catch(function () { return null; })
+    function look(url) {
+      return f(url + 'index.html', { headers: { Range: 'bytes=0-0' }, cache: 'no-store' })
+        .then(function (r) { return { status: r.status }; })
+        .catch(function () { return null; });
+    }
+    function enable(a, ready) {
+      if (!a) return;
+      if (ready) a.removeAttribute('aria-disabled');
+      else a.setAttribute('aria-disabled', 'true');
+    }
+    return look(GAME_URL)
       .then(function (probe) {
         var d = describe(probe);
         note.textContent = d.note;
         var guber = el('guberLaunch');  // ships in the same pack, so same readiness
-        [link, guber].forEach(function (a) {
-          if (!a) return;
-          if (d.ready) a.removeAttribute('aria-disabled');
-          else a.setAttribute('aria-disabled', 'true');
-        });
-        return d;
+        enable(link, d.ready);
+        enable(guber, d.ready);
+        var kelpie = el('kelpieLaunch');  // pushed to the card on its own, so it gets its own look
+        if (!kelpie) return d;
+        return look(KELPIE_URL).then(function (k) { enable(kelpie, describe(k).ready); return d; });
       });
   }
 

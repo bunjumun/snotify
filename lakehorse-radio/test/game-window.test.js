@@ -30,5 +30,13 @@ function page() {
   assert.strictEqual(d.ready, false);
   assert.strictEqual(p.link.attrs['aria-disabled'], 'true');
   assert.ok(p.note.textContent.length > 0);
+  // Kelpie is a separate pack: it can be there without the others, and the others without it.
+  for (const [game, kelpie] of [[200, 404], [404, 206]]) {
+    p = page(); const k = page().link;
+    d = await G.attach((id) => (id === 'kelpieLaunch' ? k : p.el(id)), (url) => Promise.resolve({ status: url === '/game/kelpie/index.html' ? kelpie : game }));
+    assert.strictEqual(p.link.attrs['aria-disabled'], game === 200 ? undefined : 'true');
+    assert.strictEqual(k.attrs['aria-disabled'], kelpie === 206 ? undefined : 'true');
+    assert.strictEqual(d.ready, game === 200);
+  }
   console.log('game-window: ok');
 })();

@@ -1406,7 +1406,7 @@ game"). Rule that follows: **no metal, bevel, shadow or shine in CSS**; only lig
 - **Not checked:** sound through the PLAY and NEXT switches (wiring tested with playback blocked), dragging DIM,
   a real phone, and the page with Bluetooth on. Canva's image credits are used up.
 
-## 2026-12-24: Torch, music buttons, worn glass - version 1.4.0, on GitHub, NOT on the box yet
+## 2026-12-24: Torch, music buttons, worn glass - version 1.4.0
 
 Replaces parts of the 1.3.0 entry above: DIM is gone, and shadows and glints in CSS are now allowed, but only as
 light from the torch. Still no drawn metal.
@@ -1417,8 +1417,9 @@ light from the torch. Still no drawn metal.
   those parts first. The loop stops when the light has settled.
 - **Right side is music, whatever is on the big screen:** VOLUME lever, play/pause, mute, back, forward.
   Mute sets the volume to 0 and gives it back. Back restarts the song, or goes to the one before in its first 3 s
-  (`player.previous()`); the player has a Prev button too. **Left side is the page:** MENU, SCREEN, LIGHTS, TUBE (scan
-  lines, scuffs and glare on or off), ASK (What's this?). TUBE and ASK are hidden on phones; both are in START.
+  (`player.previous()`); the player has a Prev button too. **Left side is the page:** MENU, SCREEN,
+  LIGHTS. The photo's other two toggles are painted out (`resurfaced()`); he did not want them. The tube look and
+  What's this? are in START.
 - **Names:** black label tape for the switches and lever, symbols moulded into the button tops in perspective
   (`FACES`, `keyed()`). All baked into the picture. Turned down: DOM labels, engraved steel (unreadable), flat
   symbols, tape beside the buttons.

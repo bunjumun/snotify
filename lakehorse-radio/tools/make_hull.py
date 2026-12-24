@@ -9,7 +9,7 @@ pick) is that. A wide window shows it whole:
 
     dash.webp      the dashboard, with the big tube dimmed as if switched on,
                    the lever's knob lifted off and the second lever taken out
-    switches.webp  the five toggles in layers (empty socket, stem up, stem down), so
+    switches.webp  the three toggles in layers (empty socket, stem up, stem down), so
                    a live shadow can fall between the socket and the stem
     keys.webp      the four buttons' symbols as they look with the lamp on behind them
     knobs.webp     the lever's knob, so the page can slide it
@@ -41,13 +41,18 @@ OUT = os.path.join(HERE, "..", "skin", "hull")
 WORK = 1.5                                   # pixels per unit
 SIZE = (1600, 904)
 TUBE = (226, 60, 920, 555)
-TOGGLES = ((348, 342, 363), (440, 430, 450), (525, 516, 537), (607, 598, 618), (691, 681, 701))
+TOGGLES = ((348, 342, 363), (440, 430, 450), (525, 516, 537))
+# The photo has two more toggles than the page has uses for. Where they stood, and
+# the streaks of light below them.
+SPARE_TOGGLES = ((574, 595, 733, 718), (590, 700, 624, 772), (674, 700, 708, 772))
+SPARE_KNOB = ((914, 602, 1084, 694),)
+CLEAR_STEEL = (254, 712, 470, 832)            # plain, with its real scratches
 KNOBS = ((791, 576, 919, 658), (923, 576, 1060, 657))
 # The second lever's slot, and the shadow its knob threw.
 SPARE_SLOT = ((926, 640), (1096, 640), (1096, 706), (1078, 808), (978, 808))
 LAMPS = ((1184, 628), (1305, 625), (1216, 698), (1348, 696))
 FONT = "/System/Library/Fonts/Supplemental/DIN Alternate Bold.ttf"
-LABELS = (("MENU", 348, 786), ("SCREEN", 440, 786), ("LIGHTS", 525, 786), ("TUBE", 607, 786), ("ASK", 691, 786),
+LABELS = (("MENU", 348, 786), ("SCREEN", 440, 786), ("LIGHTS", 525, 786),
           ("VOLUME", 858, 816))                    # the music buttons have symbols moulded in
 # The flat top of each button as the camera sees it: centre, half width, half height,
 # and how far its right side hangs below its middle.
@@ -58,7 +63,7 @@ LEVER_ROD = ((818, 655), (891, 655), (894, 716), (820, 716))
 TAPE = 23                                    # height; the letters are 13 tall
 SWITCH_BOX = (-46, 594, 46, 764)             # round a toggle's centre
 # Clean steel to cover each toggle's upright stem with: how far along it is.
-PATCH_FROM = (46, 42, -43, -125, 45)
+PATCH_FROM = (46, 42, -43)
 PLAIN_STEEL = (250, 712, 560, 800)            # grain for the holes the knobs leave
 SCREEN_ROWS = (110, 239, 371, 506)
 STRETCH = (315, 505, 520)                    # rows repeated on the phone's monitor, and their new height
@@ -261,6 +266,42 @@ def fill_across(image, m):
     return Image.composite(filled, image, m.filter(ImageFilter.GaussianBlur(1)))
 
 
+def resurfaced(image, boxes, donor_box):
+    """Put bare steel where the boxes are: the light comes from the steel around them,
+    the scratches and stains from a clear stretch of the same panel."""
+    hole = mask(lambda d: [d.rounded_rectangle(px(*b), radius=14 * WORK, fill=255) for b in boxes], 0)
+    grown = np.asarray(hole.filter(ImageFilter.MaxFilter(9)), float) > 0
+    a = np.asarray(image, float)
+    x0, y0, x1, y1 = px(min(b[0] for b in boxes) - 60, min(b[1] for b in boxes) - 4, max(b[2] for b in boxes) + 60, max(b[3] for b in boxes) + 30)
+    near = a[y0:y1, x0:x1]
+    grey = near.mean(axis=2)
+    known = ~grown[y0:y1, x0:x1]
+    usual = np.median(grey[known])
+    known &= (grey > usual * 0.6) & (grey < usual * 1.35)       # not sand, screws or shadow
+
+    def spread(v):
+        r = int(22 * WORK)
+        bell = np.exp(-0.5 * (np.arange(-3 * r, 3 * r + 1) / r) ** 2)
+        for axis in (0, 1):
+            v = np.apply_along_axis(lambda line: np.convolve(line, bell, "full")[3 * r:-3 * r], axis, v)
+        return v
+    weight = np.maximum(spread(known.astype(float)), 1e-6)
+    light = np.stack([spread(near[..., c] * known) / weight for c in range(3)], axis=2)
+
+    donor = image.crop(px(*donor_box))
+    marks = np.asarray(donor, float) - np.asarray(donor.filter(ImageFilter.GaussianBlur(16 * WORK)), float)
+    h, w = light.shape[:2]
+    marks = np.pad(marks, ((0, max(0, h - marks.shape[0])), (0, max(0, w - marks.shape[1])), (0, 0)), mode="reflect")[:h, :w]
+    out = a.copy()
+    out[y0:y1, x0:x1] = light + marks
+    # A ragged, soft edge, so nothing lines up along a straight cut.
+    rng = np.random.default_rng(9)
+    ragged = Image.fromarray(rng.integers(0, 255, (image.height // 14 + 1, image.width // 14 + 1)).astype("uint8")).resize(image.size, Image.BICUBIC)
+    edge = np.asarray(hole.filter(ImageFilter.GaussianBlur(5 * WORK)), float) / 255
+    edge = np.clip((edge - 0.5) * 2.6 + 0.75 + (np.asarray(ragged, float) / 255 - 0.5) * 0.5, 0, 1)[..., None]
+    return Image.fromarray(np.clip(a * (1 - edge) + out * edge, 0, 255).astype("uint8"))
+
+
 def stem_mask(toggle, grow, blur):
     c, foot_l, foot_r = toggle
 
@@ -374,6 +415,9 @@ def main():
     bare = grained(bare, (940, 658, 1082, 744))
     bare = grained(bare, (962, 744, 1082, 806))
 
+    bare = resurfaced(bare, SPARE_TOGGLES, CLEAR_STEEL)
+    bare = resurfaced(bare, SPARE_KNOB, CLEAR_STEEL)
+
     # The lever's rod is part of the photo too: cover it with the slot from lower down.
     lower = Image.new("RGB", bare.size)
     lower.paste(bare, px(-4, -59))
@@ -382,7 +426,7 @@ def main():
     save(lit_keys(), "keys.webp", 85)
     cells = [layers(photo, t, s) for t, s in zip(TOGGLES, PATCH_FROM)]
     w, h = cells[0][0].size
-    sheet = Image.new("RGBA", (w * 5, h * 3), (0, 0, 0, 0))
+    sheet = Image.new("RGBA", (w * len(cells), h * 3), (0, 0, 0, 0))
     for i, cell in enumerate(cells):
         for row, layer in enumerate(cell):
             sheet.paste(layer, (i * w, row * h))

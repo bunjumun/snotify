@@ -247,7 +247,7 @@ html.lens-clean .glare, .desktop:has(.matrixwin.full:not([hidden])) .glare { dis
 .deck button { position: absolute; border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .deck b, .deck i { position: absolute; pointer-events: none; }
 .toggle { left: calc(var(--dx) + (var(--c) - 46 - var(--from-switches, 0)) * var(--k)); top: calc(var(--dy) + 594 * var(--k)); width: calc(92 * var(--k)); height: calc(206 * var(--k)); }
-.toggle::before, .stem { content: ""; left: 0; top: 0; width: 100%; height: calc(170 * var(--k)); background: var(--hull-switches, none) calc(var(--n) * 25%) 0 / 500% 300%; }
+.toggle::before, .stem { content: ""; left: 0; top: 0; width: 100%; height: calc(170 * var(--k)); background: var(--hull-switches, none) calc(var(--n) * 50%) 0 / 300% 300%; }
 .toggle::before { position: absolute; }
 .stem { background-position-y: 50%; }
 .toggle[aria-pressed="false"] .stem { background-position-y: 100%; }
@@ -344,7 +344,6 @@ html.lens-clean .glare, .desktop:has(.matrixwin.full:not([hidden])) .glare { dis
   .startbtn, .tray { left: 75%; width: 25%; }
   .startbtn { top: calc(var(--mh) + 132 * var(--s)); height: calc(132 * var(--s)); padding-bottom: calc(26 * var(--s)); }
   .tray { top: calc(var(--mh) + 198 * var(--s)); }
-  #swTube, #swAsk { display: none; }      /* both are in the START menu */
   .win-title { padding: 0; }
   .win-body { padding: 8px 0 24px; }
   .track .state { flex: 0 1 82px; }

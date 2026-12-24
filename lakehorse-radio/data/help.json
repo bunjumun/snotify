@@ -131,14 +131,12 @@
     "deck-next": { "title": "NEXT button", "text": "Skips to the next song, whatever is on the big screen." },
     "deck-prev": { "title": "PREV button", "text": "Goes back to the start of the song, or to the song before if this one has only just begun." },
     "deck-mute": { "title": "MUTE button", "text": "Silences the music without stopping it, and glows while it does. Press it again for the volume you had." },
-    "deck-tube": { "title": "TUBE switch", "text": "Turns the old-television look of the screens on or off: the scan lines, the scuffs and the glare." },
-    "deck-ask": { "title": "ASK switch", "text": "Flick it, then tap anything on the page to hear what it does. The same as What's this? in the menu." },
     "deck-lights": { "title": "LIGHTS switch", "text": "Turns the box's matrix lights on and off. On brings back the last pattern you used, or Bars." },
     "deck-volume": { "title": "VOLUME lever", "text": "Push it up for louder and pull it down for quieter, whatever is on the big screen. It is the same volume as the slider in the player." }
   },
   "index": [
     { "group": "Windows", "ids": ["win-player", "win-driveb", "win-network", "win-speaker", "win-matrix", "win-games", "win-guestbook", "win-help"] },
-    { "group": "Using the page", "ids": ["whatsthis", "start-button", "start-lens", "tube-look", "taskbar-task", "win-close", "deck-menu", "deck-screen", "deck-lights", "deck-tube", "deck-ask", "deck-play", "deck-mute", "deck-prev", "deck-next", "deck-volume"] },
+    { "group": "Using the page", "ids": ["whatsthis", "start-button", "start-lens", "tube-look", "taskbar-task", "win-close", "deck-menu", "deck-screen", "deck-lights", "deck-play", "deck-mute", "deck-prev", "deck-next", "deck-volume"] },
     { "group": "Songs and the speaker", "ids": ["play-on", "always-high", "sd-pick", "sd-fast-copies", "sd-pause", "sd-cancel", "sd-key", "spk-optimize", "speaker-buttons"] },
     { "group": "Wi-Fi and pairing", "ids": ["boot-button-pairing", "power-on-pairing", "saved-networks", "phone-hotspot", "hotspot-setup-boot", "net-help"] },
     { "group": "ENIAS alignment", "ids": ["alignment-scoring", "band-tracks-json", "driveb-net", "alignment-pattern", "drive-b-json"] }

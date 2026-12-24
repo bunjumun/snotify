@@ -55,8 +55,6 @@
 
     var held = {
       swMenu: { up: function () { return !el('startMenu').hidden; }, press: function () { el('startBtn').click(); } },
-      swTube: { up: function () { return !doc.documentElement.classList.contains('lens-clean'); }, press: function () { el('startLens').click(); } },
-      swAsk: { up: function () { return doc.documentElement.classList.contains('asking'); }, press: function () { el('startWhat').click(); } },
       btPlay: { up: playing, press: function () { if (el('playerBar').hidden) startFirst(); else el('playToggle').click(); } },
       btMute: {
         up: function () { return +el('playVolume').value === 0; },

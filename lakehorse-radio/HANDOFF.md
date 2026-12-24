@@ -1445,3 +1445,5 @@ light from the torch. Still no drawn metal.
 - **On the box (Bluetooth off):** three files byte-identical; in Chrome the game loads in about 6 s with no console errors,
   and all four icons are lit. Matrix lights set back to bars, brightness 100 after flashing. Not checked: playing it from
   the box by hand, Bluetooth on.
+
+- **Later the same day:** v2 got on-screen buttons and the card's songs, so the "Limits" line above (no touch, no sound) is out of date. Not tried on a real phone.

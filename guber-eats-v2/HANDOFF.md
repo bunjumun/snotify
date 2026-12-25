@@ -56,6 +56,7 @@ Feel by hand, whether pay and clock are fun, a gamepad, Safari/Firefox, weaker m
    - Also wanted: house and DIY show venues of past eras, starting with Monster House and Skylab. Nothing about either is checked yet. The repo is public: ask the user before committing the address of a private home.
    - Also wanted, later: Pro Skater-style mini games inside the Dude Locker and Half Baked Brew venues.
    - Also wanted, later: a "2020 protest" bonus level: police kettling and pepper gassing protestors on the Statehouse lawn, then pushing them all the way up High Street to Kafe Kerouac. Kafe Kerouac is probably north of the map (from memory, unchecked), so this and the campus venues need the map extended north.
+   - Also wanted, later: coffee shops such as Cafe Brioso and Kafe Kerouac as stops where the driver gets a caffeine boost. Cafe Brioso is already a pickup in the map data; Kafe Kerouac is not.
 4. Before publishing: Overture's height data mixes OSM (ODbL), Esri Community Maps (CC BY 4.0), Microsoft and USGS; confirm the credit line covers them.
 
 ## Phones and music (2026-12-24)

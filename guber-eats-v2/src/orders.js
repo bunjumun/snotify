@@ -13,13 +13,16 @@ export function crossStreet(graph, at) {
 }
 
 export class OrderBook {
-  constructor({ food, graph, city, rng, town = null }) {
-    this.town = town; this.graph = graph; this.city = city; this.rng = rng; this.order = null; this.board = []; this.hold = 0; this.wallet = 0; this.delivered = 0; this.missed = 0; this.target = null;
+  constructor({ food, graph, city, rng, town = null, run = null }) {
+    this.town = town; this.run = run; this.graph = graph; this.city = city; this.rng = rng; this.order = null; this.board = []; this.hold = 0; this.wallet = 0; this.delivered = 0; this.missed = 0; this.target = null;
     this.places = food.map(([x, z, name], id) => ({ id, name, ...this.stop(x / 10, z / 10), used: 0 })).filter((p) => p.at && p.at.gap < O.maxWalk && this.inside(p));
     const st = (e) => e.st.name && graph.main.has(e.a) && e.len > 24; this.homes = graph.edges.filter(st).flatMap((e) => [0.3, 0.7].map((t) => { const p = e.st.at(e.len * t); return { x: p.x, z: p.z, at: { e, d: e.len * t, x: p.x, z: p.z, gap: 0 } }; })).filter((p) => this.inside(p) && city.houses.near(p.x, p.z).size > 0);
   }
   /** Money that is not a fare, such as the bonus for a finished block. */
   credit(amount) { this.wallet += amount; }
+  /** Prices and tips of the current era; today's when there is no run. */
+  get wage() { return this.run?.wage ?? 1; }
+  get rent() { return (this.town?.rent || 0) * this.wage; }
   /** How many pickups are open at once: every finished block adds some. */
   get open() { return O.board + (this.town?.extraOrders || 0); }
   inside(p) { const b = this.city.bounds; return p.x > b[0] + 25 && p.x < b[2] - 25 && p.z > b[1] + 25 && p.z < b[3] - 25; }
@@ -35,7 +38,7 @@ export class OrderBook {
   makeOrder(from, car) {
     const span = (h) => Math.hypot(h.x - from.x, h.z - from.z), f = this.graph.field(from.at), near = this.homes.filter((h) => span(h) > O.minDrop && span(h) < O.maxDrop && Number.isFinite(f.cost[h.at.e.a.id])), pool = near.length ? near : this.homes.filter((h) => h.at.e !== from.at.e), to = pool[Math.floor(this.rng() * pool.length)];
     const field = this.graph.field(to.at), dist = this.graph.route(field, from.x, from.z)?.dist ?? span(to), drive = Math.max(dist, this.graph.route(field, car.x, car.z, car.h ?? null)?.dist ?? 0) /* the way the arrow will send you: it avoids U-turns */, total = Math.max(O.minTime, drive / O.pace + O.slack), cross = crossStreet(this.graph, to.at);
-    return { from, to, field, dist, who: NAMES[Math.floor(this.rng() * NAMES.length)], street: to.at.e.st.name, cross, base: O.base + dist * O.perMetre, total, time: total, pot: 0, combo: 0, comboT: 0 };
+    return { from, to, field, dist, who: NAMES[Math.floor(this.rng() * NAMES.length)], street: to.at.e.st.name, cross, base: (O.base + dist * O.perMetre) * this.wage, total, time: total, pot: 0, combo: 0, comboT: 0 };
   }
   /** Returns what happened: pickup, deliver, late. */
   update(dt, car) {
@@ -43,12 +46,14 @@ export class OrderBook {
     const o = this.order, t = this.target, here = Math.hypot(t.x - car.x, t.z - car.z) < O.radius && car.speed < O.stopSpeed && car.grounded; this.hold = here ? this.hold + dt : Math.max(0, this.hold - dt * 2);
     if (!o) { if (this.hold < O.hold) return []; this.hold = 0; this.order = this.makeOrder(t.place, car); this.board = this.board.filter((p) => p !== t.place); this.target = { place: this.order.to, kind: 'drop', x: this.order.to.x, z: this.order.to.z, field: this.order.field }; return [{ type: 'pickup', order: this.order }]; }
     o.comboT -= dt; if (o.comboT <= 0) o.combo = 0;
-    if (this.hold >= O.hold) { const bonus = o.base * O.fastBonus * clamp(o.time / o.total, 0, 1), tips = o.pot * (1 + (this.town?.tipBoost || 0)), rent = this.town?.rent || 0, total = o.base + bonus + tips - rent; this.wallet += total; this.delivered += 1; this.clear(); return [{ type: 'deliver', order: o, bonus, tips, rent, total }]; }
+    if (this.hold >= O.hold) { const bonus = o.base * O.fastBonus * clamp(o.time / o.total, 0, 1), tips = o.pot * (this.run?.tips ?? 1) * (1 + (this.town?.tipBoost || 0)), rent = this.rent, total = o.base + bonus + tips - rent; this.wallet += total; this.delivered += 1; this.clear(); return [{ type: 'deliver', order: o, bonus, tips, rent, total }]; }
     o.time -= dt; if (o.time > 0) return []; this.missed += 1; this.clear(); return [{ type: 'late', order: o }];
   }
+  /** The order is taken off you. Returns it, or null. */
+  lose() { const o = this.order; if (o) { this.missed += 1; this.clear(); } return o; }
   clear() { this.order = null; this.target = null; this.hold = 0; }
   /** A stunt adds to the tip, more with each one in a row. Returns the dollars added. */
-  tip(amount) { const o = this.order; if (!o) return 0; const add = amount * (1 + o.combo * 0.1); o.pot += add; o.combo = Math.min(o.combo + 1, O.maxCombo); o.comboT = O.comboWindow; return add; }
+  tip(amount) { const o = this.order; if (!o) return 0; const add = amount * this.wage * (1 + o.combo * 0.1); o.pot += add; o.combo = Math.min(o.combo + 1, O.maxCombo); o.comboT = O.comboWindow; return add; }
   /** A hard crash spills part of the tip and ends the streak. Returns the dollars lost. */
   spill() { const o = this.order; if (!o) return 0; const lost = o.pot * O.spill; o.pot -= lost; o.combo = 0; return lost; }
 }

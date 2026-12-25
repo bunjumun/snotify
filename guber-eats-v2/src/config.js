@@ -13,6 +13,10 @@ export const Config = {
   gentrify: { rentStep: 5, tipStep: 0.25, orderStep: 1, blockPay: 25, minBlock: 3, hitSpeed: 3, slender: 3, minHeight: 26, maxHeight: 84 },
   doink: { time: 14, taper: 3, radius: 5.5, relight: 45, height: 15, minApart: 280, setback: 15, nag: 4 },
   baggie: { needed: 8, deck: [1, 1, 1, 2, 2, 4], radius: 3.2, respawn: 60, apart: 130 }, // worths in eighths, as in v1
+  era: { quota: 6 }, // deliveries per decade, as in v1
+  file: { needed: 4, deck: [1, 1, 2], radius: 3.4, respawn: 90, apart: 330 }, // folders, worths in quarters of a Bernstain file, as in v1
+  // near/far: where trucks appear; caught = a truck within `reach` while the van gets no further than `spot` metres for `hold` seconds, however hard it is shoved
+  hunt: { trucks: 4, near: 130, far: 280, lost: 420, top: 30, daze: 0.7, reach: 9, spot: 10, hold: 4, whistle: 9 },
   curb: 0.14, waterY: -7, trenchY: -6, deck: 1.1,
   view: 2600, treeNear: 260, treeFar: 1300, propFar: 420,
   shadow: { size: 4096, extent: 170, depth: 900 },

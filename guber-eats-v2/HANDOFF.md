@@ -57,6 +57,7 @@ Feel by hand, whether pay and clock are fun, a gamepad, Safari/Firefox, weaker m
    - Also wanted, later: Pro Skater-style mini games inside the Dude Locker and Half Baked Brew venues.
    - Also wanted, later: a "2020 protest" bonus level: police kettling and pepper gassing protestors on the Statehouse lawn, then pushing them all the way up High Street to Kafe Kerouac. Kafe Kerouac is probably north of the map (from memory, unchecked), so this and the campus venues need the map extended north.
    - Also wanted, later: coffee shops such as Cafe Brioso and Kafe Kerouac as stops where the driver gets a caffeine boost. Cafe Brioso is already a pickup in the map data; Kafe Kerouac is not.
+   - MAP: the user wants it extended north to North Broadway at least. It now stops at latitude 39.986. This comes before the campus venues, Kafe Kerouac and the protest level. North Broadway is at about 40.03 (from memory, check it), so the map would be roughly twice as long: expect a bigger map file and longer load, and recheck frame time, phones and the radio box.
 4. Before publishing: Overture's height data mixes OSM (ODbL), Esri Community Maps (CC BY 4.0), Microsoft and USGS; confirm the credit line covers them.
 
 ## Phones and music (2026-12-24)

@@ -11,7 +11,8 @@ export const Config = {
   // blockPay: Guber Eats' cash bonus for a finished block, per building replaced on it
   // rent per delivery for each replaced building; tip share and open orders for each finished block (the user's go-ahead, 2026-12-24)
   gentrify: { rentStep: 5, tipStep: 0.25, orderStep: 1, blockPay: 25, minBlock: 3, hitSpeed: 3, slender: 3, minHeight: 26, maxHeight: 84 },
-  doink: { time: 14, taper: 3, radius: 5.5, relight: 45, height: 15, minApart: 280, setback: 15 },
+  doink: { time: 14, taper: 3, radius: 5.5, relight: 45, height: 15, minApart: 280, setback: 15, nag: 4 },
+  baggie: { needed: 8, deck: [1, 1, 1, 2, 2, 4], radius: 3.2, respawn: 60, apart: 130 }, // worths in eighths, as in v1
   curb: 0.14, waterY: -7, trenchY: -6, deck: 1.1,
   view: 2600, treeNear: 260, treeFar: 1300, propFar: 420,
   shadow: { size: 4096, extent: 170, depth: 900 },

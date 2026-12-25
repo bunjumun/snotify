@@ -11,7 +11,8 @@ Run: the `guber-eats` launch.json entry (port 8778), open `/guber-eats-v2/`. `?g
 - Orders: 249 of the 269 mapped places are used (20 are over 60 m from a road or by the map edge). Four pickups are open near the van, least-used places first. Drop-offs are real streets with their real cross street; customer first names are invented.
 - Pay (`Config.order`): $14 + $0.06/m, up to 60% more for speed, tips from near misses ($2) and drifts ($5) that grow with a streak. A hard crash spills 25% of the tip and ends the streak. Late means no pay. No damage, running costs, saving or end of shift yet.
 - Clock: route at 11.5 m/s plus 16 s, using the route the arrow gives, so a driver who never overtakes usually just makes it.
-- DOINKs (`Config.doink`): about 68 giant lit joints on street corners, at least 280 m apart. Drive into one for a 14 s trip; it relights after 45 s. Nothing spills during a trip. Simpler than v1: no baggies to collect first, no flying.
+- DOINKs (`Config.doink`): about 68 giant lit joints on street corners, at least 280 m apart. They light only when the stash is full (see Baggies). Drive into a lit one for a 14 s trip, which spends the stash; that DOINK is burnt down for 45 s. Nothing spills during a trip. Simpler than v1: no flying.
+- Baggies (`src/baggies.js`, drawn by `baggies-view.js`, `Config.baggie`): 336 in the traffic lanes, worth 1/8, 1/4 or 1/2 from a shuffled deck; eight eighths fill the stash. A bag returns after 60 s. None are shown or collected during a trip or with a full stash. In three demo shifts the driver, ignoring them, filled 2 to 4 stashes in 15 minutes, about one per three deliveries.
 - Gentrification (`Config.gentrify`, the user's go-ahead 2026-12-24): a building hit at over 3 m/s during a trip becomes a dazzle apartment tower on the same footprint, for good. Rent +$5 per delivery each. A finished block pays a one-off Guber Eats bonus of $25 per building replaced on it (the user asked for the bonus 2026-12-24; the amount is Claude's pick, `blockPay`), plus +25% tips and one more open order; only blocks of 3 or more buildings give that (369 can be finished). Smaller blocks still raise rent. Landmarks can be replaced too. 10 buildings are walled in and do not hold their block back (`sealed` in the map).
 - ECONOMY, unsettled: demo shifts average about $73 a delivery, so about 15 towers make a typical delivery lose money, and the wallet can go below zero. The median block has 9 buildings: $45 rent a delivery against a $225 bonus, so the bonus covers that block's rent for 5 deliveries. Nothing resets rent; a reload starts over.
 - Facades are invented per building type, not real photos. No shop signs, people or sound.
@@ -27,7 +28,7 @@ After `bake.py`, always run `tools/reach.py data/columbus.json` (needs shapely):
 Raw files are NOT kept in the project. Overpass, bbox 39.944,-83.020,39.986,-82.984, `out body geom`: roads2.json (way[highway], way[railway=rail]), bld2.json (way[building]), misc2.json (water, parks, grass, parking, building:part, building relations), salvage.json (natural=tree and food nodes). Overture: `overturemaps download --type=building -f geojson`, saved as overture.geojson. Overpass truncates or refuses big queries: split them, and check each file parses.
 
 ## Checked
-- `npm test`, 35 tests: 300 random full-throttle drives (86 km) with 0 ending in a building, over a drop or NaN; 10 minutes of traffic with 0 cars in walls and none giving up; lanes, routes, pay, ramming, R from 400 random spots.
+- `npm test`, 41 tests: 300 random full-throttle drives (86 km) with 0 ending in a building, over a drop or NaN; 10 minutes of traffic with 0 cars in walls and none giving up; lanes, routes, pay, ramming, R from 400 random spots.
 - Demo driver, 11 simulated 15 minute shifts with different seeds: 105 delivered, 4 late. `tests/shift.js` runs one shift for any seed.
 - Real Chrome, 1920x1080, M4, top quality, with traffic: 16.7 ms median, p99 about 21 ms; traffic costs 0.7 ms a frame. The in-app preview pane is about 7x slower: do not judge speed there.
 - Gentrification in Chrome: a DOINK, a driven hit that swapped the right building, and a finished block of 8 (the other 7 swapped by script). With 409 towers: 16.6 ms median, p99 22 ms.
@@ -45,7 +46,7 @@ Feel by hand, whether pay and clock are fun, a gamepad, Safari/Firefox, weaker m
 ## Next
 1. Settle the rent economy (see State) after the user has played it.
 2. Decide whether gentrification carries across eras.
-3. Eras, baggies, Bernstain files, music. Then facade variety, signs, freeway ramps.
+3. Eras, Bernstain files, music. Then facade variety, signs, freeway ramps.
 4. Before publishing: Overture's height data mixes OSM (ODbL), Esri Community Maps (CC BY 4.0), Microsoft and USGS; confirm the credit line covers them.
 
 ## Phones and music (2026-12-24)

@@ -1436,7 +1436,7 @@ light from the torch. Still no drawn metal.
 
 ## 2026-12-24: 1.5.0, Guber Eats v2 is the fourth game
 - **What:** `/game/guber-eats-v2/`, fourth icon in GAMES. `pack_game.py` (`pack_v2`) bundles its 30 modules into one
-  `src/main.js`, ships `index.html` and `data/columbus.json`, and reuses `/game/vendor/`. Source and design notes are on
+  `src/main.js`, ships `index.html`, `data/city.json` and the map pieces in `data/c/` (since the map grew, later that day), and reuses `/game/vendor/`. Source and design notes are on
   branch `guber-eats-v2` (folder `../guber-eats-v2/`); the pack skips it, and says so, without that folder or esbuild.
 - **Limits:** needs a computer with a keyboard or gamepad. No touch controls, no sound, no songs from the card. Phone speed
   untried.

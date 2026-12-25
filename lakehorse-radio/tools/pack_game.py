@@ -81,7 +81,8 @@ def pack_v2(site, out_dir):
     """Guber Eats v2: page, map and its modules as ONE file (the box drops some of 30).
 
     Its import map points at ../vendor/, which is /game/vendor/ here, and it
-    reads data/columbus.json next to the page, so nothing needs rewriting.
+    reads data/city.json and the map pieces in data/c/ next to the page, so
+    nothing needs rewriting.
     Left out when the folder or esbuild is missing."""
     src = os.path.join(site, "guber-eats-v2")
     exe = shutil.which("esbuild")
@@ -93,7 +94,8 @@ def pack_v2(site, out_dir):
                     "--target=es2020", "--outfile=" + os.path.join(out, "src", "main.js")],
                    cwd=src, check=True, stdout=subprocess.DEVNULL)
     os.makedirs(os.path.join(out, "data"))
-    shutil.copy(os.path.join(src, "data", "columbus.json"), os.path.join(out, "data"))
+    shutil.copy(os.path.join(src, "data", "city.json"), os.path.join(out, "data"))
+    shutil.copytree(os.path.join(src, "data", "c"), os.path.join(out, "data", "c"))
     shutil.copy(os.path.join(src, "index.html"), out)
 
 

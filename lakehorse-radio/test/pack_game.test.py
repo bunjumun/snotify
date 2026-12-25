@@ -1,5 +1,6 @@
 """Tests for tools/pack_game.py. Run: python3 test/pack_game.test.py"""
 import gzip
+import json
 import os
 import shutil
 import sys
@@ -56,8 +57,13 @@ class PackGame(unittest.TestCase):
             pack_game.pack(pack_game.SITE, out)
             v2 = os.path.join(out, "guber-eats-v2")
             found = sorted(os.path.relpath(os.path.join(r, n), v2) for r, _d, names in os.walk(v2) for n in names)
-            self.assertEqual(found, ["data/columbus.json", "data/columbus.json.gz", "index.html", "index.html.gz",
-                                     "src/main.js", "src/main.js.gz"])
+            pieces = [f for f in found if f.startswith("data/c/")]
+            self.assertEqual([f for f in found if f not in pieces], ["data/city.json", "data/city.json.gz", "index.html", "index.html.gz",
+                                                                     "src/main.js", "src/main.js.gz"])
+            with open(os.path.join(v2, "data", "city.json"), encoding="utf-8") as f:
+                want = sorted("data/c/%s.json%s" % (k, z) for k in json.load(f)["pieces"] for z in ("", ".gz"))
+            self.assertEqual(pieces, want)
+            self.assertGreater(len(want), 0)
             with open(os.path.join(v2, "src", "main.js"), encoding="utf-8") as f:
                 js = f.read()
             self.assertNotRegex(js, r'from\s*["\']\./')  # no separate modules left to fetch

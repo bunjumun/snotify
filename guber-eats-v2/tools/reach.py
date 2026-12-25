@@ -1,5 +1,5 @@
 """Which buildings can the van actually touch? Writes their opposites to map['sealed'] (building ids walled in by others), so a block can
-be finished without them. Run after bake.py: python tools/reach.py data/columbus.json"""
+be finished without them. Run after bake.py: python tools/reach.py <map.json>, then split.py"""
 import json, sys
 from collections import Counter
 from shapely import STRtree

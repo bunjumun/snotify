@@ -48,8 +48,17 @@ function gable(s, b, sd, rng) {
   if (rng() < 0.7) { const q = P(l * (rng() - 0.5), w * 0.3, 0); s.box(q[0], y, q[2], 0.8, rise + 0.9, 0.6, a, SKIN.PLAIN, 0.1); }
 }
 
-/* Two buildings people know by outline get their own shape. */
+/** A bowl: each half of the ring falls from its outer wall to the field. Corners near the field are low, the rest full height. */
+const FIELD = { x: -1624, z: -4374, low: 3.5 };
+function stadium(s, b, sd) {
+  const far = b.pts.map((p) => Math.hypot(p[0] - FIELD.x, (p[1] - FIELD.z) * 0.62)), n = b.pts.length, y = far.map((d) => (d < 60 ? FIELD.low : b.h));
+  b.pts.forEach((p, i) => { const j = (i + 1) % n, q = b.pts[j]; if (y[i] === y[j]) s.wallQuad(p, q, 0, y[i], y[i] === b.h ? 3 : SKIN.STONE, sd); else s.face([[p[0], 0, p[1]], [p[0], y[i], p[1]], [q[0], y[j], q[1]], [q[0], 0, q[1]]], SKIN.STONE, sd); });
+  for (const f of THREE.ShapeUtils.triangulateShape(b.pts.map(([x, z]) => new THREE.Vector2(x, z)), [])) { const [i, j, k] = f, P = (v) => [b.pts[v][0], y[v], b.pts[v][1]], up = (b.pts[j][1] - b.pts[i][1]) * (b.pts[k][0] - b.pts[i][0]) - (b.pts[j][0] - b.pts[i][0]) * (b.pts[k][1] - b.pts[i][1]) > 0; s.face(up ? [P(i), P(j), P(k)] : [P(i), P(k), P(j)], SKIN.STONE, 0.5); }
+}
+
+/* Buildings people know by outline get their own shape. */
 const SPECIAL = {
+  'Ohio Stadium': stadium,
   'LeVeque Tower': (s, b, sd) => {
     const c = centre(b.pts), w = Math.min(30, Math.sqrt(area(b.pts)) * 0.55); s.prism(b.pts, 0, 58, 3, sd); s.flat(b.pts, 58, SKIN.ROOF, sd);
     s.box(c[0], 58, c[1], w, 78, w, 0.14, 3, sd); const o = [ringPoly(c, w * 0.52, 8), ringPoly(c, w * 0.42, 8), ringPoly(c, w * 0.3, 8)]; s.prism(o[0], 136, 150, 3, sd); s.flat(o[0], 150, SKIN.ROOF, sd); s.prism(o[1], 150, 160, 3, sd); s.flat(o[1], 160, SKIN.ROOF, sd); s.prism(o[2], 160, 167, 3, sd); s.flat(o[2], 167, SKIN.COPPER, sd);
@@ -69,17 +78,18 @@ function raise(s, b, rng) {
 }
 function inside(x, z, p, m) { let k = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if (Math.abs(x - xi) + Math.abs(z - zi) < m) return false; if (zi > z !== zj > z && x < (xj - xi) * (z - zi) / (zj - zi) + xi) k = !k; } return k; }
 
-/** Parse the baked rows into objects the rest of the game uses. */
-export const readBuildings = (rows) => rows.map(([h, style, block, name, roof, flat], i) => {
-  const pts = pairs(flat), xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
+/** Parse the baked rows into objects the rest of the game uses. `first` is the id of the first row: ids count through the whole city. */
+export const readBuildings = (rows, first = 0) => rows.map(([h, style, block, name, roof, flat], k) => {
+  const i = first + k, pts = pairs(flat), xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
   return { id: i, h: h / 10, style, block, name: name || '', roof, pts, seed: mulberry32(i * 7919 + 13)(), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
 });
 
-export function* buildBuildings(list, tileSize) {
+/** Yields a mesh for each tile, and null in between so the caller can pause: a tile can hold a hundred buildings. */
+export function* buildBuildings(list, tileSize, [ox, oz] = [0, 0]) {
   const mat = facadeMaterial(), tiles = new Map();
-  for (const b of list) { const k = `${Math.floor((b.x0 + b.x1) / 2 / tileSize)},${Math.floor((b.z0 + b.z1) / 2 / tileSize)}`; if (!tiles.has(k)) tiles.set(k, []); tiles.get(k).push(b); }
+  for (const b of list) { const k = `${Math.floor(((b.x0 + b.x1) / 2 - ox) / tileSize)},${Math.floor(((b.z0 + b.z1) / 2 - oz) / tileSize)}`; if (!tiles.has(k)) tiles.set(k, []); tiles.get(k).push(b); }
   for (const group of tiles.values()) {
-    const s = new Shell(), ranges = new Map(); for (const b of group) { const from = s.count; raise(s, b, mulberry32(b.id + 99)); ranges.set(b.id, [from, s.count - from]); }
+    const s = new Shell(), ranges = new Map(); for (const [n, b] of group.entries()) { const from = s.count; raise(s, b, mulberry32(b.id + 99)); ranges.set(b.id, [from, s.count - from]); if (n % 12 === 11) yield null; }
     const m = s.mesh(mat); m.userData.ranges = ranges; yield m;
   }
 }

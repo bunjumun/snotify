@@ -19,31 +19,47 @@ class Heap {
 
 export class RoadGraph {
   constructor(streets) {
-    this.nodes = []; this.links = []; const at = new Map(), node = ([x, z]) => { const k = `${Math.round(x * 10)},${Math.round(z * 10)}`; if (!at.has(k)) { at.set(k, this.nodes.length); this.nodes.push({ id: this.nodes.length, x, z, edges: [], out: [], users: [], queue: [] }); } return this.nodes[at.get(k)]; };
-    this.edges = streets.filter((s) => s.cls < 3 && s.length > 0.5).map((st, id) => { const a = node(st.pts[0]), b = node(st.pts[st.pts.length - 1]), e = { id, st, a, b, len: st.length }; a.edges.push(e); if (b !== a) b.edges.push(e); return e; });
-    for (const e of this.edges) for (const dir of [1, -1]) { const lanes = laneOffsets(e.st, dir); if (!lanes.length || e.a === e.b) continue; const l = { id: this.links.length, e, dir, from: dir > 0 ? e.a : e.b, to: dir > 0 ? e.b : e.a, lanes }; l.from.out.push(l); this.links.push(l); }
+    this.nodes = []; this.links = []; const at = new Map(), node = ([x, z]) => { const k = `${Math.round(x * 10)},${Math.round(z * 10)}`; if (!at.has(k)) { at.set(k, this.nodes.length); this.nodes.push({ id: this.nodes.length, x, z, edges: [], out: [], into: [], users: [], queue: [] }); } return this.nodes[at.get(k)]; };
+    this.edges = streets.filter((s) => s.cls < 3 && s.length > 0.5).map((st, id) => { const a = node(st.pts[0]), b = node(st.pts[st.pts.length - 1]), xs = st.pts.map((p) => p[0]), zs = st.pts.map((p) => p[1]), e = { id, st, a, b, len: st.length, open: true, box: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)] }; a.edges.push(e); if (b !== a) b.edges.push(e); return e; });
+    for (const e of this.edges) for (const dir of [1, -1]) { const lanes = laneOffsets(e.st, dir); if (!lanes.length || e.a === e.b) continue; const l = { id: this.links.length, e, dir, from: dir > 0 ? e.a : e.b, to: dir > 0 ? e.b : e.a, lanes }; l.from.out.push(l); l.to.into.push(l); this.links.push(l); }
     for (const l of this.links) { l.start = this.setback(l.from, l.e); l.end = l.e.len - this.setback(l.to, l.e); }
-    this.prune(); this.main = this.largestPart();
+    this.prune(); this.main = this.whole = this.largestPart(); this.given = { edges: new Set(), links: new Set(), nodes: new Set() };
   }
   setback(n, e) { const w = Math.max(0, ...n.edges.filter((o) => o !== e).map((o) => o.st.width / 2)); return Math.min(n.edges.length > 2 ? w + 2.5 : 1.5, e.len * 0.4); }
   /** Drop links that lead nowhere, again and again, so no car is ever sent to a dead end or off the map. */
-  prune() { let live = new Set(this.links), n; do { n = live.size; live = new Set([...live].filter((l) => l.to.out.some((o) => live.has(o) && o.e !== l.e))); } while (live.size < n); this.traffic = [...live]; for (const l of this.traffic) l.next = l.to.out.filter((o) => live.has(o) && o.e !== l.e); }
-  largestPart() { const seen = new Set(); let best = new Set(); for (const n0 of this.nodes) { if (seen.has(n0)) continue; const part = new Set([n0]); for (const n of part) for (const e of n.edges) part.add(e.a).add(e.b); part.forEach((n) => seen.add(n)); if (part.size > best.size) best = part; } return best; }
+  prune() {
+    const live = new Set(this.links.filter((l) => l.e.open)), left = new Map(), dead = []; for (const l of live) { const n = l.to.out.filter((o) => live.has(o) && o.e !== l.e).length; left.set(l, n); if (!n) dead.push(l); }
+    for (const o of dead) { live.delete(o); for (const l of o.from.into) if (live.has(l) && l.e !== o.e) { const n = left.get(l) - 1; left.set(l, n); if (!n) dead.push(l); } }
+    this.traffic = [...live]; for (const l of this.traffic) l.next = l.to.out.filter((o) => live.has(o) && o.e !== l.e);
+  }
+  /** Every junction you can drive to from n0 on open streets. */
+  part(n0) { const part = new Set([n0]); for (const n of part) for (const e of n.edges) if (e.open) part.add(e.a).add(e.b); return part; }
+  largestPart() { const seen = new Set(); let best = new Set(); for (const n0 of this.nodes) { if (seen.has(n0)) continue; const part = this.part(n0); part.forEach((n) => seen.add(n)); if (part.size > best.size) best = part; } return best; }
+  /** While the city streams in, streets open bit by bit: isOpen(e) says which may be driven now, `root` is a junction the van can reach.
+      Returns the streets, lanes and junctions that joined the drivable city with this call, each only once. */
+  grow(isOpen, root) {
+    for (const e of this.edges) e.open = isOpen(e); this.prune(); this.main = this.part(root); const G = this.given, fresh = (seen, list) => list.filter((v) => !seen.has(v) && seen.add(v)), inMain = (e) => e.open && this.main.has(e.a);
+    return { edges: fresh(G.edges, this.edges.filter(inMain)), links: fresh(G.links, this.traffic.filter((l) => inMain(l.e))), nodes: fresh(G.nodes, [...this.main]) };
+  }
   /** A point on a link, d metres along it, `off` metres right of the centre line. */
   point(l, d, off) { const p = l.e.st.at(l.dir > 0 ? d : l.e.len - d), h = l.dir > 0 ? p.h : p.h + Math.PI; return { x: p.x - Math.cos(h) * off, z: p.z + Math.sin(h) * off, h }; }
-  /** Nearest road that connects to the rest of the city: {e, d, x, z, gap}. With a heading, a road you are crossing loses to the one you are driving along: where a bridge crosses, the two are not joined. */
-  locate(x, z, h = null) {
-    let best = null;
-    for (const e of this.edges) { if (!this.main.has(e.a)) continue; const p = e.st.pts; let run = 0; for (let i = 1; i < p.length; i++) { const [ax, az] = p[i - 1], dx = p[i][0] - ax, dz = p[i][1] - az, l = Math.hypot(dx, dz); if (l < 1e-6) continue; const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (l * l))), px = ax + dx * t, pz = az + dz * t, gap = Math.hypot(x - px, z - pz); if (best && gap >= best.rank) { run += l; continue; } const rank = gap + (h === null ? 0 : CROSSING * Math.abs(Math.sin(h) * dz - Math.cos(h) * dx) / l); if (!best || rank < best.rank) best = { e, d: run + l * t, x: px, z: pz, gap, rank }; run += l; } }
+  /** Nearest road that connects to the rest of the city: {e, d, x, z, gap}. With a heading, a road you are crossing loses to the one you are driving along: where a bridge crosses, the two are not joined. `all` looks past the open streets at the whole city. */
+  locate(x, z, h = null, all = false) {
+    let best = null; const part = all ? this.whole : this.main;
+    for (const e of this.edges) { if (!(all || e.open) || !part.has(e.a)) continue; if (best) { const [x0, z0, x1, z1] = e.box; if (Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1)) >= best.rank) continue; } const p = e.st.pts; let run = 0; for (let i = 1; i < p.length; i++) { const [ax, az] = p[i - 1], dx = p[i][0] - ax, dz = p[i][1] - az, l = Math.hypot(dx, dz); if (l < 1e-6) continue; const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (l * l))), px = ax + dx * t, pz = az + dz * t, gap = Math.hypot(x - px, z - pz); if (best && gap >= best.rank) { run += l; continue; } const rank = gap + (h === null ? 0 : CROSSING * Math.abs(Math.sin(h) * dz - Math.cos(h) * dx) / l); if (!best || rank < best.rank) best = { e, d: run + l * t, x: px, z: pz, gap, rank }; run += l; } }
     return best;
   }
+  /** The junction where two streets meet, by parts of their names. */
+  corner(a, b) { const has = (n, s) => n.edges.some((e) => e.st.name.includes(s)); return this.nodes.filter((n) => this.whole.has(n) && has(n, a) && has(n, b)).sort((p, q) => q.edges.length - p.edges.length)[0] || null; }
+  /** Can it be driven to right now? */
+  reachable(e) { return e.open && this.main.has(e.a); }
   /** Where R puts the van: in the right lane of the nearest road, however far that is, facing the way it was going (one-way streets decide for themselves). */
   pose(x, z, h) { const s = this.locate(x, z); if (!s) return { x, z, h }; const st = s.e.st, along = st.at(s.d).h, dir = st.oneway || Math.cos(h - along) >= 0 ? 1 : -1, l = { e: s.e, dir }, lanes = laneOffsets(st, dir); return this.point(l, dir > 0 ? s.d : s.e.len - s.d, lanes[lanes.length - 1]); }
   /** Cost from every junction to one place: {at, cost[], via[]}. Built once per target, then any position can be guided cheaply. */
   field(at) {
     const cost = new Float64Array(this.nodes.length).fill(Infinity), via = new Array(this.nodes.length).fill(null), heap = new Heap(), way = (e, dir) => (e.st.oneway && dir < 0 ? WRONG_WAY : 1);
     for (const [n, c] of [[at.e.a, at.d * way(at.e, 1)], [at.e.b, (at.e.len - at.d) * way(at.e, -1)]]) if (c < cost[n.id]) { cost[n.id] = c; via[n.id] = null; heap.push(c, n); }
-    while (heap.a.length) { const [c, v] = heap.pop(); if (c > cost[v.id]) continue; for (const e of v.edges) { const u = e.a === v ? e.b : e.a, k = c + e.len * way(e, e.a === u ? 1 : -1); if (k < cost[u.id]) { cost[u.id] = k; via[u.id] = e; heap.push(k, u); } } }
+    while (heap.a.length) { const [c, v] = heap.pop(); if (c > cost[v.id]) continue; for (const e of v.edges) { if (!e.open) continue; const u = e.a === v ? e.b : e.a, k = c + e.len * way(e, e.a === u ? 1 : -1); if (k < cost[u.id]) { cost[u.id] = k; via[u.id] = e; heap.push(k, u); } } }
     return { at, cost, via };
   }
   /** The way from here to the field's target: {dist, points: [[x,z,runningMetres]], turn: {side, street, dist} | null}. */

@@ -3,9 +3,8 @@ export const Config = {
   car: { radius: 1.45, accel: 30, brake: 46, drag: 0.32, maxSpeed: 40, boostMax: 62, reverseMax: 12, steer: 2.5, gripDrift: 1.05, gravity: 24, boostImpulse: 16, boostTime: 0.9, boostCd: 2.2 },
   drive: { lowSteer: 0.4, alignWindow: 0.45, alignMinSpeed: 6 },
   cam: { dist: 10.5, height: 3.9, fov: 58, lag: 9 },
-  // Broad Street, east of the river, looking west over the Scioto into the sun.
-  start: { x: -250, z: 38, heading: -Math.PI / 2 },
-  traffic: { count: 110, far: 430, gone: 480, hidden: 330, clear: 28 }, // metres from the camera
+  stream: { reach: 220, budget: 4 }, // metres round the start that must be open before play; milliseconds of building per frame
+  traffic: { count: 110, far: 430, gone: 480, hidden: 330, clear: 28, spread: 50 }, // metres from the camera; spread: at least this many metres of lane per car
   // base, fastBonus, hold, stunts and combo are v1's; distances and pace are set for the real map
   order: { radius: 9, stopSpeed: 10, hold: 0.35, board: 4, boardRange: 700, maxWalk: 60, minDrop: 280, maxDrop: 900, pace: 11.5, slack: 16, minTime: 30, base: 14, perMetre: 0.06, fastBonus: 0.6, spill: 0.25, nearMiss: 2, drift: 5, driftTime: 0.4, comboWindow: 4.5, maxCombo: 30 },
   // blockPay: Guber Eats' cash bonus for a finished block, per building replaced on it
@@ -16,7 +15,7 @@ export const Config = {
   era: { quota: 6 }, // deliveries per decade, as in v1
   file: { needed: 4, deck: [1, 1, 2], radius: 3.4, respawn: 90, apart: 330 }, // folders, worths in quarters of a Bernstain file, as in v1
   // near/far: where trucks appear; caught = a truck within `reach` while the van gets no further than `spot` metres for `hold` seconds, however hard it is shoved
-  hunt: { trucks: 4, near: 130, far: 280, lost: 420, top: 30, daze: 0.7, reach: 9, spot: 10, hold: 4, whistle: 9 },
+  hunt: { trucks: 4, near: 130, far: 280, lost: 420, top: 30, daze: 0.7, reach: 9, spot: 10, hold: 4, whistle: 9, minRun: 500, corners: [['Broad Street', 'High Street', 'Broad and High'], ['5th Avenue', 'North High Street', '5th and High'], ['Lane Avenue', 'North High Street', 'Lane and High'], ['North Broadway', 'North High Street', 'North Broadway and High']] },
   curb: 0.14, waterY: -7, trenchY: -6, deck: 1.1,
   view: 2600, treeNear: 260, treeFar: 1300, propFar: 420,
   shadow: { size: 4096, extent: 170, depth: 900 },
@@ -29,12 +28,32 @@ export const QUALITY = [
   { pixelRatio: 0.8, shadow: 1024, reflection: 0.25, post: true },
   { pixelRatio: 0.7, shadow: 0, reflection: 0, post: false },
 ];
-export const AREAS = [ // first match wins; metres from Broad and High (x east, z south)
+/** Parts of town you can start in, north to south, by the names locals use. note: what is there. */
+export const STARTS = [
+  { id: 'clintonville', name: 'Clintonville', note: 'High Street below North Broadway, heading for town', x: -1213, z: -7300, heading: 0.15 },
+  { id: 'sohud', name: 'SoHud', note: 'South of Hudson: porches, students, bands in the basement', x: -879, z: -5650, heading: 0.15 },
+  { id: 'campus', name: 'Campus', note: 'High Street south of Lane, across from Ohio State', x: -691, z: -4600, heading: 0.15 },
+  { id: 'shortnorth', name: 'Short North', note: 'Galleries, bars and the lit arches', x: -343, z: -2300, heading: 0.15 },
+  { id: 'downtown', name: 'Downtown', note: 'Broad Street, over the Scioto into the sun', x: -250, z: 38, heading: -Math.PI / 2 },
+  { id: 'franklinton', name: 'Franklinton', note: 'The Bottoms, looking back at the skyline', x: -1100, z: 184, heading: Math.PI / 2 },
+  { id: 'german', name: 'German Village', note: 'Brick cottages and narrow streets', x: 458, z: 1500, heading: Math.PI },
+];
+const HIGH = (z) => 15 + z * 0.16; // how High Street leans west as it runs north
+export const AREAS = [ // first match wins; metres from Broad and High (x east, z south), borders taken from the streets named
   { name: 'German Village', test: (x, z) => z > 1050 && x > 150 },
   { name: 'Brewery District', test: (x, z) => z > 1050 && x > -500 },
-  { name: 'Franklinton', test: (x) => x < -620 },
-  { name: 'Short North', test: (x, z) => z < -980 && Math.abs(x + 130) < 190 },
-  { name: 'Victorian Village', test: (x, z) => z < -980 && x < 0 },
+  { name: 'Franklinton', test: (x, z) => x < -620 && z > -900 },
+  { name: 'Clintonville', test: (x, z) => z < -6180 && x < 480 }, // Arcadia
+  { name: 'Old North', test: (x, z) => z < -5800 && x < 480 }, // Hudson
+  { name: 'SoHud', test: (x, z) => z < -5110 && x > -1160 && x < 420 }, // Northwood
+  { name: 'Campus', test: (x, z) => z < -3710 && x < 420 }, // Chittenden
+  { name: 'Linden', test: (x, z) => z < -3710 },
+  { name: 'Campus', test: (x, z) => z < -3100 && x < HIGH(z) }, // King
+  { name: 'Weinland Park', test: (x, z) => z < -2758 && x > HIGH(z) && x < 480 }, // Fifth
+  { name: 'Short North', test: (x, z) => z < -980 && z > -2790 && Math.abs(x - HIGH(z)) < 130 },
+  { name: 'Harrison West', test: (x, z) => z < -980 && x < -1200 },
+  { name: 'Vic Village', test: (x, z) => z < -980 && x < HIGH(z) },
+  { name: 'Milo-Grogan', test: (x, z) => z < -980 && x > 520 },
   { name: 'Italian Village', test: (x, z) => z < -980 },
   { name: 'Arena District', test: (x, z) => z < -420 && x < -80 },
   { name: 'Scioto Mile', test: (x) => x < -270 },

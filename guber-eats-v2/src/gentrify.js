@@ -13,12 +13,14 @@ export class Town {
     const shut = new Set(sealed); this.taken = new Set(); this.done = new Set(); this.blocks = new Map();
     for (const b of buildings) { if (!this.blocks.has(b.block)) this.blocks.set(b.block, { size: 0, need: 0, got: 0 }); const k = this.blocks.get(b.block); k.size += 1; if (!shut.has(b.id)) k.need += 1; }
   }
+  /** The same from the counts in the city file: [[size, need]] by block id, for when the buildings themselves are still on their way. */
+  static sized(rows) { const t = new Town([]); rows.forEach(([size, need], i) => t.blocks.set(i, { size, need, got: 0 })); return t; }
   get rent() { return this.taken.size * G.rentStep; }
   get tipBoost() { return this.done.size * G.tipStep; }
   get extraOrders() { return this.done.size * G.orderStep; }
   /** A building was hit during a trip. Null if it is already a tower; otherwise what changed. */
   take(b) {
-    if (!b || this.taken.has(b.id)) return null; this.taken.add(b.id); const k = this.blocks.get(b.block); k.got += 1;
+    if (!b || this.taken.has(b.id)) return null; this.taken.add(b.id); const k = this.blocks.get(b.block) || { size: 0, need: 0, got: 0 }; k.got += 1;
     const finished = k.size >= G.minBlock && k.got >= k.need && !this.done.has(b.block); if (finished) this.done.add(b.block); return { building: b, height: towerHeight(b), got: k.got, need: Math.max(k.need, k.got), counts: k.size >= G.minBlock, finished, bonus: finished ? k.got * G.blockPay : 0 };
   }
 }

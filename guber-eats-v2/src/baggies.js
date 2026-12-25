@@ -8,8 +8,12 @@ const shuffled = (a, rng) => a.map((v) => [rng(), v]).sort((p, q) => p[0] - q[0]
 
 export class Stash {
   constructor(graph, city, rng, rules = Config.baggie, type = 'baggie') {
-    const B = this.rules = rules; this.type = type; this.amount = 0; this.rng = rng; this.deck = []; this.list = []; const [x0, z0, x1, z1] = city.bounds, spots = [];
-    for (const l of graph.traffic) for (let d = Math.max(l.start, 12); d < l.end - 12; d += B.apart / 2) spots.push([l, d]);
+    this.rules = rules; this.type = type; this.amount = 0; this.rng = rng; this.deck = []; this.list = []; this.graph = graph; this.city = city; this.extend(graph.traffic.filter((l) => graph.main.has(l.from)));
+  }
+  /** Lay more of them, in these lanes. */
+  extend(links) {
+    const { graph, city, rng, rules: B } = this, [x0, z0, x1, z1] = city.bounds, spots = [];
+    for (const l of links) for (let d = Math.max(l.start, 12); d < l.end - 12; d += B.apart / 2) spots.push([l, d]);
     for (const [l, d] of shuffled(spots, rng)) {
       const p = graph.point(l, d, l.lanes[Math.floor(rng() * l.lanes.length)]); if (p.x < x0 + 30 || p.x > x1 - 30 || p.z < z0 + 30 || p.z > z1 - 30 || city.collide(p, 1.6, 0, false).length) continue;
       if (this.list.every((b) => Math.hypot(b.x - p.x, b.z - p.z) > B.apart)) this.list.push({ x: p.x, z: p.z, out: 0, worth: this.deal() });

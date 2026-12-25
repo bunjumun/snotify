@@ -1,4 +1,4 @@
-/* A whole Bernstain file and you know too much: army trucks come for the van. Blow the whistle at Broad and High to skip to the next era, or
+/* A whole Bernstain file and you know too much: army trucks come for the van. Blow the whistle at a corner of High Street to skip to the next era, or
    hit a DOINK to lose them. Stay boxed in by a truck too long and they take what you have. No rendering. */
 import { Config } from './config.js';
 import { RoadGraph } from './roads.js';
@@ -9,9 +9,11 @@ const H = Config.hunt;
 export class Hunt {
   constructor(graph, city, rng) {
     Object.assign(this, { graph, city, rng, trucks: [], on: false, held: 0, whistle: null, spot: null, field: null, look: 0 });
-    const d = (n) => Math.hypot(n.x, n.z), n = graph.nodes.filter((k) => graph.main.has(k) && k.edges.length > 3).sort((a, b) => d(a) - d(b))[0]; this.corner = { x: n.x, z: n.z }; // the map's origin is Broad and High
+    this.corners = H.corners.flatMap(([a, b, name]) => { const n = graph.corner(a, b); return n ? [{ x: n.x, z: n.z, name, node: n }] : []; });
   }
-  start(car) { this.on = true; this.held = 0; this.look = 0; this.whistle = this.corner; this.trucks = []; for (let i = 0; i < H.trucks; i++) this.trucks.push(this.place({ id: i }, car)); }
+  /** Where the whistle goes: the nearest corner that is still a real drive away. Null while no corner can be reached. */
+  goal(car) { const d = (c) => Math.hypot(c.x - car.x, c.z - car.z), open = this.corners.filter((c) => this.graph.main.has(c.node)).sort((a, b) => d(a) - d(b)); return open.find((c) => d(c) > H.minRun) || open[open.length - 1] || null; }
+  start(car) { this.on = true; this.held = 0; this.look = 0; this.whistle = this.goal(car); this.trucks = []; for (let i = 0; i < H.trucks; i++) this.trucks.push(this.place({ id: i }, car)); }
   /** They lost you. The trucks stop where they are and go once you have left them behind. */
   end() { this.on = false; this.held = 0; }
   /** Out of sight if it can be, on a road, near enough to matter. */

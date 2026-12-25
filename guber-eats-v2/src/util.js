@@ -1,3 +1,5 @@
+/** Build something the first time it is asked for, then hand out the same one. */
+export const once = (make) => { let v; return () => (v ??= make()); };
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));

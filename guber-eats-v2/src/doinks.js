@@ -5,7 +5,11 @@ import { Config } from './config.js';
 const D = Config.doink;
 export class Doinks {
   constructor(graph, city, rng, stash) {
-    this.list = []; this.trip = 0; this.stash = stash; this.nag = 0; const B = city.bounds, corners = graph.nodes.filter((n) => graph.main.has(n) && n.edges.length > 2).map((n) => [rng(), n]).sort((a, b) => a[0] - b[0]);
+    this.list = []; this.trip = 0; this.stash = stash; this.nag = 0; this.city = city; this.rng = rng; this.extend([...graph.main]);
+  }
+  /** Stand more of them on these corners. */
+  extend(nodes) {
+    const { city, rng } = this, B = city.bounds, corners = nodes.filter((n) => n.edges.length > 2).map((n) => [rng(), n]).sort((a, b) => a[0] - b[0]);
     for (const [, n] of corners) {
       const e = n.edges[0], st = e.st, near = n === e.a, p = st.at(near ? Math.min(D.setback, e.len / 2) : e.len - Math.min(D.setback, e.len / 2)), off = st.width / 2 + 1.3;
       for (const s of [1, -1]) { const x = p.x - Math.cos(p.h) * off * s, z = p.z + Math.sin(p.h) * off * s; if (x < B[0] + 30 || x > B[2] - 30 || z < B[1] + 30 || z > B[3] - 30 || city.onStreet(x, z) || city.pointInBuilding(x, z, 1, 2.5) || city.collide({ x, z }, 1.5, 0, false).length) continue; if (this.list.every((d) => Math.hypot(d.x - x, d.z - z) > D.minApart)) this.list.push({ x, z, out: 0, lean: rng() * 6.283 }); break; }

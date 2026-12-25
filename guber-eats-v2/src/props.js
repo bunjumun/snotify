@@ -3,9 +3,10 @@ import * as THREE from 'three';
 import { SUN } from './atmosphere.js';
 import { Config } from './config.js';
 import { canPark } from './roads.js';
-import { mulberry32, pairs } from './util.js';
+import { bannerPart } from './signs.js';
+import { mulberry32, once, pairs } from './util.js';
 
-const CELL = 320;
+const CELL = 360, UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1), std = (o) => new THREE.MeshStandardMaterial(o);
 
 /** Join simple geometries (position, normal, uv) into one. */
 function join(list) {
@@ -54,14 +55,17 @@ function leafMaterial(tex) {
   };
   return m;
 }
-export function buildTrees(flat) {
-  const rng = mulberry32(77), tex = leafTexture(rng), leaf = leafMaterial(tex), bark = new THREE.MeshStandardMaterial({ color: 0x3d3027, roughness: 1 });
-  const items = pairs(flat).map(([x, z]) => ({ x, z, s: 0.75 + rng() * 0.65, a: rng() * 6.283, t: rng(), k: rng() }));
+/* Shapes and materials are made once and shared by every piece of the city. */
+const treeParts = once(() => {
+  const leaf = leafMaterial(leafTexture(mulberry32(77))), near = Config.treeNear, far = Config.treeFar;
   const trunk = join([place(new THREE.CylinderGeometry(0.11, 0.21, 4.6, 7), 0, 2.3, 0), place(new THREE.CylinderGeometry(0.05, 0.1, 2.6, 5), 0.5, 4.6, 0.1, 0, 0, -0.5), place(new THREE.CylinderGeometry(0.05, 0.1, 2.6, 5), -0.45, 4.7, -0.2, 0.3, 0, 0.5)]);
-  const near = Config.treeNear, far = Config.treeFar, M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
-  return scatter(items, [
-    { geo: trunk, mat: bark, shadow: true, far: near * 2 }, { geo: crown(mulberry32(5), 96, 1.75), mat: leaf, tint: true, shadow: true, far: near }, { geo: crown(mulberry32(5), 30, 2.9), mat: leaf, tint: true, near, far },
-  ], (t) => M.compose(new THREE.Vector3(t.x, 0.1, t.z), q.setFromAxisAngle(up, t.a), new THREE.Vector3(t.s, t.s * (0.9 + t.k * 0.3), t.s)), (t) => (t.t < 0.72 ? col.setHSL(0.21 + t.k * 0.06, 0.48, 0.17 + t.k * 0.06) : col.setHSL(0.075 + t.k * 0.055, 0.7, 0.25)));
+  return [{ geo: trunk, mat: std({ color: 0x3d3027, roughness: 1 }), shadow: true, far: near * 2 }, { geo: crown(mulberry32(5), 96, 1.75), mat: leaf, tint: true, shadow: true, far: near }, { geo: crown(mulberry32(5), 30, 2.9), mat: leaf, tint: true, near, far }];
+});
+export function buildTrees(flat, seed = 77) {
+  const rng = mulberry32(seed);
+  const items = pairs(flat).map(([x, z]) => ({ x, z, s: 0.75 + rng() * 0.65, a: rng() * 6.283, t: rng(), k: rng() }));
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
+  return scatter(items, treeParts(), (t) => M.compose(new THREE.Vector3(t.x, 0.1, t.z), q.setFromAxisAngle(UP, t.a), new THREE.Vector3(t.s, t.s * (0.9 + t.k * 0.3), t.s)), (t) => (t.t < 0.72 ? col.setHSL(0.21 + t.k * 0.06, 0.48, 0.17 + t.k * 0.06) : col.setHSL(0.075 + t.k * 0.055, 0.7, 0.25)));
 }
 
 export function carParts(kind) {
@@ -73,8 +77,12 @@ export function carParts(kind) {
   return { paint: join([body, top]), dark: join([glass]), tyre: join(wheels), lamp: join(lights), tail: join(tails) };
 }
 export const PAINTS = [0xb9bcc0, 0x17181b, 0xe4e2dc, 0x4a4e55, 0x6d1a17, 0x1e2f4d, 0x8a8d91, 0x3a4238, 0x9c8f78, 0x23262b];
-export function buildParkedCars(streets, blocked) {
-  const rng = mulberry32(31), sets = { sedan: [], suv: [] };
+const parkedParts = once(() => {
+  const paint = std({ roughness: 0.28, metalness: 0.45 }), dark = std({ color: 0x0c0e12, roughness: 0.08, metalness: 0.75 }), tyre = std({ color: 0x0b0b0c, roughness: 0.8 }), lamp = std({ color: 0xd8d4c8, roughness: 0.15, metalness: 0.4 }), tail = std({ color: 0x7a0d0a, roughness: 0.2, emissive: 0x2a0302 }), far = Config.propFar;
+  return Object.fromEntries(['sedan', 'suv'].map((k) => { const g = carParts(k); return [k, [{ geo: g.paint, mat: paint, tint: true, shadow: true, far }, { geo: g.dark, mat: dark, shadow: true, far }, { geo: g.tyre, mat: tyre, far }, { geo: g.lamp, mat: lamp, far: far * 0.5 }, { geo: g.tail, mat: tail, far: far * 0.5 }]]; }));
+});
+export function buildParkedCars(streets, blocked, seed = 31) {
+  const rng = mulberry32(seed), sets = { sedan: [], suv: [] };
   for (const st of streets) {
     if (st.cls === 3 || st.cls === 0 || st.length < 40 || !canPark(st)) continue; const odds = st.cls === 2 ? 0.46 : 0.2;
     for (const side of [-1, 1]) for (let d = 14; d < st.length - 14; d += 6.3) {
@@ -82,27 +90,32 @@ export function buildParkedCars(streets, blocked) {
       sets[rng() < 0.5 ? 'suv' : 'sedan'].push({ x, z, h: p.h + (side > 0 || st.oneway ? 0 : Math.PI) + (rng() - 0.5) * 0.05, c: PAINTS[Math.floor(rng() * PAINTS.length)] });
     }
   }
-  const std = (o) => new THREE.MeshStandardMaterial(o), paint = std({ roughness: 0.28, metalness: 0.45 }), dark = std({ color: 0x0c0e12, roughness: 0.08, metalness: 0.75 }), tyre = std({ color: 0x0b0b0c, roughness: 0.8 }), lamp = std({ color: 0xd8d4c8, roughness: 0.15, metalness: 0.4 }), tail = std({ color: 0x7a0d0a, roughness: 0.2, emissive: 0x2a0302 });
-  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), col = new THREE.Color(), out = [], far = Config.propFar;
-  for (const [k, items] of Object.entries(sets)) { const g = carParts(k); out.push(...scatter(items, [{ geo: g.paint, mat: paint, tint: true, shadow: true, far }, { geo: g.dark, mat: dark, shadow: true, far }, { geo: g.tyre, mat: tyre, far }, { geo: g.lamp, mat: lamp, far: far * 0.5 }, { geo: g.tail, mat: tail, far: far * 0.5 }], (c) => M.compose(new THREE.Vector3(c.x, 0, c.z), q.setFromAxisAngle(up, c.h), one), (c) => col.set(c.c))); }
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(), out = [];
+  for (const [k, items] of Object.entries(sets)) { out.push(...scatter(items, parkedParts()[k], (c) => M.compose(new THREE.Vector3(c.x, 0, c.z), q.setFromAxisAngle(UP, c.h), ONE), (c) => col.set(c.c))); }
   return { meshes: out, solids: [...sets.sedan, ...sets.suv] };
 }
 
+const lampParts = once(() => {
+  const pole = join([place(new THREE.CylinderGeometry(0.06, 0.1, 6.4, 8), 0, 3.2, 0), place(new THREE.CylinderGeometry(0.17, 0.2, 0.7, 8), 0, 0.35, 0), place(new THREE.CylinderGeometry(0.035, 0.035, 1.5, 6), 0, 6.3, 0.7, Math.PI / 2 - 0.12)]), head = place(new THREE.SphereGeometry(0.24, 12, 8), 0, 6.16, 1.42), far = Config.propFar * 1.6;
+  return [{ geo: pole, mat: std({ color: 0x1d2a27, roughness: 0.5, metalness: 0.5 }), shadow: true, far }, { geo: head, mat: new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 2.1, 1.05) }), glow: true, far }];
+});
 export function buildLamps(streets, blocked) {
   const items = [];
   for (const st of streets) { if (st.cls > 1 || st.length < 30) continue; let side = 1; for (let d = 13; d < st.length - 10; d += 30) { const p = st.at(d), off = side * (st.width / 2 + 0.7), x = p.x - Math.cos(p.h) * off, z = p.z + Math.sin(p.h) * off; side = -side; if (!blocked(x, z, 0.4)) items.push({ x, z, h: p.h + (off > 0 ? Math.PI / 2 : -Math.PI / 2) }); } }
-  const pole = join([place(new THREE.CylinderGeometry(0.06, 0.1, 6.4, 8), 0, 3.2, 0), place(new THREE.CylinderGeometry(0.17, 0.2, 0.7, 8), 0, 0.35, 0), place(new THREE.CylinderGeometry(0.035, 0.035, 1.5, 6), 0, 6.3, 0.7, Math.PI / 2 - 0.12)]), head = place(new THREE.SphereGeometry(0.24, 12, 8), 0, 6.16, 1.42);
-  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), far = Config.propFar * 1.6;
-  return scatter(items, [{ geo: pole, mat: new THREE.MeshStandardMaterial({ color: 0x1d2a27, roughness: 0.5, metalness: 0.5 }), shadow: true, far }, { geo: head, mat: new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 2.1, 1.05) }), glow: true, far }], (l) => M.compose(new THREE.Vector3(l.x, 0.12, l.z), q.setFromAxisAngle(up, l.h), one));
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(); const at = (l) => M.compose(new THREE.Vector3(l.x, 0.12, l.z), q.setFromAxisAngle(UP, l.h), ONE); return [...scatter(items, lampParts(), at), ...scatter(items.filter((_, i) => i % 3 === 0), [bannerPart()], at)];
 }
 
 /** The lit steel arches over High Street in the Short North. */
-export function buildArches(streets) {
-  const items = []; let last = null;
-  for (const st of streets) { if (!/North High Street/.test(st.name)) continue; for (let d = 4; d < st.length; d += 8) { const p = st.at(d); if (p.z > -1000 || p.z < -2350) continue; if (items.some((i) => Math.hypot(i.x - p.x, i.z - p.z) < 95)) continue; last = { x: p.x, z: p.z, h: p.h, w: st.width / 2 + 0.9 }; items.push(last); } }
+export function archSpots(streets) {
+  const items = [];
+  for (const st of streets) { if (!/North High Street/.test(st.name)) continue; for (let d = 4; d < st.length; d += 8) { const p = st.at(d); if (p.z > -1000 || p.z < -2350) continue; if (items.some((i) => Math.hypot(i.x - p.x, i.z - p.z) < 95)) continue; items.push({ x: p.x, z: p.z, h: p.h, w: st.width / 2 + 0.9 }); } }
+  return items;
+}
+const archMats = once(() => [std({ color: 0x2b3336, roughness: 0.45, metalness: 0.7 }), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3.3, 1.7) })]);
+export function buildArches(items) {
   const tube = (r, lift) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 13 }, (_, i) => { const t = i / 12 * 2 - 1; return new THREE.Vector3(t, 5.4 + lift + 2.6 * (1 - t * t), 0); })), 28, r, 6), bulbs = [];
   for (let i = 1; i < 26; i++) { const t = i / 26 * 2 - 1; bulbs.push(place(new THREE.SphereGeometry(0.085, 6, 5), t, 5.2 + 2.6 * (1 - t * t), 0)); }
-  const M = new THREE.Matrix4(), steel = new THREE.MeshStandardMaterial({ color: 0x2b3336, roughness: 0.45, metalness: 0.7 }), glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3.3, 1.7) }), out = new THREE.Group();
+  const [steel, glow] = archMats(), out = new THREE.Group();
   for (const a of items) {
     const g = new THREE.Group(); g.position.set(a.x, 0, a.z); g.rotation.y = a.h; const fit = (geo) => { const c = geo.clone(), p = c.attributes.position; for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) * a.w); return c; };
     const tubes = join([tube(0.09, 0), tube(0.06, 0.6)].map(fit)), posts = join([-1, 1].map((s) => place(new THREE.CylinderGeometry(0.13, 0.17, 6.1, 10), s * a.w, 3.05, 0)));
@@ -113,12 +126,15 @@ export function buildArches(streets) {
 }
 
 /** Cut-out railings along every drop, one strip. */
+const railing = once(() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 12); x.fillRect(0, 104, 256, 7); for (let i = 0; i < 16; i++) x.fillRect(i * 16, 8, 3, 100); x.fillRect(0, 0, 10, 128);
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.set(0.5, 1); t.anisotropy = 8; return std({ color: 0x24403c, alphaMap: t, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.5, metalness: 0.4 });
+});
 export function buildRailings(rails) {
   const pos = [], nor = [], uv = [], y0 = Config.curb, y1 = y0 + 1.1;
   for (const l of rails) { const p = pairs(l); let u = 0; for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 0.02) continue; const n = [(b[1] - a[1]) / len, 0, -(b[0] - a[0]) / len]; for (const [q, y, s, t] of [[a, y0, u, 0], [a, y1, u, 1], [b, y1, u + len, 1], [a, y0, u, 0], [b, y1, u + len, 1], [b, y0, u + len, 0]]) { pos.push(q[0], y, q[1]); nor.push(...n); uv.push(s, t); } u += len; } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 12); x.fillRect(0, 104, 256, 7); for (let i = 0; i < 16; i++) x.fillRect(i * 16, 8, 3, 100); x.fillRect(0, 0, 10, 128);
-  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.set(0.5, 1); t.anisotropy = 8; const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x24403c, alphaMap: t, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.5, metalness: 0.4 })); m.castShadow = true; m.receiveShadow = true; return m;
+  const m = new THREE.Mesh(g, railing()); m.castShadow = true; m.receiveShadow = true; return m;
 }
 
 /** Show each cell's instances only inside their distance band. */

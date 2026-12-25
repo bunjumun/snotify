@@ -15,8 +15,11 @@ export function crossStreet(graph, at) {
 export class OrderBook {
   constructor({ food, graph, city, rng, town = null, run = null }) {
     this.town = town; this.run = run; this.graph = graph; this.city = city; this.rng = rng; this.order = null; this.board = []; this.hold = 0; this.wallet = 0; this.delivered = 0; this.missed = 0; this.target = null;
-    this.places = food.map(([x, z, name], id) => ({ id, name, ...this.stop(x / 10, z / 10), used: 0 })).filter((p) => p.at && p.at.gap < O.maxWalk && this.inside(p));
-    const st = (e) => e.st.name && graph.main.has(e.a) && e.len > 24; this.homes = graph.edges.filter(st).flatMap((e) => [0.3, 0.7].map((t) => { const p = e.st.at(e.len * t); return { x: p.x, z: p.z, at: { e, d: e.len * t, x: p.x, z: p.z, gap: 0 } }; })).filter((p) => this.inside(p) && city.houses.near(p.x, p.z).size > 0);
+    this.places = food.map(([x, z, name], id) => ({ id, name, ...this.stop(x / 10, z / 10), used: 0 })).filter((p) => p.at && p.at.gap < O.maxWalk && this.inside(p)); this.homes = []; this.extend(graph.edges.filter((e) => e.open && graph.main.has(e.a)));
+  }
+  /** More streets to deliver to. */
+  extend(edges) {
+    const { city } = this; this.homes.push(...edges.filter((e) => e.st.name && e.len > 24).flatMap((e) => [0.3, 0.7].map((t) => { const p = e.st.at(e.len * t); return { x: p.x, z: p.z, at: { e, d: e.len * t, x: p.x, z: p.z, gap: 0 } }; })).filter((p) => this.inside(p) && city.houses.near(p.x, p.z).size > 0));
   }
   /** Money that is not a fare, such as the bonus for a finished block. */
   credit(amount) { this.wallet += amount; }
@@ -27,11 +30,11 @@ export class OrderBook {
   get open() { return O.board + (this.town?.extraOrders || 0); }
   inside(p) { const b = this.city.bounds; return p.x > b[0] + 25 && p.x < b[2] - 25 && p.z > b[1] + 25 && p.z < b[3] - 25; }
   /** Where the van stops for a door at x, z: on the road outside, on the door's side. */
-  stop(x, z) { const at = this.graph.locate(x, z); if (!at) return { x, z, at }; const k = at.gap > 0.1 ? at.e.st.width / 4 / at.gap : 0; return { x: at.x + (x - at.x) * k, z: at.z + (z - at.z) * k, at }; }
+  stop(x, z) { const at = this.graph.locate(x, z, null, true); if (!at) return { x, z, at }; const k = at.gap > 0.1 ? at.e.st.width / 4 / at.gap : 0; return { x: at.x + (x - at.x) * k, z: at.z + (z - at.z) * k, at }; }
   /** Keep pickups near the van. The least-used places come first, so every real place turns up in time. */
   refill(car) {
     const far = (p) => Math.hypot(p.x - car.x, p.z - car.z); this.board = this.board.filter((p) => far(p) < O.boardRange * 1.6); const taken = new Set(this.board.map((p) => p.name)); if (this.order) taken.add(this.order.from.name);
-    const pool = this.places.filter((p) => !taken.has(p.name)).map((p) => ({ p, k: p.used * 10 + (far(p) < O.boardRange ? 0 : far(p) / 10 + 1000) + (far(p) < 60 ? 5 : 0) + this.rng() })).sort((a, b) => a.k - b.k);
+    const pool = this.places.filter((p) => !taken.has(p.name) && p.at.e.open && this.graph.main.has(p.at.e.a)).map((p) => ({ p, k: p.used * 10 + (far(p) < O.boardRange ? 0 : far(p) / 10 + 1000) + (far(p) < 60 ? 5 : 0) + this.rng() })).sort((a, b) => a.k - b.k);
     for (const { p } of pool) { if (this.board.length >= this.open) break; if (this.board.some((b) => b.name === p.name || Math.hypot(b.x - p.x, b.z - p.z) < 40)) continue; p.used += 1; this.board.push(p); }
   }
   aim(p, kind) { if (this.target?.place === p) return; this.target = { place: p, kind, x: p.x, z: p.z, field: this.graph.field(p.at) }; }

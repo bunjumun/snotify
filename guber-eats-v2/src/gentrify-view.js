@@ -1,22 +1,28 @@
 /* What gentrification looks like: the old building drops into its own dust and a dazzle tower climbs out. Also draws the DOINKs. */
 import * as THREE from 'three';
-import { SKIN } from './facade.js';
+import { SKIN, facadeMaterial } from './facade.js';
 import { Shell, footprintCentre } from './buildings.js';
 import { Config } from './config.js';
+import { towerSign } from './signs.js';
 
 const RISE = 1.7, FALL = 0.8, PUFFS = 260, DAZZLE = 9;
 const tower = (s, b, h) => { s.prism(b.pts, 0, h, DAZZLE, b.seed); s.flat(b.pts, h - 0.5, SKIN.ROOF, b.seed); const c = footprintCentre(b.pts), w = Math.min(7, Math.max(2, (b.x1 - b.x0) * 0.25)); s.box(c[0], h - 0.5, c[1], w, 3.2, w * 0.8, 0.14, SKIN.METAL, b.seed); };
 
 export class GentrifyView {
-  /** meshes: the city's building tiles, each knowing which vertices belong to which building. */
-  constructor(meshes) {
-    this.group = new THREE.Group(); this.mat = meshes[0].material; this.home = new Map(); for (const m of meshes) for (const [id, r] of m.userData.ranges) this.home.set(id, { m, r }); this.moving = []; this.tiles = new Map();
+  constructor() {
+    this.group = new THREE.Group(); this.mat = facadeMaterial(); this.home = new Map(); this.signs = new Map(); this.moving = []; this.tiles = new Map();
     const g = new THREE.BufferGeometry(); this.dust = { p: new Float32Array(PUFFS * 3).fill(-999), v: new Float32Array(PUFFS * 3), life: new Float32Array(PUFFS), next: 0 }; g.setAttribute('position', new THREE.BufferAttribute(this.dust.p, 3)); g.setAttribute('aLife', new THREE.BufferAttribute(this.dust.life, 1));
     this.puffs = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uH: { value: 800 } }, vertexShader: 'attribute float aLife; uniform float uH; varying float vL; void main() { vL = aLife; vec4 m = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * m; gl_PointSize = min(uH * .55, uH * (3.2 + 5. * (1. - aLife)) / max(1., -m.z)); }', fragmentShader: 'varying float vL; void main() { float d = length(gl_PointCoord - .5) * 2.; float a = smoothstep(1., .1, d) * smoothstep(0., .5, vL) * .5; if (a < .01) discard; gl_FragColor = vec4(vec3(.42, .33, .31), a); }' })); this.puffs.frustumCulled = false; this.group.add(this.puffs);
   }
+  /** m: one of the city's building tiles, which knows which vertices belong to which building. */
+  add(m) { for (const [id, r] of m.userData.ranges) this.home.set(id, { m, r }); }
+  addSigns(m) { for (const [id, r] of m.userData.ranges) this.signs.set(id, { m, r }); }
+  /** Every triangle collapses to one point: gone, without rebuilding the mesh. */
+  wipe({ m, r: [from, n] }) { const p = m.geometry.attributes.position; p.array.fill(0, from * 3, (from + n) * 3); p.addUpdateRange(from * 3, n * 3); p.needsUpdate = true; }
   replace(b, h) {
+    const sign = this.signs.get(b.id); if (sign) this.wipe(sign);
     const { m, r: [from, n] } = this.home.get(b.id), g = m.geometry, old = new THREE.BufferGeometry(); for (const k of Object.keys(g.attributes)) { const a = g.attributes[k]; old.setAttribute(k, new THREE.BufferAttribute(a.array.slice(from * a.itemSize, (from + n) * a.itemSize), a.itemSize)); }
-    const p = g.attributes.position; p.array.fill(0, from * 3, (from + n) * 3); p.addUpdateRange(from * 3, n * 3); p.needsUpdate = true; // every triangle collapses to one point: gone, without rebuilding the tile
+    this.wipe({ m, r: [from, n] });
     const gone = new THREE.Mesh(old, this.mat), s = new Shell(); gone.castShadow = gone.receiveShadow = true; tower(s, b, h); const up = s.mesh(this.mat); up.scale.y = 0.001; this.group.add(gone, up); this.moving.push({ b, h, gone, up, tile: m, t: 0 }); this.burst(b);
   }
   burst(b) { const D = this.dust; for (let i = 0; i < 46; i++) { const k = D.next = (D.next + 1) % PUFFS, a = b.pts[i % b.pts.length], c = b.pts[(i + 1) % b.pts.length], t = Math.random(), q = Math.random() * 6.283; D.p.set([a[0] + (c[0] - a[0]) * t, 0.5 + Math.random() * 5, a[1] + (c[1] - a[1]) * t], k * 3); D.v.set([Math.cos(q) * 3.4, 1.5 + Math.random() * 3.4, Math.sin(q) * 3.4], k * 3); D.life[k] = 1; } }
@@ -26,19 +32,19 @@ export class GentrifyView {
     this.moving = this.moving.filter((o) => !o.settled);
   }
   /** A finished tower joins one mesh per tile, so a whole gentrified city stays cheap to draw. */
-  settle(o) { o.settled = true; this.group.remove(o.gone, o.up); o.gone.geometry.dispose(); o.up.geometry.dispose(); const t = this.tiles.get(o.tile) || { s: new Shell(), mesh: null }; tower(t.s, o.b, o.h); if (t.mesh) { this.group.remove(t.mesh); t.mesh.geometry.dispose(); } t.mesh = t.s.mesh(this.mat); this.group.add(t.mesh); this.tiles.set(o.tile, t); }
+  settle(o) { o.settled = true; this.group.remove(o.gone, o.up); o.gone.geometry.dispose(); o.up.geometry.dispose(); const t = this.tiles.get(o.tile) || { s: new Shell(), mesh: null }; tower(t.s, o.b, o.h); this.group.add(towerSign(o.b, o.h)); if (t.mesh) { this.group.remove(t.mesh); t.mesh.geometry.dispose(); } t.mesh = t.s.mesh(this.mat); this.group.add(t.mesh); this.tiles.set(o.tile, t); }
 }
 
 function paperTexture() { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#ece6d6'; g.fillRect(0, 0, 64, 256); g.strokeStyle = 'rgba(120,100,70,.4)'; g.lineWidth = 3; for (let y = -64; y < 320; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(64, y + 26); g.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; }
 export class DoinkView {
   constructor(list) {
-    const H = Config.doink.height, std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.9, ...o }), lift = (g, y) => g.translate(0, y, 0); this.list = list; this.group = new THREE.Group();
+    const H = Config.doink.height, CAP = 260, std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.9, ...o }), lift = (g, y) => g.translate(0, y, 0); this.list = list; this.group = new THREE.Group();
     const smoke = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uT: { value: 0 } }, vertexShader: 'uniform float uT; varying vec2 vU; void main() { vU = uv; vec4 p = instanceMatrix * vec4(position, 1.); float k = uv.y * uv.y; p.x += sin(uT * .9 + uv.y * 5. + p.x) * 2.2 * k + k * 5.; p.z += cos(uT * .7 + uv.y * 4. + p.z) * 1.6 * k; gl_Position = projectionMatrix * modelViewMatrix * p; }', fragmentShader: 'uniform float uT; varying vec2 vU; void main() { float a = pow(max(1. - vU.y, 0.), 1.4) * (.45 + .3 * sin(vU.y * 19. - uT * 3.2 + vU.x * 6.283)) * .42; gl_FragColor = vec4(vec3(.72, .66, .74), a); }' });
-    this.parts = [[lift(new THREE.CylinderGeometry(1.5, 0.9, H, 20, 1, true), H / 2 + 1.8), std({ map: paperTexture() }), 'any'], [lift(new THREE.CylinderGeometry(0.92, 0.92, 2.2, 20), 1.1), std({ color: 0xc9a46a }), 'any'], [lift(new THREE.CylinderGeometry(1.56, 1.5, 0.9, 20), H + 2.2), std({ color: 0x5a5852 }), 'any'], [lift(new THREE.SphereGeometry(1.4, 16, 8).scale(1, 0.45, 1), H + 2.7), new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 2.4, 0.5) }), 'lit'], [lift(new THREE.CylinderGeometry(3.4, 0.9, 34, 14, 12, true), H + 19), smoke, 'lit']].map(([g, m, when]) => { const q = new THREE.InstancedMesh(g, m, list.length); q.castShadow = when === 'any'; q.frustumCulled = false; q.userData.when = when; this.group.add(q); return q; }); this.smoke = smoke; this.key = '';
+    this.parts = [[lift(new THREE.CylinderGeometry(1.5, 0.9, H, 20, 1, true), H / 2 + 1.8), std({ map: paperTexture() }), 'any'], [lift(new THREE.CylinderGeometry(0.92, 0.92, 2.2, 20), 1.1), std({ color: 0xc9a46a }), 'any'], [lift(new THREE.CylinderGeometry(1.56, 1.5, 0.9, 20), H + 2.2), std({ color: 0x5a5852 }), 'any'], [lift(new THREE.SphereGeometry(1.4, 16, 8).scale(1, 0.45, 1), H + 2.7), new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 2.4, 0.5) }), 'lit'], [lift(new THREE.CylinderGeometry(3.4, 0.9, 34, 14, 12, true), H + 19), smoke, 'lit']].map(([g, m, when]) => { const q = new THREE.InstancedMesh(g, m, CAP); q.count = 0; this.cap = CAP; q.castShadow = when === 'any'; q.frustumCulled = false; q.userData.when = when; this.group.add(q); return q; }); this.smoke = smoke; this.key = '';
   }
   /** lit: the stash is full, so every DOINK that is not burnt down glows and smokes. */
   update(time, ready) {
     this.smoke.uniforms.uT.value = time; const key = (ready ? 'lit' : 'cold') + this.list.map((d) => (d.out > 0 ? 0 : 1)).join(''); if (key === this.key) return; this.key = key; const M = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3();
-    for (const m of this.parts) { this.list.forEach((d, i) => { const whole = d.out <= 0, s = m.userData.when === 'lit' ? (whole && ready ? 1 : 0) : 1; q.setFromEuler(new THREE.Euler(Math.sin(d.lean) * 0.1, d.lean, Math.cos(d.lean) * 0.1)); M.compose(p.set(d.x, Config.curb, d.z), q, new THREE.Vector3(s || 1e-4, whole ? s || 1e-4 : (s || 1e-4) * 0.35, s || 1e-4)); m.setMatrixAt(i, M); }); m.instanceMatrix.needsUpdate = true; }
+    const shown = this.list.slice(0, this.cap); for (const m of this.parts) { m.count = shown.length; shown.forEach((d, i) => { const whole = d.out <= 0, s = m.userData.when === 'lit' ? (whole && ready ? 1 : 0) : 1; q.setFromEuler(new THREE.Euler(Math.sin(d.lean) * 0.1, d.lean, Math.cos(d.lean) * 0.1)); M.compose(p.set(d.x, Config.curb, d.z), q, new THREE.Vector3(s || 1e-4, whole ? s || 1e-4 : (s || 1e-4) * 0.35, s || 1e-4)); m.setMatrixAt(i, M); }); m.instanceMatrix.needsUpdate = true; }
   }
 }

@@ -18,11 +18,15 @@ export const readStreets = (rows, names) => rows.map(([cls, w, name, oneway, lan
 });
 
 export class CityQuery {
-  constructor({ buildings, rails, streets, bounds, curb }) {
-    this.curb = curb; this.bounds = bounds; this.walls = new Grid(); this.houses = new Grid(); this.roads = new Grid(); this.posts = new Grid();
-    for (const b of buildings) { this.houses.add(b, b.x0, b.z0, b.x1, b.z1); b.pts.forEach((p, i) => this.wall(p, b.pts[(i + 1) % b.pts.length], b.h, b)); }
-    for (const l of rails) { const p = pairs(l); for (let i = 1; i < p.length; i++) this.wall(p[i - 1], p[i], curb + 1.1, null); }
+  /** Buildings and rails can also arrive later, with `add`. `gate`, when set, says which parts of town may be entered: see CityStream. */
+  constructor({ buildings = [], rails = [], streets, bounds, curb }) {
+    this.curb = curb; this.bounds = bounds; this.gate = null; this.shutHits = 0; this.walls = new Grid(); this.houses = new Grid(); this.roads = new Grid(); this.posts = new Grid();
+    this.add(buildings, rails);
     for (const s of streets) for (let i = 1; i < s.pts.length; i++) { const [a, b] = [s.pts[i - 1], s.pts[i]], w = s.width / 2 + 4; this.roads.add({ s, a, b }, Math.min(a[0], b[0]) - w, Math.min(a[1], b[1]) - w, Math.max(a[0], b[0]) + w, Math.max(a[1], b[1]) + w); }
+  }
+  add(buildings, rails = []) {
+    for (const b of buildings) { this.houses.add(b, b.x0, b.z0, b.x1, b.z1); b.pts.forEach((p, i) => this.wall(p, b.pts[(i + 1) % b.pts.length], b.h, b)); }
+    for (const l of rails) { const p = pairs(l); for (let i = 1; i < p.length; i++) this.wall(p[i - 1], p[i], this.curb + 1.1, null); }
   }
   wall(a, b, h, building) { this.walls.add({ a, b, h, building }, Math.min(a[0], b[0]) - 2, Math.min(a[1], b[1]) - 2, Math.max(a[0], b[0]) + 2, Math.max(a[1], b[1]) + 2); }
   post(x, z, r, h) { this.posts.add({ x, z, r, h }, x - r - 2, z - r - 2, x + r + 2, z + r + 2); }
@@ -40,6 +44,7 @@ export class CityQuery {
       for (const h of this.houses.at(p.x, p.z)) if (y < h.h - 0.4 && pointInRing(p.x, p.z, h.pts)) { const e = this.exit(p, h.pts); push(e.nx, e.nz, e.d + r, h); } // got inside in one step: leave by the nearest wall
     }
     for (const [lim, nx, nz] of [[p.x - B[0], 1, 0], [B[2] - p.x, -1, 0], [p.z - B[1], 0, 1], [B[3] - p.z, 0, -1]]) if (lim < 6) push(nx, nz, 6 - lim, null);
+    if (movers && this.gate) for (const [nx, nz, d] of this.gate(p.x, p.z, 6)) { push(nx, nz, d, null); this.shutHits += 1; } // only the player's van is held back
     return hits;
   }
   exit(p, pts) {

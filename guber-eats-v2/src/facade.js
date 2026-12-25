@@ -2,6 +2,7 @@
    brick from those, so thousands of real footprints get detail with no texture files. Attributes: aWall = (metres along, metres up, wall length,
    building height), aSkin = (style, seed). Styles 0-8 come from tools/bake.py; the rest are parts. */
 import * as THREE from 'three';
+import { once } from './util.js';
 
 export const SKIN = { ROOF: 20, SHINGLE: 21, PLAIN: 22, METAL: 23, STONE: 24, COPPER: 25 };
 
@@ -76,7 +77,8 @@ void facade() {
   } else if (v >= top) { float c = fBox(v, H - .32, H + 1., fv) + fBox(v, top, top + .16, fv); fCol = mix(fCol, fCol * 1.35 + .05, clamp(c, 0., 1.)); fCol *= 1. - .45 * fBox(v, H - .46, H - .32, fv); }
 }`;
 
-export function facadeMaterial() {
+export const facadeMaterial = once(makeFacadeMaterial);
+function makeFacadeMaterial() {
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aWall; attribute vec2 aSkin; varying vec4 vWall; varying vec2 vSkin; varying vec3 vPosW;')

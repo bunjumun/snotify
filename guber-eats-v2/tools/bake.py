@@ -1,8 +1,8 @@
-"""Bake OpenStreetMap + building heights into data/columbus.json for Guber Eats v2.
+"""Bake OpenStreetMap + building heights into one map file for Guber Eats v2 (then run reach.py and split.py on it).
 
 Usage: python bake.py <raw folder> <out.json>     (needs shapely, numpy)
 Raw folder: roads2.json, misc2.json, bld2.json, salvage.json (Overpass "out body geom") and, if there,
-overture.geojson (Overture buildings, used for heights only; the shapes stay OSM's).
+overture.geojson (Overture buildings, used for heights only; the shapes stay OSM's). Tags in the box query must include relation[building].
 
 World: metres, x east, z SOUTH, origin at Broad and High. Stored as integer decimetres.
 The city is flat at 0. Water and freeways are cut below it, streets cross both on decks.
@@ -15,7 +15,7 @@ from shapely.ops import linemerge, polygonize, unary_union
 LAT0, LON0 = 39.96229, -83.00069
 KY = 111132.0
 KX = 111320.0 * math.cos(math.radians(LAT0))
-BBOX = (39.9455, -83.0190, 39.9855, -82.9850)  # s, w, n, e
+BOX = (-2040, -7974, 1320, 1866)  # west, north, east, south in metres: 14 x 41 tiles, from German Village to just past North Broadway
 TILE = 240
 FLOOR = 3.6
 STREETS = {'trunk': 3, 'primary': 3, 'secondary': 3, 'tertiary': 2, 'residential': 2, 'unclassified': 2, 'living_street': 1,
@@ -25,6 +25,8 @@ SKIP_SERVICE = {'parking_aisle', 'driveway', 'drive-through', 'emergency_access'
 LANDMARKS = {'LeVeque Tower': 169, 'Rhodes State Office Tower': 192, 'William Green Building': 162, 'Huntington Center': 156,
              'Vern Riffe State Office Tower': 153, 'One Nationwide Plaza': 148, 'AEP Building': 139, 'Borden Building': 134,
              'Three Nationwide Plaza': 125, 'One Columbus Center': 112, 'Franklin County Courthouse': 133, 'PNC Plaza': 100, 'Ohio Statehouse': 26}
+STADIUM = 1639190  # Ohio Stadium has no name or height in the data; 40 m is from memory, unchecked
+KEEP = ('Wexner', 'Ohio Stadium')  # names that stay on the map whatever the height
 rnd = random.Random(614)
 
 
@@ -132,9 +134,22 @@ def style_of(t, area, h, x, z):
     return rnd.choice([0, 0, 0, 3]) if h < 24 else rnd.choice([3, 5, 8])
 
 
+def open_yards(g):
+    """The game's buildings are plain outlines, so a courtyard is kept open by cutting its ring into two C shapes."""
+    out = []
+    for p in polys(g):
+        yards = [h for h in map(Polygon, p.interiors) if h.area > 150]
+        if not yards:
+            out.append(p)
+            continue
+        x, (a, b, c, d) = max(yards, key=lambda h: h.area).centroid.x, p.bounds
+        ring = make_valid(Polygon(p.exterior, [h.exterior for h in yards]))
+        out += polys(ring.intersection(box(a, b, x, d))) + polys(ring.intersection(box(x, b, c, d)))
+    return out
+
+
 def main(folder, out):
-    s, w, n, e_ = BBOX
-    (x0, z1), (x1, z0) = xy(s, w), xy(n, e_)
+    x0, z0, x1, z1 = BOX
     world = box(x0, z0, x1, z1)
     roads = [e for e in load(folder, 'roads2.json') if e['type'] == 'way']
     seen, scenery = set(), []
@@ -193,9 +208,12 @@ def main(folder, out):
     btree = STRtree(blocks)
     clear = street.buffer(0.8, quad_segs=2)
     buildings, solids, source, names = [], [], collections.Counter(), []
+    shapes_of = []
     for e in raw:
-        t = e['tags']
-        g = max(polys(area_of(e)), key=lambda p: p.area, default=None)
+        t = {**e['tags'], 'name': 'Ohio Stadium', 'height': '40'} if e['type'] == 'relation' and e['id'] == STADIUM else e['tags']
+        parts = open_yards(area_of(e))
+        shapes_of += [(t, p) for p in parts] if e['type'] == 'relation' else [(t, max(parts, key=lambda p: p.area, default=None))]
+    for t, g in shapes_of:
         if g is None or g.area < 24 or not world.contains(g):
             continue
         g = max(polys(make_valid(g.difference(clear).difference(open_void))), key=lambda p: p.area, default=None)
@@ -233,14 +251,15 @@ def main(folder, out):
         pts = list(g.exterior.coords[:-1])
         if not g.exterior.is_ccw:
             pts.reverse()
-        buildings.append([int(h * 10), st, hit[0] if hit else -1, name if known or h > 60 else 0, roof, dm(pts)])
+        buildings.append([int(h * 10), st, hit[0] if hit else -1, name if known or h > 60 or any(k in name for k in KEEP) else 0, roof, dm(pts)])
         solids.append(g)
     solid_tree = STRtree(solids)
     free = lambda p, r: not len(solid_tree.query(p.buffer(r), predicate='intersects'))
 
     # --- trees: OSM's own, then parks and residential kerbs filled in
     trees = [xy(e['lat'], e['lon']) for e in scenery if e['type'] == 'node' and e.get('tags', {}).get('natural') == 'tree']
-    bad = unary_union([street, open_void])
+    fields = [area_of(e).buffer(4) for e in scenery if e.get('tags', {}).get('leisure') == 'pitch']
+    bad = unary_union([street, open_void] + fields)  # no trees on a ball field
     from shapely.prepared import prep
     pbad, pworld = prep(bad.buffer(0.4)), prep(world)
     trees = [p for p in trees if pworld.contains(Point(p)) and not pbad.contains(Point(p))]
@@ -250,7 +269,7 @@ def main(folder, out):
         ppark, (a, b, c, d) = prep(g.buffer(-2)), g.bounds
         for _ in range(int(g.area / 260)):
             p = Point(rnd.uniform(a, c), rnd.uniform(b, d))
-            if ppark.contains(p) and free(p, 3) and not len(ttree.query(p.buffer(6), predicate='intersects')):
+            if ppark.contains(p) and not pbad.contains(p) and free(p, 3) and not len(ttree.query(p.buffer(6), predicate='intersects')):
                 trees.append((p.x, p.y))
     for t, pts, _, _ in edges:
         if CLASS.get(t['highway'], 3) != 2:

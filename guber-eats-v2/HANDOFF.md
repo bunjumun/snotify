@@ -65,7 +65,8 @@ Feel by hand, whether pay and clock are fun, a gamepad, Safari/Firefox, weaker m
 3. Facade variety, shop signs, freeway ramps.
    - The user wants, later: legacy businesses, mainly music venues, at their real addresses in the eras they were open. Claude can draft the better-known ones; addresses and years must be checked against sources, and the user fills in the small ones. Campus venues (Newport/Agora, Bernie's, Stache's) are now inside the map.
      Order of work: Claude sources a list (address, open and close years, source for each, uncertain ones marked); the user reviews it and adds what is missing; only then is it built.
-   - Also wanted: house and DIY show venues of past eras, starting with Monster House and Skylab. Nothing about either is checked yet. The repo is public: ask the user before committing the address of a private home.
+  - Review list drafted 2026-12-27: `claude m4/GUBER-VENUES.md`, on the user's Mac, outside this repo because it holds house addresses. Build nothing from it until the user has reviewed it.
+   - Also wanted: house and DIY show venues of past eras, starting with Monster House and Skylab. Both are researched in the review list. The repo is public: ask the user before committing the address of a private home.
    - Also wanted, later: Pro Skater-style mini games inside the Dude Locker and Half Baked Brew venues.
    - Also wanted, later: a "2020 protest" bonus level: police kettling and pepper gassing protestors on the Statehouse lawn, then pushing them all the way up High Street to Kafe Kerouac. Kafe Kerouac is on the map now: 2250 N High St.
    - Also wanted, later: coffee shops such as Cafe Brioso and Kafe Kerouac as stops where the driver gets a caffeine boost. Cafe Brioso is already a pickup in the map data; Kafe Kerouac is at 40.0081867, -83.0094270.

@@ -183,7 +183,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [ ] L83. Things in the sky and at night: more blimps, birds in lines, fireflies in June yards, bats at dusk
 - [ ] L84. Real history plaques, second helping (30 more, looked up)
 - [ ] L85. Record shops, thrift stores and diners: their back rooms, sidewalk tables and sale bins on the walk
-- [ ] L86. What dispatch texts you between orders, by decade
+- [x] L86. What dispatch texts you between orders, by decade
 - [ ] L87. Van interior and dashboard clutter that grows with the run
 - [ ] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
@@ -192,3 +192,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L77: 15 things caught or hung on the alley wires (`src/line-things.js`), one wire in six.
 - 2026-12-28: L81: 14 more billboards, 28 sides (`src/billboard-words.js`).
 - 2026-12-28: L64: the convention center, the Ohio Theatre and North Market have their own shapes (`src/landmarks.js`).
+- 2026-12-28: L86: 64 messages between orders, 16 a decade (`src/messages.js`): pager, flip phone, group chat, the app.

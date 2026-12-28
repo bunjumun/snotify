@@ -64,56 +64,61 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: item 10 done, seven billboards. Next: item 11.
 - 2026-12-28: item 11 done, two rivals and up to 70 people. v1's CEO pedestrian waits for item 12, he only matters with insurance. Next: item 12, plan first.
 - 2026-12-28: local details run started, hourly timer on, until 2026-12-29 12:00. Drawing order: finds first, because every later batch adds to its count.
-- 2026-12-28 04:25: L1 and L2 done, 90 finds. Next: L4 (the arches), then L5.
-- 2026-12-28 04:35: L4 (13 signs, arches from 2002 on) and L5 (16 festivals) done, 119 finds. Festival years marked ? are from memory. Next: L6, L7, L3, L8, L9.
-- 2026-12-28 04:45: L6 done, 3,690 pieces of street furniture, light ones can be knocked over, hydrants spray. Next: L7, L3, L8, L9.
-- 2026-12-28 05:00: L7 done, about 1,170 more real names over doors, and 70 or so steeples, domes and towers on real roofs (part of L3). Next: rest of L3, L8, L9.
-- 2026-12-28 05:00: sound effects quieter with a dial (the user asked). L8 done: 13 murals on real walls, and 10,325 pieces of yard, curb, alley and cafe clutter of 39 kinds, by decade. Next: L9 flyers and marquees, rest of L3.
-- 2026-12-28 05:20: L3 (theatre blades, marquees that change by decade, roof signs, tower tops, the Statehouse drum) and L9 (7,926 flyers, 80 jokes by decade) done, 164 finds. All of L1 to L9 ticked. The run goes on until 2026-12-29 12:00: next L10 more finds, people and vehicles from local life.
-- 2026-12-28 05:45: L10 done, 271 finds, German Village, Brewery District and SoHud had none before. Next: L11, L12, L13, L14.
-- 2026-12-28 06:05: L12 done, freight trains on the two real main lines (13 km of track, 30 crossings with gates, bells and a horn, traffic waits). Next: L11, L13, L14.
-- 2026-12-28 05:55: fixed a bug from the murals batch (04:56, commit 9110aed): every tree on the map stood downtown. Then L11 and L13 done: pigeons, geese, squirrels, banner plane, blimp, balloons, jet, starlings. Next: L14.
-- 2026-12-28 06:15: L14 done: the Horseshoe's field and stands, Huntington Park's diamond, the soccer stadium's pitch and ball, staff doors into the two sealed ones, touchdowns, home runs and goals; the library tower, the arena's curved roof, a planetarium dome.
+- 2026-12-28: L1 and L2 done, 90 finds. Next: L4 (the arches), then L5.
+- 2026-12-28: L4 (13 signs, arches from 2002 on) and L5 (16 festivals) done, 119 finds. Festival years marked ? are from memory. Next: L6, L7, L3, L8, L9.
+- 2026-12-28: L6 done, 3,690 pieces of street furniture, light ones can be knocked over, hydrants spray. Next: L7, L3, L8, L9.
+- 2026-12-28: L7 done, about 1,170 more real names over doors, and 70 or so steeples, domes and towers on real roofs (part of L3). Next: rest of L3, L8, L9.
+- 2026-12-28: sound effects quieter with a dial (the user asked). L8 done: 13 murals on real walls, and 10,325 pieces of yard, curb, alley and cafe clutter of 39 kinds, by decade. Next: L9 flyers and marquees, rest of L3.
+- 2026-12-28: L3 (theatre blades, marquees that change by decade, roof signs, tower tops, the Statehouse drum) and L9 (7,926 flyers, 80 jokes by decade) done, 164 finds. All of L1 to L9 ticked. The run goes on until 2026-12-29 12:00: next L10 more finds, people and vehicles from local life.
+- 2026-12-28: L10 done, 271 finds, German Village, Brewery District and SoHud had none before. Next: L11, L12, L13, L14.
+- 2026-12-28: L12 done, freight trains on the two real main lines (13 km of track, 30 crossings with gates, bells and a horn, traffic waits). Next: L11, L13, L14.
+- 2026-12-28: fixed a bug from the murals batch (04:56, commit 9110aed): every tree on the map stood downtown. Then L11 and L13 done: pigeons, geese, squirrels, banner plane, blimp, balloons, jet, starlings. Next: L14.
+- 2026-12-28: L14 done: the Horseshoe's field and stands, Huntington Park's diamond, the soccer stadium's pitch and ball, staff doors into the two sealed ones, touchdowns, home runs and goals; the library tower, the arena's curved roof, a planetarium dome.
 - [x] L15. Historical plaques: true facts about real spots, readable from the van
 - [x] L16. Lost campus and old High Street: the bars, record shops and diners that went, by decade
 - [x] L17. People up to something: dogs on leads, joggers, strollers, guitar cases, amps, drums, boomboxes, by decade
 - [x] L20. Vehicles with a job: buses on real routes, a street sweeper, cyclists
 - [x] L18. Weather and hours by decade: a snow day, fog on the river, street lights going on
 - [x] L19. Parks: Goodale, Schiller, Franklin, the Oval, with what really stands in them
-- 2026-12-28 06:30: L17 done (src/walker-kinds.js). Next: L15 plaques.
-- 2026-12-28 07:00: L15 and L16 done: 23 plaques and 22 lost bars, diners and shops in tools/plaque-src.mjs, sources at the top of it. Next: L20 vehicles.
-- 2026-12-28 07:25: L20 done (src/traffic-kinds.js). It went out in the same commit as the plaques (d5cbef8) by mistake. To take out only the vehicles: leave `this.traffic.decade` unset in main.js. To take out only the plaques: drop PLAQUES from tools/locals.mjs and run the tools. Next: L18 weather.
-- 2026-12-28 08:00: L18 done as weather: rain, river fog, snow that settles, a windstorm, different ones each decade, umbrellas, less grip. Opening hours not built. `?sky=storm` (or drizzle, fog, flurries, blizzard, windstorm) holds one still. Next: L19 parks.
-- 2026-12-28 08:35: L19 done: Goodale, the Oval, Mirror Lake, Topiary Park, Genoa, Bicentennial, Weinland and Iuka parks filled (tools/park-src.mjs, src/park-shapes.js). Schiller and Franklin are off the map. Next: L21.
+- 2026-12-28: L17 done (src/walker-kinds.js). Next: L15 plaques.
+- 2026-12-28: L15 and L16 done: 23 plaques and 22 lost bars, diners and shops in tools/plaque-src.mjs, sources at the top of it. Next: L20 vehicles.
+- 2026-12-28: L20 done (src/traffic-kinds.js). It went out in the same commit as the plaques (d5cbef8) by mistake. To take out only the vehicles: leave `this.traffic.decade` unset in main.js. To take out only the plaques: drop PLAQUES from tools/locals.mjs and run the tools. Next: L18 weather.
+- 2026-12-28: L18 done as weather: rain, river fog, snow that settles, a windstorm, different ones each decade, umbrellas, less grip. Opening hours not built. `?sky=storm` (or drizzle, fog, flurries, blizzard, windstorm) holds one still. Next: L19 parks.
+- 2026-12-28: L19 done: Goodale, the Oval, Mirror Lake, Topiary Park, Genoa, Bicentennial, Weinland and Iuka parks filled (tools/park-src.mjs, src/park-shapes.js). Schiller and Franklin are off the map. Next: L21.
 - [x] L21. Michigan week: every M on campus crossed out, tailgates, a scarlet and gray block party
 - [x] L22. Porches and garages: a band practising with the door open, by decade; yard signs by decade
 - [x] L23. Building sites: cranes, fences and "coming soon" boards, more of them every decade
 - [x] L24. On the river: rowers, kayaks, herons, a barge of condos
 - [x] L25. Outside the clubs: a line at the door, load-in, smokers, a merch table
-- 2026-12-28 08:55: L21 to L25 done (tools/scene-src.mjs, src/scene-shapes.js): crossed out Ms, tailgates, garage bands, 16 building sites and 8 cranes, rowers, kayaks, a condo barge, and a line at the door of every open venue. The dressed set piece rows have no name, so they are not finds. No herons on the river yet. Next: L26.
+- 2026-12-28: L21 to L25 done (tools/scene-src.mjs, src/scene-shapes.js): crossed out Ms, tailgates, garage bands, 16 building sites and 8 cranes, rowers, kayaks, a condo barge, and a line at the door of every open venue. The dressed set piece rows have no name, so they are not finds. No herons on the river yet. Next: L26.
 - [x] L26. Orders with local detail: what was ordered, the note to the driver, by part of town and decade
 - [x] L27. What the radio says as you cross into a neighborhood, by decade
-- 2026-12-28 09:10: L26 and L27 done: about 150 things to order and notes to the driver (src/order-words.js), 180 or so radio lines for 18 parts of town (src/radio.js), dealt so none repeats before the rest have been heard. Next: L28.
+- 2026-12-28: L26 and L27 done: about 150 things to order and notes to the driver (src/order-words.js), 180 or so radio lines for 18 parts of town (src/radio.js), dealt so none repeats before the rest have been heard. Next: L28.
 - [x] L28. The road itself: potholes, patches, manholes, chalk, painted crossings, by decade
 - [x] L29. Overhead: utility poles and wires down the alleys, shoes on a wire, string lights
-- 2026-12-28 09:35: L28 and L29 done: about 30,000 marks on the road, 16 pictures with four of them different each decade (src/road-marks.js), and 6,200 utility poles with sagging wires, crows, shoes and, from 2010, bulbs over the alleys (src/overhead.js). Downtown and German Village have none, by guess, not checked. Next: L30.
+- 2026-12-28: L28 and L29 done: about 30,000 marks on the road, 16 pictures with four of them different each decade (src/road-marks.js), and 6,200 utility poles with sagging wires, crows, shoes and, from 2010, bulbs over the alleys (src/overhead.js). Downtown and German Village have none, by guess, not checked. Next: L30.
 - [x] L30. More people doing things on High Street: buskers, sign spinners, a street preacher, a petition
 - [x] L31. A second hundred finds in the parts of town that have fewest
-- 2026-12-28 10:05: L31 done: 76 finds for the emptiest parts of town (tools/more-src.mjs), 422 in all, no neighborhood under 14. A comma inside an option cuts it short. Next: L30, then L32.
+- 2026-12-28: L31 done: 76 finds for the emptiest parts of town (tools/more-src.mjs), 422 in all, no neighborhood under 14. A comma inside an option cuts it short. Next: L30, then L32.
 - [x] L32. More finds still for Arena District, Scioto Mile and SoHud, and herons on the river
-- 2026-12-28 10:25: L30 and L32 done: 17 street acts, two herons, two anglers and more finds (tools/acts-src.mjs, src/act-shapes.js), 459 finds. Next: L33.
+- 2026-12-28: L30 and L32 done: 17 street acts, two herons, two anglers and more finds (tools/acts-src.mjs, src/act-shapes.js), 459 finds. Next: L33.
 - [x] L33. Campus traditions by decade: the marching band on the move, script practice, graduation gowns, move-in day
 - [x] L34. Backyards: pools, trampolines, sheds, clotheslines, treehouses, in the real gaps behind houses
 - [x] L35. Roof life downtown: water tanks, AC units, antennas, a rooftop bar from 2010 on
 - [x] L36. Dropped: marquees already change every decade
 - [x] L37. A frame and memory check of everything since L20 on the box version, all four decades
-- 2026-12-28 11:00: L34 and L35 done: about 17,000 yard things (13 kinds) and 18,000 roof things (12 kinds), some only in certain decades (src/behind.js). Next: L33.
-- 2026-12-28 11:35: L33 done: 32 campus finds (tools/campus-src.mjs, src/campus-shapes.js), the band spelling its word among them; 491 finds. `open=13` on a row keeps trees that far away. Next: L36.
+- 2026-12-28: L34 and L35 done: about 17,000 yard things (13 kinds) and 18,000 roof things (12 kinds), some only in certain decades (src/behind.js). Next: L33.
+- 2026-12-28: L33 done: 32 campus finds (tools/campus-src.mjs, src/campus-shapes.js), the band spelling its word among them; 491 finds. `open=13` on a row keeps trees that far away. Next: L36.
 - [x] L38. Front yards nearly Halloween: pumpkins, leaves, graves, blow-ups, tall skeletons from 2020
 - [x] L39. More animals: geese on the river, squirrels on the poles, a loose dog that follows the van a block
-- 2026-12-28 12:00: L38 done: about 4,400 front yard things, 12 kinds (FRONTS in src/behind.js). Next: L37, the frame and memory check, then L39.
-- 2026-12-28 12:35: L37 done: box version, four decades, middle frame 16.5 to 16.6 ms, 99 in 100 under 20, worst 22; memory 426 to 729 MB. L39 done: crows, rabbits, raccoons, and deer north of -5600 (src/critters.js); no loose dog yet.
+- 2026-12-28: L38 done: about 4,400 front yard things, 12 kinds (FRONTS in src/behind.js). Next: L37, the frame and memory check, then L39.
+- 2026-12-28: L37 done: box version, four decades, middle frame 16.5 to 16.6 ms, 99 in 100 under 20, worst 22; memory 426 to 729 MB. L39 done: crows, rabbits, raccoons, and deer north of -5600 (src/critters.js); no loose dog yet.
 - [x] L40. Ghost stories, things that started here, band life: 33 finds (tools/lore-src.mjs, src/lore-shapes.js), 524 finds
-- [ ] L41. Corner stores, laundromats and churches with their own message boards, by neighborhood and decade
+- [x] L41. Corner stores, laundromats and churches with their own message boards, by neighborhood and decade
 - [ ] L42. A loose dog that follows the van a block
-- [ ] L43. Finds list in the menu sorted by neighborhood, so 524 of them can be read
+- [x] L43. Not needed: the pause menu already lists finds by part of town
+- 2026-12-28: L41 done: 31 letter boards that belong to nobody in particular (tools/board-src.mjs, src/board-shapes.js). The clock times once in this log were guesses and are gone; git has the real ones.
+- 2026-12-28: 22 signs stood where no street could read them (13 behind buildings, 9 too far off). tools/locals.mjs now looks for a spot the street can see, and a test guards it. 35 objects without words are still behind buildings, on purpose.
+- [ ] L44. Look at the Clintonville, Linden and Franklinton finds in Chrome, a sample of each
+- [ ] L45. The river: rope swing, fishing line in the trees, a sunk shopping cart, a canoe race
+- [ ] L46. More sounds near things: the drum circle, the garage bands, the bell, the laundromat (quiet, and on the effects dial)

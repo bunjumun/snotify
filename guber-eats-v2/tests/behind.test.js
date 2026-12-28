@@ -20,3 +20,7 @@ test('turning a thing turns every part of it, tilted ones too', () => {
   for (const h of [0, 0.7, 1.5708, 2.9, -2]) for (const kind of [...YARDS, ...FRONTS, ...ROOFTOPS]) { const it = { x: 5, z: -3, h, kind, c: 1 }, own = kind.make(1), out = placed(it, 2), whole = new THREE.Matrix4().compose(new THREE.Vector3(5, 2, -3), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, h, 0)), new THREE.Vector3(1, 1, 1));
     const at = (s) => new THREE.Matrix4().compose(new THREE.Vector3(s[1], s[2], s[3]), new THREE.Quaternion().setFromEuler(new THREE.Euler(s[8] || 0, s[9] || 0, s[10] || 0)), new THREE.Vector3(1, 1, 1)); own.forEach((s, i) => { const a = whole.clone().multiply(at(s)).elements, b = at(out[i]).elements; assert.ok(a.every((v, j) => Math.abs(v - b[j]) < 0.01), `${kind.id} part ${i} at ${h}`); }); }
 });
+test('every lettered sign with a name can be read from the street it faces', async () => {
+  const { LOCALS } = await import('../src/local-list.js'), { SHAPES } = await import('../src/local-shapes.js'), signs = LOCALS.filter((r) => r[2] && SHAPES[r[1]].text && !r[10].h0); assert.ok(signs.length > 100);
+  const lost = signs.filter(([, , , x, z]) => { const s = city.street(x, z); if (!s || s.d > 33) return true; for (let d = 1.5; d < s.d; d += 1.5) if (city.pointInBuilding(x + (s.x - x) * d / s.d, z + (s.z - z) * d / s.d, 1.5)) return true; return false; }); assert.deepEqual(lost.map((r) => r[2]), []);
+});

@@ -8,6 +8,7 @@ import { pairs } from '../src/util.js';
 import { FESTIVALS, ROWS } from './locals-src.mjs';
 import { PARKS } from './park-src.mjs';
 import { ACTS } from './acts-src.mjs';
+import { BOARDS } from './board-src.mjs';
 import { CAMPUS } from './campus-src.mjs';
 import { LORE } from './lore-src.mjs';
 import { MORE } from './more-src.mjs';
@@ -27,6 +28,8 @@ export function reachable(x, z, near) {
   const seen = new Set(), todo = []; for (let i = -near; i <= near; i += STEP) for (let j = -near; j <= near; j += STEP) if (Math.hypot(i, j) < near - 1) todo.push([Math.round(i / STEP), Math.round(j / STEP)]);
   while (todo.length) { const [i, j] = todo.pop(), k = `${i},${j}`; if (seen.has(k) || Math.hypot(i, j) * STEP > 160) continue; seen.add(k); const px = x + i * STEP, pz = z + j * STEP; if (!drivable(px, pz)) continue; if (city.onStreet(px, pz)) return true; todo.push([i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]); } return false;
 }
+/** Can the nearest street see it? A sign that faces the back of a shop is no use to anybody. */
+export const seen = (x, z) => { const s = city.street(x, z); if (!s || s.d > 32) return false; for (let d = 1.5; d < s.d; d += 1.5) if (city.pointInBuilding(x + (s.x - x) * d / s.d, z + (s.z - z) * d / s.d, 1.5)) return false; return true; };
 const options = (t) => Object.fromEntries((t || '').split(',').filter(Boolean).map((p) => { const [k, v] = p.split('='); return [k, 'c,bg'.includes(k) ? parseInt(v, 16) : Number.isFinite(+v) ? +v : v]; }));
 const years = (t) => { const m = /^(\?)?(\d*)\s*-?\s*(\d*)/.exec(t.trim()); return [m[2] ? +m[2] : 0, m[3] ? +m[3] : 9999, m[1] ? 1 : 0]; };
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -41,11 +44,11 @@ const out = [], lost = [], moved = [], taken = [];
 /** A festival is a stage that can be found, with tents, people and bunting round it. */
 const party = (row, f) => { const [name, X, Z, when, line, colours, extras, tents] = row.split('|'), c = colours.split(','), at = (i, r) => [Math.round(+X + Math.cos(i * 2.4 + f) * r), Math.round(+Z + Math.sin(i * 2.4 + f) * r)], put = (kind, i, r, opt) => `${kind}||${at(i, r).join('|')}|${when}||${opt}`;
   return [`stage|${name}|${X}|${Z}|${when}|${line}|c=${c[0]},far=90,near=30`, put('banner', 1, 14, `c=${c[0]},t=${name.replace(/^Independents' Day.*/, "Independents' Day").toUpperCase()}`), put('crowd', 2, 9, `i=${f % 7}`), put('crowd', 3, 11, `i=${(f + 3) % 7}`), put('crowd', 5, 13, `i=${(f + 5) % 7}`), ...Array.from({ length: +tents }, (_, i) => put('tent', i + 6, 15 + i * 2.2, `c=${c[i % c.length]},i=${(i + f) % 12}`)), ...extras.split(',').map((k, i) => put(k, i + 20, k === 'wheel' ? 34 : 17 + i * 5, `i=${f % 6}${k === 'wheel' ? ',far=160' : ''}`))]; };
-for (const row of [...ROWS.trim().split('\n'), ...TOWN.trim().split('\n'), ...PLAQUES.trim().split('\n'), ...PARKS.split('\n'), ...SCENES.split('\n'), ...MORE.split('\n'), ...ACTS.split('\n'), ...CAMPUS.split('\n'), ...LORE.split('\n'), ...FESTIVALS.trim().split('\n').flatMap(party)]) {
+for (const row of [...ROWS.trim().split('\n'), ...TOWN.trim().split('\n'), ...PLAQUES.trim().split('\n'), ...PARKS.split('\n'), ...SCENES.split('\n'), ...MORE.split('\n'), ...ACTS.split('\n'), ...CAMPUS.split('\n'), ...LORE.split('\n'), ...BOARDS.split('\n'), ...FESTIVALS.trim().split('\n').flatMap(party)]) {
   const [kind, name, X, Z, when, line, opt] = row.split('|'), o = options(opt), [from, to, unsure] = years(when), shape = SHAPES[kind]; if (!shape) throw new Error(`No shape for ${kind} (${name})`); const size = shape.size(o), near = o.near || Config.finds.radius + size; let best = null;
   if (shape.wall) { const need = shape.wall(o), { w } = need, at = wall(+X, +Z, need, { st: o.st, from, to }); if (!at) { lost.push(name); continue; } if (at.r > 25) moved.push(`${name} ${at.r.toFixed(0)} m`); taken.push({ ...at, size: w / 2, from, to }); out.push([slug(name), kind, name, +at.x.toFixed(2), +at.z.toFixed(2), +at.h.toFixed(3), from, to, unsure, line, { ...o, y: +at.y.toFixed(2), near: o.near || 28 }]); continue; }
   if (o.afloat) { if (!overDrop(+X, +Z) || !reachable(+X, +Z, near)) { lost.push(name); continue; } best = { x: +X, z: +Z, r: 0 }; }
-  for (let r = 0; r <= (o.far || 44) && !best; r += r > 44 ? 3 : 1.5) for (let k = 0, n = r ? Math.ceil(r * 1.6) : 1; k < n; k++) { const a = k / n * 6.2832, x = +X + Math.cos(a) * r, z = +Z + Math.sin(a) * r; if (clearFor(x, z, size) && openSky(x, z, size, o.open) && !taken.some((t) => t.from <= to + 9 && t.to + 9 >= from && Math.hypot(t.x - x, t.z - z) < t.size + size) && (!name || reachable(x, z, near))) { best = { x, z, r }; break; } }
+  const clear = [shape.text && !o.h0 && seen, () => true].filter(Boolean); for (const ok of clear) for (let r = 0; r <= (o.far || 44) && !best; r += r > 44 ? 3 : 1.5) for (let k = 0, n = r ? Math.ceil(r * 1.6) : 1; k < n; k++) { const a = k / n * 6.2832, x = +X + Math.cos(a) * r, z = +Z + Math.sin(a) * r; if (ok(x, z) && clearFor(x, z, size) && openSky(x, z, size, o.open) && !taken.some((t) => t.from <= to + 9 && t.to + 9 >= from && Math.hypot(t.x - x, t.z - z) < t.size + size) && (!name || reachable(x, z, near))) { best = { x, z, r }; break; } }
   if (!best) { lost.push(name || `${kind} at ${X} ${Z}`); continue; } if (best.r > 6) moved.push(`${name || kind} ${best.r.toFixed(0)} m`); taken.push({ ...best, size, from, to }); const s = city.street(best.x, best.z), h = o.h0 ?? (s ? Math.atan2(s.x - best.x, s.z - best.z) : 0);
   out.push([name ? slug(name) : '', kind, name, +best.x.toFixed(1), +best.z.toFixed(1), +h.toFixed(2), from, to, unsure, line, o]);
 }

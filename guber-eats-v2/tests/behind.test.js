@@ -5,11 +5,11 @@ import { ERAS } from '../src/eras.js';
 import { pointInRing } from '../src/util.js';
 import { city, map, overDrop } from './world.js';
 
-const { readBuildings } = await import('../src/buildings.js'), { ROOFTOPS, YARDS, around, behind, openGround, placed } = await import('../src/behind.js'), THREE = await import('../../vendor/three.module.min.js');
+const { readBuildings } = await import('../src/buildings.js'), { FRONTS, ROOFTOPS, YARDS, around, behind, openGround, placed } = await import('../src/behind.js'), THREE = await import('../../vendor/three.module.min.js');
 const houses = readBuildings(map.buildings), near = { streetAt: (x, z) => city.street(x, z), free: (...at) => openGround(city, ...at) }, all = houses.flatMap((b) => behind(b, near));
 test('yards fill up behind the houses, on open ground, and roofs on the roofs', () => {
-  const yards = all.filter((t) => !t.up), roofs = all.filter((t) => t.up); assert.ok(yards.length > 3000 && roofs.length > 3000); assert.ok(yards.every((t) => !city.pointInBuilding(t.x, t.z, 1, t.kind.r) && !city.onStreet(t.x, t.z, 1.5))); const wet = yards.filter((t) => overDrop(t.x, t.z)); assert.equal(wet.length, 0, `${wet.length} in the river`);
-  assert.ok(roofs.every((t) => pointInRing(t.x, t.z, t.b.pts) && !t.b.roof)); for (const k of [...YARDS, ...ROOFTOPS]) assert.ok(all.some((t) => t.kind === k), k.id); assert.deepEqual(behind(houses[900], near).map((t) => [t.kind.id, t.x]), behind(houses[900], near).map((t) => [t.kind.id, t.x]));
+  const yards = all.filter((t) => !t.up), roofs = all.filter((t) => t.up); assert.ok(yards.filter((t) => t.front).length > 3000 && yards.length > 9000 && roofs.length > 3000); assert.ok(yards.every((t) => !city.pointInBuilding(t.x, t.z, 1, t.kind.r) && !city.onStreet(t.x, t.z, 1.5))); const wet = yards.filter((t) => overDrop(t.x, t.z)); assert.equal(wet.length, 0, `${wet.length} in the river`);
+  assert.ok(roofs.every((t) => pointInRing(t.x, t.z, t.b.pts) && !t.b.roof)); for (const k of [...YARDS, ...FRONTS, ...ROOFTOPS]) assert.ok(all.some((t) => t.kind === k), k.id); assert.deepEqual(behind(houses[900], near).map((t) => [t.kind.id, t.x]), behind(houses[900], near).map((t) => [t.kind.id, t.x]));
 });
 test('two yards never share the same ground', () => {
   const yards = all.filter((t) => !t.up), grid = new Map(); let hits = 0; for (const t of yards) { const k = `${Math.floor(t.x / 8)},${Math.floor(t.z / 8)}`; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(t); }
@@ -17,6 +17,6 @@ test('two yards never share the same ground', () => {
 });
 test('each decade has its own', () => { for (const e of ERAS) assert.ok(all.filter((t) => around(t.kind, e.decade)).length > all.length * 0.5, e.id); assert.ok(!around(YARDS.find((k) => k.id === 'studio'), 2000) && around(YARDS.find((k) => k.id === 'studio'), 2010) && !around(ROOFTOPS.find((k) => k.id === 'aerial'), 2010)); });
 test('turning a thing turns every part of it, tilted ones too', () => {
-  for (const h of [0, 0.7, 1.5708, 2.9, -2]) for (const kind of [...YARDS, ...ROOFTOPS]) { const it = { x: 5, z: -3, h, kind, c: 1 }, own = kind.make(1), out = placed(it, 2), whole = new THREE.Matrix4().compose(new THREE.Vector3(5, 2, -3), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, h, 0)), new THREE.Vector3(1, 1, 1));
+  for (const h of [0, 0.7, 1.5708, 2.9, -2]) for (const kind of [...YARDS, ...FRONTS, ...ROOFTOPS]) { const it = { x: 5, z: -3, h, kind, c: 1 }, own = kind.make(1), out = placed(it, 2), whole = new THREE.Matrix4().compose(new THREE.Vector3(5, 2, -3), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, h, 0)), new THREE.Vector3(1, 1, 1));
     const at = (s) => new THREE.Matrix4().compose(new THREE.Vector3(s[1], s[2], s[3]), new THREE.Quaternion().setFromEuler(new THREE.Euler(s[8] || 0, s[9] || 0, s[10] || 0)), new THREE.Vector3(1, 1, 1)); own.forEach((s, i) => { const a = whole.clone().multiply(at(s)).elements, b = at(out[i]).elements; assert.ok(a.every((v, j) => Math.abs(v - b[j]) < 0.01), `${kind.id} part ${i} at ${h}`); }); }
 });

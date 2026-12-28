@@ -1,4 +1,4 @@
-/* What is behind the houses and on top of the flat roofs, by decade. The houses and roofs are real; who has a trampoline is made up, the same every time. No rendering. */
+/* What is behind the houses, in front of them and on top of the flat roofs, by decade. The houses and roofs are real; who has a trampoline is made up, the same every time. No rendering. */
 import { ball, box, cyl, ring } from './local-shapes.js';
 import { mulberry32, pointInRing } from './util.js';
 
@@ -20,6 +20,22 @@ export const YARDS = [
   { id: 'studio', r: 2.2, n: 5, from: 2015, make: () => [box(0, 1.3, 0, 3.2, 2.5, 2.6, 0x2f3a40), box(0, 2.62, 0, 3.5, 0.12, 2.9, 0xc9a877), box(-0.4, 1.2, 1.31, 1.7, 1.9, 0.03, 0xffdfa0), box(1.1, 1.05, 1.31, 0.8, 2, 0.04, 0xe0662e)] },
   { id: 'patio', r: 1.8, n: 4, from: 2010, make: () => [box(0, 0.72, 0, 1.5, 0.06, 0.9, WOOD), ...legs(0.65, 0.38, 0.7, DARK), cyl(0, 1.4, 0, 0.03, 0.03, 2.8, WHITE), cyl(0, 2.6, 0, 1.6, 0.05, 0.5, 0xd9694a), ...[-1.1, 1.1].flatMap((x) => chair(x, 0, DARK))] },
 ];
+/** Between the porch and the sidewalk. It is always fall here, so it is always nearly Halloween. */
+const PUMP = 0xe07a22, LEAF = [0xc9702a, 0xb8483e, 0xd9a441], stem = (x, y, z, r) => [ball(x, y + r * 0.8, z, r, 0.8, PUMP), cyl(x, y + r * 1.7, z, r * 0.12, r * 0.12, r * 0.4, GREEN)], bone = (x, y, z, l, t, rz = 0) => box(x, y, z, t, l, t, WHITE, 0, 0, rz);
+export const FRONTS = [
+  { id: 'pumpkins', r: 0.8, n: 12, make: () => [...stem(-0.4, 0, 0, 0.32), ...stem(0.25, 0, 0.1, 0.24), ...stem(0.05, 0, -0.45, 0.18), ...[-0.12, 0.12].map((x) => box(-0.4 + x, 0.32, 0.31, 0.08, 0.08, 0.02, 0xffd23a)), box(-0.4, 0.2, 0.32, 0.26, 0.05, 0.02, 0xffd23a)] },
+  { id: 'leaves', r: 1.1, n: 12, make: () => [ball(0, 0.05, 0, 0.95, 0.45, LEAF[0]), ball(0.5, 0.04, 0.35, 0.55, 0.4, LEAF[1]), ball(-0.5, 0.04, 0.3, 0.5, 0.4, LEAF[2]), cyl(0.9, 0.75, -0.3, 0.02, 0.02, 1.5, WOOD, 0.25, 0, 0.3), box(1.12, 0.06, -0.48, 0.5, 0.04, 0.1, GREEN)] },
+  { id: 'bags', r: 0.9, n: 7, make: () => [-0.5, 0, 0.5].flatMap((x, i) => [box(x, 0.42, (i % 2) * 0.12, 0.4, 0.84, 0.32, 0xb98f5a), ball(x, 0.86, (i % 2) * 0.12, 0.17, 0.6, LEAF[i])]) },
+  { id: 'graves', r: 1.3, n: 6, make: () => [[-0.8, 0], [0, -0.3], [0.8, 0.1]].flatMap(([x, z], i) => [box(x, 0.35, z, 0.5, 0.7, 0.1, 0x9a9d9f, 0, i * 0.2 - 0.2), box(x, 0.45, z + 0.06, 0.3, 0.05, 0.02, DARK, 0, i * 0.2 - 0.2)]).concat([bone(0.35, 0.22, 0.5, 0.45, 0.06), bone(0.45, 0.22, 0.52, 0.4, 0.05)]) },
+  { id: 'skeleton', r: 0.9, n: 5, from: 2020, make: () => [ball(0, 3.35, 0, 0.32, 1.15, WHITE), ...[-0.12, 0.12].map((x) => ball(x, 3.4, 0.27, 0.08, 1, DARK)), bone(0, 2.5, 0, 1.2, 0.12), ...[2.8, 2.6, 2.4].map((y) => box(0, y, 0, 0.75 - (2.8 - y) * 0.4, 0.08, 0.3, WHITE)), box(0, 1.95, 0, 0.5, 0.16, 0.2, WHITE), ...[-0.2, 0.2].map((x) => bone(x, 1, 0, 1.85, 0.11)), bone(-0.6, 2.35, 0, 1.2, 0.09, -0.35), bone(0.72, 3.1, 0, 1.2, 0.09, -0.5)] },
+  { id: 'blowup', r: 1.1, n: 5, from: 2005, make: (c) => [ball(0, 0.65, 0, 0.75, 0.9, WHITE), ball(0, 1.65, 0, 0.5, 1, WHITE), ...[-0.17, 0.17].map((x) => ball(x, 1.75, 0.42, 0.08, 1.4, DARK)), cyl(0, 2.3, 0, 0.36, 0.3, 0.45, c), ...[-0.75, 0.75].map((x) => ball(x, 1, 0.2, 0.24, 1, WHITE)), box(0.8, 0.12, -0.5, 0.3, 0.24, 0.3, DARK)] },
+  { id: 'scarecrow', r: 0.7, n: 5, make: (c) => [box(0, 1, 0, 0.07, 2, 0.07, WOOD), box(0, 1.35, 0, 1.4, 0.16, 0.16, c), box(0, 1.15, 0, 0.5, 0.65, 0.26, c), ball(0, 1.7, 0, 0.2, 1.1, 0xd9b98a), cyl(0, 1.92, 0, 0.36, 0.34, 0.03, 0xc9a05a), cyl(0, 2.02, 0, 0.2, 0.14, 0.2, 0xc9a05a), box(0.75, 0.2, 0, 0.8, 0.4, 0.5, 0xd9b45a)] },
+  { id: 'gnome', r: 0.4, n: 4, make: () => [cyl(0, 0.18, 0, 0.16, 0.12, 0.36, 0x3f6fa8), ball(0, 0.42, 0, 0.11, 1, 0xe0b08a), ball(0, 0.36, 0.06, 0.1, 1.2, WHITE), cyl(0, 0.62, 0, 0.13, 0.01, 0.34, RED)] },
+  { id: 'kidstuff', r: 1, n: 7, make: () => [ring(-0.5, 0.3, 0, 0.27, 0.05, RED), box(-0.1, 0.42, 0, 0.7, 0.08, 0.1, RED), ...[-0.2, 0.2].map((z) => ring(0.3, 0.16, z, 0.13, 0.04, DARK)), box(-0.42, 0.72, 0, 0.04, 0.05, 0.5, STEEL), ball(0.75, 0.16, 0.5, 0.16, 1, 0xd9b44a), cyl(0.5, 0.02, -0.6, 0.34, 0.34, 0.03, 0x35a35a)] },
+  { id: 'mower', r: 0.9, n: 5, make: (c) => [box(0, 0.22, 0, 0.6, 0.18, 0.75, c), cyl(0, 0.4, 0, 0.16, 0.16, 0.2, DARK), ...[-0.32, 0.32].flatMap((x) => [-0.28, 0.28].map((z) => ring(x, 0.13, z, 0.1, 0.04, DARK, 0, Q))), box(0, 0.72, -0.75, 0.5, 0.04, 1.1, STEEL, 0.75)] },
+  { id: 'bath', r: 0.6, n: 4, make: () => [cyl(0, 0.05, 0, 0.26, 0.26, 0.1, WHITE), cyl(0, 0.42, 0, 0.1, 0.08, 0.7, WHITE), cyl(0, 0.82, 0, 0.18, 0.42, 0.14, WHITE), cyl(0, 0.89, 0, 0.36, 0.36, 0.02, WATER), ball(0.3, 0.97, 0, 0.07, 1, RED)] },
+  { id: 'doorbell', r: 0.6, n: 5, from: 2015, make: () => [box(-0.1, 0.18, 0, 0.55, 0.36, 0.4, 0xc49a62), box(0.1, 0.47, 0, 0.36, 0.22, 0.3, 0xb98850), box(-0.1, 0.2, 0.205, 0.5, 0.05, 0.01, 0x2f3a4a)] },
+];
 export const ROOFTOPS = [
   { id: 'ac', r: 1.5, n: 14, make: () => [box(0, 0.75, 0, 2.2, 1.3, 1.7, 0x9da3a6), cyl(-0.5, 1.45, 0, 0.42, 0.42, 0.12, DARK), cyl(0.55, 1.45, 0, 0.42, 0.42, 0.12, DARK), box(0, 0.7, 0.86, 1.9, 0.8, 0.02, 0x6f767a)] },
   { id: 'vents', r: 1, n: 8, make: () => [[-0.6, 0.2], [0, -0.3], [0.6, 0.3]].flatMap(([x, z], i) => [cyl(x, 0.45, z, 0.13, 0.13, 0.9, STEEL), i % 2 ? cyl(x, 1, z, 0.24, 0.05, 0.2, STEEL) : ball(x, 1, z, 0.2, 0.9, STEEL)]) },
@@ -34,8 +50,8 @@ export const ROOFTOPS = [
   { id: 'beehive', r: 1, n: 2, from: 2010, make: () => [-0.45, 0.45].flatMap((x, i) => [box(x, 0.5, 0, 0.55, 0.9, 0.5, i ? WHITE : 0xf0d38a), box(x, 0.98, 0, 0.62, 0.07, 0.57, STEEL)]) },
   { id: 'pigeons', r: 1.2, n: 3, to: 2009, make: () => [...legs(0.7, 0.4, 0.5, WOOD), box(0, 0.95, 0, 1.7, 0.9, 1, WOOD), box(0, 1.0, 0.51, 1.4, 0.6, 0.02, 0x4a4238), ...[-0.5, 0, 0.55].map((x) => ball(x, 1.5, 0, 0.11, 0.9, 0x8f96a3))] },
 ];
-const PAINT = [0x7a4a3a, 0x4f6f5a, 0x8a8478, 0x5a6a7a, 0xb09a6a], SHARE = 0.62, EVERY = 90 /* square metres of roof to a thing on it */, MOST = 7, EDGE = 1.2;
-const DECK = (list) => list.flatMap((k) => Array(k.n).fill(k)), YARD_DECK = DECK(YARDS), ROOF_DECK = DECK(ROOFTOPS), pick = (rng, list) => list[Math.floor(rng() * list.length)];
+const PAINT = [0x7a4a3a, 0x4f6f5a, 0x8a8478, 0x5a6a7a, 0xb09a6a], SHARE = 0.62, FRONT_SHARE = 0.6, EVERY = 90 /* square metres of roof to a thing on it */, MOST = 7, EDGE = 1.2;
+const DECK = (list) => list.flatMap((k) => Array(k.n).fill(k)), YARD_DECK = DECK(YARDS), FRONT_DECK = DECK(FRONTS), ROOF_DECK = DECK(ROOFTOPS), pick = (rng, list) => list[Math.floor(rng() * list.length)];
 export const around = (kind, decade) => decade >= Math.floor((kind.from || 0) / 10) * 10 && decade <= (kind.to || 9999);
 const bouncy = (k) => k.id === 'net' || k.id === 'trampoline', sameSort = (a, b) => a === b || (bouncy(a) && bouncy(b));
 const areaOf = (pts) => Math.abs(pts.reduce((s, p, i) => { const q = pts[(i + 1) % pts.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
@@ -51,6 +67,7 @@ export function behind(b, { streetAt, free, busy = () => false }) {
     if (b.h > 12 || A < 45 || A > 260 || rng() > SHARE) return out; const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, s = streetAt(cx, cz); if (!s?.street.name || s.d > 40 || s.d < 3) return out;
     const dx = (cx - s.x) / s.d, dz = (cz - s.z) / s.d, deep = Math.max(b.x1 - b.x0, b.z1 - b.z0) / 2, kinds = [pick(rng, YARD_DECK), pick(rng, YARD_DECK)];
     for (const kind of kinds) for (let t = 0; t < 5; t += 1) { const d = deep + kind.r + 0.8 + t * 1.3, side = (rng() - 0.5) * 9, x = cx + dx * d - dz * side, z = cz + dz * d + dx * side; if (!free(x, z, kind.r, cx, cz) || out.some((o) => sameSort(o.kind, kind) || Math.hypot(o.x - x, o.z - z) < o.kind.r + kind.r)) continue; out.push({ b, up: false, kind, x, z, h: Math.atan2(dx, dz) + (rng() - 0.5) * 0.7, c: pick(rng, PAINT) }); break; }
+    if (rng() < FRONT_SHARE) { const kind = pick(rng, FRONT_DECK), gap = s.d - deep; for (let t = 0; t < 6; t += 1) { const d = deep + kind.r + 0.3 + rng() * Math.max(0, gap - 4), side = (rng() - 0.5) * deep * 1.6, x = cx - dx * d - dz * side, z = cz - dz * d + dx * side; if (!free(x, z, kind.r, cx, cz)) continue; out.push({ b, up: false, front: true, kind, x, z, h: Math.atan2(-dx, -dz) + (rng() - 0.5) * 0.5, c: pick(rng, PAINT) }); break; } }
     return out;
   }
   if (b.h < 4 || b.h > 90 || A < 70 || busy(b)) return out; const wall = b.pts.reduce((m, p, i) => { const q = b.pts[(i + 1) % b.pts.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return l > m.l ? { l, h: Math.atan2(q[0] - p[0], q[1] - p[1]) } : m; }, { l: 0, h: 0 });

@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { city, overDrop } from './world.js';
+const { unpack } = await import('../src/street-props.js'), { LAWNS, PUDDLES } = await import('../src/weather-list.js'), { dealt, FALLEN, SNOWED, SOAKED } = await import('../src/weather-things.js'), { grown } = await import('../src/weather-things-view.js');
+
+test('every shape is real numbers, on the ground and small', () => { for (const t of [...SNOWED, ...SOAKED, ...FALLEN]) { const s = t.make(); assert.ok(s.length < 60, `${t.id} ${s.length}`); for (const p of s) { assert.ok(p.slice(1).every((v) => v === undefined || Number.isFinite(v)), t.id); assert.ok(p[2] > -0.05, `${t.id} ${p[2]}`); } } const ids = [...SNOWED, ...SOAKED, ...FALLEN].map((t) => t.id); assert.equal(new Set(ids).size, ids.length); });
+test('snowmen stand on lawns, puddles lie in the street', () => { const l = unpack(LAWNS), p = unpack(PUDDLES); console.log(l.length, p.length); assert.ok(l.length > 2000 && p.length > 700); for (const s of l) assert.ok(!city.onStreet(s.x, s.z, 1.5) && !city.pointInBuilding(s.x, s.z, 1, 0.2) && !overDrop(s.x, s.z)); assert.ok(p.filter((s) => city.onStreet(s.x, s.z, 0.3)).length > p.length * 0.97); });
+test('every kind turns up somewhere in its own decade and nowhere else', () => { const l = unpack(LAWNS); for (const [list, k] of [[SNOWED, 0], [FALLEN, 1], [SOAKED, 2]]) { const seen = new Set(); for (const d of [1990, 2000, 2010, 2020]) for (const s of l) { const t = dealt(list, s.x, s.z, d, k); assert.ok((t.from ?? 0) <= d + 9 && (t.to ?? 9999) >= d, t.id); seen.add(t.id); } assert.equal(seen.size, list.length); } });
+test('they come up with the snow and go down with it', () => { assert.equal(grown(0), 0); assert.equal(grown(0.2), 0); assert.equal(grown(1), 1); });

@@ -77,7 +77,7 @@ export function carParts(kind) {
     const s = new THREE.Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); const g = new THREE.ExtrudeGeometry(s, { depth: w - b * 2, bevelEnabled: true, bevelThickness: b, bevelSize: b * 0.7, bevelSegments: 2 }); g.translate(0, 0, -w / 2 + b); g.rotateY(-Math.PI / 2); return g; };
   const l = L / 2, body = extrude([[-l, 0.42], [-l + 0.04, belt - 0.12], [-l + 0.25, belt], [l - 1.2, belt], [l - 0.25, belt - 0.16], [l, belt - 0.36], [l - 0.02, 0.36], [-l + 0.1, 0.32]], 1.82, 0.12);
   const r0 = suv ? -l + 0.35 : -l + 0.85, top = extrude([[r0 + 0.55, roof], [0.45, roof], [0.35, roof - 0.07], [r0 + 0.5, roof - 0.07]], 1.36, 0.05), glass = extrude([[r0, belt - 0.02], [r0 + 0.5, roof - 0.05], [0.5, roof - 0.05], [1.35, belt - 0.02]], 1.58, 0.14);
-  const wheels = [], lights = [], tails = []; for (const sx of [-1, 1]) { for (const sz of [-1, 1]) wheels.push(place(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 16), sx * 0.83, 0.34, sz * L * 0.305, 0, 0, Math.PI / 2)); lights.push(place(new THREE.BoxGeometry(0.42, 0.13, 0.08), sx * 0.62, belt - 0.27, l - 0.01)); tails.push(place(new THREE.BoxGeometry(0.44, 0.14, 0.08), sx * 0.62, belt - 0.16, -l)); }
+  const wheels = [], lights = [], tails = []; for (const sx of [-1, 1]) { for (const sz of [-1, 1]) wheels.push(place(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 16), sx * 0.83, 0.34, sz * L * 0.305, 0, 0, Math.PI / 2)); lights.push(place(new THREE.BoxGeometry(0.42, 0.13, 0.08), sx * 0.62, belt - 0.27, l - 0.01)); tails.push(place(new THREE.BoxGeometry(0.44, 0.14, 0.08), sx * 0.62, belt - 0.2, -l - 0.07)); }
   return { paint: join([body, top]), dark: join([glass]), tyre: join(wheels), lamp: join(lights), tail: join(tails) };
 }
 export const PAINTS = [0xb9bcc0, 0x17181b, 0xe4e2dc, 0x4a4e55, 0x6d1a17, 0x1e2f4d, 0x8a8d91, 0x3a4238, 0x9c8f78, 0x23262b];
@@ -96,7 +96,7 @@ export function buildParkedCars(streets, blocked, seed = 31) {
   }
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(), out = [];
   for (const [k, items] of Object.entries(sets)) { out.push(...scatter(items, parkedParts()[k], (c) => M.compose(new THREE.Vector3(c.x, 0, c.z), q.setFromAxisAngle(UP, c.h), ONE), (c) => col.set(c.c))); }
-  return { meshes: out, solids: [...sets.sedan, ...sets.suv] };
+  return { meshes: out, solids: [...sets.sedan, ...sets.suv.map((c) => ({ ...c, suv: true }))] };
 }
 
 const lampParts = once(() => {

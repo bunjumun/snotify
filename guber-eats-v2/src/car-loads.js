@@ -1,0 +1,38 @@
+/* What is tied to, left on or stuck to some of the parked cars. About one in seven has something. Which one follows from where it is parked. All made up. No rendering.
+   on: roof (a pickup gets it in the bed), hood, back or wheel; the solids start from there. share: how many cars in a thousand. */
+import { PARKED } from './car-shapes.js';
+import { ball, box, cyl, ring } from './local-shapes.js';
+
+const DARK = 0x17181b, WHITE = 0xf2f0ea, RED = 0xb3202c, GOLD = 0xd9b04a, STEEL = 0x9aa3aa, WOOD = 0x8a5a34, PALE = 0xc9a26b, BLUE = 0x27508f, GREEN = 0x3f7a4a, PINK = 0xe86fa8, TEAL = 0x3f9fa8, ORANGE = 0xe8742a, Q = Math.PI / 2;
+const row = (n, f) => Array.from({ length: n }, (_, i) => f(i)).flat(), rack = [-0.45, 0.45].map((z) => box(0, 0.05, z, 1.4, 0.05, 0.06, DARK)), strap = (h, z = 0) => box(0, h, z, 1.3, 0.02, 0.05, ORANGE);
+export const LOADS = [
+  { id: 'couch', on: 'roof', share: 10, said: 'It fit on the way there', make: () => [box(0, 0.25, 0, 0.8, 0.3, 1.7, GREEN), box(-0.35, 0.6, 0, 0.18, 0.5, 1.7, GREEN), ...[-0.85, 0.85].map((z) => box(0, 0.45, z, 0.8, 0.5, 0.16, GREEN)), strap(0.42)] },
+  { id: 'mattress', on: 'roof', share: 10, said: 'Held down by one arm out each window', make: () => [box(0, 0.14, 0, 1.35, 0.24, 1.9, WHITE), box(0, 0.14, 0, 1.36, 0.05, 1.91, 0x9fb6cc), strap(0.27, 0.3), strap(0.27, -0.3)] },
+  { id: 'canoe', on: 'roof', share: 8, said: 'It has been up there since the lake trip. There was no lake trip', make: () => [...rack, cyl(0, 0.36, 0, 0.3, 0.3, 2.4, RED, Q), ...[-1, 1].map((s) => cyl(0, 0.36, s * 1.5, s > 0 ? 0.3 : 0.04, s > 0 ? 0.04 : 0.3, 0.6, RED, Q))] },
+  { id: 'bikes', on: 'roof', share: 9, said: 'The bikes ride more than they are ridden', make: () => [...rack, ...[[-0.35, TEAL], [0.3, ORANGE]].flatMap(([x, c]) => [...[-0.5, 0.5].map((z) => ring(x, 0.42, z, 0.3, 0.025, DARK, 0, Q)), box(x, 0.7, 0, 0.04, 0.04, 0.75, c), box(x, 0.55, 0.1, 0.04, 0.5, 0.04, c, 0.6), box(x, 0.98, 0.42, 0.4, 0.03, 0.03, DARK), box(x, 0.92, -0.22, 0.1, 0.05, 0.22, DARK)])] },
+  { id: 'bass', on: 'roof', share: 8, said: 'The bass gets the roof. The bassist gets the bus', make: () => [...rack, ball(0, 0.32, -0.55, 0.42, 0.55, DARK), ball(0, 0.32, 0.02, 0.33, 0.6, DARK), box(0, 0.34, 0.75, 0.16, 0.14, 1.1, DARK), strap(0.56, -0.4)] },
+  { id: 'drums', on: 'roof', share: 8, said: 'Everything but the hardware. The hardware is in the seat belts', make: () => [cyl(0, 0.24, -0.5, 0.3, 0.3, 0.46, BLUE), cyl(-0.25, 0.18, 0.2, 0.2, 0.2, 0.34, BLUE), cyl(0.28, 0.16, 0.25, 0.17, 0.17, 0.3, BLUE), cyl(0, 0.52, -0.5, 0.24, 0.24, 0.05, GOLD), strap(0.4, -0.5)] },
+  { id: 'forgotten cup', on: 'roof', share: 12, said: 'Somebody is about to lose a latte at 35 miles an hour', make: () => [cyl(0.4, 0.11, 0, 0.05, 0.065, 0.22, WHITE), cyl(0.4, 0.1, 0, 0.056, 0.061, 0.08, PALE), cyl(0.4, 0.23, 0, 0.068, 0.068, 0.025, DARK), box(0.15, 0.03, 0.15, 0.2, 0.05, 0.12, DARK)] },
+  { id: 'pizza sign', on: 'roof', share: 7, to: 2019, said: 'Thirty minutes or he cries', make: () => [box(0, 0.25, 0, 0.75, 0.42, 0.22, RED), box(0, 0.27, 0.115, 0.6, 0.2, 0.01, WHITE), box(0, 0.27, -0.115, 0.6, 0.2, 0.01, WHITE), cyl(0, 0.52, 0, 0.16, 0.02, 0.18, GOLD)] },
+  { id: 'christmas tree', on: 'roof', share: 5, said: 'It is either very early or very late', make: () => [...rack, cyl(0, 0.38, -0.2, 0.42, 0.08, 2, GREEN, Q), cyl(0, 0.38, -1.3, 0.06, 0.06, 0.3, WOOD, Q), ...row(4, (i) => [ring(0, 0.38, -0.9 + i * 0.4, 0.4 - i * 0.07, 0.012, WHITE)])] },
+  { id: 'luggage', on: 'roof', share: 8, said: 'Moving to Portland. Everybody is moving to Portland', from: 2000, make: () => [...rack, box(-0.3, 0.27, -0.3, 0.55, 0.4, 0.8, BLUE), box(0.32, 0.22, -0.2, 0.5, 0.3, 0.9, RED), box(0, 0.6, -0.25, 0.7, 0.26, 0.55, PALE), cyl(0, 0.2, 0.55, 0.16, 0.16, 1.1, GREEN, 0, 0, Q)] },
+  { id: 'lampshade', on: 'roof', share: 6, said: 'A lamp, a chair, a rug. That is the whole apartment', make: () => [cyl(-0.3, 0.35, 0, 0.025, 0.025, 0.7, GOLD), cyl(-0.3, 0.78, 0, 0.25, 0.14, 0.28, WHITE), cyl(0, 0.13, 0.4, 0.13, 0.13, 1.2, RED, 0, 0, Q), box(0.35, 0.25, -0.1, 0.4, 0.05, 0.4, WOOD), box(0.35, 0.5, -0.3, 0.4, 0.5, 0.04, WOOD)] },
+  { id: 'cone', on: 'roof', share: 7, said: 'Campus parking. He woke up as a construction zone', make: () => [box(0, 0.03, 0, 0.4, 0.05, 0.4, ORANGE), cyl(0, 0.34, 0, 0.16, 0.03, 0.6, ORANGE), cyl(0, 0.36, 0, 0.115, 0.085, 0.13, WHITE)] },
+  { id: 'tickets', on: 'hood', share: 16, said: 'Eleven tickets. At this point it is a lease', make: () => row(7, (i) => [box(-0.35 + (i % 4) * 0.2, 0.12 + Math.floor(i / 4) * 0.03, -0.32 + (i % 2) * 0.06, 0.13, 0.015, 0.24, i % 3 ? WHITE : GOLD, 0.45, (i % 3 - 1) * 0.2)]) },
+  { id: 'cat on the hood', on: 'hood', share: 9, said: 'The engine is warm. The car is his now', make: () => [ball(0.2, 0.12, 0, 0.2, 0.7, ORANGE), ball(0.36, 0.2, 0.1, 0.1, 0.95, ORANGE), ...[0.31, 0.41].map((x) => box(x, 0.3, 0.1, 0.04, 0.06, 0.02, 0xb85a20)), cyl(0.02, 0.07, 0.12, 0.03, 0.025, 0.35, 0xb85a20, 0, 0, 1.2)] },
+  { id: 'love letter', on: 'hood', share: 6, said: 'A note under the wiper. It says SORRY and a phone number with six digits', make: () => [box(0.3, 0.13, -0.3, 0.2, 0.015, 0.16, WHITE, 0.45), ...row(5, (i) => [ball(-0.3 + i * 0.07, 0.08, 0.1 + (i % 2) * 0.05, 0.05, 0.7, RED)])] },
+  { id: 'boot', on: 'wheel', share: 9, said: 'Booted. The boot has been there longer than the café', make: () => [cyl(0, 0, 0, 0.27, 0.27, 0.08, GOLD, 0, 0, Q), box(0.02, -0.1, 0, 0.1, 0.5, 0.1, GOLD), box(0.02, 0.1, 0, 0.1, 0.09, 0.62, GOLD), box(0.07, 0, 0, 0.05, 0.14, 0.14, RED)] },
+  { id: 'just married', on: 'back', share: 5, said: 'They met at a load in', make: () => [box(0, 0.3, -0.05, 0.9, 0.25, 0.02, WHITE), box(0, 0.32, -0.065, 0.6, 0.06, 0.01, PINK), ...row(5, (i) => [cyl(-0.4 + i * 0.2, -0.75, -0.35 - (i % 2) * 0.3, 0.05, 0.05, 0.12, [RED, STEEL, GOLD, GREEN, STEEL][i], 0, 0, Q), cyl(-0.4 + i * 0.2, -0.55, -0.2 - (i % 2) * 0.12, 0.006, 0.006, 0.45, WHITE, 0.7)])] },
+  { id: 'trunk bungee', on: 'back', share: 9, said: 'The trunk does not close. The amp does not care', make: () => [box(0, 0.3, 0.2, 0.85, 0.6, 0.55, 0x2a2a2e), box(0, 0.3, -0.085, 0.75, 0.46, 0.02, 0x8d8168), ...[-0.25, 0.25].map((x) => box(x, 0.1, -0.12, 0.025, 0.9, 0.025, ORANGE, 0.1))] },
+  { id: 'mustache', on: 'front', share: 5, from: 2012, to: 2019, said: 'A pink mustache. He will drive you, and he will tell you about his film', make: () => [...[-1, 1].map((s) => ball(s * 0.2, 0, 0.05, 0.2, 0.55, PINK)), ...[-1, 1].map((s) => ball(s * 0.45, 0.05, 0.04, 0.12, 0.6, PINK))] },
+];
+const open = (k, decade) => (k.from ?? 0) <= decade + 9 && (k.to ?? 9999) >= decade;
+/** What this parked car carries, or null. */
+export function loadOf(car, decade) { let r = (Math.abs(Math.sin(car.x * 39.3467 + car.z * 11.1357) * 24634.6345) % 1) * 1000; for (const k of LOADS) { r -= k.share; if (r < 0) return open(k, decade) ? k : null; } return null; }
+/** Where that starts on this car: [sideways, up, ahead], or null when it would not hold. */
+export function seatOf(on, slot, decade) {
+  const s = PARKED[slot][decade], long = slot === 'suv' || slot === 'truck', L = long ? 2.375 : 2.3, belt = s?.belt ?? (long ? 1.05 : 0.93), back = s?.back ?? L, front = s?.front ?? L;
+  if (on === 'wheel') return [(s?.w ?? 1.82) / 2 + 0.06, s?.r ?? 0.34, s ? s.axles?.[1] ?? 1.4 : L * 0.61]; if (on === 'back') return [0, belt - 0.1, -back - 0.02]; if (on === 'front') return [0, belt - 0.32, front + 0.02];
+  if (s && !s.top) return null; if (on === 'hood') return [0, belt, front - 0.75];
+  if (s?.bed) return [0, belt + 0.05, (s.bed[0] + s.bed[1]) / 2]; return s ? [0, s.top[0][1], (s.top[0][0] + s.top[1][0]) / 2] : [0, long ? 1.72 : 1.43, long ? -0.5 : -0.25];
+}

@@ -234,7 +234,11 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L135. Dogs, cats and squirrels with places to be
 - [x] L136. Second round of finds on the emptiest corners (Linden, Clintonville, Campus, Franklinton, Milo-Grogan)
 - [x] L137. Order notes and shouts about rivers, trains, animals, brick, snow
-- [ ] L138. Things parked at the curb: a couch on a roof, a boat, a parade float at rest
+- [x] L138. Things parked at the curb: a couch on a roof, a boat, a parade float at rest
+- [ ] L139. Block parties: whole small streets with tables, a band, kids and one lawn chair too many (on yards beside small streets, by decade)
+- [ ] L140. Things in upstairs windows: people practicing, cats, neon, a landlord
+- [ ] L141. Gutter and storm drain life: painted storm drains, lost things, a duck
+- [ ] L142. Frame check of the box version after ships 123 to 130
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
 - 2026-12-28: L80: 86 more finds, 16 new shapes (`src/odd-shapes.js`, `tools/odd-src.mjs`). 1367 placed, 896 to find.
@@ -299,3 +303,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L135: nine more animals (sparrows, cats, a loose dog, possums, a skunk, mallards, turkeys up north, a fox, groundhogs), each with a line the first time it runs from you.
 - 2026-12-28: L136: 119 more finds on the emptiest corners of eleven neighborhoods, 12 new shapes; 1,812 finds.
 - 2026-12-28: L137: 28 shouts and 30 order notes used only while true: snow, rain, fog, wind, brick, tracks, festival, a group, and doors by the river or railroad.
+- 2026-12-28: L138: about one parked car in seven carries something (19 kinds: couch, canoe, upright bass, tickets, a boot, a cat on the hood), each with a line.

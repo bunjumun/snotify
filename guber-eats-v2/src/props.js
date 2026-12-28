@@ -111,7 +111,7 @@ export function buildParkedCars(streets, blocked, seed = 31, lots = []) {
   for (const c of lots) sets[slotFor(c.long, c.x, c.z)].push({ x: c.x, z: c.z, h: c.h, c: PAINTS[Math.floor(c.tint * PAINTS.length)] });
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(), out = [];
   for (const [k, items] of Object.entries(sets)) { out.push(...scatter(items, parkedParts()[k], (c) => M.compose(new THREE.Vector3(c.x, 0, c.z), q.setFromAxisAngle(UP, c.h), ONE), (c) => col.set(c.c))); }
-  return { meshes: out, solids: Object.entries(sets).flatMap(([k, items]) => (LONG.has(k) ? items.map((c) => ({ ...c, suv: true })) : items)) };
+  return { meshes: out, solids: Object.entries(sets).flatMap(([k, items]) => items.map((c) => ({ ...c, slot: k, ...(LONG.has(k) ? { suv: true } : {}) }))) };
 }
 
 const lampParts = once(() => {

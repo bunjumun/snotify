@@ -1,6 +1,7 @@
 /* Real footprints raised to real heights. One mesh per tile; each building keeps its vertex range, so a single one can be taken down later
    (the gentrification mechanic needs exactly that). */
 import { fireEscape, wants } from './fire-escape.js';
+import { DOOR, porchThings } from './porch-things.js';
 import * as THREE from 'three';
 import { CIVIC } from './civic-list.js';
 import { SKIN, facadeMaterial } from './facade.js';
@@ -57,16 +58,24 @@ function front(b, streetAt) {
   let best = null; b.pts.forEach((a, i) => { const q = b.pts[(i + 1) % b.pts.length], L = Math.hypot(q[0] - a[0], q[1] - a[1]); if (L < 4) return; const m = [(a[0] + q[0]) / 2, (a[1] + q[1]) / 2], n = [(q[1] - a[1]) / L, -(q[0] - a[0]) / L], s = streetAt(m[0], m[1]); if (!s || !s.street.name) return; const face = ((s.x - m[0]) * n[0] + (s.z - m[1]) * n[1]) / (s.d || 1), room = s.d - s.street.width / 2; if (face > 0.8 && (!best || room < best.room)) best = { a, q, L, m, n, room }; });
   return best;
 }
+/** A house with no porch: a door and two steps. */
+function stoop(s, b, f) { const t = [(f.q[0] - f.a[0]) / f.L, (f.q[1] - f.a[1]) / f.L], u = f.L * ((b.seed * 17.3) % 1 < 0.5 ? 0.24 : 0.76), x = f.a[0] + t[0] * u, z = f.a[1] + t[1] * u, ang = Math.atan2(t[1], t[0]); frontDoor(s, [x, 0, z], t, f.n, 0.36, b.seed); for (const [o, h, d] of [[0.55, 0.36, 1.1], [1.25, 0.18, 0.4]]) if (f.room > o + d) s.box(x + f.n[0] * o, 0, z + f.n[1] * o, 1.7, h, d, ang, SKIN.STONE, 0.5); }
 /** Wall styles the shader gives shopfronts, and how far back from the curb one is still worth having. */
 const SHOPS = new Set([0, 3, 4, 5, 8]), SETBACK = 16, AHEAD = 5;
 /** Does this wall look at a street, and not at a yard or the back of the block? */
 export function onStreet(a, q, streetAt) { const L = Math.hypot(q[0] - a[0], q[1] - a[1]) || 1, n = [(q[1] - a[1]) / L, -(q[0] - a[0]) / L], m = [(a[0] + q[0]) / 2, (a[1] + q[1]) / 2], s = streetAt(m[0] + n[0] * AHEAD, m[1] + n[1] * AHEAD); if (!s?.street.name) return false; const dx = s.x - m[0], dz = s.z - m[1], d = Math.hypot(dx, dz) || 1; return d - s.street.width / 2 < SETBACK && (dx * n[0] + dz * n[1]) / d > 0.6; }
+/** A painted door in a pale frame with a light over it, and steps up to it if it is off the ground. foot: where it stands on the wall. */
+function frontDoor(s, [x, , z], t, n, up, seed) {
+  const ang = Math.atan2(t[1], t[0]), at = (o, y, w, h, d, skin, sd) => s.box(x + n[0] * o, y, z + n[1] * o, w, h, d, ang, skin, sd); at(0.03, up, DOOR.w + 0.28, DOOR.h + 0.16, 0.08, SKIN.STONE, 0.6); at(0.07, up, DOOR.w, DOOR.h, 0.08, SKIN.PAINT, (seed * 31.7) % 1); at(0.12, up + 1.35, 0.5, 0.5, 0.02, SKIN.METAL, 0.2);
+}
 /** A front porch: a floor, two posts and a roof. Kept to a few faces, because there are thousands. */
 function porch(s, b, f, rng) {
   const deep = 1.9, w = f.L * (rng() < 0.6 ? 0.94 : 0.55), side = (f.L - w) / 2 * (rng() < 0.5 ? 1 : 0.1), t = [(f.q[0] - f.a[0]) / f.L, (f.q[1] - f.a[1]) / f.L], P = (u, o, y) => [f.a[0] + t[0] * u + f.n[0] * o, y, f.a[1] + t[1] * u + f.n[1] * o], u0 = side, u1 = side + w, tone = rng() < 0.5 ? 0.4 : b.seed, top = 2.75, rim = 3.05, hi = 3.55;
   const quad = (p, st, sd) => s.face(p, st, sd); quad([P(u0, deep, 0), P(u0, deep, 0.5), P(u1, deep, 0.5), P(u1, deep, 0)], SKIN.STONE, 0.5); quad([P(u0, 0, 0.5), P(u1, 0, 0.5), P(u1, deep, 0.5), P(u0, deep, 0.5)].reverse(), SKIN.PLAIN, 0.6);
   quad([P(u0, deep + 0.2, rim), P(u0, 0, hi), P(u1, 0, hi), P(u1, deep + 0.2, rim)], SKIN.SHINGLE, b.seed); quad([P(u0, deep + 0.2, top), P(u0, deep + 0.2, rim), P(u1, deep + 0.2, rim), P(u1, deep + 0.2, top)], SKIN.PLAIN, tone); for (const u of [u0, u1]) quad([P(u, 0, top), P(u, 0, hi), P(u, deep + 0.2, rim), P(u, deep + 0.2, top)], SKIN.PLAIN, tone);
   for (const u of [u0 + 0.12, u1 - 0.12]) quad([P(u - 0.12, deep, 0.5), P(u - 0.12, deep, top), P(u + 0.12, deep, top), P(u + 0.12, deep, 0.5)], SKIN.PLAIN, tone);
+  if (w > 3) frontDoor(s, P(u1 - DOOR.in, 0, 0), t, f.n, 0.5, b.seed);
+  if (rng() < 0.7) for (const k of porchThings(w, deep, rng, SKIN)) { const [x, , z] = P(u0 + k.u, k.o, 0); s.box(x, k.y, z, k.w, k.h, k.d, Math.atan2(t[1], t[0]), k.skin, k.tone); }
 }
 /** A cornice standing out from the top of the street front of an old commercial block. */
 function cornice(s, b, f) {
@@ -111,7 +120,7 @@ export function escapeWall(b, around, streetAt) {
 }
 function raise(s, b, rng, streetAt, around) {
   const sd = b.seed, special = Object.keys(SPECIAL).find((k) => b.name.includes(k)); if (special) return SPECIAL[special](s, b, sd);
-  if (b.roof) { s.prism(b.pts, 0, b.h, b.style, sd); s.flat(b.pts, b.h, SKIN.ROOF, sd); gable(s, b, sd, rng); if (streetAt && b.h > 3.6 && rng() < 0.62) { const f = front(b, streetAt); if (f && f.room > 4.2 && f.room < 22) porch(s, b, f, rng); } return; }
+  if (b.roof) { s.prism(b.pts, 0, b.h, b.style, sd); s.flat(b.pts, b.h, SKIN.ROOF, sd); gable(s, b, sd, rng); if (streetAt && b.h > 3.6 ) { const has = rng() < 0.62, f = front(b, streetAt); if (f && has && f.room > 4.2 && f.room < 22) porch(s, b, f, rng); else if (f && f.room > 1.2 && f.room < 30) stoop(s, b, f); } return; }
   const a = area(b.pts), setback = b.h > 70 && b.style !== 6 && a > 500, y1 = setback ? b.h * (0.78 + rng() * 0.12) : b.h;
   b.pts.forEach((p, i) => { const q = b.pts[(i + 1) % b.pts.length]; s.wallQuad(p, q, 0, y1, b.style + (b.civic ? CIVIC_SKIN : streetAt && SHOPS.has(b.style) && !onStreet(p, q, streetAt) ? BACK_SKIN : 0), sd); }); s.flat(b.pts, y1 - (HOUSE_STYLES.has(b.style) ? 0.1 : PARAPET), SKIN.ROOF, sd);
   if (streetAt && b.h < 26 && b.h > 5 && (b.style === 0 || b.style === 3) && rng() < 0.75) { const f = front(b, streetAt); if (f && f.room < 9) cornice(s, b, f); }

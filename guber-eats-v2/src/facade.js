@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { once } from './util.js';
 
-export const SKIN = { ROOF: 20, SHINGLE: 21, PLAIN: 22, METAL: 23, STONE: 24, COPPER: 25 };
+export const SKIN = { ROOF: 20, SHINGLE: 21, PLAIN: 22, METAL: 23, STONE: 24, COPPER: 25, PAINT: 26 };
 
 const GLSL = `
 varying vec4 vWall; varying vec2 vSkin; varying vec3 vPosW;
@@ -39,6 +39,7 @@ void facade() {
   if (st > 19.5) {
     if (st < 20.5) { float n = aFbm(vPosW.xz * .35), g = aNoise(vPosW.xz * 9.); fCol = mix(vec3(.11, .10, .10), vec3(.27, .25, .24), n * .8 + sd * .3) * (.85 + .3 * g * near); fRough = .95; return; }
     if (st < 21.5) { float row = fract(v / .24), k = aHash(vec2(floor(u / .4), floor(v / .24))); fCol = pick(sd, vec3(.12, .11, .115), vec3(.17, .12, .10), vec3(.14, .15, .17), vec3(.10, .09, .09)) * (1. - near * (.4 * smoothstep(.8, 1., row) + .25 * k)) * (.75 + .5 * blot); fRough = .92; return; }
+    if (st > 25.5) { fCol = (sd < .5 ? pick(sd * 2., vec3(.42, .06, .05), vec3(.05, .11, .26), vec3(.05, .20, .11), vec3(.52, .32, .05)) : pick(sd * 2. - 1., vec3(.05, .26, .28), vec3(.22, .07, .16), vec3(.56, .52, .44), vec3(.50, .17, .05))) * (.9 + .2 * blot); fRough = .6; return; } // the colours people paint a front door
     if (st < 22.5) { fCol = pick(sd, vec3(.24, .11, .08), vec3(.40, .38, .34), vec3(.36, .33, .27), vec3(.26, .30, .33)) * (.75 + .5 * blot); return; }
     if (st < 23.5) { fCol = vec3(.33, .33, .34) * (.7 + .5 * blot) * (1. - .35 * near * step(.7, fract(v * 6.))); fRough = .5; fMetal = .5; return; }
     if (st < 24.5) { float cu = (abs(vPosW.x) + abs(vPosW.z)) * .5, row = floor(v / .7), jv = fract(v / .7), ju = fract(cu / 1.1 + .5 * mod(row, 2.)); float j = max(fBox(jv, .0, .05, fv), fBox(ju, .0, .03, fu));

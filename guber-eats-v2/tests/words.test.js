@@ -9,7 +9,7 @@ import { NEWS, Radio, linesFor } from '../src/radio.js';
 const spot = (name) => { for (let z = -7900; z < 1800; z += 40) for (let x = -2000; x < 1800; x += 40) if (AREAS.find((a) => a.test(x, z)).name === name) return [x, z]; return null; };
 const names = [...new Set(AREAS.map((a) => a.name))], decades = ERAS.map((e) => e.decade);
 test('every part of town has radio lines and its own order notes, in every decade', () => {
-  for (const n of names) for (const d of decades) { assert.equal(linesFor(n, d).length, 3, `${n} ${d}`); assert.ok(notesFor(...spot(n), d).length > notesFor(0, 0, d).length - 6, n); assert.ok(notesFor(...spot(n), d).length >= 22, n); }
+  for (const n of names) for (const d of decades) { assert.ok(linesFor(n, d).length >= 5, `${n} ${d}`); assert.ok(notesFor(...spot(n), d).length > notesFor(0, 0, d).length - 6, n); assert.ok(notesFor(...spot(n), d).length >= 22, n); }
   assert.deepEqual(Object.keys(NEWS).filter((n) => !names.includes(n)), []);
 });
 test('no line is said twice, none is too long to read and none has a dash or the family name in it', () => {

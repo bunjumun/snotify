@@ -168,14 +168,14 @@ roofsign|Budd Dairy Sign|198|-2558|?2021 -|A dairy, then nothing, then eleven do
 /* Festivals. name | x | z | years | line | colours of the tents | extras (any of: chairs, wheel, float, easels, tubes, flags) | how many tents.
    Sources, searched 2026-12-28: ComFest at Goodale Park since 1993 (WOSU); Doo Dah Parade since 1983 or 1984 (Short North Gazette, PBS); Gallery Hop since 1984 (Short North Alliance);
    Boom since 1981; Arts Festival since the early 1960s on the riverfront; Jazz and Rib Fest at Bicentennial Park (city, 2025); Independents' Day on Gay Street, then East Franklinton (Lantern, Free Press);
-   Fashion Meets Music 2014 to about 2017 (Stereogum); Hot Times since 1977 at Main and Parsons (Free Press); Pride since 1981 (Stonewall Columbus). From memory, marked ?: Rock on the Range, HighBall, the Italian Festival, Festival Latino. */
+   Fashion Meets Music 2014 to about 2017 (Stereogum); Hot Times since 1977 at Main and Parsons (Free Press); Pride since 1981 (Stonewall Columbus). Jazz and Rib Fest since 1990 (abc6onyourside.com); Urban Scrawl since 2006 or 2007, sources differ (cityscenecolumbus.com, Free Press); Oktoberfest left German Village for the fairgrounds in 2009 (ohiofestivals.net, thepostathens.com). Made up: Gentrifest and every row after it. The Greek Festival's first year is from memory. From memory, marked ?: Rock on the Range, HighBall, the Italian Festival, Festival Latino. */
 export const FESTIVALS = `
 ComFest|-590|-1470|1993 -|The party with a purpose. Everybody you owe money is here, volunteering|c2447a,e8b23a,4f8f5b|flags|7
 Doo Dah Parade|-560|-1600|1983 -|Liberty and lunacy for all. The lawn chair drill team has been practicing, sitting down|e8b23a,3d5a8a|chairs,float|2
 Gallery Hop|-262|-1720|1984 -|First Saturday. Free wine, and art you will describe as interesting|f0e6d0,2b2d30|easels|2
 Red, White and Boom|-300|560|1981 -|Four hundred thousand people and one way out of the garage|b3273a,f0e6d0,27406f|tubes,flags|4
 Columbus Arts Festival|-300|330|1961 -|Booth 214 has a wind chime that costs more than your amp|f0e6d0|easels|7
-Jazz and Rib Fest|-330|690|?1990 -|Six bones for your fare, and a saxophone solo you can taste|b8452e,f0e6d0|flags|6
+Jazz and Rib Fest|-330|690|1990 -|Six bones for your fare, and a saxophone solo you can taste|b8452e,f0e6d0|flags|6
 Independents' Day on Gay Street|140|-140|?2008 - 2012|The block shut for bands nobody had heard of, on purpose|3fa38f,e8683a|flags|4
 Independents' Day in Franklinton|-900|420|?2013 - 2017|Over the river, where artists could still afford a wall|3fa38f,e8683a|easels,flags|5
 Fashion Meets Music Festival|-560|-700|2014 - 2017|Fashion met music. They saw other people after four years|e04c8b,1c1c20|flags|4
@@ -186,4 +186,14 @@ Ohio State Fair|760|-4250||The wheel, the sky ride, and something deep fried tha
 Rock on the Range|860|-5180|?2007 - 2018|Three days of riffs next to the soccer stadium. Your ears are still there|1c1c20,b3273a|flags|5
 HighBall Halloween|-175|-1240|?2008 -|A costume party in the street. You came as a delivery driver|e8792b,4a2a63|flags|3
 Festival Latino|-420|430|?1996 -|A dance floor on the riverfront. Your drummer finally met the clave|e8b23a,3f8f4f,c4333b|flags|5
+Urban Scrawl|-860|470|?2007 -|Fifty walls, fifty painters, one weekend. By Monday a developer has asked how much for the wall|e04c8b,3fa38f,f2d13a|easels,flags|5
+Oktoberfest in German Village|230|1330|?1990 - 2008|It outgrew the neighborhood. So did everybody who played the tuba|27508f,f0e6d0|chairs,flags|5
+Oktoberfest at the Fairgrounds|640|-4080|2009 -|It moved out of German Village in 2009. Rent|27508f,f0e6d0|chairs,flags|6
+Greek Festival|-330|-2010|?1990 -|Baklava by the sheet. The line dance has one speed and it is faster|27508f,f0e6d0|flags|4
+Gentrifest|330|-2380|2010 -|A celebration of the neighborhood, sponsored by what replaced it|d8d2c4,1c1c20|flags|4
+Parking Lot Fest|860|-6400|2000 - 2019|Eleven bands, one outlet, and a nice person from the city with a clipboard|e8683a,1c1c20|chairs|3
+Porch Fest|-560|-6250|2010 -|A band on every porch. The neighbors have a festival of their own, called calling|3f8f4f,e8b23a|chairs,flags|3
+Zine And Tape Swap|-250|-3050|1990 - 2009|Everyone sold one. Everyone bought one. The economy worked|1c1c20,f0e6d0|easels|3
+Block Party, Last Annual|1380|-2300|1990 - 2019|There was a grill in the street and nobody asked for a permit|b3273a,e8b23a|chairs|3
+Festival Of Festivals|60|-380|2020 -|To save money, all of them, at once, in one tent|c2447a,3d7a5a,e8b23a|flags,chairs|4
 `;

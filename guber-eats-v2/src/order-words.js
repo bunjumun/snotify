@@ -1,4 +1,5 @@
 /* What people order, and the note they leave the driver, by decade and part of town. Everybody here is made up. No rendering. */
+import { MORE_BY, MORE_NOTES } from './more-words.js';
 import { AREAS } from './config.js';
 
 /** What people have brought to their door these days, v1's list. In every decade. */
@@ -49,7 +50,7 @@ const NOTES_AT = {
   'Scioto Mile': ['I am on the swing. The end one', 'By the fountain. You will get wet', 'I am in a kayak. Wave'],
 };
 export const areaOf = (x, z) => AREAS.find((a) => a.test(x, z)).name;
-export const notesFor = (x, z, decade) => [...(NOTES_AT[areaOf(x, z)] || []), ...(NOTES_BY[decade] || []), ...NOTES];
+export const notesFor = (x, z, decade) => [...(NOTES_AT[areaOf(x, z)] || []), ...(MORE_NOTES[areaOf(x, z)] || []), ...(NOTES_BY[decade] || []), ...(MORE_BY[decade] || []), ...NOTES];
 
 /** Deals every line of a list once, in a mixed order, before any comes round again. */
 export class Dealer {

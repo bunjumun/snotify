@@ -119,12 +119,18 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L43. Not needed: the pause menu already lists finds by part of town
 - 2026-12-28: L41 done: 31 letter boards that belong to nobody in particular (tools/board-src.mjs, src/board-shapes.js). The clock times once in this log were guesses and are gone; git has the real ones.
 - 2026-12-28: 22 signs stood where no street could read them (13 behind buildings, 9 too far off). tools/locals.mjs now looks for a spot the street can see, and a test guards it. 35 objects without words are still behind buildings, on purpose.
-- [ ] L44. Look at the Clintonville, Linden and Franklinton finds in Chrome, a sample of each
+- [x] L44. Look at the Clintonville, Linden and Franklinton finds in Chrome, a sample of each
 - [x] L45. The river: rope swing, fishing line in the trees, a sunk shopping cart, a canoe race
 - [x] L46. More sounds near things: the drum circle, the garage bands, the bell, the laundromat (quiet, and on the effects dial)
 - 2026-12-28: L46 done: 14 kinds of place have a quiet sound within 46 m (src/near-sounds.js). Rendered in Chrome, the loudest peaks at about half the order ding; nobody has listened yet. Next: L45, L44, L42.
 - 2026-12-28: L45 done: 20 finds on the Olentangy and Scioto (tools/water-src.mjs, src/water-shapes.js), 575 in all. Next: L44, L42, then L47.
-- [ ] L47. More festivals and one-off nights by decade, from sources (block parties, record fairs, art hops)
-- [ ] L48. More radio lines and order notes that mention the new finds
-- [ ] L49. Second look at frame rate and memory on a long drive, after everything above
+- [x] L47. More festivals and one-off nights by decade, from sources (block parties, record fairs, art hops)
+- [x] L48. More radio lines and order notes that mention the new finds
+- [x] L49. Second look at frame rate and memory on a long drive, after everything above
 - 2026-12-28: L42 done: a loose dog runs beside the van every minute or two, never within 3.4 m (src/dog.js). Next: L44, L47, L48, L49.
+- 2026-12-28: L44, L47, L48 done: 10 more festivals (4 real, from sources in tools/locals-src.mjs; 6 jokes, Gentrifest and every row after the Greek Festival), 585 finds; 40 more radio lines and 50 more order notes (src/more-words.js); samples in Clintonville, Linden and Franklinton looked at. Next: L49.
+- 2026-12-28: L49 done: box version, 2010s, ten neighborhoods: median 16.7 ms, p99 20.7, worst 28.7; memory 420 to 638 MB, not climbing on a second lap.
+- [ ] L50. Alleys: loading docks, grease bins, back doors with band stickers, cats
+- [ ] L51. Parked bikes, scooters in trees, bus shelters with ads by decade
+- [ ] L52. License plates and bumper stickers on parked cars
+- [ ] L53. Things on porches and in windows at night: TV glow, a drummer's shadow

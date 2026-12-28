@@ -25,7 +25,7 @@ test('the van knocks a hydrant over once, and it is back after a long drive', ()
   S.update(car(h.x + 400, h.z), 2010); assert.ok(!h.down);
 });
 test('a pay phone cannot be hit in a decade without pay phones', () => { const S = new StreetProps(), p = S.items.find((i) => i.kind.id === 'phone'); assert.ok(!S.update(car(p.x, p.z), 2020).some((e) => e.item === p)); assert.ok(S.update(car(p.x, p.z), 1990).some((e) => e.item === p)); });
-test('what cannot be knocked over is a bus shelter you bump into, or a pole you pass like a lamp', () => { assert.deepEqual([...KINDS, ...YARD_KINDS].filter((k) => !k.r).map((k) => k.id), ['shelter', 'signal', 'flag', 'dumpster', 'cat']); assert.ok(all.posts().every(([, , r, h]) => r > 0 && h > 0)); });
+test('what cannot be knocked over is a bus shelter you bump into, or a pole you pass like a lamp', () => { assert.deepEqual([...KINDS, ...YARD_KINDS].filter((k) => !k.r).map((k) => k.id), ['shelter', 'signal', 'flag', 'dumpster', 'cat', 'jobskip', 'jobscaf', 'jobscafman']); assert.ok(all.posts().every(([, , r, h]) => r > 0 && h > 0)); });
 test('every decade has its own yards, and nobody can run over a cat', () => {
   const ids = (d) => YARD_KINDS.filter((k) => around(k, d) && all.items.some((i) => i.kind === k)).map((k) => k.id); for (const d of [1990, 2000, 2010, 2020]) assert.ok(all.items.filter((i) => YARD_KINDS.includes(i.kind) && around(i.kind, d)).length > 2500, `${d}`);
   assert.ok(ids(1990).includes('dish') && !ids(2000).includes('dish')); assert.ok(ids(2020).includes('skeleton') && !ids(2010).includes('skeleton')); const S = new StreetProps(), cat = S.items.find((i) => i.kind.id === 'cat'); assert.ok(!S.update(car(cat.x, cat.z), 2010).some((e) => e.item === cat));

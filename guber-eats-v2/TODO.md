@@ -133,5 +133,6 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L50. Alleys: loading docks, grease bins, back doors with band stickers, cats
 - [ ] L51. Parked bikes, scooters in trees, bus shelters with ads by decade
 - [x] L52. License plates and bumper stickers on parked cars
-- [ ] L53. Things on porches and in windows at night: TV glow, a drummer's shadow
+- [x] L53. Things on porches and in windows at night: TV glow, a drummer's shadow
 - 2026-12-28: L50 not needed (yard-kinds.js already fills alleys with bins, dumpsters, pallets, grease, cats). L52 done: a plate on every parked car, stickers on about half, a new sheet each decade (src/bumpers.js, src/bumpers-view.js). Parked cars' tail lights were buried in the body; fixed. Next: L53, L51.
+- 2026-12-28: L53 done: people, guitarists, cats, plants and TV light in lit upstairs windows, in the wall shader (`who` in src/facade.js), no extra objects; 28% of house windows are lit, was 18%. Next: L51.

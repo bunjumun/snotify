@@ -20,6 +20,18 @@ vec3 dazzle(vec2 p, float sd, float px) {
   vec3 dark = r > .43 && r < .56 ? pick(sd, vec3(.62, .13, .04), vec3(.03, .24, .30), vec3(.60, .33, .03), vec3(.30, .05, .22)) : vec3(.018, .018, .022); return mix(dark, vec3(.74, .73, .70), k);
 }
 vec3 fCol; float fRough, fMetal; vec3 fGlow;
+float disc(vec2 d, float r, float w) { return 1. - smoothstep(r - w, r + w, length(d)); }
+float body(vec2 p, float w) { return max(disc(p - vec2(0., 1.12), .13, w), max(disc((p - vec2(0., .72)) * vec2(1., .8), .25, w), fBox(p.x, -.2, .2, w) * fBox(p.y, -1., .72, w))); }
+// who is standing in a lit window: p in metres from the middle of its sill, k picks them, w is how soft the edge is
+float who(vec2 p, float k, float w) {
+  float side = fract(k * 37.) - .5;
+  if (k < .30) return body(p - vec2(side * .5, 0.), w);
+  if (k < .42) { vec2 q = p - vec2(side * .2, 0.); return max(body(q, w), max(disc((q - vec2(-.16, .42)) * vec2(1., 1.2), .2, w), fBox(q.y - .42 - q.x * .45, -.035, .035, w) * fBox(q.x, 0., .62, w))); } // with a guitar
+  if (k < .56) { vec2 q = p - vec2(side * .6, 0.); return max(max(disc(q - vec2(0., .3), .095, w), disc((q - vec2(.03, .1)) * vec2(1., .8), .14, w)), max(max(disc(q - vec2(-.06, .39), .035, w), disc(q - vec2(.06, .39), .035, w)), fBox(q.y, .0, .05, w) * fBox(q.x, .1, .34, w))); } // a cat
+  if (k < .66) { vec2 q = p - vec2(side * .6, 0.); return max(fBox(q.x, -.11, .11, w) * fBox(q.y, 0., .2, w), max(disc(q - vec2(-.1, .42), .13, w), max(disc(q - vec2(.12, .46), .12, w), disc(q - vec2(.01, .6), .13, w)))); } // a plant
+  if (k < .74) return max(body(p - vec2(-.26, -.05), w), body(p - vec2(.27, .06), w));
+  return 0.;
+}
 void facade() {
   float st = floor(vSkin.x + .5), sd = vSkin.y, u = vWall.x, v = vWall.y, L = vWall.z, H = vWall.w, fu = fwidth(u) + 1e-4, fv = fwidth(v) + 1e-4;
   float blot = aFbm(vec2(u * .16 + sd * 90., v * .1)), near = 1. - smoothstep(.02, .09, max(fu, fv));
@@ -75,12 +87,14 @@ void facade() {
     float trim = (fBox(x, x0 - .05, x1 + .05, wu) * (fBox(y, y0 - .055, y0, wv) + fBox(y, y1 - bow, y1 - bow + .06, wv))) * (1. - far) * (st < 3.5 ? 1. : .25); fCol = mix(fCol, st > 1.5 && st < 2.5 ? vec3(.68) : vec3(.55, .50, .43), trim * .8);
     if (st > 2.5 && st < 3.5) fCol *= 1. - .3 * fBox(x, .0, .05, wu) * (1. - far);
     float shade = 1. - .75 * smoothstep(y1 - .17, y1 - .02, y) * (1. - far); // the lintel's shadow on recessed glass
-    float r = fH(id), office = st > 2.5 && st < 5.5 ? fH(vec2(floor(id.x / 5.), id.y)) : r; lit = (st > 2.5 && st < 5.5 ? (office > .80 && r > .3) : r > .82) ? .3 + .7 * fH(id + 2.) : 0.;
+    float r = fH(id), office = st > 2.5 && st < 5.5 ? fH(vec2(floor(id.x / 5.), id.y)) : r; lit = (st > 2.5 && st < 5.5 ? (office > .80 && r > .3) : r > (st > .5 && st < 2.5 ? .72 : .82)) ? .3 + .7 * fH(id + 2.) : 0.;
     if (st > 5.5 && st < 6.5) { fCol = mix(fCol, vec3(.035), glass); fGlow = vec3(.9, .75, .5) * glass * .16 * smoothstep(y1 - .22, y1, y); return; }
     vec3 g = st > 3.5 && st < 4.5 ? pick(sd, vec3(.38, .45, .54), vec3(.52, .50, .47), vec3(.50, .36, .25), vec3(.42, .52, .55)) * (.82 + .3 * r) : vec3(.20, .21, .24) * (.7 + .6 * r);
     fCol = mix(fCol, g, glass); fMetal = glass * (st > 3.5 && st < 4.5 ? .92 : .6); fRough = mix(fRough, st > 3.5 && st < 4.5 ? .07 : .12, glass);
     fCol = mix(fCol, st > 1.5 && st < 2.5 ? vec3(.6) : vec3(.07), frame); fMetal *= 1. - frame; fCol *= mix(1., shade, glass);
     float drape = mix(1., .45, smoothstep(.55, .5, abs(x - .5) / ww * 2. * .55)) * (.55 + .45 * smoothstep(y1, y0, y)); fGlow = mix(vec3(1., .34, .07), vec3(1., .52, .20), fH(id + 7.)) * lit * glass * (1. - frame) * mix(shade, 1., .4) * mix(drape, .7, far) * .5;
+    if (lit > 0. && far < .5) { if (st > .5 && st < 2.5 && fH(id + 21.) > .8) fGlow = fGlow.bgr * vec3(.7, 1.1, 1.); // somebody is up late with the television
+      fGlow *= 1. - .9 * who(vec2((x - .5) * bw, (y - y0) * fh), fH(id + 17.), max(fu, fv)) * (1. - far); }
   } else if (v >= top) { float c = fBox(v, H - .32, H + 1., fv) + fBox(v, top, top + .16, fv); fCol = mix(fCol, fCol * 1.35 + .05, clamp(c, 0., 1.)); fCol *= 1. - .45 * fBox(v, H - .46, H - .32, fv); }
 }`;
 

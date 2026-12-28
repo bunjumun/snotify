@@ -22,6 +22,7 @@ import { HuntView } from './hunt-view.js';
 import { Hud, money } from './hud.js';
 import { Input } from './input.js';
 import { Music } from './music.js';
+import { Sounds } from './sounds.js';
 import { SaveSlot, pack, summary, worthKeeping } from './save.js';
 import { ATTEMPT_SECONDS, BoxSaves, MARCH_LEVEL, ON_BOX, levelOf, report, reportLeaving } from './box.js';
 import { BoxPanel } from './box-panel.js';
@@ -56,7 +57,7 @@ class Game {
     this.state = 'load'; this.time = 0; this.acc = 0; this.quality = Number(params.get('q')) || 0; this.perf = { ms: 0, sum: 0, n: 0, since: 0 };
     const r = this.renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false;
     this.scene = new THREE.Scene(); this.scene.fog = new THREE.FogExp2(0x9a7a72, 0.001); this.camera = new THREE.PerspectiveCamera(58, 1, 0.3, Config.view);
-    this.sky = buildSky(); this.scene.add(this.sky); this.sun = buildLights(this.scene, r); this.post = new PostFX(r); this.car = new VehiclePhysics(); this.chase = new ChaseCamera(this.camera); this.hud = new Hud(); this.music = new Music({ muted: params.has('mute') }); this.input = new Input((a) => this.act(a));
+    this.sky = buildSky(); this.scene.add(this.sky); this.sun = buildLights(this.scene, r); this.post = new PostFX(r); this.sounds = new Sounds({ muted: params.has('mute') }); this.songs = true; this.car = new VehiclePhysics(); this.chase = new ChaseCamera(this.camera); this.hud = new Hud(); this.music = new Music({ muted: params.has('mute') }); this.input = new Input((a) => this.act(a));
     addEventListener('resize', () => this.resize()); document.addEventListener('visibilitychange', () => { this.last = 0; });
   }
   /** The whole street map, but no buildings yet: enough to choose where to start. */
@@ -92,10 +93,10 @@ class Game {
   roomy() { if (this.stream.open.size === this.tried) return false; this.tried = this.stream.open.size; this.openStreets(this.root); return this.stream.done || (this.graph.main.size >= ROOM && this.core.food.some(([x, z]) => { const at = this.graph.locate(x / 10, z / 10, null, true); return at && at.gap < Config.order.maxWalk && this.graph.reachable(at.e); })); }
   /** Load the chosen part of town, then drive. The rest of the city keeps arriving meanwhile. */
   async begin(start, old = null) {
-    if (this.state !== 'title') return; this.old = old; document.body.dataset.state = this.state = 'load'; others?.postMessage('driving'); this.music.play(); const say = (t, k) => { $('loadText').textContent = t; $('bar').style.width = `${Math.round(k * 100)}%`; }, S = this.stream, add = (o) => this.scene.add(o), { core, graph } = this, t0 = performance.now();
+    if (this.state !== 'title') return; this.old = old; document.body.dataset.state = this.state = 'load'; others?.postMessage('driving'); this.sound(); const say = (t, k) => { $('loadText').textContent = t; $('bar').style.width = `${Math.round(k * 100)}%`; }, S = this.stream, add = (o) => this.scene.add(o), { core, graph } = this, t0 = performance.now();
     this.root = graph.locate(start.x, start.z, null, true).e.a; S.startAt(start.x, start.z, Config.stream.reach); while (!S.ready || (old && !this.roomy())) { S.tick(40); say(S.failed ? 'The map is slow to answer, trying again' : `Building ${start.name}`, S.startShare * 0.92); await nextFrame(); if (!S.jobs.length) await new Promise((r) => { setTimeout(r, 15); }); }
     this.fresh = false; this.openStreets(this.root); const rng = mulberry32(Date.now() >>> 0), base = [graph, this.query, rng];
-    const ride = this.ride = old ? rideOf(old.ride) : this.picker.ride; this.car.setRide(ride.drive); this.chase.setView(ride.cam); this.van = buildRide(ride.id); add(this.van.group); this.traffic = new Traffic(...base); this.run = old ? Run.from(old) : new Run(this.picker.era.id); this.venues.setEra(this.run.era.decade); this.traffic.count = this.carCount(); this.files = new Stash(...base, Config.file, 'file'); this.hunt = new Hunt(...base); this.hunt.pace = Math.min(1, this.car.spec.maxSpeed / Config.car.maxSpeed); this.huntView = new HuntView(this.files.list); add(this.huntView.group); this.query.movers = (x, z) => [...this.traffic.solids(x, z), ...this.hunt.solids(x, z)]; this.trafficView = new TrafficView(Config.traffic.count); this.beacons = new Beacons(); add(this.trafficView.group); add(this.beacons.group);
+    const ride = this.ride = old ? rideOf(old.ride) : this.picker.ride; this.car.setRide(ride.drive); this.sounds.ride(ride.id); this.chase.setView(ride.cam); this.van = buildRide(ride.id); add(this.van.group); this.traffic = new Traffic(...base); this.run = old ? Run.from(old) : new Run(this.picker.era.id); this.venues.setEra(this.run.era.decade); this.traffic.count = this.carCount(); this.files = new Stash(...base, Config.file, 'file'); this.hunt = new Hunt(...base); this.hunt.pace = Math.min(1, this.car.spec.maxSpeed / Config.car.maxSpeed); this.huntView = new HuntView(this.files.list); add(this.huntView.group); this.query.movers = (x, z) => [...this.traffic.solids(x, z), ...this.hunt.solids(x, z)]; this.trafficView = new TrafficView(Config.traffic.count); this.beacons = new Beacons(); add(this.trafficView.group); add(this.beacons.group);
     this.town = Town.sized(core.blocks); if (old) this.town.restore(old.taken); this.orders = new OrderBook({ food: core.food, graph, city: this.query, rng, town: this.town, run: this.run, ride }); this.stash = new Stash(...base); this.baggies = new BaggieView(this.stash.list); add(this.baggies.group); this.doinks = new Doinks(...base, this.stash); this.doinkView = new DoinkView(this.doinks.list); add(this.doinkView.group); add(this.gentry.group); this.coffee = new CoffeeRun(this.orders.places, graph, rng); this.coffeeView = new CoffeeView(this.coffee); add(this.coffeeView.group); this.doors = new SkateDoors(graph); this.doorView = new DoorView(this.doors); add(this.doorView.group); if (old) this.restore(old);
     if (params.has('demo')) { const auto = new Autopilot(graph, this.orders, this.traffic); this.pilot = (c, dt) => { const inp = auto.drive(c, dt); if (inp.reset) this.act('reset'); return inp; }; }
     say('Waiting for the light', 0.95); await nextFrame(); this.place(start.x, start.z, start.heading); this.traffic.populate({ x: this.car.x, z: this.car.z, h: this.car.h }, true); this.resize(); this.update(0); await this.renderer.compileAsync(this.scene, this.camera); this.draw(0);
@@ -128,17 +129,23 @@ class Game {
   /** Time is up: pay, then offer another go. */
   settle() { const pay = this.doors.finish(this.skate.door, this.skate.card) * this.orders.wage; if (pay > 0.004) this.orders.credit(pay); this.skate.summary(pay, money); this.setState('skated'); this.settled = performance.now(); }
   leave() { const s = this.skate; if (!s) return; this.skate = null; s.view.dispose(); labelTouch(false); this.setState('play'); this.last = 0; this.car.reset(this.car.x, this.car.z, this.car.h); this.hud.toast('Back to work', 'Your van is where you left it'.replace('van', this.ride.id === 'van' ? 'van' : this.ride.name.toLowerCase())); }
+  /** Songs and effects start inside a tap or key, and only what M has left on. */
+  sound() { this.sounds.begin(); if (this.songs) this.music.play(); }
+  /** M goes round: everything, songs only, nothing. */
+  volume() {
+    if (this.sounds.on && this.songs) { this.sounds.toggle(false); this.hud.toast('Songs only', 'Press again for silence'); } else if (this.songs) { this.songs = false; this.music.pause(); this.hud.toast('Sound off', 'Press again to bring it back'); } else { this.songs = true; this.sounds.toggle(true); this.sound(); this.hud.toast('Sound on', 'Songs and street'); }
+  }
   carCount() { return Math.round(Config.traffic.count * this.run.era.traffic); }
   place(x, z, h) { const p = this.graph.pose(x, z, h); this.car.reset(p.x, p.z, p.h); this.chase.snap(this.car); }
   act(a) {
-    if (a === 'mute') { this.music.toggle(); return; } if (this.boxPanel?.open) { if (a === 'pause') this.boxPanel.close(); return; }
+    if (a === 'mute') { this.volume(); return; } if (this.boxPanel?.open) { if (a === 'pause') this.boxPanel.close(); return; }
     if (a === 'start' && this.state === 'title') { if (document.activeElement?.closest?.('#title button')) return; /* that button does its own thing */ if (this.saved) this.carryOn(); else this.begin(this.picker.choice); }
     else if (a === 'pause' && this.state === 'skated') this.leave(); else if (a === 'pause' && this.state === 'marched') this.endMarch(); else if (a === 'boost' && this.state === 'march') this.march.pour = true;
     else if (a === 'start' && this.state === 'skated') { if (performance.now() - this.settled > 1200) $('skateAgain').click(); } // not on a button still held from the last trick
-    else if (a === 'pause' && ['play', 'skate', 'march', 'pause'].includes(this.state)) { const back = this.state === 'pause'; $('leaveSkate').hidden = !this.skate && !this.march; $('pause').querySelector('p').textContent = this.skate ? 'Hold the ollie button and let go to jump. In the air: flip, or hold a grab and let go before you land. Come down along a rail to grind it, then steer against the lean to stay on. Flip on the ground starts a manual, which keeps a combo alive until your next jump.' : this.march ? this.march.help : $('intro').textContent; this.setState(back ? (this.skate ? 'skate' : this.march ? 'march' : 'play') : 'pause'); if (back) this.music.play(); else this.music.pause(); }
+    else if (a === 'pause' && ['play', 'skate', 'march', 'pause'].includes(this.state)) { const back = this.state === 'pause'; $('leaveSkate').hidden = !this.skate && !this.march; $('pause').querySelector('p').textContent = this.skate ? 'Hold the ollie button and let go to jump. In the air: flip, or hold a grab and let go before you land. Come down along a rail to grind it, then steer against the lean to stay on. Flip on the ground starts a manual, which keeps a combo alive until your next jump.' : this.march ? this.march.help : $('intro').textContent; this.setState(back ? (this.skate ? 'skate' : this.march ? 'march' : 'play') : 'pause'); if (back) this.sound(); else this.music.pause(); }
     else if (this.state === 'skate' && a === 'boost') this.skate.k.flip(); else if (this.state === 'skate' && a === 'reset') { this.skate.card.drop(); this.skate.k.reset(); }
     else if (a === 'start' && this.state === 'pause') this.act('pause');
-    else if (this.state === 'play' && a === 'boost') this.car.tryBoost(); else if (this.state === 'play' && a === 'reset') this.place(this.car.x, this.car.z, this.car.h);
+    else if (this.state === 'play' && a === 'boost') { if (this.car.tryBoost()) this.sounds.whoosh(); } else if (this.state === 'play' && a === 'horn') this.sounds.horn(); else if (this.state === 'play' && a === 'reset') this.place(this.car.x, this.car.z, this.car.h);
   }
   setQuality(q) { this.quality = Math.min(q, QUALITY.length - 1); this.resize(); }
   resize() {
@@ -149,7 +156,7 @@ class Game {
   update(dt) {
     const c = this.car; this.input.poll(); if (this.skate) { this.time += dt; if (this.state === 'skate' && dt) { this.skate.update(dt, this.skatePilot ? this.skatePilot(this.skate.k) : this.input.state); if (this.skate.over) this.settle(); } this.hud.message(dt); return; }
     if (this.march) { this.time += dt; if (this.state === 'march' && dt) this.march.update(dt, this.marchPilot ? this.marchPilot(this.march.m) : this.input.state); this.march.look(dt, this.camera, this.free); if (dt) this.gentry.update(dt, this.renderer.domElement.height); this.hud.message(dt); return; }
-    if (this.state === 'play' && dt) { this.acc = Math.min(0.1, this.acc + dt); const inp = this.pilot ? this.pilot(c, dt) : this.input.state; while (this.acc >= STEP) { for (const e of c.step(STEP, inp, this.query)) this.react(e); this.acc -= STEP; } this.steer = inp.steer; this.play(dt); } else if (dt) this.traffic.update(dt, c, { x: c.x, z: c.z, h: this.chase.yaw });
+    if (this.state === 'play' && dt) { this.acc = Math.min(0.1, this.acc + dt); const inp = this.pilot ? this.pilot(c, dt) : this.input.state; this.gas = Math.max(inp.throttle, inp.brake * 0.5); while (this.acc >= STEP) { for (const e of c.step(STEP, inp, this.query)) this.react(e); this.acc -= STEP; } this.steer = inp.steer; this.play(dt); } else if (dt) this.traffic.update(dt, c, { x: c.x, z: c.z, h: this.chase.yaw });
     this.time += dt;
     this.chase.update(dt || 1e-3, c, this.query); if (this.free) { this.camera.position.set(...this.free[0]); this.camera.up.set(0, 1, 0); this.camera.lookAt(...this.free[1]); } const v = this.van.group; v.position.set(c.x, c.y, c.z); v.rotation.set(c.pitch, c.h, c.roll, 'YXZ'); this.van.animate(c, this.steer || 0, this.time);
     this.trafficView.update(this.traffic.cars, this.camera.position.x, this.camera.position.z); if (this.state === 'play') this.beacons.update(this.orders, this.time); this.doinkView.update(this.time, this.doinks.lit); this.baggies.update(this.time, this.car.x, this.car.z, !this.doinks.lit && this.doinks.trip <= 0); this.coffeeView.update(this.time, c.x, c.z); this.doorView.update(this.time, c.x, c.z); this.huntView.update(this.time, c, this.hunt, !this.hunt.whistle && this.doinks.trip <= 0); if (dt) this.gentry.update(dt, this.renderer.domElement.height); if (dt) this.hud.update(dt, this);
@@ -158,16 +165,16 @@ class Game {
   get street() { const c = this.car; return c.y < UNDER ? Object.create(c, { x: { value: AWAY }, z: { value: AWAY } }) : c; }
   /** Orders, traffic and what they do to the van. */
   play(dt) {
-    const c = this.street, O = this.orders; this.traffic.update(dt, c, { x: this.car.x, z: this.car.z, h: this.chase.yaw }, { nearMiss: () => this.stunt('Near miss', Config.order.nearMiss) });
+    const c = this.street, O = this.orders; this.traffic.update(dt, c, { x: this.car.x, z: this.car.z, h: this.chase.yaw }, { nearMiss: (o) => { this.stunt('Near miss', Config.order.nearMiss); this.honk(o); }, honk: (o) => this.honk(o) });
     for (const e of this.doinks.update(dt, c)) {
-      if (e.type === 'doink') { this.hud.toast('DOINK', `Hit a building. Any building.${this.hunt.on ? ' The army lost you.' : ''}`, 'good'); this.hunt.end(); this.chase.shake = 0.3; }
+      if (e.type === 'doink') { this.sounds.doink(); this.hud.toast('DOINK', `Hit a building. Any building.${this.hunt.on ? ' The army lost you.' : ''}`, 'good'); this.hunt.end(); this.chase.shake = 0.3; }
       else if (e.type === 'unlit') this.hud.toast('Not lit yet', `Fill your stash with green baggies first. You have ${eighths(e.amount)}.`);
-      else if (e.type === 'baggie') { if (e.full) this.hud.toast('Stash full', 'The DOINKs are lit. Go find one.', 'good'); else this.hud.toast(`+${eighths(e.worth)}`, `Stash ${eighths(e.amount)}`); }
+      else if (e.type === 'baggie') { this.sounds.ding(e.full); if (e.full) this.hud.toast('Stash full', 'The DOINKs are lit. Go find one.', 'good'); else this.hud.toast(`+${eighths(e.worth)}`, `Stash ${eighths(e.amount)}`); }
     }
-    for (const e of this.coffee.update(dt, c)) { if (e.type === 'coffeeEnd') { this.hud.later('The coffee wore off', 'Back to regular tired'); continue; } const price = e.price * O.wage; O.credit(-price); this.hud.toast('Caffeinated', `${money(price)} at ${e.shop.name}. ${e.line}.`, 'good'); }
+    for (const e of this.coffee.update(dt, c)) { if (e.type === 'coffeeEnd') { this.hud.later('The coffee wore off', 'Back to regular tired'); continue; } const price = e.price * O.wage; O.credit(-price); this.sounds.ding(true); this.hud.toast('Caffeinated', `${money(price)} at ${e.shop.name}. ${e.line}.`, 'good'); }
     const near = this.doors.nearest(c), door = this.pilot || this.hunt.on || this.doinks.trip > 0 ? null : this.doors.update(dt, c); if (near && near.m < 90 && !near.d.told && !this.pilot) { near.d.told = true; this.hud.later(`You can skate ${near.d.name}`, 'Stop in the ring under the giant skateboard'); } if (door) { this.enter(door); return; }
     this.secrets(dt); for (const e of O.update(dt, c)) {
-      const at = e.order.venue?.name; if (e.type === 'pickup') this.hud.toast('Order up', `Take it to ${e.order.who}${at ? ` at ${at}` : ''}`); else if (e.type === 'late') this.hud.toast('Too late', at ? `${at}: the set started without dinner` : `${e.order.who} cancelled`, 'bad');
+      const at = e.order.venue?.name; if (e.type === 'deliver') this.sounds.ding(true); else this.sounds.tune(e.type === 'pickup'); if (e.type === 'pickup') this.hud.toast('Order up', `Take it to ${e.order.who}${at ? ` at ${at}` : ''}`); else if (e.type === 'late') this.hud.toast('Too late', at ? `${at}: the set started without dinner` : `${e.order.who} cancelled`, 'bad');
       else this.hud.toast(`${e.total < 0 ? '' : '+'}${money(e.total)}`, [`${money(e.order.base)} fare`, `${money(e.bonus)} for speed`, e.tips > 0.005 ? `${money(e.tips)} tip` : '', e.rent ? (e.due > e.rent + 0.005 ? `${money(e.rent)} taken of ${money(e.due)} rent due. You live on tips now` : `${money(e.rent)} rent taken`) : '', e.fee ? `${money(e.fee)} scooter rental` : '', at ? 'plus two drink tickets' : ''].filter(Boolean).join(', '), e.total < 0 ? 'bad' : 'good');
       if (e.type === 'deliver') { this.decade(this.run.deliver()); this.saveT = 0; }
     }
@@ -176,27 +183,28 @@ class Game {
   secrets(dt) {
     const c = this.street, live = this.doinks.trip <= 0;
     for (const e of this.files.update(dt, c, live && !this.hunt.whistle && !!this.hunt.goal(c))) {
-      if (!e.full) this.hud.toast(`Bernstain file ${e.amount}/${this.files.rules.needed}`, 'Somebody wants this kept quiet', 'good');
-      else { this.files.spend(); this.hunt.start(c); this.hud.toast('You know too much', `The army is after you. Blow the whistle at ${this.hunt.whistle.name}, or hit a DOINK.`, 'bad'); }
+      this.sounds.ding(e.full); if (!e.full) this.hud.toast(`Bernstain file ${e.amount}/${this.files.rules.needed}`, 'Somebody wants this kept quiet', 'good');
+      else { this.files.spend(); this.hunt.start(c); this.sounds.tune(false); this.hud.toast('You know too much', `The army is after you. Blow the whistle at ${this.hunt.whistle.name}, or hit a DOINK.`, 'bad'); }
     }
     for (const e of this.hunt.update(dt, c, this.traffic.cars, live)) {
-      if (e.type === 'whistle') { this.hud.toast('You blew the whistle', 'Nobody can bury it now', 'good'); this.decade(this.run.advance()); }
-      else { const lost = this.orders.lose(); this.doinks.stash.spend(); this.hud.toast('Caught', lost ? `They took the file, your stash and ${lost.who}'s order` : 'They took the file and your stash', 'bad'); }
+      if (e.type === 'whistle') { this.sounds.whistle(); this.hud.toast('You blew the whistle', 'Nobody can bury it now', 'good'); this.decade(this.run.advance()); }
+      else { this.sounds.tune(false); const lost = this.orders.lose(); this.doinks.stash.spend(); this.hud.toast('Caught', lost ? `They took the file, your stash and ${lost.who}'s order` : 'They took the file and your stash', 'bad'); }
     }
   }
   /** What a finished decade changes: prices, tips, traffic and the light. Towers and the wallet carry over. */
   decade(e) {
-    if (!e) return; this.cleared(levelOf(e.from)); this.saveT = 0; this.traffic.count = this.carCount(); this.venues.setEra(this.run.era.decade);
+    if (!e) return; this.cleared(levelOf(e.from)); this.sounds.tune(true); this.saveT = 0; this.traffic.count = this.carCount(); this.venues.setEra(this.run.era.decade);
     if (e.type === 'era') this.hud.later(`Welcome to the ${e.to.id}`, e.to.tag, 'good'); else this.hud.later('You beat the economy', `${this.run.first === ERAS[0] ? 'Every decade,' : 'From the'} ${this.run.first.id} to today, and ${money(this.orders.wallet)} to show for it`, this.orders.wallet < 0 ? 'bad' : 'good');
   }
-  stunt(name, amount) { const got = this.orders.tip(amount); if (got) this.hud.toast(`${name} +${money(got)}`, '', 'good'); }
+  honk(o) { this.sounds.honk(Math.hypot(o.x - this.car.x, o.z - this.car.z), 0.7 + o.paint * 0.6); }
+  stunt(name, amount) { const got = this.orders.tip(amount); if (got) this.sounds.ding(); if (got) this.hud.toast(`${name} +${money(got)}`, '', 'good'); }
   gentrify(b) {
-    const g = this.town.take(b); if (!g) return; this.gentry.replace(b, g.height); b.h = g.height; this.chase.shake = 0.6; this.saveT = 0; const lost = this.venues.fall(b.id), shows = lost.find((v) => isOpen(v, this.run.era.decade)); this.demolish(lost); // the walls stay where they were, only taller
+    const g = this.town.take(b); if (!g) return; this.gentry.replace(b, g.height); this.sounds.collapse(); b.h = g.height; this.chase.shake = 0.6; this.saveT = 0; const lost = this.venues.fall(b.id), shows = lost.find((v) => isOpen(v, this.run.era.decade)); this.demolish(lost); // the walls stay where they were, only taller
     if (g.finished) { const bonus = g.bonus * this.orders.wage; this.orders.credit(bonus); this.hud.toast(`Block bonus +${money(bonus)}`, `Guber Eats thanks you. Tips +${Math.round(this.town.tipBoost * 100)}%, ${this.orders.open} orders open at once`, 'good'); } else this.hud.toast(shows ? `${shows.name} is condos now` : 'Gentrified', `${shows ? 'Last call was tonight. ' : ''}Rent now ${money(this.orders.rent)} a delivery${g.counts ? `, ${g.got} of ${g.need} on this block` : ''}`, 'bad');
   }
   /** What the physics reported this step. */
   react(e) {
-    if (e.type === 'driftEnd') this.stunt('Drift', Config.order.drift); if (e.type !== 'impact' && e.type !== 'crash') return; if (e.speed > 6) this.chase.shake = Math.min(0.5, e.speed * 0.02); this.spillCd = this.spillCd || 0; if (this.doinks.trip > 0) { if (e.building && e.speed > Config.gentrify.hitSpeed) this.gentrify(e.building); return; } // nothing spills during a trip
+    if (e.type === 'driftEnd') this.stunt('Drift', Config.order.drift); if (e.type === 'land' && e.vy < -5) this.sounds.crash(-e.vy / 60); if (e.type !== 'impact' && e.type !== 'crash') return; if (e.speed > 4) this.sounds.crash(e.speed / 35); if (e.speed > 6) this.chase.shake = Math.min(0.5, e.speed * 0.02); this.spillCd = this.spillCd || 0; if (this.doinks.trip > 0) { if (e.building && e.speed > Config.gentrify.hitSpeed) this.gentrify(e.building); return; } // nothing spills during a trip
     if (e.speed > 9 && this.time > this.spillCd) { this.spillCd = this.time + 1.2; const lost = this.orders.spill(); if (lost > 0.005) this.hud.toast(`Spilled ${money(lost)}`, 'Hard hits cost you tip', 'bad'); }
   }
   draw(dt) {
@@ -205,18 +213,18 @@ class Game {
     if (!this.sun.castShadow || this.sun.shadow.map) this.river.render(r, this.scene, cam, this.time, []); /* the mirror borrows the last shadow map, so it waits for the first */ const dash = this.dash = THREE.MathUtils.damp(this.dash || 0, this.car.boostT > 0 ? 1 : 0, 6, dt); this.post.grade(this.march?.grade || this.run?.era.grade || ERAS[0].grade, dt ? 1 - Math.exp(-dt * 1.2) : 1); if (QUALITY[this.quality].post) this.post.render(this.scene, cam, this.time, dash, this.doinks.trip > 0 ? Math.max(0, this.doinks.level) : 0); else { r.setRenderTarget(null); r.render(this.scene, cam); }
   }
   frame(now) {
-    const ms = this.last ? now - this.last : 16; this.last = now; const dt = Math.min(0.05, ms / 1000); if (this.state === 'title') this.input.poll(); if (!['play', 'pause', 'skate', 'skated', 'march', 'marched'].includes(this.state)) return; this.expand(); if (this.state !== 'pause') this.update(dt); this.draw(dt); if (this.state === 'play' || this.state === 'march') this.levelT = (this.levelT || 0) + dt; this.saveT = (this.saveT ?? Config.saveEvery) - dt; if (this.saveT <= 0) this.keep();
+    const ms = this.last ? now - this.last : 16; this.last = now; const dt = Math.min(0.05, ms / 1000); if (this.state === 'title') this.input.poll(); this.sounds.drive(dt, this.state === 'play' ? this.car : null, this.gas); if (!['play', 'pause', 'skate', 'skated', 'march', 'marched'].includes(this.state)) return; this.expand(); if (this.state !== 'pause') this.update(dt); this.draw(dt); if (this.state === 'play' || this.state === 'march') this.levelT = (this.levelT || 0) + dt; this.saveT = (this.saveT ?? Config.saveEvery) - dt; if (this.saveT <= 0) this.keep();
     const p = this.perf; if ((this.state === 'play' || this.state === 'march') && document.visibilityState === 'visible') { p.sum += ms; p.n += 1; if (p.sum > WINDOW_MS) { p.ms = p.sum / p.n; if (p.ms > SLOW_MS && !params.has('q')) this.setQuality(this.quality + 1); p.sum = p.n = 0; } }
   }
 }
 
 installHaze(); const game = window.GuberV2 = new Game(); game.SUN = SUN;
-$('boxSave').addEventListener('click', () => game.boxPanel.show(pack(game, game.core.buildings))); $('boxLoad').addEventListener('click', () => game.boxPanel.show()); $('continueRun').addEventListener('click', () => game.carryOn()); document.addEventListener('visibilitychange', () => { if (document.hidden) game.keep(); });
+$('boxSave').addEventListener('click', () => game.boxPanel.show(pack(game, game.core.buildings))); $('boxLoad').addEventListener('click', () => game.boxPanel.show()); $('continueRun').addEventListener('click', () => game.carryOn()); document.addEventListener('visibilitychange', () => { game.sounds.rest(document.hidden); if (document.hidden) game.keep(); });
 addEventListener('pagehide', (e) => { game.keep(); game.leaving(); if (e.persisted) game.thin(); });
 /** A browser throws away a kept page that is sent a message. So a drive that begins clears the older copies of the game behind it; one that is open in another tab hears it and carries on. */
 const others = 'BroadcastChannel' in window ? new BroadcastChannel('guber-eats-v2') : null; if (others) others.onmessage = () => {};
 /** Test handle: put the van somewhere and let the camera settle. */
 game.look = (x, z, h, snap = true) => { if (snap) game.place(x, z, h); else { game.car.reset(x, z, h); game.chase.snap(game.car); } for (let i = 0; i < 40; i++) game.chase.update(0.05, game.car, game.query); return [Math.round(game.car.x), Math.round(game.car.z), game.query.street(game.car.x, game.car.z)?.street.name]; };
-addEventListener('pointerdown', () => { if (game.state === 'play' && !game.music.wanted && !game.musicAsked) { game.musicAsked = true; game.music.play(); } });
-$('resume').addEventListener('click', () => game.act('start')); $('leaveSkate').addEventListener('click', () => { game.music.play(); if (game.march) game.endMarch(); else game.leave(); }); $('marchLeave').addEventListener('click', () => game.endMarch()); $('marchAgain').addEventListener('click', () => { game.march.restart(); game.setState('march'); }); $('bonus').addEventListener('click', () => { game.wantMarch = true; game.begin(STARTS.find((s) => s.id === 'downtown')); }); $('skateLeave').addEventListener('click', () => game.leave()); $('skateAgain').addEventListener('click', () => { game.skate.again(); game.setState('skate'); });
+addEventListener('pointerdown', () => { if (game.state === 'play') game.sound(); });
+$('resume').addEventListener('click', () => game.act('start')); $('leaveSkate').addEventListener('click', () => { game.sound(); if (game.march) game.endMarch(); else game.leave(); }); $('marchLeave').addEventListener('click', () => game.endMarch()); $('marchAgain').addEventListener('click', () => { game.march.restart(); game.setState('march'); }); $('bonus').addEventListener('click', () => { game.wantMarch = true; game.begin(STARTS.find((s) => s.id === 'downtown')); }); $('skateLeave').addEventListener('click', () => game.leave()); $('skateAgain').addEventListener('click', () => { game.skate.again(); game.setState('skate'); });
 game.load().then(() => { const loop = (t) => { game.frame(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }).catch((e) => { console.error('Guber Eats v2 could not start', e); document.body.dataset.state = 'error'; $('errorText').textContent = e.message; });

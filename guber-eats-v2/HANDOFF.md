@@ -28,7 +28,7 @@ Run: the `guber-eats` launch.json entry (port 8778), open `/guber-eats-v2/`. `?g
 - Eras (`src/eras.js`, `Run`): 1990s, 2000s, 2010s and 2020s (the user's call, 2026-12-27; it was six from the 1970s), six deliveries each (`Config.era.quota`), so 24 win the run. Each sets a wage (v1's curve, 0.72 of today's prices in the 1990s up to 1.00) that scales fares, tips, rent and block bonuses, plus v1's tip and traffic figures and a colour grade in postfx (skipped at the lowest quality, which has no postfx; the 90s are faded, the 2000s blue, the 2010s warm). After the last era the run is won and driving goes on. Claude's defaults, not the user's word: towers, rent and the wallet CARRY OVER between eras. Cars, van, buildings, shops and music do not change by era.
 - Bernstain files (`Config.file`, a second `Stash`): about 210 folders in the lanes, worth 1/4 or 1/2. A whole file starts the hunt (`src/hunt.js`, `Config.hunt`): 4 army trucks, and a whistle that skips to the next era, at the nearest of Broad, 5th, Lane or North Broadway and High that is at least 500 m off. A DOINK shakes the trucks off and leaves the whistle standing. Staying within 10 m of one spot for 4 s with a truck near = caught: the file, the stash and the current order are lost (v1 killed the van; v2 has no death). No police, unlike v1.
 - Economy (2026-12-27, Claude's pick, not yet played by the user): rent keeps climbing $5 per tower without limit, but it can take at most 80% of a fare (`Config.gentrify.rentShare`) and never the tips. So a delivery always pays something. Test run of 24 deliveries at top speed bonus with 6 near misses each: $2,741 with no towers, $1,308 with 15, $1,303 with 45, $1,756 with 90. The first towers hurt, then block tips (+25% each) carry you. Before the cap, about 15 towers made every delivery lose money. Only coffee can put the wallet below zero. Nothing resets rent; a reload starts over.
-- Facades are invented per building type, not real photos. No people or engine sounds.
+- Facades are invented per building type, not real photos. No people.
 - Simplified: the city is flat; every freeway is sunk in a cut 6 m down, and freeways cross each other on one level; rail lines are baked but not drawn; van passes through trees and lamps. Streets that cross on a bridge in reality cross at the same level here but are not joined, so routes never turn there.
 
 ## Files
@@ -47,7 +47,7 @@ Each building has a `block` id (1,278 blocks) and its own vertex range (`mesh.us
 4. `npm test`. Raw files are NOT kept in the project. Area: `BOX` in bake.py; start points and area names in config.js.
 
 ## Checked
-- `npm test`, 142 tests, about 16 s: 300 random full-throttle drives (86 km) with 0 ending in a building, over a drop or NaN; 10 minutes of traffic with 0 cars in walls and none giving up; lanes, routes, pay, ramming, R from 400 random spots.
+- `npm test`, 149 tests, about 16 s: 300 random full-throttle drives (86 km) with 0 ending in a building, over a drop or NaN; 10 minutes of traffic with 0 cars in walls and none giving up; lanes, routes, pay, ramming, R from 400 random spots.
 - Demo driver, 11 simulated 15 minute shifts with different seeds: 105 delivered, 4 late. `tests/shift.js` runs one shift for any seed.
 - Real Chrome, 1920x1080, M4, top quality, with traffic: 16.7 ms median, p99 about 21 ms; traffic costs 0.7 ms a frame. The in-app preview pane is about 7x slower: do not judge speed there.
 - Gentrification in Chrome: a DOINK, a driven hit that swapped the right building, and a finished block of 8 (the other 7 swapped by script). With 409 towers: 16.6 ms median, p99 22 ms.
@@ -90,7 +90,7 @@ The working list, in order, with the rules for carrying on without asking: `TODO
 
 ## Phones and music (2026-12-24)
 - `src/touch.js`: on-screen buttons on touch screens (steer, gas, brake, drift, boost, reset, pause, music).
-- `src/music.js`: on the radio box the card's songs play (Currency first, `.m4a` copies preferred); elsewhere silent. M toggles, `?mute` disables. This replaces the "no audio" notes above; there are still no engine or effect sounds.
+- `src/music.js`: on the radio box the card's songs play (Currency first, `.m4a` copies preferred); elsewhere silent. M toggles, `?mute` disables. Effects came later, see Sound effects.
 - Checked: 38 tests; touch layout and the gas button in the in-app browser at 740x360. NOT checked: a real phone (speed above all), portrait, real sound through the box.
 
 ## Performance audit off the radio box (2026-12-28)
@@ -110,3 +110,11 @@ Chrome on the M4 Mac, 1452x869 at 1x, top quality, box on Wi-Fi with Bluetooth o
 - On the box: `src/box.js` and `src/box-panel.js`. Pause: Save to the radio box. Title: Load from the radio box. Four slots with a name, `/game/guber-eats-v2/saves/1.json` to `4.json`, stored through the firmware's own `POST /api/sd/game-upload`, so no firmware change. Read with `cache: 'no-store'` because the box lets browsers keep game files for an hour, and read back after writing. No password: anyone on the network can load or replace a slot (replacing asks once). A full wipe of `/game/` on the card would take the saves too.
 - The encrypted drive (Drive B): one shared total, averaged in with songs and the other games (the user, 2026-12-28), at the same weight. A finished decade, by six deliveries or a full Bernstain file, and reaching Kafe Kerouac are each a clear, 100 of 6400 points. Leaving after 10 s of play is an attempt, 5. The demo earns a tenth. Level ids 20 to 23 are the decades, 24 is June 2020; v1 has 0 to 5 and the Swimulator 16. The firmware pays repeats too, so replaying a decade keeps adding, as in the other games.
 - The buttons show only under `/game/` (the box). `?box` shows them elsewhere, for tests with a stand-in for fetch.
+
+## Sound effects (2026-12-28, the user's request; first item from the list of v1 features, TODO.md items 9 to 12)
+- `src/sounds.js`, all made in the browser as in v1, so the box streams nothing extra. v1 silences its effects on the box; v2 plays them, under the songs. The songs do not run through it.
+- Each ride has its own voice (`VOICES`): van and bus engines, the scooter's whine, pedal clicks, hooves. Own horn: H, B on a gamepad, HORN on phones (bell on the scooter and pedal bar, a neigh on the horse).
+- Traffic honks at near misses and when stuck behind you for 1.6 s (`Config.sound`). Crashes scale with speed. Dings for tips, baggies, coffee and pay, a tune for pickups and for bad news, a whoosh for the dash, plus DOINK, whistle and falling building.
+- M goes round: everything, songs only, nothing. Muted stays muted through a pause (before, resuming switched the songs back on). Not remembered between visits.
+- Loudness measured in Chrome, loudest tenth of a second: van at speed -28 dB, horn -23, hard crash -22, everything at once -16.5; Currency averages -14. Judged by numbers only: nobody has listened to it yet.
+- Not covered: the skating rooms and the 2020 level have no effects.

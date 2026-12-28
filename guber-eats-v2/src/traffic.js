@@ -42,7 +42,7 @@ export class Traffic {
   update(dt, player, view, hooks = {}) {
     this.refresh -= dt; if (this.refresh <= 0) { this.refresh = 0.5; this.cars = this.cars.filter((c) => { const away = Math.hypot(c.x - view.x, c.z - view.z), stuck = c.still > 30 && away > 120; if (stuck) this.stats.stuck += 1; if (away < T.gone && !stuck) return true; this.release(c); return false; }); this.populate(view); }
     if (dt <= 0) return; this.time += dt; const others = player ? [...this.cars, { x: player.x, z: player.z, h: player.h, player: true }] : this.cars;
-    for (const c of this.cars) { this.drive(c, dt, others); this.pose(c, dt); if (player) this.nearMiss(c, dt, player, hooks); }
+    for (const c of this.cars) { this.drive(c, dt, others); this.pose(c, dt); if (player) { this.nearMiss(c, dt, player, hooks); this.impatient(c, dt, player, hooks); } }
   }
   drive(c, dt, others) {
     if (c.dazed > 0) { c.dazed -= dt; c.v = 0; c.still = 0; c.braking = true; return; }
@@ -60,6 +60,11 @@ export class Traffic {
     const x = p.x + c.ox, z = p.z + c.oz; c.vx = (x - c.x) / dt; c.vz = (z - c.z) / dt; c.x = x; c.z = z; c.h = c.ph + c.oh;
   }
   nearMiss(c, dt, p, hooks) { c.nearCd -= dt; if (c.nearCd > 0 || c.dazed > 0 || !p.grounded) return; const dx = p.x - c.x, dz = p.z - c.z, f = Math.abs(dx * Math.sin(c.h) + dz * Math.cos(c.h)), side = Math.abs(dx * Math.cos(c.h) - dz * Math.sin(c.h)); if (f < 2.4 && side > 2.1 && side < 3.3 && Math.hypot(p.vx - c.vx, p.vz - c.vz) > 14) { c.nearCd = 2.5; hooks.nearMiss?.(c); } }
+  /** Stuck behind the player: honks after a while, then now and again. */
+  impatient(c, dt, p, hooks) {
+    c.honkCd = (c.honkCd || 0) - dt; const dx = p.x - c.x, dz = p.z - c.z, f = dx * Math.sin(c.h) + dz * Math.cos(c.h), side = Math.abs(dx * Math.cos(c.h) - dz * Math.sin(c.h));
+    if (c.dazed > 0 || c.v > 1 || f < 0 || f > 9 || side > 1.9) { c.fed = 0; return; } c.fed = (c.fed || 0) + dt; if (c.fed > Config.sound.patience && c.honkCd <= 0) { c.honkCd = Config.sound.again * c.pace; hooks.honk?.(c); }
+  }
   /** Circles for the van's collision test, only for cars it could touch. */
   solids(x, z) { const out = []; for (const c of this.cars) if (Math.abs(c.x - x) < 6 && Math.abs(c.z - z) < 6) for (const o of [-1.45, 0, 1.45]) out.push({ x: c.x + Math.sin(c.h) * o, z: c.z + Math.cos(c.h) * o, r: 0.92, mover: c }); return out; }
   /** The van hit car c: it slides off along n at speed v, spins, and its driver needs a moment. */

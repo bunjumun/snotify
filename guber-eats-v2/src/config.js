@@ -3,6 +3,7 @@ export const Config = {
   car: { radius: 1.45, accel: 30, brake: 46, drag: 0.32, maxSpeed: 40, boostMax: 62, reverseMax: 12, steer: 2.5, gripDrift: 1.05, gravity: 24, boostImpulse: 16, boostTime: 0.9, boostCd: 2.2 },
   drive: { lowSteer: 0.4, alignWindow: 0.45, alignMinSpeed: 6 },
   cam: { dist: 10.5, height: 3.9, fov: 58, lag: 9 },
+  sound: { volume: 0.8, skid: 0.08, earshot: 45, patience: 1.6, again: 7 }, // effects under the songs; metres a horn carries; seconds behind a stopped van before a driver honks, and between honks
   saveEvery: 5, // seconds between saves of the run; deliveries and towers are saved at once
   stream: { reach: 220, budget: 4 }, // metres round the start that must be open before play; milliseconds of building per frame
   traffic: { count: 110, far: 430, gone: 480, hidden: 330, clear: 28, spread: 50 }, // metres from the camera; spread: at least this many metres of lane per car

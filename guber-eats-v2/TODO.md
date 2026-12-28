@@ -121,4 +121,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: 22 signs stood where no street could read them (13 behind buildings, 9 too far off). tools/locals.mjs now looks for a spot the street can see, and a test guards it. 35 objects without words are still behind buildings, on purpose.
 - [ ] L44. Look at the Clintonville, Linden and Franklinton finds in Chrome, a sample of each
 - [ ] L45. The river: rope swing, fishing line in the trees, a sunk shopping cart, a canoe race
-- [ ] L46. More sounds near things: the drum circle, the garage bands, the bell, the laundromat (quiet, and on the effects dial)
+- [x] L46. More sounds near things: the drum circle, the garage bands, the bell, the laundromat (quiet, and on the effects dial)
+- 2026-12-28: L46 done: 14 kinds of place have a quiet sound within 46 m (src/near-sounds.js). Rendered in Chrome, the loudest peaks at about half the order ding; nobody has listened yet. Next: L45, L44, L42.

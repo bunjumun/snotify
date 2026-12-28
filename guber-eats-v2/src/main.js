@@ -51,6 +51,7 @@ import { RoofView } from './roofs-view.js';
 import { FLYERS } from './flyer-list.js';
 import { FlyerView } from './flyers-view.js';
 import { openGround } from './behind.js';
+import { NearSounds } from './near-sounds.js';
 import { BehindView } from './behind-view.js';
 import { OverheadView } from './overhead-view.js';
 import { RoadMarksView } from './road-marks-view.js';
@@ -214,7 +215,7 @@ class Game {
     this.chase.update(dt || 1e-3, c, this.query); if (this.free) { this.camera.position.set(...this.free[0]); this.camera.up.set(0, 1, 0); this.camera.lookAt(...this.free[1]); } const v = this.van.group; v.position.set(c.x, c.y, c.z); v.rotation.set(c.pitch, c.h, c.roll, 'YXZ'); this.van.animate(c, this.steer || 0, this.time);
     for (const k of this.critters.update(dt, this.street, { x: c.x, z: c.z, h: this.chase.yaw })) if (this.state === 'play') this.hud.later(...k.line); this.critterView.update(this.critters.flocks, c.x, c.z); this.skyTraffic.update(dt, c.x, c.z);
     this.groundsView.update(this.grounds, this.run.era.decade, this.camera.position.x, this.camera.position.z); if (this.state === 'play' && dt) for (const e of this.grounds.update(dt, this.street, this.run.era.decade)) { if (e.go) { this.car.reset(e.go.x, e.go.z, e.go.h); this.chase.snap(this.car); } this.hud.toast(...e.say); if (e.score) this.sounds.tune(true); }
-    this.blow(dt); this.trains.update(dt); this.trainView.update(dt, this.time, this.trains, this.camera.position.x, this.camera.position.z); if (this.state === 'play') { const t = this.trains.near(c.x, c.z); this.sounds.bell(t.bell); if (t.bell < 300) this.sounds.train(t.engine); }
+    this.blow(dt); if (this.state === 'play') (this.nearSounds ??= new NearSounds(PLACES, this.sounds)).update(dt, this.car.x, this.car.z, this.run.era.decade); this.trains.update(dt); this.trainView.update(dt, this.time, this.trains, this.camera.position.x, this.camera.position.z); if (this.state === 'play') { const t = this.trains.near(c.x, c.z); this.sounds.bell(t.bell); if (t.bell < 300) this.sounds.train(t.engine); }
     this.trafficView.update(this.traffic.cars, this.camera.position.x, this.camera.position.z, this.free ? null : this.car); if (this.state === 'play') this.beacons.update(this.orders, this.time); this.doinkView.update(this.time, this.doinks.lit); this.baggies.update(this.time, this.car.x, this.car.z, !this.doinks.lit && this.doinks.trip <= 0); this.coffeeView.update(this.time, c.x, c.z); this.locals.update(dt || 1, c.x, c.z, this.run.era.decade); this.flyers.update(c.x, c.z); this.marks.update(c.x, c.z); this.overhead.update(dt || 1, c.x, c.z, this.run.era.decade); this.behind.update(dt || 1, c.x, c.z, this.run.era.decade); this.streetPropsView.update(dt, c.x, c.z, this.run.era.decade); this.doorView.update(this.time, c.x, c.z); this.rivalView.update(dt, this.time, this.rivals, c.x, c.z); this.peopleView.update(this.walkers.list, this.camera.position.x, this.camera.position.z); this.ticketView.update(this.time, c.x, c.z); this.ceoView.update(this.ceo); this.huntView.update(this.time, c, this.hunt, !this.hunt.whistle && this.doinks.trip <= 0); if (dt) this.gentry.update(dt, this.renderer.domElement.height); if (dt) this.hud.update(dt, this);
   }
   /** The van, as far as anything at street level can tell: on the freeway it is out of reach of all of it, whatever the map says. */

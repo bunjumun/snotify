@@ -17,7 +17,8 @@ const buildings = map.buildings.map(([h, , block, name, , flat], id) => { const 
 const streets = readStreets(map.streets, map.names), bounds = map.bounds.map((v) => v / 10);
 const freshCity = () => new CityQuery({ buildings, rails: map.rails, banks: map.banks, streets, bounds, curb: Config.curb, freeway: new Freeway(map.freeway) }), city = freshCity(), graph = new RoadGraph(streets);
 const holes = map.tiles.flatMap((t) => [...(t.water || []), ...(t.trench || [])]).map((rings) => rings.map(pairs));
-const within = (list) => (x, z) => list.some(([outer, ...inner]) => pointInRing(x, z, outer) && !inner.some((r) => pointInRing(x, z, r)));
+const boxOf = (ring) => ring.reduce(([a, b, c, d], [x, z]) => [Math.min(a, x), Math.max(b, x), Math.min(c, z), Math.max(d, z)], [Infinity, -Infinity, Infinity, -Infinity]);
+const within = (list) => { const boxed = list.map((rings) => ({ rings, box: boxOf(rings[0]) })); return (x, z) => boxed.some(({ rings: [outer, ...inner], box: [a, b, c, d] }) => x >= a && x <= b && z >= c && z <= d && pointInRing(x, z, outer) && !inner.some((r) => pointInRing(x, z, r))); };
 const inHole = within(holes), onDeck = within(map.tiles.flatMap((t) => [...(t.street || []), ...(t.walk || [])]).map((rings) => rings.map(pairs))); // bridge pavements are ground too
 const overDrop = (x, z) => inHole(x, z) && !onDeck(x, z);
 

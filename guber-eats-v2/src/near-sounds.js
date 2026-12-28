@@ -21,14 +21,18 @@ export const TUNES = {
   arcade: { bar: 3, play: (s, v, n) => [0, 1, 2, 3].forEach((i) => s.tone(note(72 + SCALE[(i * 2 + n) % 6]), 0.09, 'square', v * 0.2, { at: i * 0.11 })) },
   script: { bar: 2, play: (s, v, n) => { for (const at of [0, 0.5, 1, 1.5]) kick(s, v * 0.7, at); for (const at of [0.25, 0.75, 1.25, 1.5, 1.75]) tap(s, v * 0.5, at); [0, 2, 1, 3].forEach((k, i) => s.tone(note(53 + [0, 4, 7, 12][(k + n) % 4]), 0.4, 'sawtooth', v * 0.2, { at: i * 0.5 })); } },
 };
+/** The ice cream truck's tune: made up, and a little out of true. */
+const SCOOP = [76, 79, 84, 79, 81, 79, 76, 72, 74, 77, 81, 77, 79, 76, 72, 67]; const TUNE_BAR = 3.4;
+export const iceCream = (s, v) => SCOOP.forEach((n, i) => s.tone(note(n) * (1 + (i % 3 - 1) * 0.004), 0.3, 'triangle', v * 0.6, { at: i * 0.2 }));
 export const volumeAt = (metres) => (metres >= HEAR ? 0 : LOUD * (1 - metres / HEAR) / (1 + Math.max(0, metres - CLOSE) / 14));
 
 export class NearSounds {
   constructor(places, sounds) { this.places = places.filter((p) => TUNES[p.kind]); this.sounds = sounds; this.wait = 0; this.bar = 0; this.at = null; }
   /** The one place you would hear, or null. */
   nearest(x, z, decade) { let best = null; for (const p of this.places) { const d = Math.hypot(p.x - x, p.z - z); if (d < HEAR && (!best || d < best.d) && standing(p, decade)) best = { p, d }; } return best; }
-  update(dt, x, z, decade) {
-    this.wait -= dt; if (this.wait > 0) return; const n = this.nearest(x, z, decade); if (!n || !this.sounds.may('near', 0.3)) { this.wait = 0.5; this.at = null; return; }
+  /** cars: the traffic, for the one that sings. */
+  update(dt, x, z, decade, cars = []) {
+    this.wait -= dt; if (this.wait > 0) return; const truck = cars.filter((c) => c.job?.id === 'ice cream truck').map((c) => Math.hypot(c.x - x, c.z - z)).sort((a, b) => a - b)[0]; if (truck < HEAR && this.sounds.may('near', 0.3)) { iceCream(this.sounds, volumeAt(truck)); this.wait = TUNE_BAR; this.at = null; return; } const n = this.nearest(x, z, decade); if (!n || !this.sounds.may('near', 0.3)) { this.wait = 0.5; this.at = null; return; }
     if (this.at !== n.p) { this.at = n.p; this.bar = 0; } const t = TUNES[n.p.kind]; t.play(this.sounds, volumeAt(n.d), this.bar, n.p.o || {}); this.bar += 1; this.wait = t.bar;
   }
 }

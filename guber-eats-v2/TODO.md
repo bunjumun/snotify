@@ -40,7 +40,7 @@ Rules: real places, dates and positions come from a source (OpenStreetMap or a p
 - [x] L11. Animals: geese, pigeons and squirrels that scatter when the van comes.
 - [x] L12. A freight train on the real tracks, with crossing lights.
 - [x] L13. The sky: a blimp, banner planes, balloons, by decade.
-- [ ] L14. More landmark building shapes (arena, COSI, City Hall, the stadium).
+- [x] L14. More landmark building shapes (arena, COSI, City Hall, the stadium).
 
 Waiting for the user: house venues (private addresses, public repo); corrections to the venue years; the 70s, 80s or alternate reality bonus modes.
 
@@ -73,3 +73,9 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28 05:45: L10 done, 271 finds, German Village, Brewery District and SoHud had none before. Next: L11, L12, L13, L14.
 - 2026-12-28 06:05: L12 done, freight trains on the two real main lines (13 km of track, 30 crossings with gates, bells and a horn, traffic waits). Next: L11, L13, L14.
 - 2026-12-28 05:55: fixed a bug from the murals batch (04:56, commit 9110aed): every tree on the map stood downtown. Then L11 and L13 done: pigeons, geese, squirrels, banner plane, blimp, balloons, jet, starlings. Next: L14.
+- 2026-12-28 06:15: L14 done: the Horseshoe's field and stands, Huntington Park's diamond, the soccer stadium's pitch and ball, staff doors into the two sealed ones, touchdowns, home runs and goals; the library tower, the arena's curved roof, a planetarium dome.
+- [ ] L15. Historical plaques: true facts about real spots, readable from the van
+- [ ] L16. Lost campus and old High Street: the bars, record shops and diners that went, by decade
+- [ ] L17. Things that move on their own: joggers, dogs on leads, cyclists, a street sweeper, buses on real routes
+- [ ] L18. Weather and hours by decade: a snow day, fog on the river, street lights going on
+- [ ] L19. Parks: Goodale, Schiller, Franklin, the Oval, with what really stands in them

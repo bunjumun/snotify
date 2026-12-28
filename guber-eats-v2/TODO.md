@@ -261,11 +261,16 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [ ] L163. Look at the finds and fronts nobody has checked in place yet, a dozen per neighborhood, fix what sits wrong
 - [x] L164. Trophies on the pause screen for seeing whole sets (all the sky things, all the DJs' stories, every cyclist)
 - [x] L165. Alley murals and garage doors painted by decade (done with L167)
-- [ ] L166. Frame check of the box version on campus and downtown after ship 142
+- [x] L166. Frame check of the box version on campus and downtown after ship 142
 - [x] L167. Garage doors along the alleys, open and shut: bands practicing, a car on blocks, a whole living room
-- [ ] L168. Chalkboards and sandwich boards by decade outside food spots
-- [ ] L169. Holiday decorations left up too long, a few houses each
+- [x] L168. (already there since the shop walk batch) Chalkboards and sandwich boards by decade outside food spots
+- [x] L169. Holiday decorations left up too long, a few houses each
 - [ ] L170. Birds, cats and dogs in windows and on sills
+- [ ] L171. Rooftop bars and rooftop yoga on 2010s highrises that you caused; what the block says after you gentrify it
+- [ ] L172. Hand painted signs nailed to trees and poles on side streets: firewood, guitar lessons, lost drummer
+- [ ] L173. Things in the river that change by decade? (check what drifts already)
+- [ ] L174. Venue back doors: load-in scenes at the real venues, by decade
+- [ ] L175. More shouts and more order notes for the newest things (garages, cyclists, porches)
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
@@ -357,3 +362,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: One bad frame no longer freezes the game: it is logged and skipped; 180 bad ones in a row show the error screen. Sky oddities speak at most once in 50 seconds.
 - 2026-12-28: L164: scrapbook on the pause screen, 401 things in 11 pages, kept for good; a full page says so. The driving display is hidden while paused.
 - 2026-12-28: L167 and L165: doors on about 5,900 real small buildings along the alleys, 27 kinds, 14 of them open (garage band, LAN party, luxury garage unit). Arms now follow whoever they are on in every batch (they floated off people not standing at the center).
+- 2026-12-28: L166: box version after ship 145, campus 2010s: 1,800 frames, median 16.7 ms, 95% under 18.6, slowest 18.8, none over 25; 1,119 draw calls, 2.8 M triangles.
+- 2026-12-28: L169: 21 kinds of things along the front edge of about 2,300 porches (lights nobody took down, skeletons, chimes, a twelve foot skeleton from 2020). Which porches is made up.

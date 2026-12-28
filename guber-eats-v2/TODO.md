@@ -152,7 +152,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L62. Seasons: Halloween yards, Christmas lights, game day, by run
 - [x] L63. Frames again on ten neighborhoods in the box version
 - 2026-12-28: L61: LeVeque Tower rebuilt with its three setbacks and carved figures, no storefronts on the Horseshoe. L62 was there already (it is always nearly Halloween, FRONTS in src/behind.js). L63: ten neighborhoods in the box version from localhost, median 16.6 ms, p95 18 to 19.8, worst 24.2, heap 439 to 601 MB.
-- [ ] L64. North Market, Ohio Theatre, the Convention Center: outsides closer to the real ones
+- [x] L64. North Market, Ohio Theatre, the Convention Center: outsides closer to the real ones
 - [x] L65. Venues: what is on the sidewalk outside each on a gig night, by decade
 - [x] L66. More pedestrians with something to say when nearly hit
 - [x] L67. Second helping for the thinnest parts after this count
@@ -180,8 +180,15 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L80. More finds: a second pass of every neighborhood, 100 or more
 - [x] L81. Billboards and bench ads, second helping
 - [x] L82. More walkers: who is out, by part of town
+- [ ] L83. Things in the sky and at night: more blimps, birds in lines, fireflies in June yards, bats at dusk
+- [ ] L84. Real history plaques, second helping (30 more, looked up)
+- [ ] L85. Record shops, thrift stores and diners: their back rooms, sidewalk tables and sale bins on the walk
+- [ ] L86. What dispatch texts you between orders, by decade
+- [ ] L87. Van interior and dashboard clutter that grows with the run
+- [ ] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
 - 2026-12-28: L80: 86 more finds, 16 new shapes (`src/odd-shapes.js`, `tools/odd-src.mjs`). 1367 placed, 896 to find.
 - 2026-12-28: L78 + L82: 16 more pictures on the road (`src/road-pictures-more.js`), marks closer together, 13 more kinds of walker with their own shouts.
 - 2026-12-28: L77: 15 things caught or hung on the alley wires (`src/line-things.js`), one wire in six.
 - 2026-12-28: L81: 14 more billboards, 28 sides (`src/billboard-words.js`).
+- 2026-12-28: L64: the convention center, the Ohio Theatre and North Market have their own shapes (`src/landmarks.js`).

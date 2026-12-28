@@ -4,6 +4,7 @@ import { fireEscape, wants } from './fire-escape.js';
 import { DOOR, porchThings } from './porch-things.js';
 import * as THREE from 'three';
 import { CIVIC } from './civic-list.js';
+import { convention, landmarkAt, northMarket, ohioTheatre } from './landmarks.js';
 import { SKIN, facadeMaterial } from './facade.js';
 import { mulberry32, pairs } from './util.js';
 
@@ -109,6 +110,9 @@ const SPECIAL = {
   'Ohio Stadium': stadium,
   'LeVeque Tower': leveque,
   'Ohio Statehouse': statehouse,
+  'Greater Columbus Convention Center': convention,
+  'Ohio Theatre': ohioTheatre,
+  'North Market': northMarket,
 };
 function area(p) { return Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2; }
 
@@ -119,7 +123,7 @@ export function escapeWall(b, around, streetAt) {
   return best;
 }
 function raise(s, b, rng, streetAt, around) {
-  const sd = b.seed, special = Object.keys(SPECIAL).find((k) => b.name.includes(k)); if (special) return SPECIAL[special](s, b, sd);
+  const sd = b.seed, special = Object.keys(SPECIAL).find((k) => b.name.includes(k)); if (special) return SPECIAL[special](s, b, sd, SKIN);
   if (b.roof) { s.prism(b.pts, 0, b.h, b.style, sd); s.flat(b.pts, b.h, SKIN.ROOF, sd); gable(s, b, sd, rng); if (streetAt && b.h > 3.6 ) { const has = rng() < 0.62, f = front(b, streetAt); if (f && has && f.room > 4.2 && f.room < 22) porch(s, b, f, rng); else if (f && f.room > 1.2 && f.room < 30) stoop(s, b, f); } return; }
   const a = area(b.pts), setback = b.h > 70 && b.style !== 6 && a > 500, y1 = setback ? b.h * (0.78 + rng() * 0.12) : b.h;
   b.pts.forEach((p, i) => { const q = b.pts[(i + 1) % b.pts.length]; s.wallQuad(p, q, 0, y1, b.style + (b.civic ? CIVIC_SKIN : streetAt && SHOPS.has(b.style) && !onStreet(p, q, streetAt) ? BACK_SKIN : 0), sd); }); s.flat(b.pts, y1 - (HOUSE_STYLES.has(b.style) ? 0.1 : PARAPET), SKIN.ROOF, sd);
@@ -139,7 +143,7 @@ const isStatehouse = ([x, z]) => Math.hypot(x - 115, z - 158) < 2;
 /** Parse the baked rows into objects the rest of the game uses. `first` is the id of the first row: ids count through the whole city. */
 export const readBuildings = (rows, first = 0) => rows.map(([h, style, block, name, roof, flat], k) => {
   const i = first + k, pts = pairs(flat), xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
-  return { id: i, h: h / 10, ...downtownLook(h / 10, style, roof, pts[0]), block, name: name || (isStatehouse(pts[0]) ? 'Ohio Statehouse' : ''), civic: CIVIC.has(i), pts, seed: mulberry32(i * 7919 + 13)(), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+  return { id: i, h: h / 10, ...downtownLook(h / 10, style, roof, pts[0]), block, name: name || (isStatehouse(pts[0]) ? 'Ohio Statehouse' : landmarkAt(pts[0])), civic: CIVIC.has(i), pts, seed: mulberry32(i * 7919 + 13)(), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
 });
 
 /** Yields a mesh for each tile, and null in between so the caller can pause: a tile can hold a hundred buildings. */

@@ -16,3 +16,6 @@ test('five minutes with buses and trucks: moving, not inside each other, buses o
   assert.ok(speed / n > 2.5); assert.ok(over / n < 0.015); assert.ok(buses > 100); assert.ok(side / buses < 0.1); assert.deepEqual([...wall], []);
 });
 test('a bus is as long to hit as it looks', () => { const t = new Traffic(graph, city, mulberry32(1)), bus = TRAFFIC_KINDS[0]; t.cars = [{ x: 0, z: 0, h: 0, job: bus }]; const s = t.solids(0, 5); assert.ok(Math.abs(Math.max(...s.map((o) => o.z + o.r)) - bus.len / 2) < 0.1); assert.equal(t.solids(0, 12).length, 0); });
+test('a truck stuck behind the van waits further back than a car does', () => {
+  const t = new Traffic(graph, city, mulberry32(1)), van = { x: 0, z: 20, h: 0, player: true }, job = TRAFFIC_KINDS.find((k) => k.id === 'beer truck'), car = t.room({ x: 0, z: 0, h: 0 }, [van]), truck = t.room({ x: 0, z: 0, h: 0, job }, [van]); assert.ok(car - truck > 9);
+});

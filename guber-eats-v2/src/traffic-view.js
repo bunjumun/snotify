@@ -19,6 +19,9 @@ function wordsOf(words) {
   const t = new THREE.CanvasTexture(c), q = new THREE.BufferGeometry(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; for (const [k, a, n] of [['position', pos, 3], ['uv', uv, 2], ['normal', nor, 3]]) q.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); return [q, new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 })];
 }
 
+/** Is car c on the line from the camera at x, z to the van? */
+export function blocks(c, x, z, van) { const dx = van.x - x, dz = van.z - z, m = dx * dx + dz * dz; if (m < 1 || m > 400) return false; const t = Math.max(-0.1, Math.min(0.85, ((c.x - x) * dx + (c.z - z) * dz) / m)), px = x + dx * t - c.x, pz = z + dz * t - c.z, s = Math.sin(c.h), k = Math.cos(c.h); return Math.abs(px * s + pz * k) < c.job.len / 2 + 0.4 && Math.abs(px * k - pz * s) < c.job.half + 0.5; }
+
 export class TrafficView {
   constructor(count) {
     this.group = new THREE.Group(); this.sets = {}; const std = (o) => new THREE.MeshStandardMaterial(o), lit = () => new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -27,17 +30,18 @@ export class TrafficView {
     this.M = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.p = new THREE.Vector3(); this.paints = PAINTS.map((c) => new THREE.Color(c)); this.tail = [new THREE.Color(0.55, 0.03, 0.02), new THREE.Color(4.2, 0.16, 0.08)];
   }
   /** Built the first time one is near, so a decade only pays for its own. */
-  jobs(cars, x, z) {
+  jobs(cars, x, z, van) {
     this.crews ||= new Map(); for (const s of this.crews.values()) s.n = 0;
     for (const c of cars) {
-      if (!c.job || Math.hypot(c.x - x, c.z - z) > Config.propFar + 60) continue; let s = this.crews.get(c.job);
+      if (!c.job || Math.hypot(c.x - x, c.z - z) > Config.propFar + 60 || (van && blocks(c, x, z, van))) continue; let s = this.crews.get(c.job);
       if (!s) { s = { n: 0, parts: [[solidsToGeometry(c.job.shape), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 })], wordsOf(c.job.words)].map(([g, mat], i) => { const m = new THREE.InstancedMesh(g, mat, AT_ONCE); m.frustumCulled = false; m.castShadow = !i; m.receiveShadow = true; this.group.add(m); return m; }) }; this.crews.set(c.job, s); }
       if (s.n >= AT_ONCE) continue; this.M.compose(this.p.set(c.x, 0, c.z), this.q.setFromAxisAngle(UP, c.h), ONE); for (const m of s.parts) m.setMatrixAt(s.n, this.M); s.n += 1;
     }
     for (const s of this.crews.values()) for (const m of s.parts) { m.count = s.n; m.instanceMatrix.needsUpdate = true; }
   }
-  update(cars, x, z) {
-    this.jobs(cars, x, z);
+  /** van: whatever the camera looks at, so nothing tall is drawn between the two. */
+  update(cars, x, z, van) {
+    this.jobs(cars, x, z, van);
     for (const [kind, parts] of Object.entries(this.sets)) {
       let n = 0; for (const c of cars) { if (c.job || c.kind !== kind || Math.hypot(c.x - x, c.z - z) > Config.propFar + 60) continue; this.M.compose(this.p.set(c.x, 0, c.z), this.q.setFromAxisAngle(UP, c.h), ONE); for (const m of parts) { m.setMatrixAt(n, this.M); if (m.userData.part === 'paint') m.setColorAt(n, this.paints[Math.floor(c.paint * this.paints.length)]); else if (m.userData.part === 'tail') m.setColorAt(n, this.tail[c.braking ? 1 : 0]); } n += 1; }
       for (const m of parts) { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }

@@ -3,7 +3,7 @@ import { Config } from './config.js';
 import { jobOf } from './traffic-kinds.js';
 import { angDiff, clamp, damp, dampAngle } from './util.js';
 
-const T = Config.traffic, SPEED = [13, 11.5, 9], ACCEL = 3.2, BRAKE = 6.5, SOFT = 3.5, LENGTH = 4.7, GAP = 2.6, PATIENCE = 4, BOLD = 5, GREEN = 7;
+const T = Config.traffic, SPEED = [13, 11.5, 9], ACCEL = 3.2, BRAKE = 6.5, SOFT = 3.5, LENGTH = 4.7, GAP = 2.6, PATIENCE = 4, SHY = 9 /* tall ones stop behind the camera, not between it and the van */, BOLD = 5, GREEN = 7;
 const bez = (p, t) => { const u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t, f = (k) => a * p[0][k] + b * p[1][k] + c * p[2][k] + d * p[3][k], g = (k) => u * u * (p[1][k] - p[0][k]) + 2 * u * t * (p[2][k] - p[1][k]) + t * t * (p[3][k] - p[2][k]); return { x: f(0), z: f(1), h: Math.atan2(g(0), g(1)) }; };
 
 /** How long a car is, and how far from another its middle has to stay. */
@@ -40,7 +40,7 @@ export class Traffic {
   /** Free road ahead of c, in metres. */
   room(c, others) {
     const fx = Math.sin(c.h), fz = Math.cos(c.h); let best = Infinity;
-    for (const o of others) { if (o === c) continue; const dx = o.x - c.x, dz = o.z - c.z; if (Math.abs(dx) > 40 || Math.abs(dz) > 40) continue; const f = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx); if (f <= 0.5 || side > 1.75) continue; const same = Math.cos(o.h - c.h); if (!o.player && ((same < -0.5 && !o.dazed) || (same < 0.6 && c.bold > 0))) continue; best = Math.min(best, f - apart(c, o) + (same > 0.6 ? 0 : 1)); }
+    for (const o of others) { if (o === c) continue; const dx = o.x - c.x, dz = o.z - c.z; if (Math.abs(dx) > 40 || Math.abs(dz) > 40) continue; const f = dx * fx + dz * fz, side = Math.abs(dx * fz - dz * fx); if (f <= 0.5 || side > 1.75) continue; const same = Math.cos(o.h - c.h); if (!o.player && ((same < -0.5 && !o.dazed) || (same < 0.6 && c.bold > 0))) continue; best = Math.min(best, f - apart(c, o) - (o.player && c.job && same > 0.6 ? SHY : 0) + (same > 0.6 ? 0 : 1)); }
     return best;
   }
   update(dt, player, view, hooks = {}) {

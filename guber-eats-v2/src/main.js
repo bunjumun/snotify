@@ -55,6 +55,8 @@ import { Critters } from './critters.js';
 import { CritterView } from './critters-view.js';
 import { SkyTraffic } from './sky-traffic.js';
 import { TrainView, Trains } from './train-view.js';
+import { SKIES, Weather } from './weather.js';
+import { WeatherView } from './weather-view.js';
 import { buildRide } from './rides-view.js';
 import { RIDES, rideOf } from './rides.js';
 import { SkateDoors } from './skate-door.js';
@@ -78,7 +80,7 @@ class Game {
     this.state = 'load'; this.time = 0; this.acc = 0; this.quality = Number(params.get('q')) || 0; this.perf = { ms: 0, sum: 0, n: 0, since: 0 };
     const r = this.renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false;
     this.scene = new THREE.Scene(); this.scene.fog = new THREE.FogExp2(0x9a7a72, 0.001); this.camera = new THREE.PerspectiveCamera(58, 1, 0.3, Config.view);
-    this.sky = buildSky(); this.scene.add(this.sky); this.sun = buildLights(this.scene, r); this.post = new PostFX(r); this.sounds = new Sounds({ muted: params.has('mute'), level: savedLevel() }); this.wireLevel(); this.songs = true; this.car = new VehiclePhysics(); this.chase = new ChaseCamera(this.camera); this.hud = new Hud(); this.music = new Music({ muted: params.has('mute'), after: new Promise((r) => { this.cityIn = r; }) /* two big downloads at once made the box drop one */ }); this.input = new Input((a) => this.act(a));
+    this.sky = buildSky(); this.scene.add(this.sky); this.weather = new Weather(); this.weatherView = new WeatherView(); this.scene.add(this.weatherView.group); this.sun = buildLights(this.scene, r); this.post = new PostFX(r); this.sounds = new Sounds({ muted: params.has('mute'), level: savedLevel() }); this.wireLevel(); this.songs = true; this.car = new VehiclePhysics(); this.chase = new ChaseCamera(this.camera); this.hud = new Hud(); this.music = new Music({ muted: params.has('mute'), after: new Promise((r) => { this.cityIn = r; }) /* two big downloads at once made the box drop one */ }); this.input = new Input((a) => this.act(a));
     addEventListener('resize', () => this.resize()); document.addEventListener('visibilitychange', () => { this.last = 0; });
   }
   /** The whole street map, but no buildings yet: enough to choose where to start. */
@@ -207,11 +209,15 @@ class Game {
     this.chase.update(dt || 1e-3, c, this.query); if (this.free) { this.camera.position.set(...this.free[0]); this.camera.up.set(0, 1, 0); this.camera.lookAt(...this.free[1]); } const v = this.van.group; v.position.set(c.x, c.y, c.z); v.rotation.set(c.pitch, c.h, c.roll, 'YXZ'); this.van.animate(c, this.steer || 0, this.time);
     for (const k of this.critters.update(dt, this.street, { x: c.x, z: c.z, h: this.chase.yaw })) if (this.state === 'play') this.hud.later(...k.line); this.critterView.update(this.critters.flocks, c.x, c.z); this.skyTraffic.update(dt, c.x, c.z);
     this.groundsView.update(this.grounds, this.run.era.decade, this.camera.position.x, this.camera.position.z); if (this.state === 'play' && dt) for (const e of this.grounds.update(dt, this.street, this.run.era.decade)) { if (e.go) { this.car.reset(e.go.x, e.go.z, e.go.h); this.chase.snap(this.car); } this.hud.toast(...e.say); if (e.score) this.sounds.tune(true); }
-    this.trains.update(dt); this.trainView.update(dt, this.time, this.trains, this.camera.position.x, this.camera.position.z); if (this.state === 'play') { const t = this.trains.near(c.x, c.z); this.sounds.bell(t.bell); if (t.bell < 300) this.sounds.train(t.engine); }
-    this.trafficView.update(this.traffic.cars, this.camera.position.x, this.camera.position.z); if (this.state === 'play') this.beacons.update(this.orders, this.time); this.doinkView.update(this.time, this.doinks.lit); this.baggies.update(this.time, this.car.x, this.car.z, !this.doinks.lit && this.doinks.trip <= 0); this.coffeeView.update(this.time, c.x, c.z); this.locals.update(dt || 1, c.x, c.z, this.run.era.decade); this.flyers.update(c.x, c.z); this.streetPropsView.update(dt, c.x, c.z, this.run.era.decade); this.doorView.update(this.time, c.x, c.z); this.rivalView.update(dt, this.time, this.rivals, c.x, c.z); this.peopleView.update(this.walkers.list, this.camera.position.x, this.camera.position.z); this.ticketView.update(this.time, c.x, c.z); this.ceoView.update(this.ceo); this.huntView.update(this.time, c, this.hunt, !this.hunt.whistle && this.doinks.trip <= 0); if (dt) this.gentry.update(dt, this.renderer.domElement.height); if (dt) this.hud.update(dt, this);
+    this.blow(dt); this.trains.update(dt); this.trainView.update(dt, this.time, this.trains, this.camera.position.x, this.camera.position.z); if (this.state === 'play') { const t = this.trains.near(c.x, c.z); this.sounds.bell(t.bell); if (t.bell < 300) this.sounds.train(t.engine); }
+    this.trafficView.update(this.traffic.cars, this.camera.position.x, this.camera.position.z, this.free ? null : this.car); if (this.state === 'play') this.beacons.update(this.orders, this.time); this.doinkView.update(this.time, this.doinks.lit); this.baggies.update(this.time, this.car.x, this.car.z, !this.doinks.lit && this.doinks.trip <= 0); this.coffeeView.update(this.time, c.x, c.z); this.locals.update(dt || 1, c.x, c.z, this.run.era.decade); this.flyers.update(c.x, c.z); this.streetPropsView.update(dt, c.x, c.z, this.run.era.decade); this.doorView.update(this.time, c.x, c.z); this.rivalView.update(dt, this.time, this.rivals, c.x, c.z); this.peopleView.update(this.walkers.list, this.camera.position.x, this.camera.position.z); this.ticketView.update(this.time, c.x, c.z); this.ceoView.update(this.ceo); this.huntView.update(this.time, c, this.hunt, !this.hunt.whistle && this.doinks.trip <= 0); if (dt) this.gentry.update(dt, this.renderer.domElement.height); if (dt) this.hud.update(dt, this);
   }
   /** The van, as far as anything at street level can tell: on the freeway it is out of reach of all of it, whatever the map says. */
   get street() { const c = this.car; return c.y < UNDER ? Object.create(c, { x: { value: AWAY }, z: { value: AWAY } }) : c; }
+  /** The weather. ?sky=blizzard holds one still, to look at it. */
+  blow(dt) {
+    const w = this.weather, held = params.get('sky'); this.weatherDt = dt; if (SKIES[held]) { w.sky = held; w.left = 99; } const e = w.update(dt); if (e && this.state === 'play') this.hud.later(e.title, e.line); this.car.hold = w.hold; this.peopleView.rain = w.rain; this.sounds.rain(this.state === 'play' ? Math.max(w.rain, w.wind * 0.5) : 0);
+  }
   /** Orders, traffic and what they do to the van. */
   play(dt) {
     const c = this.street, O = this.orders; this.traffic.update(dt, c, { x: this.car.x, z: this.car.z, h: this.chase.yaw }, { nearMiss: (o) => { this.stunt('Near miss', Config.order.nearMiss); this.honk(o); }, honk: (o) => this.honk(o) });
@@ -250,7 +256,7 @@ class Game {
   }
   /** What a finished decade changes: prices, tips, traffic and the light. Towers and the wallet carry over. */
   decade(e) {
-    if (!e) return; this.cleared(levelOf(e.from)); this.sounds.tune(true); this.saveT = 0; this.traffic.count = this.carCount(); this.venues.setEra(this.run.era.decade); this.builder.setEra(this.run.era.decade); this.flyers.setEra(this.run.era.decade); this.skyTraffic?.setEra(this.run.era.decade); this.walkers.decade = this.traffic.decade = this.run.era.decade;
+    if (!e) return; this.cleared(levelOf(e.from)); this.sounds.tune(true); this.saveT = 0; this.traffic.count = this.carCount(); this.venues.setEra(this.run.era.decade); this.builder.setEra(this.run.era.decade); this.flyers.setEra(this.run.era.decade); this.skyTraffic?.setEra(this.run.era.decade); this.weather.setEra(this.run.era.decade); this.walkers.decade = this.traffic.decade = this.run.era.decade;
     if (e.type === 'era') this.hud.later(`Welcome to the ${e.to.id}`, e.to.tag, 'good'); else this.hud.later('You beat the economy', `${this.run.first === ERAS[0] ? 'Every decade,' : 'From the'} ${this.run.first.id} to today, and ${money(this.orders.wallet)} to show for it`, this.orders.wallet < 0 ? 'bad' : 'good');
   }
   honk(o) { this.sounds.honk(Math.hypot(o.x - this.car.x, o.z - this.car.z), 0.7 + o.paint * 0.6); }
@@ -276,7 +282,7 @@ class Game {
   }
   draw(dt) {
     const r = this.renderer; r.info.reset(); if (this.skate) { const V = this.skate.view; if (QUALITY[this.quality].post) this.post.render(V.scene, V.camera, this.time, 0, 0); else { r.setRenderTarget(null); r.render(V.scene, V.camera); } return; }
-    const cam = this.camera; this.sky.material.uniforms.uTime.value = this.time; cullProps(this.props, cam.position.x, cam.position.z); cam.updateMatrixWorld(); followSun(this.sun, this.car.x, this.car.z, this.march ? this.march.yaw : this.chase.yaw);
+    const cam = this.camera; this.sky.material.uniforms.uTime.value = this.time; this.weatherView.update(this.weatherDt || 0, this.weather, { camera: cam, scene: this.scene, sun: this.sun, height: r.domElement.height }); cullProps(this.props, cam.position.x, cam.position.z); cam.updateMatrixWorld(); followSun(this.sun, this.car.x, this.car.z, this.march ? this.march.yaw : this.chase.yaw);
     if (!this.sun.castShadow || this.sun.shadow.map) this.river.render(r, this.scene, cam, this.time, []); /* the mirror borrows the last shadow map, so it waits for the first */ const dash = this.dash = THREE.MathUtils.damp(this.dash || 0, this.car.boostT > 0 ? 1 : 0, 6, dt); this.post.grade(this.march?.grade || this.run?.era.grade || ERAS[0].grade, dt ? 1 - Math.exp(-dt * 1.2) : 1); if (QUALITY[this.quality].post) this.post.render(this.scene, cam, this.time, dash, this.doinks.trip > 0 ? Math.max(0, this.doinks.level) : 0); else { r.setRenderTarget(null); r.render(this.scene, cam); }
   }
   frame(now) {

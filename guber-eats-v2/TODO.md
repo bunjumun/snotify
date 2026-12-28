@@ -77,8 +77,10 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L15. Historical plaques: true facts about real spots, readable from the van
 - [x] L16. Lost campus and old High Street: the bars, record shops and diners that went, by decade
 - [x] L17. People up to something: dogs on leads, joggers, strollers, guitar cases, amps, drums, boomboxes, by decade
-- [ ] L20. Vehicles with a job: buses on real routes, a street sweeper, cyclists
-- [ ] L18. Weather and hours by decade: a snow day, fog on the river, street lights going on
+- [x] L20. Vehicles with a job: buses on real routes, a street sweeper, cyclists
+- [x] L18. Weather and hours by decade: a snow day, fog on the river, street lights going on
 - [ ] L19. Parks: Goodale, Schiller, Franklin, the Oval, with what really stands in them
 - 2026-12-28 06:30: L17 done (src/walker-kinds.js). Next: L15 plaques.
 - 2026-12-28 07:00: L15 and L16 done: 23 plaques and 22 lost bars, diners and shops in tools/plaque-src.mjs, sources at the top of it. Next: L20 vehicles.
+- 2026-12-28 07:25: L20 done (src/traffic-kinds.js). It went out in the same commit as the plaques (d5cbef8) by mistake. To take out only the vehicles: leave `this.traffic.decade` unset in main.js. To take out only the plaques: drop PLAQUES from tools/locals.mjs and run the tools. Next: L18 weather.
+- 2026-12-28 08:00: L18 done as weather: rain, river fog, snow that settles, a windstorm, different ones each decade, umbrellas, less grip. Opening hours not built. `?sky=storm` (or drizzle, fog, flurries, blizzard, windstorm) holds one still. Next: L19 parks.

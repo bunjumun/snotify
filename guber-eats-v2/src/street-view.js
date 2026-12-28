@@ -20,6 +20,9 @@ export class PeopleView {
       const t = w.kind && this.things.find((o) => o.k === w.kind); if (!t || t.n >= 24 || Math.hypot(w.x - x, w.z - z) > SHOW_KIT) continue; const { flat, up } = Walkers.pose(w), [side, ahead] = w.kind.at, s = Math.sin(w.h), c = Math.cos(w.h), P = this.spot ||= new THREE.Object3D(), hop = w.kind.up ? up : Math.abs(Math.sin(w.step * 1.7)) * 0.03;
       P.position.set(w.x + c * side + s * ahead, this.query.groundAt(w.x, w.z) + hop, w.z - s * side + c * ahead); P.rotation.set(w.kind.up ? flat * 1.5 : 0, w.h, 0, 'YXZ'); P.updateMatrix(); t.mesh.setMatrixAt(t.n, P.matrix); t.n += 1;
     }
+    this.umbrellas ||= many(this.group, solidsToGeometry([['cyl', 0, 2.02, 0, 0.62, 0.05, 0.24, 0xffffff, 0, 0, 0], ['cyl', 0, 1.55, 0, 0.015, 0.015, 0.9, 0x2a2a2a, 0, 0, 0]]), new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.7 }), MAX); let u = 0;
+    if (this.rain > 0.15) for (const [i, w] of list.entries()) { if ((w.look + i) % 5 > 2 || w.dive > 0 || u >= MAX || Math.hypot(w.x - x, w.z - z) > SHOW_KIT) continue; const P = this.spot ||= new THREE.Object3D(); P.position.set(w.x, this.query.groundAt(w.x, w.z), w.z); P.rotation.set(0.12, w.h, 0, 'YXZ'); P.updateMatrix(); this.umbrellas.setMatrixAt(u, P.matrix); this.umbrellas.setColorAt(u, tint(['#c8281e', '#23252b', '#2f6f8f', '#f2c230', '#7a1f3d'][w.look % 5])); u += 1; }
+    this.umbrellas.count = u; this.umbrellas.instanceMatrix.needsUpdate = true; if (this.umbrellas.instanceColor) this.umbrellas.instanceColor.needsUpdate = true;
     for (const t of this.things) { t.mesh.count = t.n; t.mesh.instanceMatrix.needsUpdate = true; }
   }
   update(list, x, z) {

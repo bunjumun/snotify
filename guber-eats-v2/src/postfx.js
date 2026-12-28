@@ -1,6 +1,6 @@
 /* Film finish: HDR scene, bloom, contact shadows, sun shafts, ACES, a warm grade. Grown from v1's PostFX. */
 import * as THREE from 'three';
-import { SUN } from './atmosphere.js';
+import { GLOOM, SUN } from './atmosphere.js';
 
 const VERT = 'varying vec2 vUv; void main() { vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }';
 const LEVELS = 5;
@@ -36,7 +36,7 @@ export class PostFX {
   render(scene, camera, time, dash, trip = 0) {
     const r = this.r; r.setRenderTarget(this.rt); r.clear(); r.render(scene, camera); let src = this.rt; const D = this.down.uniforms, R = this.ray.uniforms, C = this.comp.uniforms;
     this.levels.forEach((t, i) => { D.tSrc.value = src.texture; D.uTexel.value.set(1 / src.width, 1 / src.height); D.uFirst.value = i ? 0 : 1; this.pass(this.down, t); src = t; });
-    const s = SUN.clone().multiplyScalar(1000).add(camera.position).project(camera), ahead = camera.getWorldDirection(new THREE.Vector3()).dot(SUN); R.uSun.value.set(s.x * .5 + .5, s.y * .5 + .5); R.uOn.value = Math.max(0, Math.min(1, (ahead - 0.35) * 2.5)); R.tDepth.value = this.rt.depthTexture; this.pass(this.ray, this.shafts);
+    const s = SUN.clone().multiplyScalar(1000).add(camera.position).project(camera), ahead = camera.getWorldDirection(new THREE.Vector3()).dot(SUN); R.uSun.value.set(s.x * .5 + .5, s.y * .5 + .5); R.uOn.value = Math.max(0, Math.min(1, (ahead - 0.35) * 2.5)) * (1 - Math.min(1, GLOOM.value * 1.3)); R.tDepth.value = this.rt.depthTexture; this.pass(this.ray, this.shafts);
     C.tScene.value = this.rt.texture; C.tDepth.value = this.rt.depthTexture; C.tRay.value = this.shafts.texture; this.levels.forEach((t, i) => { C['tB' + i].value = t.texture; }); C.uNear.value = camera.near; C.uFar.value = camera.far; C.uProjY.value = camera.projectionMatrix.elements[5]; C.uTime.value = time; C.uDash.value = dash; C.uTrip.value = trip; this.pass(this.comp, null);
   }
 }

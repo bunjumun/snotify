@@ -36,7 +36,7 @@ export class VehiclePhysics {
       if (!inp.hand && Math.abs(steerIn) < 0.12 && Math.abs(vf) > D.alignMinSpeed) { const ax = wq.streetHeading(s.x, s.z, s.h); if (ax !== null && Math.abs(angDiff(s.h, ax)) < D.alignWindow) s.h = dampAngle(s.h, ax, d.align, dt); }
       fx = Math.sin(s.h); fz = Math.cos(s.h); const lx = Math.cos(s.h), lz = -Math.sin(s.h);
       // 3. the velocity kept its old direction, so against the NEW heading part of it is sideways; grip bleeds that off
-      let vF = s.vx * fx + s.vz * fz, vL = s.vx * lx + s.vz * lz; const grip = inp.hand ? c.gripDrift : c.grip, lost = vL * (1 - Math.exp(-grip * dt));
+      let vF = s.vx * fx + s.vz * fz, vL = s.vx * lx + s.vz * lz; const grip = (inp.hand ? c.gripDrift : c.grip) * (s.hold ?? 1), lost = vL * (1 - Math.exp(-grip * dt));
       vL -= lost; if (!inp.hand) vF += Math.sign(vF || 1) * Math.abs(lost) * 0.75; else vF *= Math.exp(-0.28 * dt);
       s.vx = fx * vF + lx * vL; s.vz = fz * vF + lz * vL; s.vf = vF; s.vl = vL;
       const was = s.drifting; s.drifting = Math.abs(vL) > 5 && Math.abs(vF) > 12;

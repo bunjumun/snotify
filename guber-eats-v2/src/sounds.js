@@ -31,7 +31,8 @@ export class Sounds {
     const top = c.createDynamicsCompressor(); top.threshold.value = -14; top.ratio.value = 8; top.connect(c.destination); this.master = gain(this.gain, top);
     this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i += 1) d[i] = Math.random() * 2 - 1;
     this.engG = gain(0, this.master); this.engF = filter('lowpass', 320, this.engG); this.eng = c.createOscillator(); this.eng.type = this.voice.wave; this.eng.connect(this.engF); this.eng.start();
-    this.skidG = gain(0, this.master); const skid = c.createBufferSource(); skid.buffer = this.noise; skid.loop = true; skid.connect(filter('bandpass', 1400, this.skidG)); skid.start(); this.ctx = c;
+    this.skidG = gain(0, this.master); const skid = c.createBufferSource(); skid.buffer = this.noise; skid.loop = true; skid.connect(filter('bandpass', 1400, this.skidG)); skid.start();
+    this.rainG = gain(0, this.master); const rain = c.createBufferSource(); rain.buffer = this.noise; rain.loop = true; rain.connect(filter('lowpass', 2700, filter('highpass', 500, this.rainG))); rain.start(); this.ctx = c;
   }
   ride(id) { this.voice = VOICES[id] || VOICES.van; if (this.eng) this.eng.type = this.voice.wave; }
   toggle(on = !this.on) { this.on = on; if (this.ctx) this.glide(this.master.gain, this.gain, 0.02); return on; }
@@ -76,6 +77,8 @@ export class Sounds {
   /** A freight train, `metres` away: two long, one short, one long, like it says in the rule book. */
   train(metres) { if (metres > 420 || !this.may('train', 26)) return; const vol = 0.13 / (1 + metres / 90); for (const [at, dur] of [[0, 1.5], [1.9, 1.5], [3.8, 0.5], [4.6, 2.2]]) for (const f of [311, 370, 415, 494]) this.tone(f, dur, 'sawtooth', vol, { at, slide: f * 0.985 }); }
   /** A shut crossing, one stroke of the bell. */
+  /** Rain on the roof, or wind when it only blows. */
+  rain(k) { if (this.ctx) this.glide(this.rainG.gain, k * 0.09, 0.6); }
   bell(metres) { if (metres > 70 || !this.may('bell', 0.42)) return; const vol = 0.1 / (1 + metres / 14); this.tone(1240, 0.38, 'triangle', vol); this.tone(1866, 0.2, 'sine', vol * 0.6); }
   /** power 0 to 1. */
   crash(power) { const p = clamp(power, 0, 1); if (!this.may('crash', 0.14)) return; this.burst(0.3 + p * 0.4, 0.5 + p * 2.2, 520, 'lowpass'); this.burst(0.1 + p * 0.15, 0.12 + p * 0.4, 3000, 'highpass'); this.tone(110, 0.25, 'square', 0.12 + p * 0.35, { slide: 50 }); }

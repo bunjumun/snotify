@@ -244,16 +244,16 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L145. Things on porch roofs and in gutters (frisbees, a kid, a goat weather vane)
 - [x] L146. Third round of finds on the emptiest corners
 - [x] L147. More overheard messages on the phone from bandmates, by decade
-- [ ] L148. Double-parked trucks being unloaded, by decade (jukeboxes out, kombucha in)
+- [x] L148. Double-parked trucks being unloaded, by decade (jukeboxes out, kombucha in)
 - [x] L149. Patio tables outside the food spots, with people and what they ordered, by decade
 - [x] L150. Parking meters: covers, tickets, knitted hats, app stickers in the 2020s
 - [x] L151. Radio DJs by decade: station names, dedications, traffic from somebody on a porch
 - [x] L152. More sky: a runaway balloon bunch, kites, a couch with too many balloons
 - [x] L153. New building banners on the highrises you caused (NOW LEASING, amenities, quotes)
-- [ ] L155. A flea market and yard sales with their own little stories, tables of band gear
+- [x] L155. A flea market and yard sales with their own little stories, tables of band gear
 - [ ] L156. Third-floor fire escapes and balconies on newer apartments, by decade
 - [ ] L157. Things people carry on the bus and on bikes; bike lanes with things in them
-- [ ] L158. Corner stores: ice freezers, propane cages, lottery signs, a cat
+- [x] L158. Corner stores: ice freezers, propane cages, lottery signs, a cat
 - [ ] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
@@ -334,3 +334,6 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L151: eight made-up DJs, two a decade, each telling a ten-part story in order (a cat that becomes program director, a stolen ladder, a computer named Trent).
 - 2026-12-28: L152: 16 odd things drift over the van, three at a time, by decade (a couch on balloons, a lawn chair man, a saucer, a burrito drone), each with a line the first time you see it.
 - 2026-12-28: L153: big jokes on banners down the front of every highrise you cause, 16 texts.
+- 2026-12-28: L148: 145 trucks being unloaded by the shops, 9 kinds by decade (a jukebox leaving, kombucha arriving, a band).
+- 2026-12-28: L155: 758 yard sales, 7 kinds by decade.
+- 2026-12-28: L158: corner store clutter outside 444 food spots, 7 kinds (ice boxes, the lottery cat, a man in a bear suit).

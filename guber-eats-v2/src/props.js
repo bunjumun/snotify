@@ -65,11 +65,12 @@ const treeParts = once(() => {
   const trunk = join([place(new THREE.CylinderGeometry(0.11, 0.21, 4.6, 7), 0, 2.3, 0), place(new THREE.CylinderGeometry(0.05, 0.1, 2.6, 5), 0.5, 4.6, 0.1, 0, 0, -0.5), place(new THREE.CylinderGeometry(0.05, 0.1, 2.6, 5), -0.45, 4.7, -0.2, 0.3, 0, 0.5)]);
   return [{ geo: trunk, mat: std({ color: 0x3d3027, roughness: 1 }), shadow: true, far: near * 1.6 }, { geo: crown(mulberry32(5), 96, 1.75), mat: leaf, tint: true, shadow: true, far: near }, { geo: crown(mulberry32(5), 30, 2.9), mat: leaf, tint: true, near, far }];
 });
+/** How each tree turned out: size s and which way round a. */
+export const treeSpots = (spots, rng) => spots.map(([x, z]) => ({ x, z, s: 0.75 + rng() * 0.65, a: rng() * 6.283, t: rng(), k: rng() }));
 /** spots: [x, z] in metres. */
 export function buildTrees(spots, seed = 77) {
   const rng = mulberry32(seed);
-  const items = spots.map(([x, z]) => ({ x, z, s: 0.75 + rng() * 0.65, a: rng() * 6.283, t: rng(), k: rng() }));
-  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
+  const items = treeSpots(spots, rng), M = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
   return scatter(items, treeParts(), (t) => M.compose(new THREE.Vector3(t.x, 0.1, t.z), q.setFromAxisAngle(UP, t.a), new THREE.Vector3(t.s, t.s * (0.9 + t.k * 0.3), t.s)), (t) => (t.t < 0.72 ? col.setHSL(0.21 + t.k * 0.06, 0.48, 0.17 + t.k * 0.06) : col.setHSL(0.075 + t.k * 0.055, 0.7, 0.25)), TREE_CELL);
 }
 

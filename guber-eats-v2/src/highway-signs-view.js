@@ -14,7 +14,7 @@ function green(g, text) {
 }
 export class HighwaySignsView {
   constructor({ freeway, bounds, covered, streetAt }) {
-    const found = gantries(freeway, bounds, covered, streetAt); this.found = found; this.group = new THREE.Group(); this.words = [...new Set(found.gantries.flatMap((g) => g.words).filter((w) => typeof w === 'string'))]; const n = this.words.length + 6; this.rows = Math.ceil(n / COLS); this.canvas = document.createElement('canvas'); this.canvas.width = CELL[0] * COLS; this.canvas.height = CELL[1] * this.rows; this.map = new THREE.CanvasTexture(this.canvas); this.map.colorSpace = THREE.SRGBColorSpace; this.map.anisotropy = 8;
+    const found = gantries(freeway, bounds, covered, streetAt); this.found = found; this.group = new THREE.Group(); this.words = [...new Set(found.gantries.flatMap((g) => g.words).filter((w) => typeof w === 'string'))]; const n = this.words.length + JOKES[1990].length; this.rows = Math.ceil(n / COLS); this.canvas = document.createElement('canvas'); this.canvas.width = CELL[0] * COLS; this.canvas.height = CELL[1] * this.rows; this.map = new THREE.CanvasTexture(this.canvas); this.map.colorSpace = THREE.SRGBColorSpace; this.map.anisotropy = 8;
     const y0 = Config.trenchY, solids = [], pos = [], nor = [], uv = [];
     const face = (P, nx, nz, w, h, y, u0, v0, u1, v1, at) => { for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { at.pos.push(P.x + nz * p * w / 2 + nx * 0.03, y + q * h / 2, P.z - nx * p * w / 2 + nz * 0.03); at.nor.push(nx, 0, nz); at.uv.push(p < 0 ? u0 : u1, q < 0 ? v1 : v0); } };
     for (const g of found.gantries) {

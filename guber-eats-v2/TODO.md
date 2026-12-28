@@ -207,7 +207,12 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L108. Stickers on poles, meters and mailboxes
 - [x] L109. Backs of buildings: loading docks, band load-outs, grease bins, smokers by the kitchen door
 - [x] L110. Pumpkins, lights and flags by season on porches
-- [ ] L111. Freeway: billboards seen from below, on-ramp signs with jokes
+- [x] L111. Freeway: billboards seen from below, on-ramp signs with jokes
+- [ ] L112. Another hundred finds on the emptiest corners, with new shapes
+- [ ] L113. More plaques from real history, sources checked
+- [x] L114. Things in the trees: kites, swings, yarn, toilet paper
+- [ ] L115. Crowds and lines outside real venues at dusk, by decade
+- [ ] L116. What floats, flies or parks on the rivers
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
 - 2026-12-28: L80: 86 more finds, 16 new shapes (`src/odd-shapes.js`, `tools/odd-src.mjs`). 1367 placed, 896 to find.
@@ -243,3 +248,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L108: band stickers and tear-off sheets (lost cat, drummer wanted) on the lamp posts, 32 designs a decade.
 - 2026-12-28: L109: 19 scenes behind real shops, against the alley wall (stage doors, load-outs, kitchen breaks, kegs, raccoons, ghost kitchens), about 3,800 in all.
 - 2026-12-28: L110: 27 front yards that only stand in their own neighborhood (beer pong on campus, hens in Clintonville, schnauzers in German Village, a robot in Franklinton).
+- 2026-12-28: L111: 24 more joke signs over the freeways, now 12 a decade.
+- 2026-12-28: L114: about 2,300 of the 28,000 trees have something in them: 14 things, by decade.

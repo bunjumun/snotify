@@ -6,13 +6,13 @@ import { BILLBOARDS, legsOf } from './billboards.js';
 import { buildBillboard } from './billboards-view.js';
 import { Config } from './config.js';
 import { buildGroundTile, groundMaterial, newSheet, paintStreet } from './ground.js';
-import { archSpots, buildArches, buildLamps, buildParkedCars, buildRailings, buildTrees, setParkedEra } from './props.js';
+import { archSpots, buildArches, buildLamps, buildParkedCars, buildRailings, buildTrees, setParkedEra, treeSpots } from './props.js';
 import { hidesMural } from './finds.js';
 import { onTrack } from './train.js';
 import { clearOfShops } from './shop-spots.js';
 import { signSpots } from './sign-spots.js';
 import { buildSigns } from './signs.js';
-import { pairs } from './util.js';
+import { mulberry32, pairs } from './util.js';
 import { River } from './water.js';
 
 const seedOf = (key) => { const [i, j] = key.split('_').map(Number); return i * 131 + j * 17 + 7; };
@@ -24,8 +24,8 @@ export const standing = (flat) => pairs(flat).filter(([x, z]) => !hidesMural(x, 
 
 export class CityBuilder {
   /** chunks: where the pieces lie. onTile(mesh) hears of every tile of buildings, onSigns(mesh) of the signs on them. onFurnished(buildings): a piece is complete, signs and all. onDressed(mesh): a tile got its shape back. venues: who hangs their own sign. shops: the names over the doors. extras: steeples, flyers and whatever else hangs on a building; each has build(key) and gives a mesh or null. */
-  constructor({ scene, query, streets, chunks, tile, bounds, onTile, onSigns, onDressed, onFurnished, venues, shops, extras = [], bumpers = null, lots = null }) {
-    Object.assign(this, { scene, query, chunks, tile, bounds, onTile, onSigns, onDressed, onFurnished, venues, shops, extras, bumpers, lots, props: [], gates: [], archesUp: true, blds: new Map(), dress: new Map() }); this.ground = groundMaterial(); this.ground.shadowSide = THREE.FrontSide; this.river = new River(); scene.add(this.river.group);
+  constructor({ scene, query, streets, chunks, tile, bounds, onTile, onSigns, onDressed, onFurnished, venues, shops, extras = [], bumpers = null, lots = null, onTrees = null }) {
+    Object.assign(this, { scene, query, chunks, tile, bounds, onTile, onSigns, onDressed, onFurnished, venues, shops, extras, bumpers, lots, onTrees, props: [], gates: [], archesUp: true, blds: new Map(), dress: new Map() }); this.ground = groundMaterial(); this.ground.shadowSide = THREE.FrontSide; this.river = new River(); scene.add(this.river.group);
     this.streets = new Map(); this.arches = new Map(); this.boards = new Map(); const put = (m, x, z, v) => { const k = this.home(x, z); if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
     for (const s of streets) { const p = s.at(s.length / 2); put(this.streets, p.x, p.z, s); } for (const a of archSpots(streets)) put(this.arches, a.x, a.z, a); for (const b of BILLBOARDS) put(this.boards, b.x, b.z, b);
     const spare = buildArches([{ x: 0, z: 0, h: 0, w: 5 }]).group; spare.traverse((o) => { o.visible = false; }); scene.add(spare); // compiled with the rest, so the first arch does not stall a frame
@@ -41,7 +41,7 @@ export class CityBuilder {
     const blds = readBuildings(data.buildings, data.first), { query } = this; this.blds.set(key, blds); for (let i = 0; i < blds.length; i += 60) { query.add(blds.slice(i, i + 60)); yield; } query.add([], data.rails, data.banks); yield;
     const worn = []; this.dress.set(key, worn); for (const m of this.shapes(key, data, blds)) { if (m) { worn.push(m); this.add(m); if (m.userData.ranges) this.onTile(m); } yield; }
     if (data.banks.length || data.rails.length) { this.add(buildBanks(data.banks, data.rails, Config.waterY, Config.deck)); yield; } if (data.rails.length) this.add(buildRailings(data.rails)); this.river.add(data.tiles); yield;
-    const trees = standing(data.trees); if (trees.length) this.addProps(buildTrees(trees, seedOf(key)));
+    const trees = standing(data.trees); if (trees.length) { this.addProps(buildTrees(trees, seedOf(key))); this.onTrees?.(treeSpots(trees, mulberry32(seedOf(key)))); }
   }
   /** Ground, streets and buildings: nearly all of the city's memory, and always the same meshes in the same order for the same piece. */
   *shapes(key, data, blds) {

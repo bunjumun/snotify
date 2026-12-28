@@ -171,5 +171,12 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L73. Trash day: carts and piles at the curb, move-out heaps near campus
 - [x] L74. Side street signs of life: basketball in the road, lemonade, garage doors, clotheslines over alleys, chalk
 - [x] L75. Interiors behind shop windows, by kind of shop
-- [ ] L76. More for the radio, the order notes and the news ticker by decade
+- [x] L76. More for the radio, the order notes and the news ticker by decade
 - 2026-12-28: L73 and L74: 24 more kinds in `src/yard-kinds-more.js`, 14,618 things in yards, alleys, curbs and patios (was 10,249).
+- 2026-12-28: L76: `src/radio-ads.js` (54 made-up commercials, after 80 s in one part of town), 48 more orders and 16 more band orders in `src/more-words.js`.
+- [ ] L77. Things hanging over the street: laundry lines, wind chimes, banners between houses, stuck kites and balloons
+- [ ] L78. Roads that remember: potholes with things growing in them, patched bricks, streetcar rails showing through
+- [ ] L79. Murals, second helping
+- [ ] L80. More finds: a second pass of every neighborhood, 100 or more
+- [ ] L81. Billboards and bench ads, second helping
+- [ ] L82. More walkers: who is out, by part of town

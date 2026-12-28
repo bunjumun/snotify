@@ -242,7 +242,7 @@ class Game {
     for (const e of this.coffee.update(dt, c)) { if (e.type === 'coffeeEnd') { this.hud.later('The coffee wore off', 'Back to regular tired'); continue; } const price = e.price * O.wage; O.credit(-price); this.sounds.ding(true); this.hud.toast('Caffeinated', `${money(price)} at ${e.shop.name}. ${e.line}.`, 'good'); }
     const near = this.doors.nearest(c), door = this.pilot || this.hunt.on || this.doinks.trip > 0 ? null : this.doors.update(dt, c); if (near && near.m < 90 && !near.d.told && !this.pilot) { near.d.told = true; this.hud.later(`You can skate ${near.d.name}`, 'Stop in the ring under the giant skateboard'); } if (door) { this.enter(door); return; }
     for (const e of this.rivals.update(dt, c, O, this.traffic.cars)) { this.sounds.tune(false); this.hud.toast('Too slow', `A rival took the order from ${e.order.from.name}. Ram it while your hands are empty`, 'bad'); }
-    const news = this.hunt.on || this.pilot ? null : this.radio.update(dt, c.x, c.z, this.run.era.decade); if (news) this.hud.later(`On the radio in ${news.area}`, news.line);
+    const news = this.hunt.on || this.pilot ? null : this.radio.update(dt, c.x, c.z, this.run.era.decade); if (news) this.hud.later(news.ad ? 'A word from our sponsor' : `On the radio in ${news.area}`, news.line);
     for (const e of this.walkers.update(dt, c, { x: this.car.x, z: this.car.z, h: this.chase.yaw })) this.hud.later('Watch it!', e.line);
     this.secrets(dt); for (const e of O.update(dt, c)) {
       if (e.type === 'gig') { this.sounds.ding(true); this.hud.toast(`You made the gig +${money(e.share)}`, `${e.venue ? e.venue.name : 'The basement'} paid ${money(e.door)}, split four ways`, 'good'); this.decade(this.run.advance()); continue; }

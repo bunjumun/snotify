@@ -38,3 +38,16 @@ export const MORE_BY = {
   2010: ['Follow the string lights', 'The chalkboard outside has instructions and a pun', 'Our place is the one that is still a house'],
   2020: ['Leave it with the skeleton. He signs for everything', 'I moved Tuesday. They are still using my name', 'The sign says now hiring. That is just how it says hello'],
 };
+/** More to order, by decade, and more that a band is missing. */
+export const MORE_ITEMS = {
+  1990: ['A roll of film nobody will develop', 'A key to a different van', 'Two pogs', 'Glow in the dark stars', 'A phone cord, 25 feet', 'One earring', 'A wallet chain, no wallet', 'A magic eye poster', 'Butterfly clips', 'A calling card with 4 minutes left', 'Slap bracelet', 'A VHS, unlabeled, do not watch'],
+  2000: ['A CD wallet with one good CD', 'An iron on decal', 'A printout of a map', 'Fingerless gloves', 'A zip disk', 'One frosted tip', 'A pay as you go card', 'A messenger bag strap', 'Cable for a camera you lost', 'An AIM away message, printed', 'A poker chip', 'Vitamin water, the feeling one'],
+  2010: ['A tiny top hat', 'A vinyl you own on tape', 'One terrarium', 'A cassette, ironic', 'Coconut oil', 'A chalk marker', 'Bacon flavored something', 'A ukulele string', 'An avocado, perfect until noon', 'A reclaimed nail', 'Cronut, cousin of', 'A paper straw, damp'],
+  2020: ['A yeast packet, black market', 'Blue light glasses', 'A candle that smells like a venue', 'One pickleball', 'A standing desk, sitting', 'A jigsaw, one piece short', 'Hot honey', 'A tote bag of tote bags', 'A tiny hat for a sourdough', 'Chili crisp', 'An emotional support cable', 'A paper menu, rare'],
+};
+export const MORE_GIG = {
+  1990: ['A spare fuse', 'Black nail polish', 'A stamp for the hand stamp', 'Duct tape, for the shoes'],
+  2000: ['A white belt', 'A burned set list', 'Batteries for the keytar', 'A tambourine, quiet'],
+  2010: ['A washboard', 'A card reader for the merch', 'A floor tom, for everybody', 'A tuxedo shirt, short sleeve'],
+  2020: ['A QR code for the tip jar', 'A backing track of a bass player', 'A folding chair, for the drummer', 'Throat spray'],
+};

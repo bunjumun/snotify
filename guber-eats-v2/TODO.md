@@ -191,7 +191,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L92. Church signs and school signs with their own words, one for every real church and school
 - [x] L93. Bus stops: route numbers, timetables, who is waiting and how long
 - [x] L94. Street name signs and stop signs at the real corners
-- [ ] L95. Brick streets and brick sidewalks in German Village and the other brick parts, looked up first
+- [x] L95. Brick streets and brick sidewalks in German Village and the other brick parts, looked up first
 - [ ] L96. Fences between the yards: picket, chain-link, iron, by neighborhood
 - [ ] L97. House numbers and porch mailboxes
 - [ ] L98. Steam from the manholes downtown when it is cold
@@ -217,3 +217,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L89: neon and paper signs under 1,758 shop boards, 16 a decade (`src/window-words.js`).
 - 2026-12-28: L87: the van fills up: 11 things tied on and 12 stickers over a run (`src/van-load.js`). There is no inside view, so it is all outside.
 - 2026-12-28: L94: 1,561 street signs with the real names at the real crossings, 1,703 stop signs (which small streets have one is a guess).
+- 2026-12-28: L95: 36 km of brick streets, stretch by stretch as OpenStreetMap has them today (German Village, Pearl, Iuka, Nationwide and more). Same in every decade: when each was laid is not known. Brick sidewalks not done: the map does not say where they are.

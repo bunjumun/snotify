@@ -60,7 +60,7 @@ void facade() {
   else { fh = 3.2; bw = 3.4; ww = .56; wh = .68; shop = 4.6; wall = pick(sd, vec3(.30, .28, .27), vec3(.52, .48, .43), vec3(.34, .17, .12), vec3(.24, .27, .29)); bw = mix(2.6, 4.4, vc); float bay = max(L, .01) / max(1., floor(max(L, .01) / bw)); if (mod(floor(u / bay / floor(mix(1., 3.99, va))), 2.) > .5) wall = mix(wall, vb > .6 ? paintOf(vc) : vec3(.55, .51, .46), .75); }
   if (L < 1.5) ww = 0.; L = max(L, .01); H = max(H, 1.);
   bool brick = st < 1.5 || (st > 6.5 && sd > .25 && sd < .5) || (st > 7.5 && st < 8.5 && sd > .5 && sd < .75);
-  if (H < shop + fh) shop = 0.;
+  if (H < shop + fh || fract(vSkin.x) > .1 && fract(vSkin.x) < .3) shop = 0.; // the second: a church or a school, see CIVIC_SKIN
   float top = H - (st > .5 && st < 2.5 ? .25 : 1.05), floors = max(1., floor((top - shop) / fh)); fh = (top - shop) / floors; float bays = max(1., floor(L / bw)); bw = L / bays;
   if (st < 8.5) wall *= .74 + .5 * blot; wall *= 1. - .28 * smoothstep(2.2, 0., v) - .12 * smoothstep(H - 3., H, v);
   if (brick) { float row = floor(v / .078), bu = u / .225 + .5 * mod(row, 2.), j = max(fBox(fract(v / .078), .0, .14, fv / .078), fBox(fract(bu), .0, .05, fu / .225)); float bn = 1. - smoothstep(.01, .035, max(fu, fv)); wall = mix(wall, wall * (.72 + .6 * aHash(vec2(floor(bu), row))), bn); wall = mix(wall, vec3(.42, .37, .32), j * bn * .6); }

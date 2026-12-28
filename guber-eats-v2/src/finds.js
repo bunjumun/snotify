@@ -32,6 +32,8 @@ export class Finds {
     try { this.store = open(); const known = new Set(this.list.map((p) => p.id)), kept = JSON.parse(this.store?.getItem(KEY) ?? '[]'); if (Array.isArray(kept)) this.found = new Set(kept.filter((id) => known.has(id))); } catch (e) { console.warn('The list of finds could not be read', e); }
   }
   get count() { return this.found.size; }
+  /** Not found yet, and not out on a clear day. */
+  get shy() { return this.list.filter((p) => p.o.sky && !this.found.has(p.id)).length; }
   get rank() { return rankOf(this.count, this.list.length); }
   /** Looks around the van a few times a second. Returns what is new. */
   update(dt, car, decade, there = () => true) {

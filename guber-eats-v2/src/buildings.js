@@ -1,10 +1,13 @@
 /* Real footprints raised to real heights. One mesh per tile; each building keeps its vertex range, so a single one can be taken down later
    (the gentrification mechanic needs exactly that). */
 import * as THREE from 'three';
+import { CIVIC } from './civic-list.js';
 import { SKIN, facadeMaterial } from './facade.js';
 import { mulberry32, pairs } from './util.js';
 
 const PARAPET = 0.5, EAVE = 0.45, HOUSE_STYLES = new Set([1, 2]);
+/** Added to a wall style: the same wall with no shopfront. The shader rounds the style and looks at what is left. */
+const CIVIC_SKIN = 0.2, BRICK = 0, OFFICE = 3;
 
 export class Shell {
   constructor() { this.pos = []; this.nor = []; this.wall = []; this.skin = []; }
@@ -73,6 +76,13 @@ function stadium(s, b, sd) {
   for (const f of THREE.ShapeUtils.triangulateShape(b.pts.map(([x, z]) => new THREE.Vector2(x, z)), [])) { const [i, j, k] = f, P = (v) => [b.pts[v][0], y[v], b.pts[v][1]], up = (b.pts[j][1] - b.pts[i][1]) * (b.pts[k][0] - b.pts[i][0]) - (b.pts[j][0] - b.pts[i][0]) * (b.pts[k][1] - b.pts[i][1]) > 0; s.face(up ? [P(i), P(j), P(k)] : [P(i), P(k), P(j)], SKIN.STONE, 0.5); }
 }
 
+/** The Statehouse: limestone with no shops in it, a row of columns in the middle of each long front, under the drum that roofs-view.js puts on top. Its outline is the main block and the annex behind, so the middle is the main block's. */
+const COLUMNS = 8, STATEHOUSE = { x: 136, z: 108, turn: -0.151 };
+function statehouse(s, b, sd) {
+  const wall = OFFICE + CIVIC_SKIN, c = [STATEHOUSE.x, STATEHOUSE.z], co = Math.cos(STATEHOUSE.turn), sn = Math.sin(STATEHOUSE.turn), at = (u, v) => [c[0] + u * co - v * sn, c[1] + u * sn + v * co];
+  s.prism(b.pts, 0, b.h, wall, 0.3); s.flat(b.pts, b.h - PARAPET, SKIN.ROOF, sd);
+  for (const [out, along] of [[-30.2, 3.2], [29.6, 3.2]]) { const m = at(out, 0), span = COLUMNS * along; for (let i = 0; i < COLUMNS; i += 1) { const p = at(out, (i - (COLUMNS - 1) / 2) * along); s.prism(ringPoly(p, 0.85, 10), 0.7, 13, SKIN.STONE, 0.4); } s.box(m[0], 0, m[1], 3.4, 0.7, span + 1.4, STATEHOUSE.turn, SKIN.STONE, 0.4); s.box(m[0], 13, m[1], 2.6, 2.6, span + 0.8, STATEHOUSE.turn, SKIN.STONE, 0.4); }
+}
 /* Buildings people know by outline get their own shape. */
 const SPECIAL = {
   'Ohio Stadium': stadium,
@@ -80,7 +90,7 @@ const SPECIAL = {
     const c = centre(b.pts), w = Math.min(30, Math.sqrt(area(b.pts)) * 0.55); s.prism(b.pts, 0, 58, 3, sd); s.flat(b.pts, 58, SKIN.ROOF, sd);
     s.box(c[0], 58, c[1], w, 78, w, 0.14, 3, sd); const o = [ringPoly(c, w * 0.52, 8), ringPoly(c, w * 0.42, 8), ringPoly(c, w * 0.3, 8)]; s.prism(o[0], 136, 150, 3, sd); s.flat(o[0], 150, SKIN.ROOF, sd); s.prism(o[1], 150, 160, 3, sd); s.flat(o[1], 160, SKIN.ROOF, sd); s.prism(o[2], 160, 167, 3, sd); s.flat(o[2], 167, SKIN.COPPER, sd);
   },
-  'Ohio Statehouse': (s, b, sd) => { const c = centre(b.pts), d = ringPoly(c, 11, 28); s.prism(b.pts, 0, 17, 3, sd); s.flat(b.pts, 17, SKIN.ROOF, sd); s.prism(ringPoly(c, 13, 28), 17, 20, SKIN.STONE, sd); s.prism(d, 20, 35, 3, 0.3); s.flat(d, 35, SKIN.ROOF, sd); s.prism(ringPoly(c, 8, 28), 35, 37, SKIN.STONE, sd); s.flat(ringPoly(c, 8, 28), 37, SKIN.ROOF, sd); },
+  'Ohio Statehouse': statehouse,
 };
 function area(p) { return Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2; }
 
@@ -88,7 +98,7 @@ function raise(s, b, rng, streetAt) {
   const sd = b.seed, special = Object.keys(SPECIAL).find((k) => b.name.includes(k)); if (special) return SPECIAL[special](s, b, sd);
   if (b.roof) { s.prism(b.pts, 0, b.h, b.style, sd); s.flat(b.pts, b.h, SKIN.ROOF, sd); gable(s, b, sd, rng); if (streetAt && b.h > 3.6 && rng() < 0.62) { const f = front(b, streetAt); if (f && f.room > 4.2 && f.room < 22) porch(s, b, f, rng); } return; }
   const a = area(b.pts), setback = b.h > 70 && b.style !== 6 && a > 500, y1 = setback ? b.h * (0.78 + rng() * 0.12) : b.h;
-  s.prism(b.pts, 0, y1, b.style, sd); s.flat(b.pts, y1 - (HOUSE_STYLES.has(b.style) ? 0.1 : PARAPET), SKIN.ROOF, sd);
+  const skin = b.style + (b.civic ? CIVIC_SKIN : 0); s.prism(b.pts, 0, y1, skin, sd); s.flat(b.pts, y1 - (HOUSE_STYLES.has(b.style) ? 0.1 : PARAPET), SKIN.ROOF, sd);
   if (streetAt && b.h < 26 && b.h > 5 && (b.style === 0 || b.style === 3) && rng() < 0.75) { const f = front(b, streetAt); if (f && f.room < 9) cornice(s, b, f); }
   const c = centre(b.pts);
   if (setback) { const t = shrink(b.pts, 0.8, c); s.prism(t, y1 - PARAPET, b.h, b.style, sd, y1 - 6); s.flat(t, b.h - PARAPET, SKIN.ROOF, sd); s.box(c[0], b.h - PARAPET, c[1], 9, 5, 7, 0.1, SKIN.METAL, sd); }
@@ -96,10 +106,15 @@ function raise(s, b, rng, streetAt) {
 }
 function inside(x, z, p, m) { let k = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if (Math.abs(x - xi) + Math.abs(z - zi) < m) return false; if (zi > z !== zj > z && x < (xj - xi) * (z - zi) / (zj - zi) + xi) k = !k; } return k; }
 
+/** The middle of downtown, in metres. The bake takes anything small for a wooden house; in here it is a kiosk, a garage stair or a storefront. */
+const CORE = { x0: -600, x1: 480, z0: -420, z1: 900 }, SHED = 5;
+export const downtownLook = (h, style, roof, [x, z]) => (!HOUSE_STYLES.has(style) || x < CORE.x0 || x > CORE.x1 || z < CORE.z0 || z > CORE.z1 ? { style, roof } : { style: h > SHED ? BRICK : OFFICE, roof: 0 });
+/** The map gives it no name. This is its south west corner. */
+const isStatehouse = ([x, z]) => Math.hypot(x - 115, z - 158) < 2;
 /** Parse the baked rows into objects the rest of the game uses. `first` is the id of the first row: ids count through the whole city. */
 export const readBuildings = (rows, first = 0) => rows.map(([h, style, block, name, roof, flat], k) => {
   const i = first + k, pts = pairs(flat), xs = pts.map((p) => p[0]), zs = pts.map((p) => p[1]);
-  return { id: i, h: h / 10, style, block, name: name || '', roof, pts, seed: mulberry32(i * 7919 + 13)(), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+  return { id: i, h: h / 10, ...downtownLook(h / 10, style, roof, pts[0]), block, name: name || (isStatehouse(pts[0]) ? 'Ohio Statehouse' : ''), civic: CIVIC.has(i), pts, seed: mulberry32(i * 7919 + 13)(), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
 });
 
 /** Yields a mesh for each tile, and null in between so the caller can pause: a tile can hold a hundred buildings. */

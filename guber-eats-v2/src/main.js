@@ -190,7 +190,7 @@ class Game {
   }
   /** The Local Knowledge list on the pause screen: how much of each part of town you have seen, and what. */
   showFinds() {
-    const box = $('finds'), F = this.finds; box.hidden = !F || !!this.skate || !!this.march; if (box.hidden) return; $('findsHead').textContent = `Local Knowledge: ${F.count} of ${F.list.length}. ${F.rank}`;
+    const box = $('finds'), F = this.finds; box.hidden = !F || !!this.skate || !!this.march; if (box.hidden) return; $('findsHead').textContent = `Local Knowledge: ${F.count} of ${F.list.length}. ${F.rank}. ${F.shy} only come out in bad weather`;
     $('findsList').replaceChildren(...F.areas().map((a) => { const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'); writeText(b, `${a.name} ${a.found.length}/${a.all}`); writeText(s, a.found.map((p) => p.name).join(', ') || 'Nothing yet. Drive around'); li.append(b, s); return li; }));
   }
   carCount() { return Math.round(Config.traffic.count * this.run.era.traffic); }

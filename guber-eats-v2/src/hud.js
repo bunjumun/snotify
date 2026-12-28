@@ -8,7 +8,7 @@ import { angDiff, clamp } from './util.js';
 const $ = (id) => document.getElementById(id);
 export const shortStreet = (s) => s.replace(/^(East|West|North|South) /, (m) => `${m[0]} `).replace(/ Street$/, ' St').replace(/ Avenue$/, ' Ave').replace(/ Boulevard$/, ' Blvd').replace(/ Alley$/, ' Aly').replace(/ Road$/, ' Rd').replace(/ Drive$/, ' Dr');
 export const money = (v) => `${v < -0.004 ? '-' : ''}$${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const metres = (m) => (m < 1609 * 0.19 ? `${Math.max(50, Math.round(m * 3.281 / 50) * 50)} ft` : `${(m / 1609).toFixed(1)} mi`);
+export const metres = (m) => (m < 1609 * 0.19 ? `${Math.max(50, Math.round(m * 3.281 / 50) * 50)} ft` : `${(m / 1609).toFixed(1)} mi`);
 const set = (el, v) => { if (el.textContent !== v) writeText(el, v); };
 
 export class Hud {

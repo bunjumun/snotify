@@ -217,6 +217,11 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L118. Tiny things on the sidewalk: chalk, hopscotch, lost cat posters, gum, band stickers
 - [x] L119. Roof edges and walls: ghost signs of businesses long gone
 - [x] L120. More radio news, passenger shouts and order notes that name the new things
+- [ ] L121. Festival leftovers: the day after, at the real festival spots, by decade (wristbands, cups, a lost tuba)
+- [x] L122. Bus stop people and what they say, by decade and part of town
+- [ ] L123. Night only: lit windows with somebody practicing, porch lights, fireflies, moths at the lamps
+- [ ] L124. Weather leftovers: snowmen, puddles with boats, salt lines, leaf piles
+- [x] L125. Collections: a list on the pause screen of what is still unfound, by neighborhood
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
 - 2026-12-28: L80: 86 more finds, 16 new shapes (`src/odd-shapes.js`, `tools/odd-src.mjs`). 1367 placed, 896 to find.
@@ -264,3 +269,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L118: 24,417 tiny things on the sidewalks: gum, picks, a drum key, names in cement, chalk; 24 always there and 8 that change by decade.
 - 2026-12-28: L101: box version, campus 2010s and downtown 2020s after ship 111: 3,600 frames, none over 25 ms, 731 MB.
 - 2026-12-28: 112 finds on lawns, fourteen in each of the eight emptiest parts of town, 14 new shapes (1,453 finds in all).
+- 2026-12-28: L122: people waiting at 482 bus stops, 22 kinds by decade; pull up slowly and somebody talks (47 lines).
+- 2026-12-28: L125: pause screen says what people say about the three nearest unfound things, how far and which way, never what.

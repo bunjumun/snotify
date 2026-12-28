@@ -1,5 +1,5 @@
 /* Who is waiting outside a venue that is open this decade, and what they are waiting with. Local metres: x along the wall, z out to the street, the door at 0. The people are made up. No rendering. */
-import { ball, box, cyl, person } from './local-shapes.js';
+import { ball, box, cyl, person, reaching } from './local-shapes.js';
 import { mulberry32 } from './util.js';
 
 const DARK = 0x17181b, WHITE = 0xf2f0ea, RED = 0xb3202c, GOLD = 0xd9b04a, STEEL = 0x9aa3aa, WOOD = 0x8a5a34, GLOW = 0xdff4ff, Q = Math.PI / 2;
@@ -8,13 +8,13 @@ export const LINE = { gap: 0.72, apart: 1.85 /* 2020s: six feet, on dots */, out
 const solo = (x, z, h, make) => ({ x, z, h, make }), still = (make) => solo(0, 0, 0, make);
 /** Things to hold, for somebody at 0,0 looking along z. */
 const HOLD = {
-  smoke: [cyl(0.42, 1.18, 0.3, 0.012, 0.012, 0.12, WHITE, Q), ball(0.42, 1.18, 0.37, 0.018, 1, 0xff5a36), ball(0.44, 1.5, 0.45, 0.07, 1, 0xc9ccd0), ball(0.5, 1.75, 0.5, 0.1, 1, 0xc9ccd0)],
-  phone: [box(0.3, 1.2, 0.34, 0.08, 0.15, 0.012, DARK, -0.5), box(0.3, 1.205, 0.33, 0.07, 0.13, 0.012, GLOW, -0.5)],
+  smoke: [cyl(0.29, 1.21, 0.56, 0.012, 0.012, 0.12, WHITE, Q), ball(0.29, 1.21, 0.63, 0.018, 1, 0xff5a36), ball(0.34, 1.5, 0.62, 0.07, 1, 0xc9ccd0), ball(0.42, 1.75, 0.6, 0.1, 1, 0xc9ccd0)],
+  phone: [box(0.29, 1.22, 0.55, 0.08, 0.15, 0.012, DARK, -0.5), box(0.29, 1.225, 0.54, 0.07, 0.13, 0.012, GLOW, -0.5)],
   flip: [box(0.3, 1.52, 0.06, 0.05, 0.16, 0.09, STEEL)],
   guitar: [box(0, 1.15, -0.27, 0.4, 0.95, 0.16, DARK), box(0, 1.8, -0.27, 0.16, 0.5, 0.12, DARK)],
 };
 const HELD = { 1990: ['smoke', 'smoke', 'guitar', null, null], 2000: ['smoke', 'flip', 'guitar', null], 2010: ['phone', 'phone', 'guitar', null], 2020: ['phone', 'phone', 'phone', null] };
-const fan = (rng, decade, x, h) => { const c = WEAR[decade][Math.floor(rng() * 6)], held = HELD[decade][Math.floor(rng() * HELD[decade].length)], k = 0.92 + rng() * 0.14, arms = held === 'smoke' || held === 'phone' ? [0.15, 0.5] : held === 'flip' ? [0.15, 2.6] : [0.15, 0.15]; return solo(x, LINE.out + (rng() - 0.5) * 0.24, h + (rng() - 0.5) * 0.9, () => [...person(0, 0, 0, c, { arms, k }), ...(HOLD[held] || [])]); };
+const fan = (rng, decade, x, h) => { const c = WEAR[decade][Math.floor(rng() * 6)], held = HELD[decade][Math.floor(rng() * HELD[decade].length)], k = 0.92 + rng() * 0.14, front = held === 'smoke' || held === 'phone', arms = held === 'flip' ? [0.15, 2.6] : [0.15, 0.15]; return solo(x, LINE.out + (rng() - 0.5) * 0.24, h + (rng() - 0.5) * 0.9, () => [...(front ? reaching(person(0, 0, 0, c), null, 1.1) : person(0, 0, 0, c, { arms, k })), ...(HOLD[held] || [])]); };
 /** What stands by the door itself. */
 const DOOR = {
   1990: () => [cyl(0.95, 0.35, 0.3, 0.2, 0.2, 0.7, DARK), cyl(0.95, 0.71, 0.3, 0.17, 0.17, 0.03, 0xc9b48a)],

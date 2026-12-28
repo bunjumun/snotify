@@ -32,3 +32,7 @@ test('a marquee says something new every decade, and goes when its theatre does'
   const m = PLACES.filter((p) => p.kind === 'marquee'); assert.ok(m.length >= 20); for (const d of [1990, 2000, 2010, 2020]) assert.equal(new Set(m.filter((p) => standing(p, d)).map((p) => p.o.n)).size, m.filter((p) => standing(p, d)).length, `one each in ${d}`);
   const p = m[0], F = new Finds({ open: () => null }), at = { x: p.x + Math.sin(p.h) * 9, z: p.z + Math.cos(p.h) * 9, y: 0 }; assert.ok(!F.update(1, at, p.from, () => false).includes(p)); F.wait = 0; assert.ok(F.update(1, at, p.from).includes(p));
 });
+test('rumors point at the nearest unfound things without naming them', () => {
+  const list = [['a', 0, -300], ['b', 700, 0], ['c', 0, 90], ['d', -5000, 0]].map(([id, x, z]) => ({ id, name: id, x, z, line: `line ${id}`, from: 0, to: 9999, o: {}, size: 1 })), f = new Finds({ places: list, open: () => shelf() }), r = f.rumors({ x: 0, z: 0 }, 2010);
+  assert.deepEqual(r, [{ line: 'line c', far: 90, way: 'south' }, { line: 'line a', far: 300, way: 'north' }, { line: 'line b', far: 700, way: 'east' }]); f.found.add('c'); assert.equal(f.rumors({ x: 0, z: 0 }, 2010)[2].far, 5000);
+});

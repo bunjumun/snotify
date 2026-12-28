@@ -34,6 +34,8 @@ const folk = (x, y, z, c, o = {}) => {
 };
 /** Everybody outdoors, dressed and masked. */
 export { folk as person };
+/** The same person holding their arms out in front, as radians up from hanging; null leaves an arm alone. The hands end up at y 1.4 - 0.6 cos, z 0.6 sin. */
+export const reaching = (who, left, right) => who.map((s, i) => { const at = [4, 5, 6, 7].indexOf(i); if (at < 0) return s; const up = at % 2 ? right : left; if (up === null) return s; const far = at > 1 ? 0.6 : 0.3, t = [...s]; [t[1], t[2], t[3], t[8], t[9], t[10]] = [(at % 2 ? 1 : -1) * 0.29, 1.4 - Math.cos(up) * far, Math.sin(up) * far, -up, 0, 0]; return t; });
 const plinth = (h, w = 1.5, c = STONE) => [box(0, 0.15, 0, w + 0.5, 0.3, w + 0.5, c), box(0, 0.3 + h / 2, 0, w, h, w, c), box(0, 0.36 + h, 0, w + 0.24, 0.14, w + 0.24, c)];
 const top = (h) => h + 0.43;
 /* Which bars of a pocket calculator digit are on: top, top right, bottom right, bottom, bottom left, top left, middle. */

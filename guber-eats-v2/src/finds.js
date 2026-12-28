@@ -26,6 +26,7 @@ export function tallestAt(query, x, z) { let best = null; for (const b of query.
 /** The building a mural or sign hangs on, once that part of town is there. */
 export function wallOf(p, query) { if (!SHAPES[p.kind].wall) return null; const x = p.x - Math.sin(p.h) * 0.6, z = p.z - Math.cos(p.h) * 0.6; return tallestAt(query, x, z); }
 
+const WAYS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
 export class Finds {
   constructor({ places = PLACES, open = () => globalThis.localStorage } = {}) {
     this.list = places.filter((p) => p.name); this.wait = 0; this.store = null; this.found = new Set();
@@ -41,6 +42,8 @@ export class Finds {
     const now = this.list.filter((p) => !this.found.has(p.id) && standing(p, decade) && Math.hypot(p.x - car.x, p.z - car.z) < (p.o.near || F.radius + p.size) && there(p)); if (!now.length) return now;
     this.found = new Set([...this.found, ...now.map((p) => p.id)]); this.keep(); return now;
   }
+  /** Hints at the nearest things not found yet: what people say about them, how many metres and which way, but never what they are. */
+  rumors(car, decade, n = 3) { return this.list.filter((p) => !this.found.has(p.id) && !p.o.sky && standing(p, decade)).map((p) => ({ p, d: Math.hypot(p.x - car.x, p.z - car.z) })).sort((a, b) => a.d - b.d).slice(0, n).map(({ p, d }) => ({ line: p.line, far: Math.round(d), way: WAYS[(Math.round(Math.atan2(p.x - car.x, car.z - p.z) / (Math.PI / 4)) + 8) % 8] })); }
   keep() { if (!this.store) return; try { this.store.setItem(KEY, JSON.stringify([...this.found])); } catch (e) { console.warn('The list of finds could not be saved', e); this.store = null; } }
   /** Found and there to be found, by part of town, fullest first. */
   areas() { const m = new Map(); for (const p of this.list) { const a = m.get(p.area) || { name: p.area, found: [], all: 0 }; m.set(p.area, { ...a, all: a.all + 1, found: this.found.has(p.id) ? [...a.found, p] : a.found }); } return [...m.values()].sort((a, b) => b.all - a.all); }

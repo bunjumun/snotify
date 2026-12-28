@@ -350,3 +350,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L159 (and L157): 14 kinds of cyclists on the sidewalks by decade (a cello by bike, tall bikes, a whole drum kit, an e-bike), who hop aside like the walking groups. Chatter now gives way when messages are waiting.
 - 2026-12-28: L161: 97 more finds on the emptiest corners from the least used shapes.
 - 2026-12-28: L162: 48 more messages, 40 a decade; Kevin and the drum key now runs from 1994 to today.
+- 2026-12-28: One bad frame no longer freezes the game: it is logged and skipped; 180 bad ones in a row show the error screen. Sky oddities speak at most once in 50 seconds.

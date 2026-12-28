@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { VenueLineView } from './venue-line-view.js';
 import { RiverView } from './river-view.js';
 import { FestivalView } from './festival-view.js';
+import { steady } from './steady.js';
 import { BIKE_CREWS } from './bike-crews.js';
 import { Crews } from './crews.js';
 import { CrewsView } from './crews-view.js';
@@ -371,4 +372,5 @@ const others = 'BroadcastChannel' in window ? new BroadcastChannel('guber-eats-v
 game.look = (x, z, h, snap = true) => { if (snap) game.place(x, z, h); else { game.car.reset(x, z, h); game.chase.snap(game.car); } for (let i = 0; i < 40; i++) game.chase.update(0.05, game.car, game.query); return [Math.round(game.car.x), Math.round(game.car.z), game.query.street(game.car.x, game.car.z)?.street.name]; };
 addEventListener('pointerdown', () => { if (game.state === 'play') game.sound(); });
 $('resume').addEventListener('click', () => game.act('start')); $('quit').addEventListener('click', () => game.quit()); $('estateMenu').addEventListener('click', () => game.quit()); $('again').addEventListener('click', () => game.retry()); $('leaveSkate').addEventListener('click', () => { game.sound(); if (game.march) game.endMarch(); else game.leave(); }); $('marchLeave').addEventListener('click', () => game.endMarch()); $('marchAgain').addEventListener('click', () => { game.march.restart(); game.setState('march'); }); $('bonus').addEventListener('click', () => { game.wantMarch = true; game.begin(STARTS.find((s) => s.id === 'downtown')); }); $('skateLeave').addEventListener('click', () => game.leave()); $('skateAgain').addEventListener('click', () => { game.skate.again(); game.setState('skate'); });
-game.load().then(() => { const loop = (t) => { game.frame(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }).catch((e) => { console.error('Guber Eats v2 could not start', e); document.body.dataset.state = 'error'; $('errorText').textContent = e.message; });
+const sorry = (what) => (e) => { console.error(`Guber Eats v2 ${what}`, e); document.body.dataset.state = 'error'; $('errorText').textContent = e.message; };
+game.load().then(() => { const turn = steady((t) => game.frame(t), (e) => console.error('Guber Eats v2 skipped a frame', e), sorry('stopped')), loop = (t) => { if (turn(t)) requestAnimationFrame(loop); }; requestAnimationFrame(loop); }).catch(sorry('could not start'));

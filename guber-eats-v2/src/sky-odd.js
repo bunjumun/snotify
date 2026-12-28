@@ -27,9 +27,9 @@ export const SKY_KINDS = [
   { id: 'flamingofloat', y: 30, speed: 2, sway: 3, from: 2010, line: 'A pool float has left a rooftop pool. It wants what we all want', make: () => [ring(0, 0, 0, 1.1, 0.42, PINK, Q), cyl(0, 0.9, 1.1, 0.2, 0.26, 1.7, PINK, 0.12), ball(0, 1.85, 1.3, 0.34, 1, PINK), box(0, 1.75, 1.7, 0.2, 0.2, 0.42, DARK), ...[-0.2, 0.2].map((x) => ball(x, 1.98, 1.5, 0.07, 1, DARK)), box(0, 0.4, -1.4, 0.6, 0.5, 0.3, PINK, -0.4)] },
 ];
 export const flying = (k, decade) => (k.from ?? 0) <= decade + 9 && (k.to ?? 9999) >= decade;
-const ALOFT = 3, REACH = 150, SEEN = 95, AIM = 0.55;
+const ALOFT = 3, REACH = 150, SEEN = 95, AIM = 0.55, HUSH = 50; // seconds between two lines
 export class SkyOdd {
-  constructor(seed = 31) { this.rng = mulberry32(seed); this.group = new THREE.Group(); this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }); this.up = []; this.told = new Set(); this.shapes = new Map(); this.bag = []; this.t = 0; this.decade = null; }
+  constructor(seed = 31) { this.rng = mulberry32(seed); this.group = new THREE.Group(); this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }); this.up = []; this.told = new Set(); this.shapes = new Map(); this.bag = []; this.t = 0; this.hush = 0; this.decade = null; }
   /** The next kind, every one once before any comes again. */
   pick(decade) { if (!this.bag.some((k) => flying(k, decade) && !this.up.some((u) => u.kind === k))) { this.bag = SKY_KINDS.filter((k) => flying(k, decade)); for (let i = this.bag.length - 1; i > 0; i -= 1) { const j = Math.floor(this.rng() * (i + 1)); [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]]; } } const i = this.bag.findIndex((k) => flying(k, decade) && !this.up.some((u) => u.kind === k)); return this.bag.splice(i, 1)[0]; }
   launch(x, z, decade) {
@@ -38,8 +38,8 @@ export class SkyOdd {
   }
   /** Returns the line for something the driver can see for the first time, or null. */
   update(dt, car, decade) {
-    if (decade !== this.decade) { this.decade = decade; for (const u of this.up) this.group.remove(u.mesh); this.up = []; } this.t += dt; let line = null;
-    for (const u of this.up) { u.x += Math.sin(u.h) * u.kind.speed * dt; u.z += Math.cos(u.h) * u.kind.speed * dt; u.mesh.position.set(u.x, u.kind.y + Math.sin(this.t * 0.5 + u.p) * u.kind.sway, u.z); u.mesh.rotation.z = Math.sin(this.t * 0.7 + u.p) * 0.12; const dx = u.x - car.x, dz = u.z - car.z, d = Math.hypot(dx, dz); u.gone = d > REACH * 1.25; if (!line && d < SEEN && d > 15 && !this.told.has(u.kind.id) && (dx * Math.sin(car.h) + dz * Math.cos(car.h)) / d > 1 - AIM) { this.told.add(u.kind.id); line = u.kind.line; } }
+    if (decade !== this.decade) { this.decade = decade; for (const u of this.up) this.group.remove(u.mesh); this.up = []; } this.t += dt; this.hush -= dt; let line = null;
+    for (const u of this.up) { u.x += Math.sin(u.h) * u.kind.speed * dt; u.z += Math.cos(u.h) * u.kind.speed * dt; u.mesh.position.set(u.x, u.kind.y + Math.sin(this.t * 0.5 + u.p) * u.kind.sway, u.z); u.mesh.rotation.z = Math.sin(this.t * 0.7 + u.p) * 0.12; const dx = u.x - car.x, dz = u.z - car.z, d = Math.hypot(dx, dz); u.gone = d > REACH * 1.25; if (this.hush <= 0 && d < SEEN && d > 15 && !this.told.has(u.kind.id) && (dx * Math.sin(car.h) + dz * Math.cos(car.h)) / d > 1 - AIM) { this.told.add(u.kind.id); line = u.kind.line; this.hush = HUSH; } }
     for (const u of this.up) if (u.gone) this.group.remove(u.mesh); this.up = this.up.filter((u) => !u.gone); if (this.up.length < ALOFT) this.launch(car.x, car.z, decade); return line;
   }
 }

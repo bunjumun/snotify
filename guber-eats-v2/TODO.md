@@ -103,7 +103,8 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L32. More finds still for Arena District, Scioto Mile and SoHud, and herons on the river
 - 2026-12-28 10:25: L30 and L32 done: 17 street acts, two herons, two anglers and more finds (tools/acts-src.mjs, src/act-shapes.js), 459 finds. Next: L33.
 - [ ] L33. Campus traditions by decade: the marching band on the move, script practice, graduation gowns, move-in day
-- [ ] L34. Backyards: pools, trampolines, sheds, clotheslines, treehouses, in the real gaps behind houses
-- [ ] L35. Roof life downtown: water tanks, AC units, antennas, a rooftop bar from 2010 on
+- [x] L34. Backyards: pools, trampolines, sheds, clotheslines, treehouses, in the real gaps behind houses
+- [x] L35. Roof life downtown: water tanks, AC units, antennas, a rooftop bar from 2010 on
 - [ ] L36. What the marquees and venue signs say changes with every gig played
 - [ ] L37. A frame and memory check of everything since L20 on the box version, all four decades
+- 2026-12-28 11:00: L34 and L35 done: about 17,000 yard things (13 kinds) and 18,000 roof things (12 kinds), some only in certain decades (src/behind.js). Next: L33.

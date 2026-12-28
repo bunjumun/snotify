@@ -176,7 +176,8 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L76: `src/radio-ads.js` (54 made-up commercials, after 80 s in one part of town), 48 more orders and 16 more band orders in `src/more-words.js`.
 - [ ] L77. Things hanging over the street: laundry lines, wind chimes, banners between houses, stuck kites and balloons
 - [ ] L78. Roads that remember: potholes with things growing in them, patched bricks, streetcar rails showing through
-- [ ] L79. Murals, second helping
+- [x] L79. Murals, second helping
 - [ ] L80. More finds: a second pass of every neighborhood, 100 or more
 - [ ] L81. Billboards and bench ads, second helping
 - [ ] L82. More walkers: who is out, by part of town
+- 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.

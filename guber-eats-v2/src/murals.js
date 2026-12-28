@@ -1,4 +1,6 @@
 /* Murals. The places are real; every picture here is our own drawing in the spirit of the wall, never a copy of the artist's work. Each painter gets a canvas and its size. */
+import { moreMurals } from './murals-more.js';
+
 const P = Math.PI * 2;
 /** Scattered, but the same every time: 0 to 1 for thing i. */
 const any = (i, k = 0) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -27,4 +29,5 @@ export const MURALS = {
   moon(g, w, h) { fill(g, w, h, '#1c2247'); for (let i = 0; i < 60; i++) disc(g, any(i) * w, any(i, 1) * h * 0.66, 1 + i % 3, '#fff6df'); disc(g, w * 0.7, h * 0.32, h * 0.22, '#f4e6b8'); disc(g, w * 0.77, h * 0.27, h * 0.04, '#dcc98c'); disc(g, w * 0.65, h * 0.38, h * 0.055, '#dcc98c'); poly(g, '#6a3f78', [0, h], [0, h * 0.72], [w * 0.3, h * 0.6], [w * 0.62, h * 0.78], [w, h * 0.64], [w, h]); g.fillStyle = '#e8752b'; g.fillRect(w * 0.2, h * 0.52, w * 0.2, h * 0.14); g.fillRect(w * 0.23, h * 0.43, w * 0.14, h * 0.1); disc(g, w * 0.25, h * 0.67, h * 0.04, '#111'); disc(g, w * 0.36, h * 0.67, h * 0.04, '#111'); words(g, 'LOAD OUT 2 AM', w * 0.5, h * 0.9, h * 0.1, '#f4cf6b'); },
   cardinal(g, w, h) { fill(g, w, h, '#dfe9ec'); g.strokeStyle = '#5a4030'; g.lineWidth = h * 0.03; for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(w * i / 6, h); g.quadraticCurveTo(w * (i / 6 + 0.05), h * 0.6, w * (i / 6 - 0.08), h * 0.1); g.stroke(); } bird(g, w * 0.42, h * 0.52, h * 0.3, '#c8202c', '#e4574f'); poly(g, '#c8202c', [w * 0.42 + h * 0.2, h * 0.27], [w * 0.42 + h * 0.2, h * 0.08], [w * 0.42 + h * 0.34, h * 0.24]); for (let i = 0; i < 30; i++) disc(g, any(i) * w, any(i, 1) * h, h * 0.012, '#fff'); },
   soup(g, w, h) { fill(g, w, h, '#b5392c'); for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) { const x = w * (0.09 + i * 0.165), y = h * (0.28 + r * 0.45); g.fillStyle = '#f0e6d0'; g.fillRect(x - w * 0.055, y - h * 0.15, w * 0.11, h * 0.32); g.fillStyle = ['#c43a55', '#2a4d8f', '#e8b73a', '#3f8f4f'][(i + r) % 4]; g.fillRect(x - w * 0.055, y - h * 0.15, w * 0.11, h * 0.16); words(g, ['RENT', 'GAS', 'AMP', 'VAN', 'FEES', 'TIPS'][(i + r * 2) % 6], x, y + h * 0.09, h * 0.075, '#2b1a14', undefined, w * 0.1); } },
+  ...moreMurals({ P, any, fill, disc, poly, words, bird, head }),
 };

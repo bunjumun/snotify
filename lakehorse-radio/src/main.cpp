@@ -32,7 +32,6 @@
 #include "captive_portal.h"
 #include "config.h"
 #include "device_key.h"
-#include "matrix_driver.h"
 #include "net_identity.h"
 #include "net_watchdog.h"
 #include "playlist_store.h"
@@ -114,10 +113,6 @@ void setup() {
 
   // After the access point exists, because the DNS server binds to its address.
   portal::begin();
-
-  // Before the web server, which locks around the frame engine; after Wi-Fi
-  // and Bluetooth are up, so the panel's current is not stacked on theirs.
-  matrixdrv::begin();
 
   web::begin();
 

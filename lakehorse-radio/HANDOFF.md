@@ -1447,3 +1447,21 @@ light from the torch. Still no drawn metal.
   the box by hand, Bluetooth on.
 
 - **Later the same day:** v2 got on-screen buttons and the card's songs, so the "Limits" line above (no touch, no sound) is out of date. Not tried on a real phone.
+
+## 2026-12-28: The LED matrix is gone - version 1.6.0
+
+- **Why:** the owner decided it was not a good outcome. He may come back to it. Do not re-add it unasked.
+- **Removed:** the Matrix window, its icon, START entry and preview; the LIGHTS switch; `/api/matrix`; the WS2812 driver,
+  engine, layout, bench and FastLED; and the band meters that only fed it (`band_levels` on the box, the analyser in
+  `wavstream.js`). Older entries and SHELL-AND-MATRIX-PLAN.md still describe it.
+- **To bring it back:** everything is in git just before this commit: snotify commit `e5be6c1`, folder `lakehorse-radio/`.
+- **Dashboard:** the third toggle is painted out in the picture (`SPARE_THIRD` in `make_hull.py`, its own pass because one
+  wide hole comes out as a dark square). `switches.webp` has two columns now. The free small screen shows the clock; START
+  has the last one to itself. `make_hull.py` needs Pillow and numpy, which no Python on this Mac has: use a venv.
+- **On the box (Bluetooth off):** firmware, page, nine pictures byte-identical; `/api/matrix` is 404; Wi-Fi, saved
+  networks and alignment kept. 176 native tests and all page tests pass.
+- **Not checked:** a song by ear, Bluetooth on (`box_player.cpp` lost its meter calls), a real phone.
+- **Seen, not explained:** the box, still on 1.5.0, went silent on the network while the page preview ran against it, and
+  answered again after a restart.
+- **Same night:** another session deleted the whole `esp music v1` folder by accident (`pack_game.py` wipes the folder it is
+  given as output). This change was finished in a clone from GitHub.

@@ -240,7 +240,7 @@ fieldset { background: transparent; }
   flex: none; min-height: 44px; display: flex; align-items: center; padding: 0 10px;
   border: 2px solid; border-color: #0f1110 #6a6c65 #6a6c65 #0f1110; font-size: 12px;
 }
-.tray.warn { color: var(--accent); font-weight: 600; }
+#tray.warn { color: var(--accent); font-weight: 600; }
 
 /* Start menu and first-run callout. */
 .startmenu[hidden], .callout[hidden] { display: none; }
@@ -267,26 +267,6 @@ fieldset { background: transparent; }
   font-size: 12px; line-height: 1.4;
 }
 
-/* Matrix lights (matrix-window.js). The canvas keeps its 8x8 grid square at
-   any width. Full view is a fixed overlay rather than the Fullscreen API,
-   which iPhone Safari does not offer for ordinary elements. */
-.matrixrow { align-items: center; margin: 12px 0; }
-.matrixpreview { padding: 0; border: 2px solid; border-color: #0f1110 #6a6c65 #6a6c65 #0f1110; background: #050605; cursor: pointer; line-height: 0; }
-.matrixpreview canvas { width: 40px; height: 40px; display: block; }
-.matrixwin canvas { display: block; width: 100%; max-width: 320px; aspect-ratio: 1 / 1; margin: 4px auto 8px; }
-.matrixwin .row .btn { margin-top: 8px; }
-/* Five mode buttons must fit one row on a 375 px phone. */
-.matrixwin #matrixModes { flex-wrap: wrap; }
-.matrixwin #matrixModes .btn { flex: 1 1 auto; padding: 10px 6px; }
-.matrixwin.full {
-  position: fixed; inset: 0; z-index: 40; margin: 0; border: 0; max-width: none; box-shadow: none;
-  background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center;
-}
-.matrixwin.full .win-title, .matrixwin.full #matrixModes, .matrixwin.full label,
-.matrixwin.full #matrixBright, .matrixwin.full #matrixClose, .matrixwin.full .status { display: none; }
-.matrixwin.full .win-body { width: 100%; }
-.matrixwin.full canvas { width: min(92vw, 80vh); max-width: none; }
-.matrixwin.full #matrixFull { opacity: .6; }
 
 /* Phone: windows stack full width. */
 @media (max-width: 700px) {
@@ -374,7 +354,7 @@ a.btn { display: inline-block; text-decoration: none; color: inherit; }
 /* ======================================================================
    Parallel-dimension look (SHELL-AND-MATRIX-PLAN.md standing rule).
    Generous curves everywhere, panels clip their contents, no square corners
-   except the matrix pixels. Bevel colours are untouched. Later rules win.
+   everywhere. Bevel colours are untouched. Later rules win.
    ====================================================================== */
 .win { border-radius: 22px; overflow: hidden; }
 .win-title { border-radius: 20px 20px 0 0; }
@@ -391,11 +371,11 @@ a.btn { display: inline-block; text-decoration: none; color: inherit; }
 .win-x, .win-help { position: relative; }
 .win-x::after, .win-help::after { content: ""; position: absolute; left: 0; right: 0; top: -8px; bottom: -8px; }
 .win .btn, .win input, .win select, .banner, .track, .well, .netlist, .note, .pathbar,
-.startbtn, .task, .tray, .matrixpreview, .win-body progress, .drivefile, .drivelog, .driveviewer, .drivenet svg, .netrow.on, .group {
+.startbtn, .task, .tray, .win-body progress, .drivefile, .drivelog, .driveviewer, .drivenet svg, .netrow.on, .group {
   border-radius: 14px;
 }
 .win input[type=range], .win .playerbar input[type=range], .win .check input { border-radius: 0; }
-.banner, .track, .well, .netlist, .matrixpreview, .drivelog, .driveviewer, .drivenet svg, .pathbar { overflow: hidden; }
+.banner, .track, .well, .netlist, .drivelog, .driveviewer, .drivenet svg, .pathbar { overflow: hidden; }
 .win fieldset { border-radius: 0; }
 .note, .callout, #helpBubble { border-radius: 18px; }
 .icon span { border-radius: 8px; }
@@ -404,7 +384,6 @@ a.btn { display: inline-block; text-decoration: none; color: inherit; }
 .startband { border-radius: 0; }
 .startitems button { border-radius: 0; }
 .startitems button.needs { border-radius: 0; }
-.matrixwin.full { border-radius: 0; }
 .netrow { border-radius: 0; }
 .group .grouptitle { border-radius: 6px; }
 progress { border-radius: 7px; }

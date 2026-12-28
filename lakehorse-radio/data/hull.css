@@ -114,7 +114,7 @@ body { padding: 0; background: linear-gradient(90deg, #0d0805 var(--ox), transpa
 .netrow, .drivefile { color: var(--amber); border-bottom-color: var(--line); text-shadow: inherit; }
 .netrow.on { background: var(--amber); color: #160802; text-shadow: none; border-radius: 0; }
 .netlist .muted, .drivefiles .muted, .drivenet .muted, .drivenet .label { color: var(--vfd); }
-.drivenet svg, .matrixpreview, .gbcolor { border: 1px solid var(--line); border-radius: 2px; box-shadow: none; }
+.drivenet svg, .gbcolor { border: 1px solid var(--line); border-radius: 2px; box-shadow: none; }
 #gbPad, .gbimg { border: 1px solid var(--line); border-radius: 2px; }
 .group { border: 1px solid var(--line); border-radius: 2px; }
 .win .group .grouptitle { background: #111816; border-radius: 0; }
@@ -155,11 +155,11 @@ hr { height: 1px; border: 0; background: var(--line); }
 .icon:nth-child(2n) { --glow: var(--vfd); --halo: rgba(95,208,176,.6); }
 .icon[data-open="win-driveb"] { --glow: #ffb08e; --halo: rgba(255,90,40,.7); }
 /* A lit tube: a little light in the middle, and its lines. */
-.icon::before, .startbtn::before {
+.icon::before, .startbtn::before, .tray::before {
   content: ""; position: absolute; left: 12%; right: 14%; top: 17%; bottom: 17%; border-radius: 22% / 26%; pointer-events: none;
   background: radial-gradient(ellipse, var(--halo), transparent 72%); opacity: .3;
 }
-.icons > .icon::after, .startbtn::after { content: ""; position: absolute; left: 11%; right: 13%; top: 16%; bottom: 16%; border-radius: 22% / 26%; pointer-events: none; background: var(--lines); }
+.icons > .icon::after, .startbtn::after, .tray::after { content: ""; position: absolute; left: 11%; right: 13%; top: 16%; bottom: 16%; border-radius: 22% / 26%; pointer-events: none; background: var(--lines); }
 .icon svg { position: relative; width: auto; height: 38%; max-width: 60%; flex: none; filter: drop-shadow(0 0 5px var(--halo)); }
 .icon svg [fill="#e9e5d6"] { fill: var(--glow); }
 .icon svg [stroke="#e9e5d6"] { stroke: var(--glow); }
@@ -180,13 +180,13 @@ a.gameicon::before { display: none; }
 .games .icon svg { height: 40px; }
 a.gameicon:hover span, a.gameicon:focus-visible span { background: none; color: #fff; }
 
-/* The eighth small screen is the menu key and the clock. */
+/* The seventh small screen is the clock, the eighth the menu key. */
 .taskbar { position: static; height: 0; border: 0; background: none; padding: 0; }
-.startbtn, .tray { position: absolute; left: calc(var(--ox) + 1197 * var(--u)); width: calc(178 * var(--u)); border: 0; background: none; box-shadow: none; min-width: 0; min-height: 0; padding: 0; }
-.startbtn { top: calc(440 * var(--u)); height: calc(132 * var(--u)); padding-bottom: calc(26 * var(--u)); color: var(--amber); font-size: clamp(9px, calc(14 * var(--u)), 15px); text-shadow: 0 0 7px var(--halo); }
+.startbtn, .tray { position: absolute; top: calc(440 * var(--u)); height: calc(132 * var(--u)); left: calc(var(--ox) + 1197 * var(--u)); width: calc(178 * var(--u)); border: 0; background: none; box-shadow: none; min-width: 0; min-height: 0; padding: 0; }
+.startbtn { color: var(--amber); font-size: clamp(9px, calc(14 * var(--u)), 15px); text-shadow: 0 0 7px var(--halo); }
 .startbtn i { width: .9em; height: .9em; border: 0; background: repeating-linear-gradient(45deg, transparent 0 2px, currentColor 2px 4px); }
-.tray { top: calc(506 * var(--u)); justify-content: center; pointer-events: none; color: var(--vfd); font-size: clamp(8.5px, calc(12 * var(--u)), 13px); text-shadow: 0 0 7px rgba(95,208,176,.5); }
-.tray.warn { color: var(--hot); }
+.tray { --slot: 6; --halo: rgba(95,208,176,.6); left: calc(var(--ox) + 1019 * var(--u)); display: flex; align-items: center; justify-content: center; color: var(--vfd); font-size: clamp(11px, calc(22 * var(--u)), 24px); text-shadow: 0 0 7px rgba(95,208,176,.5); }
+#tray.warn { color: var(--hot); }
 
 /* ---- The menu, on the big screen in place of the window ---- */
 .startmenu { z-index: 1; overflow-y: auto; }
@@ -210,7 +210,7 @@ body:has(.startmenu:not([hidden])) .win { visibility: hidden; }
 body { position: relative; }
 .pane { position: absolute; z-index: 2; pointer-events: none; background: rgba(9,6,4,.62); }
 /* Soft at the rim, where the glass curves away under its frame. */
-.pane, .glare, .desktop::after, .icons > .icon::after, .startbtn::after {
+.pane, .glare, .desktop::after, .icons > .icon::after, .startbtn::after, .tray::after {
   --rim: linear-gradient(90deg, transparent, #000 7% 93%, transparent), linear-gradient(transparent, #000 8% 92%, transparent);
   -webkit-mask-image: var(--rim); mask-image: var(--rim); -webkit-mask-composite: source-in; mask-composite: intersect;
 }
@@ -220,7 +220,7 @@ body { position: relative; }
 /* ---- What it does on the glass ---- */
 .glare { position: absolute; z-index: 6; overflow: hidden; pointer-events: none; mix-blend-mode: screen; }
 .desktop > .glare, .pane { left: calc(var(--tx) - 34 * var(--u)); top: calc(var(--ty) - 22 * var(--u)); width: calc(var(--tw) + 68 * var(--u)); height: calc(var(--th) + 44 * var(--u)); border-radius: 13% / 15%; }
-.icon > .glare, .startbtn > .glare { left: 12%; right: 14%; top: 17%; bottom: 17%; border-radius: 22% / 26%; }
+.icon > .glare, .startbtn > .glare, .tray > .glare { left: 12%; right: 14%; top: 17%; bottom: 17%; border-radius: 22% / 26%; }
 .glare::after {
   content: ""; position: absolute; inset: -60%; opacity: calc(.35 + .65 * var(--lit, 1)); transform: translate(calc(var(--gx, 0) * 34%), calc(var(--gy, 0) * 34%));
   background:
@@ -228,7 +228,7 @@ body { position: relative; }
     radial-gradient(ellipse 11% 9% at 50% 50%, rgba(255,222,180,.13), transparent),
     radial-gradient(ellipse 34% 32% at 50% 50%, rgba(255,206,156,.12), transparent);
 }
-.icon > .glare::after, .startbtn > .glare::after {
+.icon > .glare::after, .startbtn > .glare::after, .tray > .glare::after {
   background: radial-gradient(ellipse 8% 5% at 50% 50%, rgba(255,240,214,.4), transparent), radial-gradient(ellipse 26% 26% at 50% 50%, rgba(255,214,166,.2), transparent);
 }
 /* Wear shows where the light rakes it, and only just elsewhere. The small screens
@@ -238,8 +238,8 @@ body { position: relative; }
   --near: radial-gradient(ellipse 60% 70% at calc(50% + var(--gx, 0) * 75%) calc(50% + var(--gy, 0) * 75%), #000, rgba(0,0,0,.34) 100%);
   -webkit-mask-image: var(--near); mask-image: var(--near);
 }
-.icon .wear, .startbtn .wear { background: var(--hull-patina, none) calc(mod(var(--slot, 7), 4) * 33.333%) calc(round(down, var(--slot, 7) / 4, 1) * 100%) / 400% 200%; }
-html.lens-clean .glare, .desktop:has(.matrixwin.full:not([hidden])) .glare { display: none; }
+.icon .wear, .startbtn .wear, .tray .wear { background: var(--hull-patina, none) calc(mod(var(--slot, 7), 4) * 33.333%) calc(round(down, var(--slot, 7) / 4, 1) * 100%) / 400% 200%; }
+html.lens-clean .glare { display: none; }
 
 /* ---- Switches, lever and buttons (deck.js) ----
    Bottom to top: the picture, a part's shadow, the part, its glint. Names are
@@ -247,7 +247,7 @@ html.lens-clean .glare, .desktop:has(.matrixwin.full:not([hidden])) .glare { dis
 .deck button { position: absolute; border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .deck b, .deck i { position: absolute; pointer-events: none; }
 .toggle { left: calc(var(--dx) + (var(--c) - 46 - var(--from-switches, 0)) * var(--k)); top: calc(var(--dy) + 594 * var(--k)); width: calc(92 * var(--k)); height: calc(206 * var(--k)); }
-.toggle::before, .stem { content: ""; left: 0; top: 0; width: 100%; height: calc(170 * var(--k)); background: var(--hull-switches, none) calc(var(--n) * 50%) 0 / 300% 300%; }
+.toggle::before, .stem { content: ""; left: 0; top: 0; width: 100%; height: calc(170 * var(--k)); background: var(--hull-switches, none) calc(var(--n) * 100%) 0 / 200% 300%; }
 .toggle::before { position: absolute; }
 .stem { background-position-y: 50%; }
 .toggle[aria-pressed="false"] .stem { background-position-y: 100%; }
@@ -317,11 +317,6 @@ html.lens-clean .glare, .desktop:has(.matrixwin.full:not([hidden])) .glare { dis
 .lamp[aria-pressed="true"] .glow, .lamp.sprung .glow, .lamp[aria-pressed="true"]::after, .lamp.sprung::after { opacity: 1; }
 .lamp:active .glint { opacity: .1; }
 
-/* Full view is a black room with the lights in it, not a screen on a dashboard. */
-.matrixwin.full { position: fixed; left: 0; top: 0; width: 100%; height: 100%; background: #000; border-radius: 0; mix-blend-mode: normal; animation: none; }
-.matrixwin.full .win-body { flex: none; -webkit-mask: none; mask: none; }
-.matrixwin canvas { max-width: min(320px, calc(var(--th) * .72)); }
-
 /* ---- Upright screens: the same hardware, regrouped ---- */
 @media (max-aspect-ratio: 5/4) {
   :root {
@@ -341,9 +336,8 @@ html.lens-clean .glare, .desktop:has(.matrixwin.full:not([hidden])) .glare { dis
   .icons { left: 0; top: var(--mh); width: 100%; height: calc(264 * var(--s)); grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); background: var(--hull-screens, none) 0 0 / 100% 100%; }
   .icon span { font-size: clamp(8.5px, calc(13 * var(--s)), 15px); }
   .icon[data-open="win-driveb"] span { font-size: clamp(7px, calc(10 * var(--s)), 11px); }
-  .startbtn, .tray { left: 75%; width: 25%; }
-  .startbtn { top: calc(var(--mh) + 132 * var(--s)); height: calc(132 * var(--s)); padding-bottom: calc(26 * var(--s)); }
-  .tray { top: calc(var(--mh) + 198 * var(--s)); }
+  .startbtn, .tray { left: 75%; width: 25%; top: calc(var(--mh) + 132 * var(--s)); height: calc(132 * var(--s)); }
+  .tray { left: 50%; font-size: clamp(11px, calc(22 * var(--s)), 24px); }
   .win-title { padding: 0; }
   .win-body { padding: 8px 0 24px; }
   .track .state { flex: 0 1 82px; }

@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const D = require('../data/drive-b.js');
 
-// ---- node order: the same first cells as test/test_matrix (alignmentCell) ----
+// ---- node order: outward from the bottom left ----
 const want = [[0, 7], [0, 6], [1, 7], [0, 5], [1, 6], [2, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
 want.forEach((w, n) => assert.deepStrictEqual([D.nodeCell(n).col, D.nodeCell(n).row], w, 'node ' + n));
 assert.deepStrictEqual(D.nodeCell(63), { col: 7, row: 0 });

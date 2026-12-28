@@ -10,19 +10,13 @@
  *
  * SCREEN is a spring switch: it does one thing and flicks back. MUTE is the lever
  * pulled to nothing, so the box and the slider in the player agree with it.
- *
- * The one request made here asks the box, once, whether its lights are on. The
- * matrix window only learns that when it is opened, and a switch has to be up or
- * down from the start.
  */
 (function (root) {
   'use strict';
 
   var LOOK_MS = 500;
   var SPRING_MS = 260;
-  var ASK_LIGHTS_MS = 4000;       // after the page and its pictures have had the radio
   var KEY_STEP = 5;
-  var DEFAULT_PATTERN = 'bars';
   var DEFAULT_VOLUME = 70;        // for a MUTE that was on before this page was opened
 
   // Pure: where on a lever's travel (0 bottom, 1 top) a finger is.
@@ -35,23 +29,12 @@
   function toValue(at, min, max) { return Math.round(min + at * (max - min)); }
   function toTravel(value, min, max) { return max > min ? Math.max(0, Math.min(1, (value - min) / (max - min))) : 0; }
 
-  // Pure: which pattern the LIGHTS switch asks for.
-  function lightsPress(mode, last) { return mode && mode !== 'off' ? 'off' : (last || DEFAULT_PATTERN); }
-
   function attach(doc, opts) {
     var el = function (id) { return doc.getElementById(id); };
-    var mode = '';
-    var lastPattern = '';
     var loud = 0;                 // the volume MUTE gives back
 
     function playing() { return !el('playerBar').hidden && el('playToggle').textContent === 'Pause'; }
     function startFirst() { var row = doc.querySelector('#sdList li.track'); if (row) row.click(); }
-    function lights() {
-      var on = doc.querySelector('#matrixModes [aria-pressed="true"]');
-      if (on) mode = on.dataset.mode;
-      if (mode && mode !== 'off') lastPattern = mode;
-      return !!mode && mode !== 'off';
-    }
 
     var held = {
       swMenu: { up: function () { return !el('startMenu').hidden; }, press: function () { el('startBtn').click(); } },
@@ -64,13 +47,6 @@
           if (!muted) loud = +input.value;
           move(input, muted ? (loud || DEFAULT_VOLUME) : 0);
           input.dispatchEvent(new root.Event('change', { bubbles: true }));
-        }
-      },
-      swLights: {
-        up: lights,
-        press: function () {
-          lights();
-          doc.querySelector('#matrixModes [data-mode="' + lightsPress(mode, lastPattern) + '"]').click();
         }
       }
     };
@@ -132,13 +108,6 @@
 
     look();
     opts.every(look, LOOK_MS);
-    opts.later(function () {
-      if (mode) return;
-      opts.fetch('/api/matrix', { cache: 'no-store' })
-        .then(function (r) { return r.json(); })
-        .then(function (d) { if (!mode && d && d.mode) { mode = d.mode; look(); } })
-        .catch(function () { root.console.warn('deck: the box did not say whether its lights are on'); });
-    }, ASK_LIGHTS_MS);
     return { look: look };
   }
 
@@ -148,13 +117,12 @@
       attach(document, {
         nextScreen: function () { root.LakehorseSwap.next(); },
         later: root.setTimeout.bind(root),
-        every: root.setInterval.bind(root),
-        fetch: root.fetch.bind(root)
+        every: root.setInterval.bind(root)
       });
     });
   }
 
-  var exported = { travel: travel, toValue: toValue, toTravel: toTravel, lightsPress: lightsPress, attach: attach };
+  var exported = { travel: travel, toValue: toValue, toTravel: toTravel, attach: attach };
   if (typeof module !== 'undefined' && module.exports) module.exports = exported;
   else root.LakehorseDeck = exported;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -45,14 +45,14 @@ function fakePage() {
   win('win-player', 'PLAYER.EXE').hidden = false;
   win('win-speaker', 'SPEAKER.EXE');
   win('win-network', 'NETWORK.EXE');
-  win('matrixWindow', 'MATRIX.EXE', { opener: 'matrixOpen', closer: 'matrixClose' });
-  mk('matrixOpen', { click() { clicks.push('matrixOpen'); els.matrixWindow.hidden = false; } });
-  mk('matrixClose', { click() { clicks.push('matrixClose'); els.matrixWindow.hidden = true; } });
+  win('demoWindow', 'DEMO.EXE', { opener: 'demoOpen', closer: 'demoClose' });
+  mk('demoOpen', { click() { clicks.push('demoOpen'); els.demoWindow.hidden = false; } });
+  mk('demoClose', { click() { clicks.push('demoClose'); els.demoWindow.hidden = true; } });
   const openBtn = (target) => { const b = mk('open-' + target); b.dataset = { open: target }; return b; };
   const closeBtn = (winId) => { const b = mk('close-' + winId); b.dataset = { close: '' }; b.parentNode = { parentNode: els[winId] }; return b; };
-  ['win-player', 'win-speaker', 'win-network', 'matrixWindow'].forEach(openBtn);
-  ['win-player', 'win-network', 'matrixWindow'].forEach(closeBtn);
-  const wins = ['win-player', 'win-speaker', 'win-network', 'matrixWindow'].map((i) => els[i]);
+  ['win-player', 'win-speaker', 'win-network', 'demoWindow'].forEach(openBtn);
+  ['win-player', 'win-network', 'demoWindow'].forEach(closeBtn);
+  const wins = ['win-player', 'win-speaker', 'win-network', 'demoWindow'].map((i) => els[i]);
   const all = (sel) => sel === '.win' ? wins
     : sel === '[data-open]' ? Object.keys(els).filter((k) => k.startsWith('open-')).map((k) => els[k])
     : sel === '[data-close]' ? Object.keys(els).filter((k) => k.startsWith('close-')).map((k) => els[k]) : [];
@@ -89,18 +89,18 @@ assert.deepStrictEqual(taskTitles(p), ['PLAYER']);
 
 // A window that names an opener is opened through it, never by the attribute.
 p = fakePage();
-p.els['open-matrixWindow'].click();
-assert.ok(p.clicks.includes('matrixOpen'));
-assert.strictEqual(p.els.matrixWindow.hidden, false);
-assert.deepStrictEqual(taskTitles(p), ['PLAYER', 'MATRIX']);
-p.els['close-matrixWindow'].click();
-assert.ok(p.clicks.includes('matrixClose'));
-assert.strictEqual(p.els.matrixWindow.hidden, true);
+p.els['open-demoWindow'].click();
+assert.ok(p.clicks.includes('demoOpen'));
+assert.strictEqual(p.els.demoWindow.hidden, false);
+assert.deepStrictEqual(taskTitles(p), ['PLAYER', 'DEMO']);
+p.els['close-demoWindow'].click();
+assert.ok(p.clicks.includes('demoClose'));
+assert.strictEqual(p.els.demoWindow.hidden, true);
 // Already open: choosing it again does not click the opener a second time.
-p.els['open-matrixWindow'].click();
-const openClicks = p.clicks.filter((c) => c === 'matrixOpen').length;
-p.els['open-matrixWindow'].click();
-assert.strictEqual(p.clicks.filter((c) => c === 'matrixOpen').length, openClicks);
+p.els['open-demoWindow'].click();
+const openClicks = p.clicks.filter((c) => c === 'demoOpen').length;
+p.els['open-demoWindow'].click();
+assert.strictEqual(p.clicks.filter((c) => c === 'demoOpen').length, openClicks);
 
 // First run: Start opens, Network is flagged, its window opens, the tray warns.
 p = fakePage();

@@ -26,7 +26,6 @@
 #include "card_files.h"
 #include "config.h"
 #include "device_key.h"
-#include "matrix_api.h"
 #include "net_identity.h"
 #include "bt_speaker.h"
 #include "player_api.h"
@@ -1459,7 +1458,6 @@ void begin() {
 #endif
   playerapi::attach(g_server);
   speakerapi::attach(g_server);
-  matrixapi::attach(g_server);
 
   registerPlaylistWrite();
   registerWifiWrite();

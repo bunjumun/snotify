@@ -32,7 +32,6 @@ Status status() {
   s.speaker = cfg::BT_SPEAKER_NAME;
   return s;
 }
-bool bandsNow(uint8_t*) { return false; }
 
 }  // namespace boxplayer
 
@@ -48,7 +47,6 @@ bool bandsNow(uint8_t*) { return false; }
 
 #include "BluetoothA2DPSource.h"
 #include "alignment_box.h"
-#include "band_levels.h"
 #include "bt_speaker.h"
 #include "pcm_format.h"
 #include "sd_store.h"
@@ -74,7 +72,6 @@ std::atomic<int> g_state{(int)State::Stopped};
 std::atomic<bool> g_primed{false};
 std::atomic<bool> g_eof{false};
 std::atomic<bool> g_endedPending{false};
-bands::Meter g_meter;  // levels per ~23 ms of output, for the matrix (band_levels.h)
 std::atomic<uint32_t> g_played{0};  // output frames sent since the last flush
 std::atomic<uint32_t> g_underruns{0};
 std::atomic<uint32_t> g_ended{0};
@@ -144,7 +141,6 @@ void ringFlush() {
   g_head = g_tail = g_count = 0;
   portEXIT_CRITICAL(&g_ringMux);
   g_played = 0;
-  g_meter.reset();
   g_primed = false;
   g_eof = false;
   g_endedPending = false;
@@ -212,7 +208,6 @@ bool readOnceLocked() {
   for (size_t off = 0; off < inFrames;) {
     size_t used = 0;
     const size_t n = g_resampler.process(g_conv + off, inFrames - off, used, g_out, kOutFrames);
-    g_meter.feed(g_out, n);
     ringPush(g_out, n);
     off += used;
     if (used == 0 && n == 0) break;  // cannot happen; guards an endless loop
@@ -491,11 +486,6 @@ Status status() {
     s.duration = (float)g_info.dataBytes / g_info.blockAlign / g_info.sampleRate;
   }
   return s;
-}
-
-bool bandsNow(uint8_t out[8]) {
-  if ((State)g_state.load() != State::Playing || !g_primed) return false;
-  return g_meter.levelsAt(g_played.load(), out);
 }
 
 }  // namespace boxplayer

@@ -1,11 +1,11 @@
-/* Lakehorse Radio: one big screen, eight small ones.
+/* Lakehorse Radio: one big screen, and small ones for the rest.
  *
  * The big screen shows one source and the small screens show the rest. Tap a
  * small one and the two trade places, which is why this is a swap and not a menu:
  * the source that leaves the big screen goes exactly where the new one came from.
  *
  * It sits on top of the shell rather than inside it. shell.js still opens and
- * closes windows, and a script can still open its own (the matrix preview does);
+ * closes windows, and a script can still open its own (the setup form does);
  * this file watches the windows' hidden attribute and keeps two promises: only
  * one is open, and there always is one. Closing a source brings the player back.
  *

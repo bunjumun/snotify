@@ -16,9 +16,8 @@
  *     rule; the rule is in Help (alignment-scoring). The event log is built
  *     from what this page sees: the total went up, or a song changed and it
  *     did not. The box is not asked for a log.
- *   * The lattice uses the matrix engine's node order (src/matrix_engine.cpp,
- *     alignmentCell): outward from the bottom left, one diagonal at a time.
- *     test/drive-b.test.js pins the same first cells as the native test. Each
+ *   * The lattice fills outward from the bottom left, one diagonal at a time.
+ *     test/drive-b.test.js pins the first cells. Each
  *     unlocked node sits at a fixed offset from its grid spot (hashed from the
  *     node number, so nothing jitters between redraws).
  *
@@ -62,7 +61,7 @@
     return h >>> 0;
   }
 
-  // Pure: cell of node n (0..63), row 0 on top, the matrix engine's order.
+  // Pure: cell of node n (0..63), row 0 on top.
   function nodeCell(n) {
     if (!(n >= 0 && n < NODES) || n !== Math.floor(n)) return null;
     var k = 0;

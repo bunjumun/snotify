@@ -53,14 +53,6 @@
         <option value="box">the box's speaker</option>
       </select>
     </p>
-    <!-- The matrix lights (matrix-window.js). The preview is the way in and
-         makes no request; the window below polls only while it is open. -->
-    <p class="row matrixrow">
-      <button class="matrixpreview" id="matrixOpen" data-help="matrix-preview" type="button" aria-label="Matrix lights">
-        <canvas id="matrixPreview" width="64" height="64"></canvas>
-      </button>
-      <span class="muted">Matrix lights</span>
-    </p>
         <hr />
 
     <!-- Music kept on the box's own SD card. Played by the same <audio> element
@@ -216,29 +208,6 @@
       </div>
     </section>
 
-    <section class="win matrixwin" id="matrixWindow" data-help="win-matrix" data-title="MATRIX.EXE" data-opener="matrixOpen" data-closer="matrixClose" hidden>
-      <div class="win-title"><span class="win-name"><i aria-hidden="true"></i>MATRIX.EXE</span><button type="button" class="win-x" data-help="win-close" data-close aria-label="Close MATRIX.EXE">X</button></div>
-    <div class="win-body">
-      <canvas id="matrixCanvas" width="320" height="320" aria-label="What the 8 by 8 lights show"></canvas>
-      <div class="row" id="matrixModes">
-        <button class="btn" type="button" data-help="matrix-mode-off" data-mode="off" aria-pressed="false">Off</button>
-        <button class="btn" type="button" data-help="matrix-mode-bars" data-mode="bars" aria-pressed="false">Bars</button>
-        <button class="btn" type="button" data-help="matrix-mode-title" data-mode="title" aria-pressed="false">Title</button>
-        <button class="btn" type="button" data-help="matrix-mode-dazzle" data-mode="dazzle" aria-pressed="false">Dazzle</button>
-        <button class="btn" type="button" data-help="matrix-mode-clock" data-mode="clock" aria-pressed="false">Clock</button>
-        <button class="btn" type="button" data-help="matrix-mode-test" data-mode="test" aria-pressed="false">Test</button>
-        <button class="btn" type="button" data-help="matrix-mode-alignment" data-mode="alignment" aria-pressed="false">Align</button>
-      </div>
-      <label for="matrixBright">Brightness</label>
-      <input id="matrixBright" data-help="matrix-bright" type="range" min="1" max="100" value="70" />
-      <div class="row">
-        <button class="btn" id="matrixFull" data-help="matrix-full" type="button">Full view</button>
-        <button class="btn" id="matrixClose" data-help="matrix-close" type="button">Close</button>
-      </div>
-      <span class="status" id="matrixNote"></span>
-    </div>
-    </section>
-
     <section class="win" id="win-game" data-help="win-games" data-title="GAMES" hidden>
       <div class="win-title"><span class="win-name"><i aria-hidden="true"></i>GAMES</span><button type="button" class="win-x" data-help="win-close" data-close aria-label="Close GAMES">X</button></div>
       <div class="win-body">
@@ -318,7 +287,6 @@
     <nav class="icons" aria-label="Desktop">
       <button type="button" class="icon" data-help="icon-player" data-open="win-player"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44"><rect x="5" y="12" width="34" height="22" fill="#e9e5d6" stroke="#0c0e0d" stroke-width="2"/><rect x="9" y="26" width="14" height="3" fill="#0c0e0d"/><rect x="30" y="25" width="5" height="5" fill="#5fd0b0" stroke="#0c0e0d"/></svg><span>PLAYER</span></button>
       <button type="button" class="icon" data-help="icon-speaker" data-open="win-speaker"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44"><rect x="6" y="16" width="10" height="12" fill="#e9e5d6" stroke="#0c0e0d" stroke-width="2"/><polygon points="16,16 28,8 28,36 16,28" fill="#e9e5d6" stroke="#0c0e0d" stroke-width="2"/><path d="M32 16 q5 6 0 12" fill="none" stroke="#e9e5d6" stroke-width="3"/></svg><span>SPEAKER</span></button>
-      <button type="button" class="icon" data-help="icon-matrix" data-open="matrixWindow"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44"><rect x="6" y="6" width="32" height="32" fill="#050605" stroke="#e9e5d6" stroke-width="2"/><g fill="#ff6b2c"><rect x="11" y="11" width="4" height="4"/><rect x="19" y="11" width="4" height="4"/><rect x="27" y="19" width="4" height="4"/><rect x="11" y="27" width="4" height="4"/><rect x="19" y="19" width="4" height="4"/><rect x="27" y="27" width="4" height="4"/></g></svg><span>MATRIX</span></button>
       <button type="button" class="icon" data-help="icon-network" data-open="win-network"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44"><path d="M6 18 q16-14 32 0" fill="none" stroke="#e9e5d6" stroke-width="4"/><path d="M12 25 q10-9 20 0" fill="none" stroke="#e9e5d6" stroke-width="4"/><rect x="19" y="30" width="6" height="6" fill="#ff6b2c" stroke="#0c0e0d"/></svg><span>NETWORK</span></button>
       <button type="button" class="icon" data-help="icon-games" data-open="win-game"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44"><rect x="5" y="8" width="34" height="28" fill="#0d2b2e" stroke="#e9e5d6" stroke-width="2"/><path d="M9 28 q6-8 12 0 t12 0" fill="none" stroke="#e9e5d6" stroke-width="3"/></svg><span>GAMES</span></button>
       <button type="button" class="icon" data-help="icon-driveb" data-open="win-driveb"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44"><rect x="5" y="9" width="34" height="26" fill="#3b3d39" stroke="#e9e5d6" stroke-width="2"/><rect x="9" y="26" width="12" height="3" fill="#0c0e0d"/><circle cx="31" cy="27.5" r="2.5" fill="#ff6b2c"/><path d="M9 15 l5 3 l5 -4 l5 5 l6 -4" fill="none" stroke="#5fd0b0" stroke-width="2"/></svg><span>?##% $▓▓? %#??# #▓%# #%%?%</span></button>
@@ -334,7 +302,6 @@
   <div class="deck" id="deck">
     <button type="button" class="toggle" id="swMenu" data-help="deck-menu" aria-label="Menu" style="--n:0;--c:348" aria-pressed="false"></button>
     <button type="button" class="toggle" id="swScreen" data-help="deck-screen" aria-label="Next screen" style="--n:1;--c:440" aria-pressed="false"></button>
-    <button type="button" class="toggle" id="swLights" data-help="deck-lights" aria-label="Matrix lights" style="--n:2;--c:525" aria-pressed="false"></button>
     <button type="button" class="lever" id="lvVolume" data-help="deck-volume" data-drives="playVolume" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100"><i></i></button>
     <button type="button" class="lamp amber" id="btPlay" data-help="deck-play" aria-label="Play or pause" style="--n:0;--x:1184;--y:628" aria-pressed="false"></button>
     <button type="button" class="lamp red" id="btMute" data-help="deck-mute" aria-label="Mute" style="--n:1;--x:1305;--y:625" aria-pressed="false"></button>
@@ -352,7 +319,6 @@
       <button type="button" data-help="start-guestbook" data-open="win-guestbook">Guest book</button>
       <button type="button" data-help="start-network" data-open="win-network" id="startNetwork"><span>Network</span><small id="startNetworkNote"></small></button>
       <button type="button" data-help="start-speaker" data-open="win-speaker">Speaker (Bluetooth)</button>
-      <button type="button" data-help="start-matrix" data-open="matrixWindow">Matrix lights</button>
       <button type="button" data-help="start-games" data-open="win-game">Games</button>
       <button type="button" data-help="start-lens" id="startLens">Screen: tube</button>
       <button type="button" data-help="start-help" data-open="win-help">Help</button>
@@ -363,7 +329,7 @@
   <footer class="taskbar">
     <button type="button" class="startbtn" id="startBtn" data-help="start-button" aria-expanded="false" aria-controls="startMenu"><i aria-hidden="true"></i>START</button>
     <div class="tasks" id="tasks"></div>
-    <div class="tray" id="tray" data-help="tray">--:--</div>
+    <div class="tray" data-help="tray"><span id="tray">--:--</span></div>
   </footer>
 
   <!-- Help: the catcher takes the tap in What's this? mode, so nothing under it acts. -->
@@ -385,13 +351,11 @@
   <script src="network-window.js"></script>
   <script src="app.js"></script>
   <script src="buffering.js"></script>
-  <script src="band-meter.js"></script>
   <script src="wavstream.js"></script>
   <script src="player.js"></script>
   <script src="player-browser.js"></script>
   <script src="player-box.js"></script>
   <script src="speaker-panel.js"></script>
-  <script src="matrix-window.js"></script>
   <script src="game-window.js"></script>
   <script src="drive-b.js" data-late></script>
   <script src="guestbook.js" data-late></script>

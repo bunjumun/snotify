@@ -18,7 +18,7 @@
 
   var BASE = '/game/hull/';
   // Raise this when a picture changes: a browser may hold the old one for long.
-  var VERSION = '4';
+  var VERSION = '5';
   // In the order they are noticed. `when` is the shape that needs the piece.
   var PARTS = [
     { file: 'dash.webp', name: '--hull-dash', when: 'wide' },

@@ -6,14 +6,12 @@
     "win-player": { "title": "PLAYER.EXE", "text": "The music player. It opens first. It lists the songs on the box's SD card and plays them either on this phone or, if the box has Bluetooth, out of the box's own speaker." },
     "win-speaker": { "title": "SPEAKER.EXE", "text": "The box's Bluetooth speaker: find a speaker, choose it, and see whether it is connected. Also has the Optimize switch. Only boxes built with Bluetooth have a speaker to set up." },
     "win-network": { "title": "NETWORK.EXE", "text": "Which Wi-Fi the box is on, the networks it remembers, and adding a new one. Changing anything needs this phone to be paired with the box first." },
-    "win-matrix": { "title": "MATRIX.EXE", "text": "A picture of the 8 by 8 light panel, drawn exactly as the box computes it. It works with no panel attached, and it only asks the box for frames while this window is open. The real LED driver is switched off in the current firmware, so this window is the only place the lights show." },
     "win-games": { "title": "GAMES", "text": "A folder of games. They live on the SD card under /game and open in their own browser tab. A game greys out until the box confirms the files are on the card." },
     "win-driveb": { "title": "DRIVE B:", "text": "A drive recovered from the crashed ENIAS. Its files are scrambled until the ship's neural net is aligned enough to read them. The net realigns as you listen to the band's songs on the box. The big number is how far along it is." },
     "win-help": { "title": "HELP", "text": "An index of every feature, including ones with no button on screen: the BOOT button, the speaker's own buttons, saved networks, the alignment rules. Tap a line to open it." },
 
     "icon-player": { "title": "PLAYER icon", "text": "Opens the music player." },
     "icon-speaker": { "title": "SPEAKER icon", "text": "Opens the Bluetooth speaker window." },
-    "icon-matrix": { "title": "MATRIX icon", "text": "Opens the light panel window." },
     "icon-network": { "title": "NETWORK icon", "text": "Opens the Wi-Fi window." },
     "icon-games": { "title": "GAMES icon", "text": "Opens the games folder." },
     "icon-driveb": { "title": "DRIVE B icon", "text": "Opens the recovered drive from the ENIAS." },
@@ -23,7 +21,6 @@
     "start-driveb": { "title": "Drive B", "text": "Opens the recovered drive. Its files unlock as the ENIAS aligns." },
     "start-network": { "title": "Network", "text": "Opens the Wi-Fi window. It is highlighted orange with the note needs setup when the box has no network saved." },
     "start-speaker": { "title": "Speaker (Bluetooth)", "text": "Opens the Bluetooth speaker window." },
-    "start-matrix": { "title": "Matrix lights", "text": "Opens the 8 by 8 light panel window." },
     "start-games": { "title": "Games", "text": "Opens the games folder." },
     "start-lens": { "title": "Screen: tube or clean", "text": "Switches the whole page between the tube look (scanlines, a little color fringing, noise, a dark rim, a slow rolling band) and a clean look with none of it. Use clean if the tube look is hard to read or the page feels slow. The choice is remembered on this phone only." },
     "start-help": { "title": "Help", "text": "Opens the Help index." },
@@ -39,7 +36,6 @@
     "play-on": { "title": "Play songs on", "text": "Where songs come out. This device plays them in this phone's browser. The box's speaker plays them from the SD card out of the box's Bluetooth speaker, and this page becomes a remote. While Bluetooth is on and the speaker is connected, every device on the network starts out as a remote: they all see the same song, and any of them can play, pause, skip or change the volume. Pick This device to listen here instead; the speaker plays on. The choice only appears on a box built with Bluetooth, and it is remembered on this phone." },
     "always-high": { "title": "Always high quality", "text": "Normally each song plays in full quality when the Wi-Fi can keep up, and from its small fast copy when it cannot (for example while the box's Bluetooth is on), so it plays without gaps. Tick this to always get full quality on this device: songs may wait longer before they start. The box's own speaker always plays full quality either way." },
     "sd-fast-copies": { "title": "Make fast copies", "text": "Songs stored before fast copies existed do not have one yet. This fetches each of them from the box, makes the small copy in this browser and stores it beside the song. It needs Chrome or Edge, and it is much quicker with Optimize ticked in the Speaker window. Cancel stops it; songs already done keep their copy." },
-    "matrix-preview": { "title": "Matrix preview", "text": "A tiny picture of the light panel. It makes no requests of its own. Tap it to open the Matrix window." },
     "sd-track": { "title": "A song on the box", "text": "Tap a song to play it. The one playing is highlighted orange. Songs play in list order and the next one starts by itself. \"+ fast copy\" means the song also has a small copy for slow Wi-Fi; the player bar says which one is playing." },
     "sd-delete": { "title": "Delete", "text": "Deletes this song from the box's SD card, with its fast copy if it has one, after asking you to confirm. It cannot be undone." },
     "sd-pause": { "title": "Pause upload", "text": "Stops sending after the piece now in flight and waits. Press Resume to carry on from the same place. A box restart while paused throws the half-sent song away." },
@@ -70,16 +66,6 @@
     "spk-device": { "title": "A speaker found", "text": "Tap to choose this speaker. The box remembers it and connects to it by itself next time it starts." },
     "spk-optimize": { "title": "Optimize for this device", "text": "Ticked means Bluetooth is off, which makes the page and downloads much faster on this phone but silences the box's speaker. Changing it restarts the box, about 10 seconds, and the page waits and reconnects by itself. It asks first." },
 
-    "matrix-mode-off": { "title": "Off", "text": "Turns every light off." },
-    "matrix-mode-bars": { "title": "Bars", "text": "Eight columns that follow the music: from the box when it plays the song itself, from this page when your phone plays it. With nothing playing it shows a demo pattern." },
-    "matrix-mode-title": { "title": "Title", "text": "Scrolls the name of the song playing, or LAKEHORSE when nothing is." },
-    "matrix-mode-dazzle": { "title": "Dazzle", "text": "A drifting camouflage pattern that swells with the music." },
-    "matrix-mode-clock": { "title": "Clock", "text": "Shows this phone's time: hours for three seconds, then minutes for three. A lit pixel in the top right corner marks hours and the bottom row counts seconds." },
-    "matrix-mode-test": { "title": "Test", "text": "Four lit corners (red, green, blue, white) on a dim grid, for checking a real panel's wiring." },
-    "matrix-mode-alignment": { "title": "Align", "text": "The ENIAS alignment pattern, drawn from the box's saved total. At low alignment the points are dim and scattered, wandering. As the total rises they settle one at a time into a bright steady block growing from the bottom left corner. It matches the node lattice in Drive B." },
-    "matrix-bright": { "title": "Brightness", "text": "How strongly the lights are drawn in this window and, when a real panel is connected, how bright it is. Lit lights never go fully dark. The real panel caps its brightness for power safety." },
-    "matrix-full": { "title": "Full view", "text": "Fills the screen with the lights. Tap them to leave." },
-    "matrix-close": { "title": "Close (Matrix)", "text": "Closes the window and stops asking the box for frames." },
 
     "game-swim": { "title": "Lakehorse Swimulator", "text": "Opens the swimming game in a new tab. It loads from the SD card in about 10 seconds. Songs on the card are its soundtrack. Greyed out means the game files are not on the card." },
     "game-kelpie": { "title": "Kelpie", "text": "Opens the water horse racing game in a new tab, with keyboard, touch or gamepad controls. Songs on the card are its soundtrack. Greyed out means the game files are not on the card." },
@@ -88,7 +74,7 @@
 
     "driveb-file": { "title": "A file on Drive B", "text": "Tap a file to open it. While it is still scrambled it shows a damaged name and a status, and tapping only stutters with a read error. Once the ENIAS is aligned enough it reads cleanly and opens: text in a small viewer, downloads as a normal download, links in a new tab." },
     "driveb-viewer-close": { "title": "Close file viewer", "text": "Closes the open text file and goes back to the file list." },
-    "driveb-net": { "title": "Neural net lattice", "text": "64 nodes, one per unit of alignment. Teal filled nodes are locked and joined to locked neighbours by thin lines. Orange rings are still drifting. The same nodes light in the same order on the matrix Align pattern." },
+    "driveb-net": { "title": "Neural net lattice", "text": "64 nodes, one per unit of alignment. Teal filled nodes are locked and joined to locked neighbours by thin lines. Orange rings are still drifting." },
     "driveb-percent": { "title": "Alignment percent", "text": "How far the ENIAS has realigned, read from the box. It is saved on the box, so every phone sees the same number." },
     "driveb-log": { "title": "Event log", "text": "The last few things the ENIAS noticed, worked out from what this page sees: signals accepted, or a pattern it did not recognise." },
 
@@ -102,8 +88,6 @@
     "hotspot-setup-boot": { "title": "Hotspot setup boot", "text": "If the box is on no network and a phone joins its own Lakehorse Radio hotspot while Bluetooth is running, the box restarts once with Bluetooth off for that boot only, because the hotspot cannot serve pages with Bluetooth on. The speaker is silent while you set up a network. A while after the box joins one, or once the hotspot has sat empty for a few minutes, it restarts again with Bluetooth back." },
     "alignment-scoring": { "title": "Alignment scoring", "text": "Only the band's flagged songs count. Songs the box plays on its speaker are counted by the box. Songs this phone plays from the card are counted from what was actually listened to, so skipping ahead to the end earns nothing, and a song played on this phone while the box also plays one is never counted twice. A flagged song played to the end is worth one full node (100 points). Stopped or skipped after the halfway mark it is worth 10 points. Stopped before halfway it is worth nothing. Songs not on the flag list are ignored. There are 64 nodes, 6400 points, and the percent is points over 6400 rounded down. The same song counted twice within 10 seconds counts once. Game levels will count at the same weight once the games report them: a cleared level is 100 points and an attempt of at least 10 seconds that ends without a clear is 5. The total is saved on the box." },
     "band-tracks-json": { "title": "band-tracks.json", "text": "A file on the SD card that lists the songs which count for alignment: {\"version\":1,\"tracks\":[\"Song.wav\",...]} with exact file names, capital letters included. A missing, empty or broken file means nothing counts. A 4 KB maximum. Songs you add yourself are not on the list, so they never count. The list can be replaced from a computer with tools/push_card_file.py while on the same network." },
-    "alignment-pattern": { "title": "Alignment pattern (matrix)", "text": "The Align mode on the light panel. Every node of the ENIAS net is one light. Locked nodes are bright and steady, the rest wander dimly around their own spot, and the wandering shrinks as alignment rises. The node being earned glows brighter as its share fills. Locked nodes appear from the bottom left corner outward, in the same order as the lattice in Drive B.",
-      "alsoIn": "matrix" },
     "tube-look": { "title": "The tube look", "text": "The page is dressed as an old control screen seen through glass: scanlines, faint red and cyan fringes on text, noise, a dark rim, a slow green band rolling down and an occasional jump. It never blocks a tap and it stops moving if your phone is set to reduce motion. Switch to the clean look any time in the Start menu under Screen." },
     "drive-b-json": { "title": "data/drive-b.json (Drive B's files)", "text": "The list of files on Drive B is a plain file the page reads, so the story can change without code. Each file has a name, a threshold in alignment percent, a kind (text, download or link) and its content or URL. Edit it in the project's data folder and reflash the page image." },
     "win-guestbook": { "title": "GUEST BOOK", "text": "Leave a handle and a short message, with a photo or a doodle if you like. Everyone who opens the box sees the same book, because it is kept on the box's SD card." },
@@ -132,14 +116,13 @@
     "deck-next": { "title": "NEXT button", "text": "Skips to the next song, whatever is on the big screen." },
     "deck-prev": { "title": "PREV button", "text": "Goes back to the start of the song, or to the song before if this one has only just begun." },
     "deck-mute": { "title": "MUTE button", "text": "Silences the music without stopping it, and glows while it does. Press it again for the volume you had." },
-    "deck-lights": { "title": "LIGHTS switch", "text": "Turns the box's matrix lights on and off. On brings back the last pattern you used, or Bars." },
     "deck-volume": { "title": "VOLUME lever", "text": "Push it up for louder and pull it down for quieter, whatever is on the big screen. It is the same volume as the slider in the player." }
   },
   "index": [
-    { "group": "Windows", "ids": ["win-player", "win-driveb", "win-network", "win-speaker", "win-matrix", "win-games", "win-guestbook", "win-help"] },
-    { "group": "Using the page", "ids": ["whatsthis", "start-button", "start-lens", "tube-look", "taskbar-task", "win-close", "deck-menu", "deck-screen", "deck-lights", "deck-play", "deck-mute", "deck-prev", "deck-next", "deck-volume"] },
+    { "group": "Windows", "ids": ["win-player", "win-driveb", "win-network", "win-speaker", "win-games", "win-guestbook", "win-help"] },
+    { "group": "Using the page", "ids": ["whatsthis", "start-button", "start-lens", "tube-look", "taskbar-task", "win-close", "deck-menu", "deck-screen", "deck-play", "deck-mute", "deck-prev", "deck-next", "deck-volume"] },
     { "group": "Songs and the speaker", "ids": ["play-on", "always-high", "sd-pick", "sd-fast-copies", "sd-pause", "sd-cancel", "sd-key", "spk-optimize", "speaker-buttons"] },
     { "group": "Wi-Fi and pairing", "ids": ["boot-button-pairing", "power-on-pairing", "saved-networks", "phone-hotspot", "hotspot-setup-boot", "net-help"] },
-    { "group": "ENIAS alignment", "ids": ["alignment-scoring", "band-tracks-json", "driveb-net", "alignment-pattern", "drive-b-json"] }
+    { "group": "ENIAS alignment", "ids": ["alignment-scoring", "band-tracks-json", "driveb-net", "drive-b-json"] }
   ]
 }

@@ -2,17 +2,16 @@
  *
  * A small desktop around the page: windows, a taskbar with a Start button, a
  * Start menu, desktop icons and a first-run view. It owns no feature. Every
- * feature script (player, speaker panel, matrix window, setup form) still
+ * feature script (player, speaker panel, setup form) still
  * finds its own elements by the same ids as before, and the shell only decides
  * which windows are showing.
  *
  * Why it is shaped like this:
  *   * A window is any `.win` element, open unless it has the `hidden`
  *     attribute. That is the whole contract, so a script that opens or closes
- *     its own window (the matrix window does) needs no call into the shell:
+ *     its own window needs no call into the shell:
  *     the taskbar watches the attribute and follows.
- *   * A window whose script does work when it opens (the matrix window starts
- *     polling) names its own handles with data-opener / data-closer, and the
+ *   * A window whose script does work when it opens names its own handles with data-opener / data-closer, and the
  *     shell clicks those instead of flipping the attribute. Nothing runs that
  *     the window's own script did not agree to.
  *   * First run is decided by /api/status, which app.js already fetches: it

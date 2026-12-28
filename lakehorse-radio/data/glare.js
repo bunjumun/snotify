@@ -84,7 +84,7 @@
     }
     piece('pane', doc.getElementById('desktop'));    // a tube is dark glass: the torch does not light it up like steel
     glass(doc.getElementById('desktop'));
-    Array.prototype.forEach.call(doc.querySelectorAll('.icons > .icon, #startBtn'), glass);
+    Array.prototype.forEach.call(doc.querySelectorAll('.icons > .icon, #startBtn, .tray'), glass);
     Array.prototype.forEach.call(doc.querySelectorAll('.toggle'), function (t) { piece('shade', t); piece('stem', t); piece('glint', t); parts.push({ el: t }); });
     Array.prototype.forEach.call(doc.querySelectorAll('.lever > i'), function (k) { piece('glint', k); parts.push({ el: k }); });
     Array.prototype.forEach.call(doc.querySelectorAll('.lamp'), function (l) { piece('shade', l); piece('glow', l); piece('key', l); piece('glint', l); parts.push({ el: l }); });

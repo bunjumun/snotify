@@ -43,6 +43,8 @@ The core player is real. The box plays WAV songs from its card through a Bluetoo
 
 ## Matrix and the box itself
 
+**On hold since 2026-12-28:** the matrix was removed in 1.6.0; the owner may revisit it.
+
 Nothing here has been started.
 
 - **NEXT** An 8x8 matrix inside the lid, with all electronics in the lid so only power crosses the hinge. First pass: status animations and scrolling text. Audio-reactive patterns come after that.

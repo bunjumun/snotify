@@ -9,7 +9,7 @@ pick) is that. A wide window shows it whole:
 
     dash.webp      the dashboard, with the big tube dimmed as if switched on,
                    the lever's knob lifted off and the second lever taken out
-    switches.webp  the three toggles in layers (empty socket, stem up, stem down), so
+    switches.webp  the two toggles in layers (empty socket, stem up, stem down), so
                    a live shadow can fall between the socket and the stem
     keys.webp      the four buttons' symbols as they look with the lamp on behind them
     knobs.webp     the lever's knob, so the page can slide it
@@ -18,7 +18,7 @@ A phone is upright and the picture is not, so the same hardware is regrouped:
 
     monitor.webp   the big monitor, made taller
     screens.webp   the eight small ones, four across
-    deck.webp      three switches, the lever and the four buttons
+    deck.webp      two switches, the lever and the four buttons
 
 The page has one moving lamp (glare.js), so highlights the photo froze onto the
 switch tips, the knob and the buttons are taken off here and drawn live instead.
@@ -41,10 +41,13 @@ OUT = os.path.join(HERE, "..", "skin", "hull")
 WORK = 1.5                                   # pixels per unit
 SIZE = (1600, 904)
 TUBE = (226, 60, 920, 555)
-TOGGLES = ((348, 342, 363), (440, 430, 450), (525, 516, 537))
-# The photo has two more toggles than the page has uses for. Where they stood, and
+TOGGLES = ((348, 342, 363), (440, 430, 450))
+# The photo has three more toggles than the page has uses for. Where they stood, and
 # the streaks of light below them.
 SPARE_TOGGLES = ((574, 595, 733, 718), (590, 700, 624, 772), (674, 700, 708, 772))
+# The third one goes in a pass of its own: a hole this wide has no steel near its
+# middle to take the light from, and came out as a dark square.
+SPARE_THIRD = ((486, 595, 592, 718), (508, 700, 542, 776))
 SPARE_KNOB = ((914, 602, 1084, 694),)
 CLEAR_STEEL = (254, 712, 470, 832)            # plain, with its real scratches
 KNOBS = ((791, 576, 919, 658), (923, 576, 1060, 657))
@@ -52,8 +55,7 @@ KNOBS = ((791, 576, 919, 658), (923, 576, 1060, 657))
 SPARE_SLOT = ((926, 640), (1096, 640), (1096, 706), (1078, 808), (978, 808))
 LAMPS = ((1184, 628), (1305, 625), (1216, 698), (1348, 696))
 FONT = "/System/Library/Fonts/Supplemental/DIN Alternate Bold.ttf"
-LABELS = (("MENU", 348, 786), ("SCREEN", 440, 786), ("LIGHTS", 525, 786),
-          ("VOLUME", 858, 816))                    # the music buttons have symbols moulded in
+LABELS = (("MENU", 348, 786), ("SCREEN", 440, 786), ("VOLUME", 858, 816))                    # the music buttons have symbols moulded in
 # The flat top of each button as the camera sees it: centre, half width, half height,
 # and how far its right side hangs below its middle.
 FACES = ((1184, 621, 33, 16, 1.2), (1305.5, 621, 34, 16, 1.8), (1217.5, 693, 36, 17, 1.4), (1349, 692, 37, 17, 1.8))
@@ -63,7 +65,7 @@ LEVER_ROD = ((818, 655), (891, 655), (894, 716), (820, 716))
 TAPE = 23                                    # height; the letters are 13 tall
 SWITCH_BOX = (-46, 594, 46, 764)             # round a toggle's centre
 # Clean steel to cover each toggle's upright stem with: how far along it is.
-PATCH_FROM = (46, 42, -43)
+PATCH_FROM = (46, 42)
 PLAIN_STEEL = (250, 712, 560, 800)            # grain for the holes the knobs leave
 SCREEN_ROWS = (110, 239, 371, 506)
 STRETCH = (315, 505, 520)                    # rows repeated on the phone's monitor, and their new height
@@ -378,7 +380,7 @@ def taller(image):
 
 
 def phone_deck(image):
-    """Three switches, the lever and the buttons side by side, joints feathered."""
+    """Two switches, the lever and the buttons side by side, joints feathered."""
     top, bottom, feather = 572, 832, 12
     out = Image.new("RGB", px(724, bottom - top))
     at = 0
@@ -416,6 +418,7 @@ def main():
     bare = grained(bare, (962, 744, 1082, 806))
 
     bare = resurfaced(bare, SPARE_TOGGLES, CLEAR_STEEL)
+    bare = resurfaced(bare, SPARE_THIRD, CLEAR_STEEL)
     bare = resurfaced(bare, SPARE_KNOB, CLEAR_STEEL)
 
     # The lever's rod is part of the photo too: cover it with the slot from lower down.

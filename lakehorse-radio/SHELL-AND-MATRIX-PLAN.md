@@ -1,5 +1,7 @@
 # Lakehorse Radio: shell and virtual matrix plan (2026-11-22)
 
+**2026-12-28: the matrix was removed in 1.6.0 (HANDOFF.md, last entry). The shell and the help rules below still hold.**
+
 Status: design agreed, nothing built. Mockups: https://claude.ai/artifact/RE4wj9H6tigS4ziEgkLP61 (phone screens plus one desktop screen). This file is the handoff for the code session. Read BRAINSTORM-BRIEF.md and HANDOFF.md first, and FEATURE-IDEAS.md for the wider idea list.
 
 ## What is being built

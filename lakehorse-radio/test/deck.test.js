@@ -12,7 +12,4 @@ assert.strictEqual(D.toValue(0, 1, 100), 1);
 assert.strictEqual(D.toValue(1, 1, 100), 100);
 assert.strictEqual(D.toTravel(50, 0, 100), 0.5);
 assert.strictEqual(D.toTravel(5, 5, 5), 0, 'no range: no NaN');
-assert.strictEqual(D.lightsPress('bars', 'clock'), 'off');
-assert.strictEqual(D.lightsPress('off', 'clock'), 'clock', 'back to the last pattern');
-assert.strictEqual(D.lightsPress('', ''), 'bars', 'never heard from the box');
 console.log('deck: all passed');

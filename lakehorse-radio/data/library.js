@@ -211,8 +211,6 @@
       track: function (name) { showTrack(name); if (tracker) tracker.track(name); },
       volume: function (v) { if (!volumeDragging) $('playVolume').value = Math.round(v * 100); }
     }, volume);
-    // The matrix window asks this for bars while this page is the one playing.
-    window.LakehorsePhoneBands = kind === 'box' ? null : function () { return backend.bands ? backend.bands() : null; };
     player.setTracks(trackNames);
     $('playVolume').value = Math.round(player.volume() * 100);
   }

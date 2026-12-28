@@ -28,12 +28,12 @@ function material(map) {
 export class ShopView {
   /** food: the map's rows [x, z, name] in decimetres. homeOf(x, z): the piece of town a door belongs to. */
   constructor({ food, graph, query, homeOf }) {
-    this.query = query; this.hung = new Map(); this.byPiece = new Map(); this.count = 0;
+    this.query = query; this.hung = new Map(); this.byPiece = new Map(); this.spots = new Map(); this.count = 0;
     for (const [x, z, name] of food) { const at = graph.locate(x / 10, z / 10, null, true); if (!at) continue; const k = homeOf(x / 10, z / 10); if (!this.byPiece.has(k)) this.byPiece.set(k, []); this.byPiece.get(k).push({ name, x0: x / 10, z0: z / 10, at }); }
   }
   /** The boards of one piece as a mesh that knows which vertices hang on which building, or null. */
   build(key) {
-    const spots = shopSpots(this.byPiece.get(key) || [], this.query, this.hung).sort((a, b) => a.id - b.id); this.byPiece.delete(key); if (!spots.length) return null; this.count += spots.length;
+    const spots = shopSpots(this.byPiece.get(key) || [], this.query, this.hung).sort((a, b) => a.id - b.id); this.byPiece.delete(key); if (!spots.length) return null; this.count += spots.length; this.spots.set(key, spots);
     const { cells, height, map } = sheet(spots.map((s) => s.name)), out = { position: [], normal: [], uv: [], aBoard: [], aInk: [] }, ranges = new Map();
     for (const s of spots) {
       const c = cells.get(s.name), [board, ink] = PAINT[(hash(s.name) >>> 3) % PAINT.length], u0 = c.x / WIDE, u1 = (c.x + c.w) / WIDE, v1 = 1 - c.y / height, v0 = 1 - (c.y + ROW) / height, from = ranges.get(s.id)?.[0] ?? out.position.length / 3;

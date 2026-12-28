@@ -201,7 +201,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L102. Down on the freeway: orange barrels, a broken-down van, things that fell off trucks, wall tags
 - [ ] L103. Bridges and underpasses: what hangs on the railings, who sits under them
 - [x] L104. School yards, playgrounds and ball courts where the map has them
-- [ ] L105. Graffiti and stickers low on alley walls and on poles, by decade
+- [x] L105. Graffiti and stickers low on alley walls and on poles, by decade
 - [ ] L106. Construction downtown and in the Short North, by decade: cranes, plywood walls with posters
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
@@ -230,3 +230,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L100: 97 more finds on the emptiest corners, 12 new shapes (tiny houses, dunk tanks, vans on blocks, cat towers and so on). All made up.
 - 2026-12-28: L102: down on the freeways: 750 orange barrels behind 48 arrow boards, 40 broken-down vans, call boxes (1990s and early 2000s), and some 840 things that fell off trucks. All made up. A van on a bridge cannot hit what lies below it.
 - 2026-12-28: L104: 212 real courts, ball fields, playgrounds, pools, dog parks and school yards from OpenStreetMap, at their real spots and sizes. Players, paint and equipment are made up; today's map, so which stood in the 1990s is unknown. Old playgrounds are steel, new ones plastic.
+- 2026-12-28: L105: 1,819 painted alley walls and 1,051 spots along the freeway cuts, 32 designs a decade, some rolled over in city grey. All made up.

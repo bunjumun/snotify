@@ -18,7 +18,7 @@ tapestack|Tape Mountain|-1559|-210||A sculpture about loss, or a very late retur
 organ|Organ Donor|-1700|1554||Take it. Please. Bring four people
 couchfort|Artist Residency, Couch|-1239|174||Three week program. Snacks not funded|k=3f9fa8
 giantpick|Public Art, Medium Heavy|-1679|-416||It cost less than the plaque about it|k=f2c62e
-trampoline|Flood Plan B|-987|816||The first plan was a wall
+trampoline|Stage Dive Practice|-987|816||The first plan was a crowd
 dishgarden|Kinetic Garden, Static|-1640|1714||It picks up one station and it is an ad
 bathboat|Plan C, With A Rubber Duck|-1231|550||He is ready. Are you ready|k=27508f
 mailtuba|Low Brass, Slow Mail|-1815|690||Letters arrive in B flat

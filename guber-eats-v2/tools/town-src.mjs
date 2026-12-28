@@ -104,7 +104,7 @@ barrels|Franklinton Barrels|-923|470|2014 -|The artists came first. Then the tap
 donut|East Franklinton Donut|-880|600|2015 -|Ten flavors. Nine of them are lavender|
 boombox|Bottoms Up Boombox|-1500|500|1990 - 1999|They call it the Bottoms. The bass agreed|
 cart|Taco Truck Truce|-1580|280||Two trucks, one corner, no survivors but plenty of salsa|c=4f9a6a
-couch|Flood Wall Couch|-1300|900||It survived the flood. It did not survive the drummer|c=6a5a7a
+couch|The Wall Couch|-1300|900||It survived four bands. It did not survive the drummer|c=6a5a7a
 pins|South Side Spare|1512|1610||The other seven are in a basement on Whittier|
 van|Parsons Avenue Project Van|1500|1740||Day 4,015 of a weekend job|c=4a6a8a
 donut|Night Shift Donut|1420|1480||Hot at four in the morning, like the drummer's apartment|

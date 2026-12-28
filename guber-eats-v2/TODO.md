@@ -196,7 +196,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L97. House numbers and porch mailboxes
 - [x] L98. Steam from the manholes downtown when it is cold
 - [x] L99. Highway signs: overhead gantries and mile markers on the real freeways
-- [ ] L100. Another hundred finds, thinnest corners first
+- [x] L100. Another hundred finds, thinnest corners first
 - [ ] L101. Frames and memory again in the box version, all decades
 - [ ] L102. Down on the freeway: orange barrels, a broken-down van, things that fell off trucks, wall tags
 - [ ] L103. Bridges and underpasses: what hangs on the railings, who sits under them
@@ -227,3 +227,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L97: a number and a mailbox on every front door (16,000 near one start). Numbers climb from Broad and High but none is a real address.
 - 2026-12-28: L98: steam from the manholes and grates downtown: some always, all of them in snow, none in a storm.
 - 2026-12-28: L99: 74 big green signs and over 200 mile markers on I 70, I 71, I 670 and SR 315. Directions and the street overhead are real; where the signs stand, the jokes and the exact mile numbers are not.
+- 2026-12-28: L100: 97 more finds on the emptiest corners, 12 new shapes (tiny houses, dunk tanks, vans on blocks, cat towers and so on). All made up.

@@ -11,10 +11,12 @@ import { River } from './water.js';
 
 const seedOf = (key) => { const [i, j] = key.split('_').map(Number); return i * 131 + j * 17 + 7; };
 
+const BARE = new THREE.BufferGeometry(); // what a piece wears after it has been undressed
+
 export class CityBuilder {
-  /** chunks: where the pieces lie. onTile(mesh) hears of every tile of buildings, onSigns(mesh) of the signs on them. venues: who hangs their own sign. shops: the names over the food places' doors. */
-  constructor({ scene, query, streets, chunks, tile, bounds, onTile, onSigns, venues, shops }) {
-    Object.assign(this, { scene, query, chunks, tile, bounds, onTile, onSigns, venues, shops, props: [], blds: new Map() }); this.ground = groundMaterial(); this.ground.shadowSide = THREE.FrontSide; this.river = new River(); scene.add(this.river.group);
+  /** chunks: where the pieces lie. onTile(mesh) hears of every tile of buildings, onSigns(mesh) of the signs on them. onDressed(mesh): a tile got its shape back. venues: who hangs their own sign. shops: the names over the food places' doors. */
+  constructor({ scene, query, streets, chunks, tile, bounds, onTile, onSigns, onDressed, venues, shops }) {
+    Object.assign(this, { scene, query, chunks, tile, bounds, onTile, onSigns, onDressed, venues, shops, props: [], blds: new Map(), dress: new Map() }); this.ground = groundMaterial(); this.ground.shadowSide = THREE.FrontSide; this.river = new River(); scene.add(this.river.group);
     this.streets = new Map(); this.arches = new Map(); const put = (m, x, z, v) => { const k = this.home(x, z); if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
     for (const s of streets) { const p = s.at(s.length / 2); put(this.streets, p.x, p.z, s); } for (const a of archSpots(streets)) put(this.arches, a.x, a.z, a);
     const spare = buildArches([{ x: 0, z: 0, h: 0, w: 5 }]).group; spare.traverse((o) => { o.visible = false; }); scene.add(spare); // compiled with the rest, so the first arch does not stall a frame
@@ -26,11 +28,22 @@ export class CityBuilder {
   addProps(meshes) { meshes.forEach((m) => { m.visible = false; this.add(m); }); this.props.push(...meshes); }
   *solid(key, data) {
     const blds = readBuildings(data.buildings, data.first), { query } = this; this.blds.set(key, blds); for (let i = 0; i < blds.length; i += 60) { query.add(blds.slice(i, i + 60)); yield; } query.add([], data.rails, data.banks); yield;
-    for (const t of data.tiles) { const m = buildGroundTile(t, this.ground); if (m) this.add(m); yield; }
-    const sheet = newSheet(); for (const [i, s] of (this.streets.get(key) || []).entries()) { paintStreet(sheet, s); if (i % 40 === 39) yield; } if (sheet.pos.length) this.add(sheet.mesh(this.ground)); yield;
-    for (const m of buildBuildings(blds, this.tile, this.bounds, (x, z) => query.street(x, z))) { if (m) { this.add(m); this.onTile(m); } yield; }
+    const worn = []; this.dress.set(key, worn); for (const m of this.shapes(key, data, blds)) { if (m) { worn.push(m); this.add(m); if (m.userData.ranges) this.onTile(m); } yield; }
     if (data.banks.length || data.rails.length) { this.add(buildBanks(data.banks, data.rails, Config.waterY, Config.deck)); yield; } if (data.rails.length) this.add(buildRailings(data.rails)); this.river.add(data.tiles); yield;
     if (data.trees.length) this.addProps(buildTrees(data.trees, seedOf(key)));
+  }
+  /** Ground, streets and buildings: nearly all of the city's memory, and always the same meshes in the same order for the same piece. */
+  *shapes(key, data, blds) {
+    for (const t of data.tiles) yield buildGroundTile(t, this.ground);
+    const sheet = newSheet(); for (const [i, s] of (this.streets.get(key) || []).entries()) { paintStreet(sheet, s); if (i % 40 === 39) yield null; } yield sheet.pos.length ? sheet.mesh(this.ground) : null;
+    yield* buildBuildings(blds, this.tile, this.bounds, (x, z) => this.query.street(x, z));
+  }
+  /** Let go of a piece's shapes. The meshes stay, so whoever holds one still holds the right one. */
+  undress(key) { for (const m of this.dress.get(key)) { m.geometry.dispose(); m.geometry = BARE; m.visible = false; } }
+  /** Build the shapes again and put them back on the same meshes. */
+  *redress(key, data) {
+    const worn = this.dress.get(key); let i = 0;
+    for (const m of this.shapes(key, data, readBuildings(data.buildings, data.first))) { if (m) { const old = worn[i++]; old.geometry = m.geometry; old.visible = true; if (old.userData.ranges) this.onDressed(old); } yield; }
   }
   /** Street furniture waits for the neighbours' buildings, so nothing is put inside one. */
   *furnish(key) {

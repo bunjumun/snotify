@@ -17,8 +17,10 @@ export class GentrifyView {
   /** m: one of the city's building tiles, which knows which vertices belong to which building. */
   add(m) { for (const [id, r] of m.userData.ranges) this.home.set(id, { m, r }); }
   addSigns(m) { for (const [id, r] of m.userData.ranges) { if (this.gone.has(id)) this.wipe({ m, r }); else this.signs.set(id, [...(this.signs.get(id) || []), { m, r }]); } } // a sign can arrive after its building fell
+  /** A tile that was rebuilt from the map has its old houses back: take the replaced ones out again. */
+  rewipe(m) { for (const [id, r] of m.userData.ranges) if (this.gone.has(id)) this.wipe({ m, r }); }
   /** Every triangle collapses to one point: gone, without rebuilding the mesh. */
-  wipe({ m, r: [from, n] }) { const p = m.geometry.attributes.position; p.array.fill(0, from * 3, (from + n) * 3); p.addUpdateRange(from * 3, n * 3); p.needsUpdate = true; }
+  wipe({ m, r: [from, n] }) { const p = m.geometry.attributes.position; if (!p) return; /* undressed: rewipe comes later */ p.array.fill(0, from * 3, (from + n) * 3); p.addUpdateRange(from * 3, n * 3); p.needsUpdate = true; }
   replace(b, h) {
     this.gone.add(b.id);
     for (const sign of this.signs.get(b.id) || []) this.wipe(sign);

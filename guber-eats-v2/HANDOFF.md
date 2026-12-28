@@ -47,7 +47,7 @@ Each building has a `block` id (1,278 blocks) and its own vertex range (`mesh.us
 4. `npm test`. Raw files are NOT kept in the project. Area: `BOX` in bake.py; start points and area names in config.js.
 
 ## Checked
-- `npm test`, 130 tests, about 16 s: 300 random full-throttle drives (86 km) with 0 ending in a building, over a drop or NaN; 10 minutes of traffic with 0 cars in walls and none giving up; lanes, routes, pay, ramming, R from 400 random spots.
+- `npm test`, 132 tests, about 16 s: 300 random full-throttle drives (86 km) with 0 ending in a building, over a drop or NaN; 10 minutes of traffic with 0 cars in walls and none giving up; lanes, routes, pay, ramming, R from 400 random spots.
 - Demo driver, 11 simulated 15 minute shifts with different seeds: 105 delivered, 4 late. `tests/shift.js` runs one shift for any seed.
 - Real Chrome, 1920x1080, M4, top quality, with traffic: 16.7 ms median, p99 about 21 ms; traffic costs 0.7 ms a frame. The in-app preview pane is about 7x slower: do not judge speed there.
 - Gentrification in Chrome: a DOINK, a driven hit that swapped the right building, and a finished block of 8 (the other 7 swapped by script). With 409 towers: 16.6 ms median, p99 22 ms.
@@ -101,6 +101,6 @@ Chrome on the M4 Mac, 1452x869 at 1x, top quality, box on Wi-Fi with Bluetooth o
 - The song is the one real slowdown: 14 map pieces took 2.2 s alone, 10.6 s while a song was downloading.
 - Driving: 16.7 ms median everywhere, 99th percentile 33 to 34 ms, worst single frame 100 ms. Skating 17.6 ms p99, June 2020 34 ms p99.
 - Render cost at 111 streets across the map: 8.5 ms median, 13.5 ms worst. River mirror costs 2 to 3 ms where it is on. At 2x pixels Downtown goes from 9.5 to 12.8 ms.
-- Memory: steady at 340 to 370 MB over 45 s, no leak. A reload in the same tab showed 789 MB and three loads 1 GB; probably Chrome keeping the old page, not proven.
+- Memory: steady at 340 to 370 MB over 45 s, no leak. Opening the game again at another address stacked up to 1 GB: Chrome keeps the old page whole for its Back button (proven; a plain reload does not stack). Fixed the same day: on `pagehide` with `persisted`, `Game.thin` keeps the pieces round the player and undresses the rest (`CityStream.thin`, `CityBuilder.undress`/`redress`). The meshes stay, so replaced houses, orders and the run survive; Back rebuilds the shapes nearest first and keeps the van out of bare pieces meanwhile. A kept page still costs 100 to 150 MB, and Chrome keeps several, so a drive that begins also posts to the `guber-eats-v2` BroadcastChannel, which makes the browser drop older kept copies. Three loads in one tab: 398, 347, 385 MB (was 1 GB). Back from another page still resumes the run; Back from one drive to an earlier drive loads that page afresh. Checked in Chrome only, not Safari.
 - Unexplained: about 4 s of 23 to 30 ms draws once in a demo run; the 111 street sweep did not find it again.
 - Not measured: phones, Bluetooth on, two players at once.

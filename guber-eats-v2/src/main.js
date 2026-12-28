@@ -60,14 +60,14 @@ class Game {
   async load() {
     const core = this.core = await getJson('data/city.json'), bounds = core.bounds.map((v) => v / 10); this.credit = core.credit; $('credit').textContent = core.credit; const streets = readStreets(core.streets, core.names);
     this.query = new CityQuery({ streets, bounds, curb: Config.curb, freeway: new Freeway(core.freeway) }); this.graph = new RoadGraph(streets); const chunks = new ChunkMap(bounds, core.piece, core.pieces), pieces = new Map(this.graph.edges.map((e) => [e, chunks.touched(e.st.pts)])); this.gentry = new GentrifyView(); this.venues = new VenueView(); this.scene.add(this.venues.group);
-    this.builder = new CityBuilder({ scene: this.scene, query: this.query, streets, chunks, tile: core.tile, bounds, onTile: (m) => this.gentry.add(m), onSigns: (m) => this.gentry.addSigns(m), venues: this.venues, shops: this.shops = new ShopView({ food: core.food, graph: this.graph, query: this.query, homeOf: (x, z) => chunks.key(x, z) }) }); this.props = this.builder.props; this.river = this.builder.river; this.builder.add(buildFreeway(this.query.freeway, this.builder.ground));
-    this.stream = new CityStream({ map: chunks, fetchPiece: (key) => getJson(`data/c/${key}.json`), make: { solid: (key, data) => this.builder.solid(key, data), open: (key) => this.builder.furnish(key), opened: () => { this.fresh = true; } } });
+    this.builder = new CityBuilder({ scene: this.scene, query: this.query, streets, chunks, tile: core.tile, bounds, onTile: (m) => this.gentry.add(m), onSigns: (m) => this.gentry.addSigns(m), onDressed: (m) => this.gentry.rewipe(m), venues: this.venues, shops: this.shops = new ShopView({ food: core.food, graph: this.graph, query: this.query, homeOf: (x, z) => chunks.key(x, z) }) }); this.props = this.builder.props; this.river = this.builder.river; this.builder.add(buildFreeway(this.query.freeway, this.builder.ground));
+    this.stream = new CityStream({ map: chunks, fetchPiece: (key) => getJson(`data/c/${key}.json`), make: { solid: (key, data) => this.builder.solid(key, data), open: (key) => this.builder.furnish(key), undress: (key) => this.builder.undress(key), redress: (key, data) => this.builder.redress(key, data), opened: () => { this.fresh = true; } } });
     this.query.gate = (x, z, room) => this.stream.gate(x, z, room); this.openStreets = (root) => this.graph.grow((e) => this.stream.drivable(pieces.get(e)), root);
     this.picker = new Picker({ starts: STARTS, rides: RIDES, ride: params.get('ride'), eras: openEras(), era: params.get('era'), streets, bounds, onPick: (s) => this.begin(s) }); document.body.dataset.state = this.state = 'title'; const wish = STARTS.find((s) => s.id === params.get('at')); this.wantMarch = params.has('march'); if (wish || params.has('go') || params.has('demo')) this.begin(wish || this.picker.choice);
   }
   /** Load the chosen part of town, then drive. The rest of the city keeps arriving meanwhile. */
   async begin(start) {
-    if (this.state !== 'title') return; document.body.dataset.state = this.state = 'load'; this.music.play(); const say = (t, k) => { $('loadText').textContent = t; $('bar').style.width = `${Math.round(k * 100)}%`; }, S = this.stream, add = (o) => this.scene.add(o), { core, graph } = this, t0 = performance.now();
+    if (this.state !== 'title') return; document.body.dataset.state = this.state = 'load'; others?.postMessage('driving'); this.music.play(); const say = (t, k) => { $('loadText').textContent = t; $('bar').style.width = `${Math.round(k * 100)}%`; }, S = this.stream, add = (o) => this.scene.add(o), { core, graph } = this, t0 = performance.now();
     this.root = graph.locate(start.x, start.z, null, true).e.a; S.startAt(start.x, start.z, Config.stream.reach); while (!S.ready) { S.tick(40); say(S.failed ? 'The map is slow to answer, trying again' : `Building ${start.name}`, S.startShare * 0.92); await nextFrame(); if (!S.jobs.length) await new Promise((r) => { setTimeout(r, 15); }); }
     this.fresh = false; this.openStreets(this.root); const rng = mulberry32(Date.now() >>> 0), base = [graph, this.query, rng];
     const ride = this.ride = this.picker.ride; this.car.setRide(ride.drive); this.chase.setView(ride.cam); this.van = buildRide(ride.id); add(this.van.group); this.traffic = new Traffic(...base); this.run = new Run(this.picker.era.id); this.venues.setEra(this.run.era.decade); this.traffic.count = this.carCount(); this.files = new Stash(...base, Config.file, 'file'); this.hunt = new Hunt(...base); this.hunt.pace = Math.min(1, this.car.spec.maxSpeed / Config.car.maxSpeed); this.huntView = new HuntView(this.files.list); add(this.huntView.group); this.query.movers = (x, z) => [...this.traffic.solids(x, z), ...this.hunt.solids(x, z)]; this.trafficView = new TrafficView(Config.traffic.count); this.beacons = new Beacons(); add(this.trafficView.group); add(this.beacons.group);
@@ -81,9 +81,13 @@ class Game {
     const S = this.stream; if (this.extending?.length) { this.extending.shift()(); return; }
     if (this.fresh) { this.fresh = false; const n = this.openStreets(this.root); this.extending = [() => this.orders.extend(n.edges), () => this.stash.extend(n.links), () => this.files.extend(n.links), () => this.doinks.extend(n.nodes)]; return; }
     if (S.done) { if (!this.whole) { this.whole = true; $('credit').textContent = this.credit; } return; }
-    S.tick(Config.stream.budget, this.car.x, this.car.z); const text = S.failed > 1 ? `Map ${Math.round(S.share * 100)}%, waiting for the rest` : `Map ${Math.round(S.share * 100)}%`; if (this.note !== text) { this.note = text; $('credit').textContent = `${text}. ${this.credit}`; }
+    const at = this.eye(); S.tick(Config.stream.budget, at.x, at.z); const text = S.failed > 1 ? `Map ${Math.round(S.share * 100)}%, waiting for the rest` : `Map ${Math.round(S.share * 100)}%`; if (this.note !== text) { this.note = text; $('credit').textContent = `${text}. ${this.credit}`; }
     if (this.query.shutHits) { this.query.shutHits = 0; if (this.time > (this.shutCd || 0)) { this.shutCd = this.time + 5; this.hud.toast('Road closed', 'This part of town is still loading'); } }
   }
+  /** Where the player is: the van, or the camera when on foot in the 2020 level. */
+  eye() { const p = this.march ? this.camera.position : this.car; return { x: p.x, z: p.z }; }
+  /** The browser may keep this page whole for its Back button, hundreds of megabytes of it. Keep the part of town the player is in; the rest is built again if they come back. */
+  thin() { if (!this.run) return; const at = this.eye(); if (this.stream.thin(at.x, at.z, Config.stream.reach)) this.whole = false; }
   setState(s) { document.body.dataset.state = this.state = s; document.body.classList.toggle('skating', !!this.skate); document.body.classList.toggle('marching', !!this.march); }
   /** Through the door of a skateable venue. The city and the order's clock wait outside. */
   enter(door) { this.hud.queue = []; this.skate = new SkateMode(door, { hud: this.hud, shadows: QUALITY[this.quality].shadow > 0 }); labelTouch(true); this.resize(); this.setState('skate'); }
@@ -177,6 +181,9 @@ class Game {
 }
 
 installHaze(); const game = window.GuberV2 = new Game(); game.SUN = SUN;
+addEventListener('pagehide', (e) => { if (e.persisted) game.thin(); });
+/** A browser throws away a kept page that is sent a message. So a drive that begins clears the older copies of the game behind it; one that is open in another tab hears it and carries on. */
+const others = 'BroadcastChannel' in window ? new BroadcastChannel('guber-eats-v2') : null; if (others) others.onmessage = () => {};
 /** Test handle: put the van somewhere and let the camera settle. */
 game.look = (x, z, h, snap = true) => { if (snap) game.place(x, z, h); else { game.car.reset(x, z, h); game.chase.snap(game.car); } for (let i = 0; i < 40; i++) game.chase.update(0.05, game.car, game.query); return [Math.round(game.car.x), Math.round(game.car.z), game.query.street(game.car.x, game.car.z)?.street.name]; };
 addEventListener('pointerdown', () => { if (game.state === 'play' && !game.music.wanted && !game.musicAsked) { game.musicAsked = true; game.music.play(); } });

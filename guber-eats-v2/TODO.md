@@ -197,7 +197,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L98. Steam from the manholes downtown when it is cold
 - [x] L99. Highway signs: overhead gantries and mile markers on the real freeways
 - [x] L100. Another hundred finds, thinnest corners first
-- [ ] L101. Frames and memory again in the box version, all decades
+- [x] L101. Frames and memory again in the box version, all decades
 - [x] L102. Down on the freeway: orange barrels, a broken-down van, things that fell off trucks, wall tags
 - [x] L103. Bridges and underpasses: what hangs on the railings, who sits under them
 - [x] L104. School yards, playgrounds and ball courts where the map has them
@@ -262,3 +262,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L120: 57 more radio lines, 38 order notes, 24 orders, mostly about the new things.
 - 2026-12-28: L117: 272 signal boxes, 16 paintings from the 2010s on, plain green before; the van bumps into them.
 - 2026-12-28: L118: 24,417 tiny things on the sidewalks: gum, picks, a drum key, names in cement, chalk; 24 always there and 8 that change by decade.
+- 2026-12-28: L101: box version, campus 2010s and downtown 2020s after ship 111: 3,600 frames, none over 25 ms, 731 MB.
+- 2026-12-28: 112 finds on lawns, fourteen in each of the eight emptiest parts of town, 14 new shapes (1,453 finds in all).

@@ -8,6 +8,7 @@ import { downtownShapes } from './downtown-shapes.js';
 import { gigShapes } from './gig-shapes.js';
 import { luckShapes } from './luck-shapes.js';
 import { strayShapes } from './stray-shapes.js';
+import { lawnShapes } from './lawn-shapes.js';
 import { cornerShapes } from './corner-shapes.js';
 import { oddShapes } from './odd-shapes.js';
 import { skyShapes } from './sky-shapes.js';
@@ -93,7 +94,7 @@ export const SHAPES = {
   ...expoShapes({ box, cyl, ball, ring, person: folk }),
   ...downtownShapes({ box, cyl, ball, person: folk }),
   ...gigShapes({ box, cyl, ball, ring, person: folk }),
-  ...luckShapes({ box, cyl, ball, ring, person: folk }), ...oddShapes({ box, cyl, ball, ring, person: folk }), ...strayShapes({ box, cyl, ball, ring, person: folk }), ...cornerShapes({ box, cyl, ball, ring, person: folk }),
+  ...luckShapes({ box, cyl, ball, ring, person: folk }), ...oddShapes({ box, cyl, ball, ring, person: folk }), ...strayShapes({ box, cyl, ball, ring, person: folk }), ...cornerShapes({ box, cyl, ball, ring, person: folk }), ...lawnShapes({ box, cyl, ball, ring, person: folk }),
   ...skyShapes({ box, cyl, ball, ring, person: folk }),
   ...waterShapes({ box, cyl, ball, ring, person: folk }),
   ...parkShapes({ box, cyl, ball, ring }),

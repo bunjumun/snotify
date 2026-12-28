@@ -20,7 +20,7 @@ for (const b of buildings) {
   for (let i = 0; i < b.pts.length; i++) {
     const a = b.pts[i], q = b.pts[(i + 1) % b.pts.length], L = Math.hypot(q[0] - a[0], q[1] - a[1]); if (L < 5) continue; const u = [(q[0] - a[0]) / L, (q[1] - a[1]) / L], n = [u[1], -u[0]];
     for (let t = 1.6 + rng() * 26; t < L - 1.6; t += GAP + rng() * 20) {
-      const x = a[0] + u[0] * t + n[0] * OUT, z = a[1] + u[1] * t + n[1] * OUT, s = city.street(x + n[0], z + n[1]); if (!s || s.street.cls !== 3 || s.d > 12 || city.street(x, z)?.street.cls !== 3) continue;
+      const x = Math.round((a[0] + u[0] * t + n[0] * OUT) * 4) / 4, z = Math.round((a[1] + u[1] * t + n[1] * OUT) * 4) / 4, s = city.street(x + n[0], z + n[1]); if (!s || s.street.cls !== 3 || s.d > 12 || city.street(x, z)?.street.cls !== 3) continue;
       const k = bag.at(-1) || deal(); if (bag.at(-1) !== k) bag.push(k); const room = 1.35; if (!clear(x, z, room) || city.onStreet(x, z, 0.5) || overDrop(x, z) || city.pointInBuilding(x, z, 1, 0.35) || [-1.2, 1.2].some((o) => city.pointInBuilding(x + u[0] * o + n[0] * 0.4, z + u[1] * o + n[1] * 0.4, 1, 0.1))) continue;
       deal(); out.get(k.id).push([x, z, Math.atan2(n[0], n[1])]); mark(x, z, 1.2);
     }

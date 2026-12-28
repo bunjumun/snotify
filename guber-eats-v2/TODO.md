@@ -181,7 +181,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L81. Billboards and bench ads, second helping
 - [x] L82. More walkers: who is out, by part of town
 - [ ] L83. Things in the sky and at night: more blimps, birds in lines, fireflies in June yards, bats at dusk
-- [ ] L84. Real history plaques, second helping (30 more, looked up)
+- [x] L84. Real history plaques, second helping (30 more, looked up)
 - [ ] L85. Record shops, thrift stores and diners: their back rooms, sidewalk tables and sale bins on the walk
 - [x] L86. What dispatch texts you between orders, by decade
 - [ ] L87. Van interior and dashboard clutter that grows with the run
@@ -193,3 +193,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L81: 14 more billboards, 28 sides (`src/billboard-words.js`).
 - 2026-12-28: L64: the convention center, the Ohio Theatre and North Market have their own shapes (`src/landmarks.js`).
 - 2026-12-28: L86: 64 messages between orders, 16 a decade (`src/messages.js`): pager, flip phone, group chat, the app.
+- 2026-12-28: L84: 31 more plaques of real history (`tools/plaque-more-src.mjs`, sources in its first comment).

@@ -3,6 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import { buildings, city, core, overDrop, pieces, streets } from '../tests/world.js';
 import { LOCALS } from '../src/local-list.js';
+import { onTrack } from '../src/train.js';
 import { YARD_KINDS } from '../src/yard-kinds.js';
 import { AREAS } from '../src/config.js';
 import { StreetProps } from '../src/street-props.js';
@@ -15,7 +16,7 @@ const claim = (x, z, r) => { const k = cell(x, z); if (!grid.has(k)) grid.set(k,
 const near = (x, z, r) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b, q] of grid.get(cell(x + i * CELL, z + j * CELL)) || []) if (Math.hypot(a - x, b - z) < q + r) return true; return false; };
 for (const [, , , x, z, , , , , , o] of LOCALS) if (!o.afloat) claim(x, z, 2); for (const i of new StreetProps(STREET, KINDS).items) claim(i.x, i.z, 1); for (const p of pieces.values()) for (const [x, z] of pairs(p.trees || [])) claim(x, z, 0.3);
 const B = city.bounds, room = (k) => Math.min(1.1, k.r || k.solid?.[0] || 0.4);
-const free = (x, z, r) => x > B[0] + 8 && x < B[2] - 8 && z > B[1] + 8 && z < B[3] - 8 && !city.onStreet(x, z, r + 0.15) && !city.pointInBuilding(x, z, 1, r) && !overDrop(x, z) && !city.freeway?.at(x, z) && !city.freeway?.ramp(x, z) && !near(x, z, r);
+const free = (x, z, r) => !onTrack(x, z, r + 2) && x > B[0] + 8 && x < B[2] - 8 && z > B[1] + 8 && z < B[3] - 8 && !city.onStreet(x, z, r + 0.15) && !city.pointInBuilding(x, z, 1, r) && !overDrop(x, z) && !city.freeway?.at(x, z) && !city.freeway?.ramp(x, z) && !near(x, z, r);
 /** A shuffled deck of kinds in the right mix, dealt until it is empty and then shuffled again: a rare thing is rare, never missing. */
 function deck(where) { const full = YARD_KINDS.flatMap((k) => Array(k.where[where] || 0).fill(k)); let left = []; return () => { if (!left.length) { left = [...full]; for (let i = left.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [left[i], left[j]] = [left[j], left[i]]; } } return left.pop(); }; }
 const deal = { yard: deck('yard'), campus: deck('campus'), curb: deck('curb'), alley: deck('alley'), cafe: deck('cafe') };

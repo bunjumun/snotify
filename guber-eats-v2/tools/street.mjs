@@ -4,12 +4,13 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { city, overDrop } from '../tests/world.js';
 import { KINDS } from '../src/street-kinds.js';
 import { LOCALS } from '../src/local-list.js';
+import { onTrack } from '../src/train.js';
 
 const raw = JSON.parse(readFileSync(new URL('./street-raw.json', import.meta.url), 'utf8')), ROOM = { bench: 0.7, shelter: 1.5, dock: 1.8, rack: 0.8 }, REACH = { signal: 18, stop: 8, shelter: 8 }, grid = new Map(), out = new Map(KINDS.map((k) => [k.id, []])), lost = {}, CELL = 8;
 const near = (x, z, r) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b, q] of grid.get(`${Math.floor(x / CELL) + i},${Math.floor(z / CELL) + j}`) || []) if (Math.hypot(a - x, b - z) < q + r) return true; return false; };
 const claim = (x, z, r) => { const k = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`; if (!grid.has(k)) grid.set(k, []); grid.get(k).push([x, z, r]); };
 for (const [, , , x, z, , , , , , o] of LOCALS) if (!o.afloat) claim(x, z, 1.5);
-const free = (x, z, r) => !city.onStreet(x, z, r + 0.15) && !city.pointInBuilding(x, z, 1, r) && !overDrop(x, z) && !city.freeway?.at(x, z) && !city.freeway?.ramp(x, z) && !near(x, z, r);
+const free = (x, z, r) => !onTrack(x, z, r + 2) && !city.onStreet(x, z, r + 0.15) && !city.pointInBuilding(x, z, 1, r) && !overDrop(x, z) && !city.freeway?.at(x, z) && !city.freeway?.ramp(x, z) && !near(x, z, r);
 function put(kind, X, Z) {
   const room = ROOM[kind] || 0.4, reach = REACH[kind] || 5, B = city.bounds; if (X < B[0] + 8 || X > B[2] - 8 || Z < B[1] + 8 || Z > B[3] - 8) return false;
   for (let r = 0; r <= reach; r += 0.8) for (let k = 0, n = r ? Math.ceil(r * 3) : 1; k < n; k++) { const a = k / n * 6.2832 + X, x = X + Math.cos(a) * r, z = Z + Math.sin(a) * r; if (!free(x, z, room)) continue; const s = city.street(x, z), h = s ? Math.atan2(s.x - x, s.z - z) : 0; claim(x, z, room); out.get(kind).push([x, z, h]); return true; }

@@ -2,6 +2,7 @@
 import { writeFileSync } from 'node:fs';
 import { city, overDrop, pieces } from '../tests/world.js';
 import { SHAPES } from '../src/local-shapes.js';
+import { onTrack } from '../src/train.js';
 import { Config } from '../src/config.js';
 import { pairs } from '../src/util.js';
 import { FESTIVALS, ROWS } from './locals-src.mjs';
@@ -11,7 +12,7 @@ const VAN = 1.5, STEP = 2, trees = new Map(), cellOf = (x, z) => `${Math.floor(x
 for (const p of pieces.values()) for (const [x, z] of pairs(p.trees || [])) { const k = cellOf(x, z); trees.set(k, [...(trees.get(k) || []), [x, z]]); }
 /** No trunk in it, and no crown right over a small thing. */
 const openSky = (x, z, r) => { const m = Math.min(r + 1.4, 7); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b] of trees.get(cellOf(x + i * 8, z + j * 8)) || []) if (Math.hypot(a - x, b - z) < m) return false; return true; };
-const clearFor = (x, z, r) => !city.pointInBuilding(x, z, 1, r) && !city.onStreet(x, z, r + 0.3) && !overDrop(x, z) && !city.freeway?.at(x, z) && !city.freeway?.ramp(x, z);
+const clearFor = (x, z, r) => !onTrack(x, z, r + 2) && !city.pointInBuilding(x, z, 1, r) && !city.onStreet(x, z, r + 0.3) && !overDrop(x, z) && !city.freeway?.at(x, z) && !city.freeway?.ramp(x, z);
 const drivable = (x, z) => !overDrop(x, z) && !city.collide({ x, z }, VAN, 0, false).length;
 /** Is there a way for the van from a street to within `near` of the spot? */
 export function reachable(x, z, near) {

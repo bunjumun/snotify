@@ -11,10 +11,10 @@ export function playlist(files) {
 }
 
 export class Music {
-  constructor({ muted = false, fetchFn = (u) => fetch(u, { cache: 'no-store' }), audio = () => new Audio() } = {}) {
+  constructor({ muted = false, fetchFn = (u) => fetch(u, { cache: 'no-store' }), audio = () => new Audio(), after = null } = {}) {
     this.muted = muted; this.wanted = false; this.list = []; this.i = 0; this.fails = 0; this.el = null; if (muted) return;
     this.el = audio(); this.el.addEventListener('ended', () => this.next()); this.el.addEventListener('error', () => { this.fails += 1; if (this.fails < this.list.length) this.next(); }); this.el.addEventListener('playing', () => { this.fails = 0; });
-    this.ready = this.load(fetchFn);
+    this.ready = Promise.resolve(after).catch(() => { /* the city's own error is shown elsewhere */ }).then(() => this.load(fetchFn));
   }
   async load(fetchFn, tries = 3) {
     for (let t = 0; t < tries; t += 1) {

@@ -24,6 +24,7 @@ import { Hunt } from './hunt.js';
 import { HuntView } from './hunt-view.js';
 import { Hud, money } from './hud.js';
 import { Input } from './input.js';
+import { getJson } from './get-json.js';
 import { Music } from './music.js';
 import { Sounds } from './sounds.js';
 import { SaveSlot, pack, summary, worthKeeping } from './save.js';
@@ -56,19 +57,18 @@ const $ = (id) => document.getElementById(id), params = new URLSearchParams(loca
 const STEP = 1 / 120, ROOM = 40 /* junctions */, SLOW_MS = 27, WINDOW_MS = 4000;
 const nextFrame = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
 
-async function getJson(url) { const r = await fetch(url); if (!r.ok) throw new Error(`Map file ${url} answered ${r.status}`); return r.json(); }
 
 class Game {
   constructor() {
     this.state = 'load'; this.time = 0; this.acc = 0; this.quality = Number(params.get('q')) || 0; this.perf = { ms: 0, sum: 0, n: 0, since: 0 };
     const r = this.renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false;
     this.scene = new THREE.Scene(); this.scene.fog = new THREE.FogExp2(0x9a7a72, 0.001); this.camera = new THREE.PerspectiveCamera(58, 1, 0.3, Config.view);
-    this.sky = buildSky(); this.scene.add(this.sky); this.sun = buildLights(this.scene, r); this.post = new PostFX(r); this.sounds = new Sounds({ muted: params.has('mute') }); this.songs = true; this.car = new VehiclePhysics(); this.chase = new ChaseCamera(this.camera); this.hud = new Hud(); this.music = new Music({ muted: params.has('mute') }); this.input = new Input((a) => this.act(a));
+    this.sky = buildSky(); this.scene.add(this.sky); this.sun = buildLights(this.scene, r); this.post = new PostFX(r); this.sounds = new Sounds({ muted: params.has('mute') }); this.songs = true; this.car = new VehiclePhysics(); this.chase = new ChaseCamera(this.camera); this.hud = new Hud(); this.music = new Music({ muted: params.has('mute'), after: new Promise((r) => { this.cityIn = r; }) /* two big downloads at once made the box drop one */ }); this.input = new Input((a) => this.act(a));
     addEventListener('resize', () => this.resize()); document.addEventListener('visibilitychange', () => { this.last = 0; });
   }
   /** The whole street map, but no buildings yet: enough to choose where to start. */
   async load() {
-    const core = this.core = await getJson('data/city.json'), bounds = core.bounds.map((v) => v / 10); this.credit = core.credit; $('credit').textContent = core.credit; const streets = readStreets(core.streets, core.names);
+    const core = this.core = await getJson('data/city.json', { tries: 4 }), bounds = core.bounds.map((v) => v / 10); this.cityIn(); this.credit = core.credit; $('credit').textContent = core.credit; const streets = readStreets(core.streets, core.names);
     this.query = new CityQuery({ streets, bounds, curb: Config.curb, freeway: new Freeway(core.freeway) }); this.graph = new RoadGraph(streets); const chunks = new ChunkMap(bounds, core.piece, core.pieces), pieces = new Map(this.graph.edges.map((e) => [e, chunks.touched(e.st.pts)])); this.gentry = new GentrifyView(); this.venues = new VenueView(); this.scene.add(this.venues.group);
     this.builder = new CityBuilder({ scene: this.scene, query: this.query, streets, chunks, tile: core.tile, bounds, onTile: (m) => this.gentry.add(m), onSigns: (m) => this.gentry.addSigns(m), onDressed: (m) => this.gentry.rewipe(m), onFurnished: (blds) => this.raise(blds), venues: this.venues, shops: this.shops = new ShopView({ food: core.food, graph: this.graph, query: this.query, homeOf: (x, z) => chunks.key(x, z) }) }); this.props = this.builder.props; this.river = this.builder.river; this.builder.add(buildFreeway(this.query.freeway, this.builder.ground));
     this.stream = new CityStream({ map: chunks, fetchPiece: (key) => getJson(`data/c/${key}.json`), make: { solid: (key, data) => this.builder.solid(key, data), open: (key) => this.builder.furnish(key), undress: (key) => this.builder.undress(key), redress: (key, data) => this.builder.redress(key, data), opened: () => { this.fresh = true; } } });

@@ -37,6 +37,32 @@ class PackGame(unittest.TestCase):
         self.assertEqual(gzip.decompress(pack_game.gz_bytes(b"abc" * 50)), b"abc" * 50)
         self.assertEqual(pack_game.gz_bytes(b"x"), pack_game.gz_bytes(b"x"))
 
+    def test_refuses_to_wipe_a_folder_it_does_not_own(self):
+        with tempfile.TemporaryDirectory() as d:
+            keep = os.path.join(d, "keep.txt")
+            with open(keep, "w", encoding="utf-8") as f:
+                f.write("mine")
+            with self.assertRaises(ValueError):
+                pack_game.clear_output(d)
+            with self.assertRaises(ValueError):
+                pack_game.clear_output(keep)
+            self.assertTrue(os.path.exists(keep))
+
+    def test_accepts_a_missing_or_empty_folder(self):
+        with tempfile.TemporaryDirectory() as d:
+            empty = os.path.join(d, "empty")
+            os.makedirs(empty)
+            pack_game.clear_output(empty)
+            pack_game.clear_output(os.path.join(d, "missing"))
+            self.assertEqual(os.listdir(d), [])
+
+    def test_wipes_its_own_build_folder(self):
+        with tempfile.TemporaryDirectory() as d:
+            own = os.path.join(d, "sd-game")
+            os.makedirs(os.path.join(own, "old"))
+            pack_game.clear_output(own, own=own)
+            self.assertFalse(os.path.exists(own))
+
     def test_pack_real_game_writes_expected_files(self):
         with tempfile.TemporaryDirectory() as d:
             out = os.path.join(d, "game")

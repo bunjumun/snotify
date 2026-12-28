@@ -16,6 +16,9 @@ What it does:
      accepts gzip. The plain file stays as the fallback.
 
 No bundler on purpose: the repo has no build step, and the SD card has room.
+OUT_DIR is replaced. Only build/sd-game may have anything in it: any other folder
+must be missing or empty, because this once deleted the whole site folder when it
+was given that as OUT_DIR (2026-12-28).
 Pure functions are tested by test/pack_game.test.py.
 """
 import gzip
@@ -26,6 +29,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.abspath(os.path.join(HERE, "..", ".."))
+OWN_OUT = os.path.join(HERE, "..", "build", "sd-game")
 TEXT_EXT = (".html", ".js", ".mjs", ".css", ".json")
 SKIP = ("PROGRESS.md",)
 BOX_MARK = "<script>window.LAKEHORSE_BOX = true;</script>\n"
@@ -104,11 +108,21 @@ def gz_bytes(data):
     return gzip.compress(data, compresslevel=9, mtime=0)
 
 
+def clear_output(out_dir, own=OWN_OUT):
+    """Make way for a fresh pack. Raises rather than delete files that are not ours."""
+    if not os.path.lexists(out_dir):
+        return
+    is_own = os.path.realpath(out_dir) == os.path.realpath(own)
+    if not is_own and (not os.path.isdir(out_dir) or os.listdir(out_dir)):
+        raise ValueError("%s is not empty; pack_game only replaces build/sd-game. "
+                         "Give a new or empty folder." % out_dir)
+    shutil.rmtree(out_dir)
+
+
 def pack(site, out_dir):
     game_src = os.path.join(site, "game")
     vendor_src = os.path.join(site, "vendor")
-    if os.path.exists(out_dir):
-        shutil.rmtree(out_dir)
+    clear_output(out_dir)
     shutil.copytree(game_src, out_dir, ignore=shutil.ignore_patterns(*SKIP))
     shutil.copytree(vendor_src, os.path.join(out_dir, "vendor"))
     # Guber Eats: a single-file game whose "../vendor/three.module.min.js"
@@ -151,7 +165,10 @@ def pack(site, out_dir):
 
 
 if __name__ == "__main__":
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "build", "sd-game")
+    out = sys.argv[1] if len(sys.argv) > 1 else OWN_OUT
     out = os.path.abspath(out)
-    plain, packed = pack(SITE, out)
+    try:
+        plain, packed = pack(SITE, out)
+    except ValueError as e:
+        sys.exit("pack_game: %s" % e)
     print("pack_game: %d bytes of text -> %d gzipped, in %s" % (plain, packed, out))

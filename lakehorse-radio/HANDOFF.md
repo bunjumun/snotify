@@ -1461,7 +1461,9 @@ light from the torch. Still no drawn metal.
 - **On the box (Bluetooth off):** firmware, page, nine pictures byte-identical; `/api/matrix` is 404; Wi-Fi, saved
   networks and alignment kept. 176 native tests and all page tests pass.
 - **Not checked:** a song by ear, Bluetooth on (`box_player.cpp` lost its meter calls), a real phone.
-- **Seen, not explained:** the box, still on 1.5.0, went silent on the network while the page preview ran against it, and
-  answered again after a restart.
+- **Seen, not explained:** the box, still on 1.5.0, went silent on the network and answered again after a restart. Another
+  session was load-testing it then (a song plus 4 parallel map downloads), which is the likely trigger.
 - **Same night:** another session deleted the whole `esp music v1` folder by accident (`pack_game.py` wipes the folder it is
   given as output). This change was finished in a clone from GitHub.
+  The folder was restored from a snapshot. `pack_game.py` now refuses any output folder that has files in it, except its
+  own `build/sd-game`.

@@ -37,7 +37,7 @@ export class LocalsView {
   update(dt, x, z, decade) {
     this.look -= dt; if (this.look > 0) return; this.look = 0.25; const due = [];
     for (const p of this.places) { const d = Math.hypot(p.x - x, p.z - z), show = standing(p, decade) && d < ((p.o.h || p.size) > 12 || p.kind === 'roofsign' ? TALL : SHOW) && this.there(p), m = this.meshes.get(p); if (m) m.visible = show; else if (show) due.push([d, p]); }
-    for (const [, p] of due.sort((a, b) => a[0] - b[0]).slice(0, PER_LOOK)) this.build(p);
+    let left = PER_LOOK; for (const [, p] of due.sort((a, b) => a[0] - b[0])) { left -= SHAPES[p.kind].panels || SHAPES[p.kind].text ? PER_LOOK : 1; this.build(p); if (left <= 0) break; } // lettering is slow to paint: one of those a time
   }
 }
 /** What the van bumps into: [x, z, radius, height, place]. */

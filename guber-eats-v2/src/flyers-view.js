@@ -5,7 +5,7 @@ import { ALWAYS, BY_DECADE } from './flyer-words.js';
 import { unpack } from './street-props.js';
 import { mulberry32 } from './util.js';
 
-const COLS = 8, ROWS = 4, W = 224, H = 288, PAPER = ['#f2ead6', '#f6d94c', '#f08a4b', '#8fd0c4', '#f3a6c2', '#c9e07a', '#ffffff', '#b9c8ec'], INK = ['#17120f', '#17120f', '#2a1030', '#101c4a'];
+const SEEN = 110, COLS = 8, ROWS = 4, W = 224, H = 288, PAPER = ['#f2ead6', '#f6d94c', '#f08a4b', '#8fd0c4', '#f3a6c2', '#c9e07a', '#ffffff', '#b9c8ec'], INK = ['#17120f', '#17120f', '#2a1030', '#101c4a'];
 const TYPE = ['900 {}px Impact,"Arial Narrow",sans-serif', '700 {}px "Courier New",monospace', '900 {}px Georgia,serif', '800 {}px "Marker Felt","Comic Sans MS",cursive'];
 export const TILES = COLS * ROWS, wordsOf = (decade) => [...ALWAYS, ...BY_DECADE[decade]];
 
@@ -27,7 +27,7 @@ function sheet(decade) { const c = document.createElement('canvas'); c.width = C
 
 export class FlyerView {
   /** text: five bytes a wall spot, see tools/flyers.mjs. homeOf(x, z): the piece of town it belongs to. */
-  constructor({ text, query, homeOf }) { this.query = query; this.byPiece = new Map(); this.sheets = new Map(); this.decade = null; this.mat = new THREE.MeshStandardMaterial({ roughness: 0.9, emissiveIntensity: 0.12, emissive: 0xffffff }); unpack(text).forEach((s, i) => { const k = homeOf(s.x, s.z); if (!this.byPiece.has(k)) this.byPiece.set(k, []); this.byPiece.get(k).push({ ...s, i }); }); }
+  constructor({ text, query, homeOf }) { this.query = query; this.byPiece = new Map(); this.sheets = new Map(); this.meshes = []; this.decade = null; this.mat = new THREE.MeshStandardMaterial({ roughness: 0.9, emissiveIntensity: 0.12, emissive: 0xffffff }); unpack(text).forEach((s, i) => { const k = homeOf(s.x, s.z); if (!this.byPiece.has(k)) this.byPiece.set(k, []); this.byPiece.get(k).push({ ...s, i }); }); }
   setEra(decade) { if (decade === this.decade) return; this.sheets.get(this.decade)?.dispose(); this.decade = decade; if (!this.sheets.has(decade)) this.sheets.set(decade, sheet(decade)); this.mat.map = this.mat.emissiveMap = this.sheets.get(decade); this.mat.needsUpdate = true; }
   build(key) {
     const here = (this.byPiece.get(key) || []).map((s) => ({ i: s.i, ...onWall(this.query, s) })).filter((s) => s.b).sort((a, b) => a.b.id - b.b.id); this.byPiece.delete(key); if (!here.length) return null; const pos = [], nor = [], uv = [], ranges = new Map();
@@ -36,6 +36,8 @@ export class FlyerView {
       for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { const px = a * w / 2 * Math.cos(tilt) - b * h / 2 * Math.sin(tilt), py = a * w / 2 * Math.sin(tilt) + b * h / 2 * Math.cos(tilt); pos.push(s.x + cos * px + sin * out, y + py, s.z - sin * px + cos * out); nor.push(sin, 0, cos); uv.push((u + (a + 1) / 2 * 0.99 + 0.005) / COLS, 1 - (v + (1 - b) / 2 * 0.99 + 0.005) / ROWS); }
       ranges.set(s.b.id, [from, pos.length / 3 - from]);
     }
-    const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); const m = new THREE.Mesh(g, this.mat); m.receiveShadow = true; m.userData.ranges = ranges; return m;
+    const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); const m = new THREE.Mesh(g, this.mat); m.receiveShadow = true; m.userData.ranges = ranges; g.computeBoundingSphere(); this.meshes.push(m); return m;
   }
+  /** Paper this small is a speck from two blocks away: do not draw it there. */
+  update(x, z) { for (const m of this.meshes) { const { center: c, radius } = m.geometry.boundingSphere; m.visible = Math.hypot(c.x - x, c.z - z) < radius + SEEN; } }
 }

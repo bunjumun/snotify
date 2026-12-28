@@ -92,3 +92,15 @@ The working list, in order, with the rules for carrying on without asking: `TODO
 - `src/touch.js`: on-screen buttons on touch screens (steer, gas, brake, drift, boost, reset, pause, music).
 - `src/music.js`: on the radio box the card's songs play (Currency first, `.m4a` copies preferred); elsewhere silent. M toggles, `?mute` disables. This replaces the "no audio" notes above; there are still no engine or effect sounds.
 - Checked: 38 tests; touch layout and the gas button in the in-app browser at 740x360. NOT checked: a real phone (speed above all), portrait, real sound through the box.
+
+## Performance audit off the radio box (2026-12-28)
+
+Chrome on the M4 Mac, 1452x869 at 1x, top quality, box on Wi-Fi with Bluetooth off, one player.
+
+- Load: page open to driving 5.5 s with nothing cached and no song. With a song playing, tap to driving 4.3 s (code already cached). Whole map standing: about 27 to 31 s without a song, 48 s with one. No failed pieces.
+- The song is the one real slowdown: 14 map pieces took 2.2 s alone, 10.6 s while a song was downloading.
+- Driving: 16.7 ms median everywhere, 99th percentile 33 to 34 ms, worst single frame 100 ms. Skating 17.6 ms p99, June 2020 34 ms p99.
+- Render cost at 111 streets across the map: 8.5 ms median, 13.5 ms worst. River mirror costs 2 to 3 ms where it is on. At 2x pixels Downtown goes from 9.5 to 12.8 ms.
+- Memory: steady at 340 to 370 MB over 45 s, no leak. A reload in the same tab showed 789 MB and three loads 1 GB; probably Chrome keeping the old page, not proven.
+- Unexplained: about 4 s of 23 to 30 ms draws once in a demo run; the 111 street sweep did not find it again.
+- Not measured: phones, Bluetooth on, two players at once.

@@ -23,6 +23,9 @@ export const THEN = {
 export const CARRYING = {
   dog: ['He is a rescue, and so am I now', 'He was mid sniff'], 'small dog': ['He bites', 'He weighs six pounds and he will find you'], jogger: ['You ruined my split', 'My watch thinks I died'], guitar: ['That is a vintage reissue', 'The headstock, not again'], amp: ['It weighs more than your bumper', 'The tubes', 'Help me carry it, then'], drums: ['Nobody ever helps the drummer', 'That was the good cymbal'], stroller: ['She was finally asleep', 'There is a tiny person in here'], pizza: ['That was dinner', 'Extra large, extra late'],
   boombox: ['Those are eight D batteries', 'It skipped because of you'], discs: ['Those are all out of print', 'Alphabetized'], bike: ['I have the right of way everywhere', 'I ride for my health'], 'rental scooter': ['I am paying by the minute', 'I was told I could go anywhere'], tote: ['That is a public radio tote', 'The kale'], record: ['That was the first pressing', 'It is warped now, I hope you are happy'], delivery: ['We work for the same app', 'You will get my rating down too'],
+  upright: ['It is older than your country', 'Now it is a cello'], chair: ['I was moving one chair at a time', 'That was the good chair'], balloons: ['She is turning seven today', 'There goes the budget'], cake: ['It said CONGRATS', 'Three tiers, two minutes'],
+  horn: ['My lip!', 'That note was yours'], ladder: ['Seven years, for both of us', 'I was nearly up'], board: ['You snapped my deck', 'I had that trick'], headphones: ['WHAT?', 'It is still on side B'],
+  'little tv': ['The game was on', 'It gets one channel, and now none'], trucker: ['This hat is ironic', 'I have never seen a truck'], 'plastic guitar': ['I was at 98 percent', 'My combo!'], selfie: ['You are in it now', 'Eleven likes, gone'], bread: ['That starter had a name', 'His name was Clint Yeastwood'],
 };
 /** One of them, and not the one before. w: who jumped. */
 export function shoutFor(rng, w, decade, last = '') {

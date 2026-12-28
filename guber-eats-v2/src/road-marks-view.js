@@ -1,9 +1,10 @@
-/* Draws road-marks.js: one sheet of sixteen pictures for each decade, one mesh for each piece of town, laid just over the tar. */
+/* Draws road-marks.js: one sheet of pictures for each decade, one mesh for each piece of town, laid just over the tar. */
 import * as THREE from 'three';
 import { MARKS, marksOf } from './road-marks.js';
+import { moreDraw } from './road-pictures-more.js';
 import { mulberry32 } from './util.js';
 
-const COLS = 4, S = 256, SEEN = 170, LIFT = 0.032, CHALK = ['#e9e6dc', '#f2a7c0', '#9fd0ea', '#f3e08a'];
+const COLS = 4, ROWS = Math.ceil(MARKS.length / COLS), S = 256, SEEN = 170, LIFT = 0.032, CHALK = ['#e9e6dc', '#f2a7c0', '#9fd0ea', '#f3e08a'];
 const blob = (g, rng, r, n = 14, squash = 0.8) => { g.beginPath(); for (let i = 0; i <= n; i += 1) { const a = (i % n) / n * 6.283, k = r * (0.78 + 0.34 * Math.abs(Math.sin((i % n) * 2.7 + r))); g.lineTo(Math.cos(a) * k, Math.sin(a) * k * squash); } g.closePath(); g.fill(); };
 const chalk = (g, text, size, color) => { g.fillStyle = color; g.font = `900 ${size}px "Marker Felt","Comic Sans MS",cursive`; g.textAlign = 'center'; g.textBaseline = 'middle'; text.split('/').forEach((t, i, all) => g.fillText(t, 0, (i - (all.length - 1) / 2) * size * 1.02, S - 16)); };
 const wear = (g, rng) => { g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; for (let i = 0; i < 320; i += 1) g.fillRect((rng() - 0.5) * S, (rng() - 0.5) * S, 1 + rng() * 5, 1 + rng() * 3); g.globalCompositeOperation = 'source-over'; };
@@ -22,6 +23,7 @@ const DRAW = {
   glove: (g) => { g.fillStyle = '#7a2d3a'; g.fillRect(-44, -10, 88, 96); g.strokeStyle = '#7a2d3a'; g.lineWidth = 21; g.lineCap = 'round'; g.beginPath(); for (const [x, y] of [[-34, -84], [-11, -100], [13, -96], [35, -74]]) { g.moveTo(x, 0); g.lineTo(x * 1.2, y); } g.moveTo(44, 50); g.lineTo(88, 12); g.stroke(); g.fillStyle = '#e9e2d2'; g.fillRect(-46, 84, 92, 18); },
   hopscotch: (g, rng) => { g.lineWidth = 5; [[0], [1, 2], [3], [4, 5], [6]].forEach((row, i) => row.forEach((n, k) => { const w = row.length > 1 ? 112 : 124, x = row.length > 1 ? -112 + k * 112 : -62, y = 72 - i * 48; g.strokeStyle = g.fillStyle = CHALK[n % 4]; g.strokeRect(x, y, w, 46); g.font = '900 34px "Marker Felt",cursive'; g.textAlign = 'center'; g.save(); g.translate(x + w / 2, y + 34); g.fillText(String(n + 1), 0, 0); g.restore(); })); wear(g, rng); },
 };
+Object.assign(DRAW, moreDraw({ blob, chalk, wear }));
 const board = (g, dark, light) => { g.fillStyle = dark; g.fillRect(-58, -80, 116, 160); g.fillStyle = light; g.fillRect(-44, -66, 88, 62); }, bike = (g) => { g.strokeStyle = '#e8e6de'; g.lineWidth = 9; for (const x of [-48, 48]) { g.beginPath(); g.arc(x, 48, 30, 0, 7); g.stroke(); } g.beginPath(); g.moveTo(-48, 48); g.lineTo(-20, 0); g.lineTo(32, 0); g.lineTo(0, 48); g.lineTo(-48, 48); g.moveTo(0, 48); g.lineTo(-26, -16); g.moveTo(48, 48); g.lineTo(28, -20); g.lineTo(48, -20); g.stroke(); g.lineWidth = 13; for (const y of [-50, -82]) { g.beginPath(); g.moveTo(-44, y + 22); g.lineTo(0, y - 12); g.lineTo(44, y + 22); g.stroke(); } };
 /** Four pictures of the times: two in chalk or paint, one thing dropped, one more line. */
 export const TIMES = {
@@ -31,7 +33,7 @@ export const TIMES = {
   2020: [bike, (g) => chalk(g, '6 FEET', 74, CHALK[3]), (g) => { g.fillStyle = '#9cc7da'; g.fillRect(-84, -44, 168, 88); g.fillStyle = 'rgba(255,255,255,.6)'; for (const y of [-22, 0, 22]) g.fillRect(-84, y, 168, 4); g.strokeStyle = '#f4f4f0'; g.lineWidth = 7; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 88, 0, 28, 38, 0, 0, 7); g.stroke(); } }, (g) => chalk(g, 'THANK YOU/ESSENTIAL/VAN', 46, CHALK[2])],
 };
 function sheet(decade) {
-  const c = document.createElement('canvas'); c.width = c.height = COLS * S; const g = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = COLS * S; c.height = ROWS * S; const g = c.getContext('2d');
   MARKS.forEach((m, i) => { const tile = document.createElement('canvas'); tile.width = tile.height = S; const t = tile.getContext('2d'), rng = mulberry32(decade + i * 17); t.translate(S / 2, S / 2); const era = /^era(\d)$/.exec(m.id); t.save(); if (era) TIMES[decade][+era[1]](t); else DRAW[m.id](t, rng); t.restore(); if (era && +era[1] !== 2) wear(t, rng); g.drawImage(tile, (i % COLS) * S, Math.floor(i / COLS) * S); });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
@@ -42,7 +44,7 @@ export class RoadMarksView {
   setEra(decade) { if (decade === this.decade) return; this.sheets.get(this.decade)?.dispose(); this.decade = decade; if (!this.sheets.has(decade)) this.sheets.set(decade, sheet(decade)); this.mat.map = this.sheets.get(decade); this.mat.needsUpdate = true; }
   build(key) {
     const here = this.streetsOf(key).flatMap(marksOf); if (!here.length) return null; const pos = new Float32Array(here.length * 12), nor = new Float32Array(here.length * 12), uv = new Float32Array(here.length * 8), index = new Uint32Array(here.length * 6);
-    here.forEach(({ tile, x, z, h }, i) => { const { w, h: l } = MARKS[tile], sin = Math.sin(h), cos = Math.cos(h), u = tile % COLS, v = Math.floor(tile / COLS); [[1, -1], [-1, -1], [-1, 1], [1, 1]].forEach(([a, b], k) => { const at = i * 12 + k * 3; pos[at] = x + cos * a * w / 2 + sin * b * l / 2; pos[at + 1] = LIFT; pos[at + 2] = z - sin * a * w / 2 + cos * b * l / 2; nor[at + 1] = 1; uv[i * 8 + k * 2] = (u + (1 - a) / 2 * 0.98 + 0.01) / COLS; uv[i * 8 + k * 2 + 1] = 1 - (v + (1 - b) / 2 * 0.98 + 0.01) / COLS; }); index.set([0, 1, 2, 0, 2, 3].map((k) => k + i * 4), i * 6); });
+    here.forEach(({ tile, x, z, h }, i) => { const { w, h: l } = MARKS[tile], sin = Math.sin(h), cos = Math.cos(h), u = tile % COLS, v = Math.floor(tile / COLS); [[1, -1], [-1, -1], [-1, 1], [1, 1]].forEach(([a, b], k) => { const at = i * 12 + k * 3; pos[at] = x + cos * a * w / 2 + sin * b * l / 2; pos[at + 1] = LIFT; pos[at + 2] = z - sin * a * w / 2 + cos * b * l / 2; nor[at + 1] = 1; uv[i * 8 + k * 2] = (u + (1 - a) / 2 * 0.98 + 0.01) / COLS; uv[i * 8 + k * 2 + 1] = 1 - (v + (1 - b) / 2 * 0.98 + 0.01) / ROWS; }); index.set([0, 1, 2, 0, 2, 3].map((k) => k + i * 4), i * 6); });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(index, 1)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, this.mat); m.receiveShadow = true; m.renderOrder = 1; m.userData.ranges = new Map(); /* belongs to no building */ this.meshes.push(m); return m;
   }
   update(x, z) { for (const m of this.meshes) { const { center: c, radius } = m.geometry.boundingSphere; m.visible = Math.hypot(c.x - x, c.z - z) < radius + SEEN; } }

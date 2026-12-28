@@ -8,7 +8,7 @@ import { city, streets } from './world.js';
 
 const all = streets.flatMap((s) => marksOf(s).map((m) => ({ ...m, s })));
 test('every kind of mark turns up, on the road and never on the sidewalk, the same every time', () => {
-  assert.equal(MARKS.length, 16); for (let i = 0; i < 16; i += 1) assert.ok(all.filter((m) => m.tile === i).length > 100, MARKS[i].id); assert.deepEqual(marksOf(streets[40]), marksOf(streets[40]));
+  assert.equal(new Set(MARKS.map((m) => m.id)).size, 32); for (let i = 0; i < MARKS.length; i += 1) assert.ok(all.filter((m) => m.tile === i).length > 100, MARKS[i].id); assert.deepEqual(marksOf(streets[40]), marksOf(streets[40]));
   assert.ok(all.length > 15000 && all.length < 45000, `${all.length}`); const off = all.filter((m) => !city.onStreet(m.x, m.z, 0)).length; assert.ok(off < all.length * 0.02, `${off} of ${all.length} off the road`);
 });
 const free = (x, z) => !city.pointInBuilding(x, z, 1, 0.4) && !city.onStreet(x, z, 0.1) && !city.freeway?.at(x, z) && !city.freeway?.ramp(x, z), lines = streets.map((s) => polesOf(s, free)).filter((l) => l.length), poles = lines.flat();

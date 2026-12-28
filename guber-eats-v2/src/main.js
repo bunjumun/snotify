@@ -27,6 +27,8 @@ import { Traffic } from './traffic.js';
 import { Beacons, TrafficView } from './traffic-view.js';
 import { mulberry32 } from './util.js';
 import { buildVan } from './van.js';
+import { isOpen } from './venues.js';
+import { VenueView } from './venues-view.js';
 
 const $ = (id) => document.getElementById(id), params = new URLSearchParams(location.search);
 const STEP = 1 / 120, SLOW_MS = 27, WINDOW_MS = 4000;
@@ -45,8 +47,8 @@ class Game {
   /** The whole street map, but no buildings yet: enough to choose where to start. */
   async load() {
     const core = this.core = await getJson('data/city.json'), bounds = core.bounds.map((v) => v / 10); this.credit = core.credit; $('credit').textContent = core.credit; const streets = readStreets(core.streets, core.names);
-    this.query = new CityQuery({ streets, bounds, curb: Config.curb }); this.graph = new RoadGraph(streets); const chunks = new ChunkMap(bounds, core.piece, core.pieces), pieces = new Map(this.graph.edges.map((e) => [e, chunks.touched(e.st.pts)])); this.gentry = new GentrifyView();
-    this.builder = new CityBuilder({ scene: this.scene, query: this.query, streets, chunks, tile: core.tile, bounds, onTile: (m) => this.gentry.add(m), onSigns: (m) => this.gentry.addSigns(m) }); this.props = this.builder.props; this.river = this.builder.river;
+    this.query = new CityQuery({ streets, bounds, curb: Config.curb }); this.graph = new RoadGraph(streets); const chunks = new ChunkMap(bounds, core.piece, core.pieces), pieces = new Map(this.graph.edges.map((e) => [e, chunks.touched(e.st.pts)])); this.gentry = new GentrifyView(); this.venues = new VenueView(); this.scene.add(this.venues.group);
+    this.builder = new CityBuilder({ scene: this.scene, query: this.query, streets, chunks, tile: core.tile, bounds, onTile: (m) => this.gentry.add(m), onSigns: (m) => this.gentry.addSigns(m), venues: this.venues }); this.props = this.builder.props; this.river = this.builder.river;
     this.stream = new CityStream({ map: chunks, fetchPiece: (key) => getJson(`data/c/${key}.json`), make: { solid: (key, data) => this.builder.solid(key, data), open: (key) => this.builder.furnish(key), opened: () => { this.fresh = true; } } });
     this.query.gate = (x, z, room) => this.stream.gate(x, z, room); this.openStreets = (root) => this.graph.grow((e) => this.stream.drivable(pieces.get(e)), root);
     this.picker = new Picker({ starts: STARTS, streets, bounds, onPick: (s) => this.begin(s) }); document.body.dataset.state = this.state = 'title'; const wish = STARTS.find((s) => s.id === params.get('at')); if (wish || params.has('go') || params.has('demo')) this.begin(wish || this.picker.choice);
@@ -101,8 +103,8 @@ class Game {
       else if (e.type === 'baggie') { if (e.full) this.hud.toast('Stash full', 'The DOINKs are lit. Go find one.', 'good'); else this.hud.toast(`+${eighths(e.worth)}`, `Stash ${eighths(e.amount)}`); }
     }
     this.secrets(dt); for (const e of O.update(dt, c)) {
-      if (e.type === 'pickup') this.hud.toast('Order up', `Take it to ${e.order.who}`); else if (e.type === 'late') this.hud.toast('Too late', `${e.order.who} cancelled`, 'bad');
-      else this.hud.toast(`${e.total < 0 ? '' : '+'}${money(e.total)}`, [`${money(e.order.base)} fare`, `${money(e.bonus)} for speed`, e.tips > 0.005 ? `${money(e.tips)} tip` : '', e.rent ? `${money(e.rent)} rent taken` : ''].filter(Boolean).join(', '), e.total < 0 ? 'bad' : 'good');
+      const at = e.order.venue?.name; if (e.type === 'pickup') this.hud.toast('Order up', `Take it to ${e.order.who}${at ? ` at ${at}` : ''}`); else if (e.type === 'late') this.hud.toast('Too late', at ? `${at}: the set started without dinner` : `${e.order.who} cancelled`, 'bad');
+      else this.hud.toast(`${e.total < 0 ? '' : '+'}${money(e.total)}`, [`${money(e.order.base)} fare`, `${money(e.bonus)} for speed`, e.tips > 0.005 ? `${money(e.tips)} tip` : '', e.rent ? `${money(e.rent)} rent taken` : '', at ? 'plus two drink tickets' : ''].filter(Boolean).join(', '), e.total < 0 ? 'bad' : 'good');
       if (e.type === 'deliver') this.decade(this.run.deliver());
     }
   }
@@ -120,13 +122,13 @@ class Game {
   }
   /** What a finished decade changes: prices, tips, traffic and the light. Towers and the wallet carry over. */
   decade(e) {
-    if (!e) return; this.traffic.count = this.carCount();
+    if (!e) return; this.traffic.count = this.carCount(); this.venues.setEra(this.run.era.decade);
     if (e.type === 'era') this.hud.later(`Welcome to the ${e.to.id}`, e.to.tag, 'good'); else this.hud.later('You beat the economy', `Every decade, ${ERAS[0].id} to today, and ${money(this.orders.wallet)} to show for it`, this.orders.wallet < 0 ? 'bad' : 'good');
   }
   stunt(name, amount) { const got = this.orders.tip(amount); if (got) this.hud.toast(`${name} +${money(got)}`, '', 'good'); }
   gentrify(b) {
-    const g = this.town.take(b); if (!g) return; this.gentry.replace(b, g.height); b.h = g.height; this.chase.shake = 0.6; // the walls stay where they were, only taller
-    if (g.finished) { const bonus = g.bonus * this.orders.wage; this.orders.credit(bonus); this.hud.toast(`Block bonus +${money(bonus)}`, `Guber Eats thanks you. Tips +${Math.round(this.town.tipBoost * 100)}%, ${this.orders.open} orders open at once`, 'good'); } else this.hud.toast('Gentrified', `Rent now ${money(this.orders.rent)} a delivery${g.counts ? `, ${g.got} of ${g.need} on this block` : ''}`, 'bad');
+    const g = this.town.take(b); if (!g) return; this.gentry.replace(b, g.height); b.h = g.height; this.chase.shake = 0.6; const lost = this.venues.fall(b.id), shows = lost.find((v) => isOpen(v, this.run.era.decade)); lost.forEach((v) => this.orders.shut(v.id)); // the walls stay where they were, only taller
+    if (g.finished) { const bonus = g.bonus * this.orders.wage; this.orders.credit(bonus); this.hud.toast(`Block bonus +${money(bonus)}`, `Guber Eats thanks you. Tips +${Math.round(this.town.tipBoost * 100)}%, ${this.orders.open} orders open at once`, 'good'); } else this.hud.toast(shows ? `${shows.name} is condos now` : 'Gentrified', `${shows ? 'Last call was tonight. ' : ''}Rent now ${money(this.orders.rent)} a delivery${g.counts ? `, ${g.got} of ${g.need} on this block` : ''}`, 'bad');
   }
   /** What the physics reported this step. */
   react(e) {

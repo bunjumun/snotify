@@ -9,6 +9,7 @@ export const Config = {
   order: { radius: 9, stopSpeed: 10, hold: 0.35, board: 4, boardRange: 700, maxWalk: 60, minDrop: 280, maxDrop: 900, pace: 11.5, slack: 16, minTime: 30, base: 14, perMetre: 0.06, fastBonus: 0.6, spill: 0.25, nearMiss: 2, drift: 5, driftTime: 0.4, comboWindow: 4.5, maxCombo: 30 },
   // blockPay: Guber Eats' cash bonus for a finished block, per building replaced on it
   // rent per delivery for each replaced building; tip share and open orders for each finished block (the user's go-ahead, 2026-12-24)
+  venue: { share: 0.3 }, // of the orders with an open music venue in range, this many go to the band
   gentrify: { rentStep: 5, tipStep: 0.25, orderStep: 1, blockPay: 25, minBlock: 3, hitSpeed: 3, slender: 3, minHeight: 26, maxHeight: 84 },
   doink: { time: 14, taper: 3, radius: 5.5, relight: 45, height: 15, minApart: 280, setback: 15, nag: 4 },
   baggie: { needed: 8, deck: [1, 1, 1, 2, 2, 4], radius: 3.2, respawn: 60, apart: 130 }, // worths in eighths, as in v1
@@ -53,6 +54,8 @@ export const AREAS = [ // first match wins; metres from Broad and High (x east, 
   { name: 'Short North', test: (x, z) => z < -980 && z > -2790 && Math.abs(x - HIGH(z)) < 130 },
   { name: 'Harrison West', test: (x, z) => z < -980 && x < -1200 },
   { name: 'Vic Village', test: (x, z) => z < -980 && x < HIGH(z) },
+  { name: 'Olde Towne East', test: (x, z) => x > 1330 && z > 0 && z <= 1050 }, // past I-71, south of Broad
+  { name: 'King-Lincoln', test: (x, z) => x > 1330 && z > -980 && z <= 0 }, // north of Broad: the Long Street jazz blocks
   { name: 'Milo-Grogan', test: (x, z) => z < -980 && x > 520 },
   { name: 'Italian Village', test: (x, z) => z < -980 },
   { name: 'Arena District', test: (x, z) => z < -420 && x < -80 },

@@ -1,9 +1,12 @@
 /* Orders: pick up at a real Columbus restaurant, drive the real route, get paid. Pay rules come from v1's Middle Class. No rendering. */
 import { Config } from './config.js';
 import { clamp } from './util.js';
+import { VENUES, WHO, isOpen } from './venues.js';
 
 const O = Config.order;
 export const NAMES = ['Marcy', 'Deshawn', 'Priya', 'Walt', 'Rosa', 'Kenji', 'Tasha', 'Omar', 'Birdie', 'Luis', 'Greta', 'Femi', 'Joan', 'Theo', 'Nadia', 'Curtis'];
+
+const pick = (rng, list) => list[Math.floor(rng() * list.length)];
 
 /** The two streets that meet nearest to a spot, as a driver would say it. */
 export function crossStreet(graph, at) {
@@ -15,7 +18,7 @@ export function crossStreet(graph, at) {
 export class OrderBook {
   constructor({ food, graph, city, rng, town = null, run = null }) {
     this.town = town; this.run = run; this.graph = graph; this.city = city; this.rng = rng; this.order = null; this.board = []; this.hold = 0; this.wallet = 0; this.delivered = 0; this.missed = 0; this.target = null;
-    this.places = food.map(([x, z, name], id) => ({ id, name, ...this.stop(x / 10, z / 10), used: 0 })).filter((p) => p.at && p.at.gap < O.maxWalk && this.inside(p)); this.homes = []; this.extend(graph.edges.filter((e) => e.open && graph.main.has(e.a)));
+    this.places = food.map(([x, z, name], id) => ({ id, name, ...this.stop(x / 10, z / 10), used: 0 })).filter((p) => p.at && p.at.gap < O.maxWalk && this.inside(p)); this.homes = []; this.stages = VENUES.map((v) => ({ venue: v, ...this.stop(v.x, v.z) })).filter((p) => p.at && p.at.gap < O.maxWalk && this.inside(p)); this.closed = new Set(); this.extend(graph.edges.filter((e) => e.open && graph.main.has(e.a)));
   }
   /** More streets to deliver to. */
   extend(edges) {
@@ -37,11 +40,15 @@ export class OrderBook {
     const pool = this.places.filter((p) => !taken.has(p.name) && p.at.e.open && this.graph.main.has(p.at.e.a)).map((p) => ({ p, k: p.used * 10 + (far(p) < O.boardRange ? 0 : far(p) / 10 + 1000) + (far(p) < 60 ? 5 : 0) + this.rng() })).sort((a, b) => a.k - b.k);
     for (const { p } of pool) { if (this.board.length >= this.open) break; if (this.board.some((b) => b.name === p.name || Math.hypot(b.x - p.x, b.z - p.z) < 40)) continue; p.used += 1; this.board.push(p); }
   }
+  /** Music venues that can be delivered to now: open this decade, still standing, on a street that has loaded. */
+  gigs() { const era = this.run?.era.decade; return era === undefined ? [] : this.stages.filter((p) => isOpen(p.venue, era) && !this.closed.has(p.venue.id) && p.at.e.open && this.graph.main.has(p.at.e.a)); }
+  /** The place has been torn down. */
+  shut(id) { this.closed.add(id); }
   aim(p, kind) { if (this.target?.place === p) return; this.target = { place: p, kind, x: p.x, z: p.z, field: this.graph.field(p.at) }; }
   makeOrder(from, car) {
-    const span = (h) => Math.hypot(h.x - from.x, h.z - from.z), f = this.graph.field(from.at), near = this.homes.filter((h) => span(h) > O.minDrop && span(h) < O.maxDrop && Number.isFinite(f.cost[h.at.e.a.id])), pool = near.length ? near : this.homes.filter((h) => h.at.e !== from.at.e), to = pool[Math.floor(this.rng() * pool.length)];
+    const span = (h) => Math.hypot(h.x - from.x, h.z - from.z), f = this.graph.field(from.at), fits = (h) => span(h) > O.minDrop && span(h) < O.maxDrop && Number.isFinite(f.cost[h.at.e.a.id]), gigs = this.gigs().filter(fits), near = gigs.length && this.rng() < Config.venue.share ? gigs : this.homes.filter(fits), pool = near.length ? near : this.homes.filter((h) => h.at.e !== from.at.e), to = pool[Math.floor(this.rng() * pool.length)];
     const field = this.graph.field(to.at), dist = this.graph.route(field, from.x, from.z)?.dist ?? span(to), drive = Math.max(dist, this.graph.route(field, car.x, car.z, car.h ?? null)?.dist ?? 0) /* the way the arrow will send you: it avoids U-turns */, total = Math.max(O.minTime, drive / O.pace + O.slack), cross = crossStreet(this.graph, to.at);
-    return { from, to, field, dist, who: NAMES[Math.floor(this.rng() * NAMES.length)], street: to.at.e.st.name, cross, base: (O.base + dist * O.perMetre) * this.wage, total, time: total, pot: 0, combo: 0, comboT: 0 };
+    return { from, to, field, dist, venue: to.venue || null, who: pick(this.rng, to.venue ? WHO : NAMES), street: to.at.e.st.name, cross, base: (O.base + dist * O.perMetre) * this.wage, total, time: total, pot: 0, combo: 0, comboT: 0 };
   }
   /** Returns what happened: pickup, deliver, late. */
   update(dt, car) {

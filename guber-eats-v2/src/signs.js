@@ -25,7 +25,10 @@ function write(g, text, cx, cy, size, ink, max) {
   g.save(); g.translate(cx, cy); g.scale(k, k); let x = -full / 2; g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; parts.forEach((p, i) => { if (i) { smudge(g, x, -size * 0.46, size * 0.94, size * 0.86, ink); x += gap; } g.fillText(p, x, 0); x += g.measureText(p).width; }); g.restore();
 }
 const texture = (w, h, paint) => { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
-const lit = (map) => new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: 0.32, roughness: 0.6 });
+const lit = (map, glow = 0.32) => new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: glow, roughness: 0.6 });
+/** For other signs: a glowing painted material, and the lettering that smudges a *. */
+export const litTexture = (w, h, paint, glow) => lit(texture(w, h, paint), glow);
+export { write as writeSign };
 const boards = once(() => lit(texture(W, ROW * WORDS.length, (g) => WORDS.forEach((t, i) => { const [bg, ink] = INKS[i % INKS.length]; g.fillStyle = bg; g.fillRect(0, i * ROW, W, ROW); write(g, t, W / 2, (i + 0.5) * ROW + 5, 92, ink, W * 0.93); }))));
 
 class Boards {

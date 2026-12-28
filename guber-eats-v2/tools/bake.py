@@ -15,7 +15,7 @@ from shapely.ops import linemerge, polygonize, unary_union
 LAT0, LON0 = 39.96229, -83.00069
 KY = 111132.0
 KX = 111320.0 * math.cos(math.radians(LAT0))
-BOX = (-2040, -7974, 1320, 1866)  # west, north, east, south in metres: 14 x 41 tiles, from German Village to just past North Broadway
+BOX = (-2040, -7974, 1800, 1866)  # west, north, east, south in metres: 16 x 41 tiles, German Village to just past North Broadway, east to Olde Towne East
 TILE = 240
 FLOOR = 3.6
 STREETS = {'trunk': 3, 'primary': 3, 'secondary': 3, 'tertiary': 2, 'residential': 2, 'unclassified': 2, 'living_street': 1,

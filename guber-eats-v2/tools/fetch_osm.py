@@ -1,6 +1,6 @@
 import json, sys, time, urllib.request, urllib.parse, os
 from concurrent.futures import ThreadPoolExecutor
-out=sys.argv[1]; S,W,N,E=39.944,-83.026,40.036,-82.984; BANDS=4
+out=sys.argv[1]; S,W,N,E=39.944,-83.026,40.036,-82.9785; BANDS=4
 A='[leisure~"^(park|garden|pitch)$"]'
 Q={'roads2':'way[highway];way[railway=rail];','bld2':'way[building];','misc2':'way[natural=water];relation[natural=water];way[leisure~"^(park|garden|pitch)$"];relation[leisure=park];way[landuse~"^(grass|recreation_ground|cemetery)$"];relation[landuse~"^(grass|recreation_ground|cemetery)$"];way[amenity=parking];relation[amenity=parking];way["building:part"];relation[building];','salvage':'node[natural=tree];node[amenity~"^(restaurant|fast_food|cafe|bar|pub)$"];way[amenity~"^(restaurant|fast_food|cafe|bar|pub)$"];'}
 HOSTS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter']

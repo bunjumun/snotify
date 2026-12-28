@@ -10,6 +10,9 @@ const KEY = 'guber-eats-v2.finds', F = Config.finds;
 export const PLACES = LOCALS.map(([id, kind, name, x, z, h, from, to, unsure, line, o]) => ({ id, kind, name, x, z, h, from, to, unsure: !!unsure, line, o, size: SHAPES[kind].size(o), area: AREAS.find((a) => a.test(x, z)).name }));
 /** Does it stand in this decade? Any year of the ten will do. */
 export const standing = (p, decade) => p.from <= decade + 9 && p.to >= decade;
+/** Some things only come out in the right weather, and stay while it lasts. w: weather.js. */
+const OUT = { snow: (w) => w.snow > 0.3, rain: (w) => w.wet > 0.4, fog: (w) => w.thick > 0.5, wind: (w) => w.wind > 0.3 };
+export const outNow = (p, w) => !p.o.sky || (!!w && OUT[p.o.sky](w));
 /** What locals call you, by the share you have found. */
 export const RANKS = [[0, 'Just moved here'], [0.04, 'Transplant'], [0.12, 'Has a parking spot'], [0.25, 'Regular'], [0.4, 'Townie'], [0.6, 'Knows a guy'], [0.8, 'Local legend'], [1, 'Founding member']];
 export const rankOf = (n, all) => RANKS.filter(([k]) => n >= k * all).at(-1)[1];

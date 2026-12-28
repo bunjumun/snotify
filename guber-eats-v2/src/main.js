@@ -8,7 +8,7 @@ import { Config, QUALITY, STARTS } from './config.js';
 import { BaggieView } from './baggies-view.js';
 import { Stash, eighths } from './baggies.js';
 import { CoffeeRun } from './coffee.js';
-import { Finds, PLACES, standing, wallOf } from './finds.js';
+import { Finds, PLACES, outNow, standing, wallOf } from './finds.js';
 import { LocalsView, localPosts } from './locals-view.js';
 import { StreetProps } from './street-props.js';
 import { StreetPropsView } from './street-props-view.js';
@@ -274,7 +274,7 @@ class Game {
   honk(o) { this.sounds.honk(Math.hypot(o.x - this.car.x, o.z - this.car.z), 0.7 + o.paint * 0.6); }
   stunt(name, amount) { const got = this.orders.tip(amount); if (got) this.sounds.ding(); if (got) this.hud.toast(`${name} +${money(got)}`, '', 'good'); }
   /** A mural or a marquee goes when its building does. */
-  hangs(p) { return !this.town?.taken.size || !this.town.taken.has(wallOf(p, this.query)?.id); }
+  hangs(p) { if (!outNow(p, this.weather)) return false; return !this.town?.taken.size || !this.town.taken.has(wallOf(p, this.query)?.id); }
   gentrify(b) {
     const g = this.town.take(b); if (!g) return; this.gentry.replace(b, g.height); this.behind.clear(b); this.sounds.collapse(); b.h = g.height; this.chase.shake = 0.6; this.saveT = 0; const lost = this.venues.fall(b.id), shows = lost.find((v) => isOpen(v, this.run.era.decade)); this.demolish(lost); // the walls stay where they were, only taller
     if (g.finished) { const bonus = g.bonus * this.orders.wage; this.orders.credit(bonus); this.hud.toast(`Block bonus +${money(bonus)}`, `Guber Eats thanks you. Tips +${Math.round(this.town.tipBoost * 100)}%, ${this.orders.open} orders open at once`, 'good'); } else this.hud.toast(shows ? `${shows.name} is condos now` : 'Gentrified', `${shows ? 'Last call was tonight. ' : ''}Rent now ${money(this.house.rent)} a month${g.counts ? `, ${g.got} of ${g.need} on this block` : ''}`, 'bad');

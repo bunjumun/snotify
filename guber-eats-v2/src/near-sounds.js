@@ -27,7 +27,7 @@ export const iceCream = (s, v) => SCOOP.forEach((n, i) => s.tone(note(n) * (1 + 
 export const volumeAt = (metres) => (metres >= HEAR ? 0 : LOUD * (1 - metres / HEAR) / (1 + Math.max(0, metres - CLOSE) / 14));
 
 export class NearSounds {
-  constructor(places, sounds) { this.places = places.filter((p) => TUNES[p.kind]); this.sounds = sounds; this.wait = 0; this.bar = 0; this.at = null; }
+  constructor(places, sounds) { this.places = places.filter((p) => TUNES[p.kind] && !p.o.sky); this.sounds = sounds; this.wait = 0; this.bar = 0; this.at = null; }
   /** The one place you would hear, or null. */
   nearest(x, z, decade) { let best = null; for (const p of this.places) { const d = Math.hypot(p.x - x, p.z - z); if (d < HEAR && (!best || d < best.d) && standing(p, decade)) best = { p, d }; } return best; }
   /** cars: the traffic, for the one that sings. */

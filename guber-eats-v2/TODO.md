@@ -139,6 +139,8 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L51 done: lit ads in all 102 bus shelters, eight a decade (src/shelter-ads.js, src/shelter-ads-view.js). Parked bikes and dropped scooters were there already. ship.sh now tries the box up to three times.
 - [x] L54. Moving things: a street sweeper, an ice cream truck with a tune, a mail truck, a tow truck by decade
 - [ ] L55. A second look at downtown: Statehouse lawn, Broad and High, the riverfront, by decade
-- [ ] L56. Easter eggs that need two finds or a certain hour or weather
+- [x] L56. Easter eggs that need two finds or a certain hour or weather
 - [x] L57. A count of finds by part of town and decade, then fill the thinnest
 - 2026-12-28: L57 done: Olde Towne East went from 1 find to 22; Arena District, King-Lincoln, Brewery District and Italian Village topped up (tools/east-src.mjs), 629 in all. L54: the vehicles were there already, so the ice cream truck got a tune (src/near-sounds.js). Next: L56, L55.
+- 2026-12-28: L56 done: 25 finds that only show in snow, rain, fog or a gale (`sky=` in tools/sky-src.mjs, `outNow` in src/finds.js, src/sky-shapes.js), 654 in all. Placing finds takes 11 s, was 141 (tests/world.js). Next: L55, then invent more.
+- [ ] L58. The pause menu could hint at how many finds need weather

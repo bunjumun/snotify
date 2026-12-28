@@ -186,7 +186,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L86. What dispatch texts you between orders, by decade
 - [ ] L87. Van interior and dashboard clutter that grows with the run
 - [ ] L89. High Street by decade: what the shop fronts have in their windows changes with the era
-- [ ] L90. Parking lots: painted rows, carts, light poles, oil spots, flattened cones
+- [x] L90. Parking lots: painted rows, carts, light poles, oil spots, flattened cones
 - [x] L91. Back yards: clotheslines, sheds, gardens, above-ground pools, dogs that bark
 - [x] L92. Church signs and school signs with their own words, one for every real church and school
 - [ ] L93. Bus stops: route numbers, timetables, who is waiting and how long
@@ -204,3 +204,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L92: 86 word boards outside real churches and schools (`tools/pulpit-src.mjs`); pale boards now get dark ink, they were unreadable.
 - 2026-12-28: L83: fireflies, bats, geese in a V, and 2020s delivery drones (`src/dusk-life.js`, `src/dusk-view.js`).
 - 2026-12-28: L91: about 16,000 things out back of the houses, 18 kinds (`src/back-yard-kinds.js`).
+- 2026-12-28: L90: every real surface lot has painted stalls, about 20,000 parked cars, lights, oil and 15 kinds of things (`src/lots.js`, `tools/lots.mjs`).

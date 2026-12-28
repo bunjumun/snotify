@@ -98,7 +98,7 @@ export const slotParts = (slot, decade) => { const shape = PARKED[slot][decade];
 export function setParkedEra(decade) {
   const parts = parkedParts(); for (const k of Object.keys(PARKED)) { const g = slotParts(k, decade); ['paint', 'dark', 'tyre', 'lamp', 'tail'].forEach((n, i) => { parts[k][i].geo.dispose(); parts[k][i].geo.copy(g[n]); }); }
 }
-export function buildParkedCars(streets, blocked, seed = 31) {
+export function buildParkedCars(streets, blocked, seed = 31, lots = []) {
   const rng = mulberry32(seed), sets = Object.fromEntries(Object.keys(PARKED).map((k) => [k, []]));
   for (const st of streets) {
     if (st.cls === 3 || st.cls === 0 || st.length < 40 || !canPark(st)) continue; const odds = st.cls === 2 ? 0.46 : 0.2;
@@ -107,6 +107,7 @@ export function buildParkedCars(streets, blocked, seed = 31) {
       sets[slotFor(rng() < 0.5, x, z)].push({ x, z, h: p.h + (side > 0 || st.oneway ? 0 : Math.PI) + (rng() - 0.5) * 0.05, c: PAINTS[Math.floor(rng() * PAINTS.length)] });
     }
   }
+  for (const c of lots) sets[slotFor(c.long, c.x, c.z)].push({ x: c.x, z: c.z, h: c.h, c: PAINTS[Math.floor(c.tint * PAINTS.length)] });
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(), out = [];
   for (const [k, items] of Object.entries(sets)) { out.push(...scatter(items, parkedParts()[k], (c) => M.compose(new THREE.Vector3(c.x, 0, c.z), q.setFromAxisAngle(UP, c.h), ONE), (c) => col.set(c.c))); }
   return { meshes: out, solids: Object.entries(sets).flatMap(([k, items]) => (LONG.has(k) ? items.map((c) => ({ ...c, suv: true })) : items)) };

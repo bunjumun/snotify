@@ -45,6 +45,8 @@ import { Beacons, TrafficView } from './traffic-view.js';
 import { mulberry32 } from './util.js';
 import { isOpen } from './venues.js';
 import { ShopView } from './shops-view.js';
+import { NAMES, ROOFS } from './name-list.js';
+import { RoofView } from './roofs-view.js';
 import { buildRide } from './rides-view.js';
 import { RIDES, rideOf } from './rides.js';
 import { SkateDoors } from './skate-door.js';
@@ -75,7 +77,7 @@ class Game {
   async load() {
     const core = this.core = await getJson('data/city.json', { tries: 4 }), bounds = core.bounds.map((v) => v / 10); this.cityIn(); this.credit = core.credit; $('credit').textContent = core.credit; const streets = readStreets(core.streets, core.names);
     this.query = new CityQuery({ streets, bounds, curb: Config.curb, freeway: new Freeway(core.freeway) }); this.graph = new RoadGraph(streets); const chunks = new ChunkMap(bounds, core.piece, core.pieces), pieces = new Map(this.graph.edges.map((e) => [e, chunks.touched(e.st.pts)])); this.gentry = new GentrifyView(); this.venues = new VenueView(); this.scene.add(this.venues.group);
-    this.builder = new CityBuilder({ scene: this.scene, query: this.query, streets, chunks, tile: core.tile, bounds, onTile: (m) => this.gentry.add(m), onSigns: (m) => this.gentry.addSigns(m), onDressed: (m) => this.gentry.rewipe(m), onFurnished: (blds) => this.raise(blds), venues: this.venues, shops: this.shops = new ShopView({ food: core.food, graph: this.graph, query: this.query, homeOf: (x, z) => chunks.key(x, z) }) }); this.props = this.builder.props; this.river = this.builder.river; this.builder.add(buildFreeway(this.query.freeway, this.builder.ground));
+    this.builder = new CityBuilder({ scene: this.scene, query: this.query, streets, chunks, tile: core.tile, bounds, onTile: (m) => this.gentry.add(m), onSigns: (m) => this.gentry.addSigns(m), onDressed: (m) => this.gentry.rewipe(m), onFurnished: (blds) => this.raise(blds), venues: this.venues, shops: this.shops = new ShopView({ food: [...core.food, ...NAMES], graph: this.graph, query: this.query, homeOf: (x, z) => chunks.key(x, z) }), roofs: new RoofView({ rows: ROOFS, query: this.query, homeOf: (x, z) => chunks.key(x, z) }) }); this.props = this.builder.props; this.river = this.builder.river; this.builder.add(buildFreeway(this.query.freeway, this.builder.ground));
     this.stream = new CityStream({ map: chunks, fetchPiece: (key) => getJson(`data/c/${key}.json`), make: { solid: (key, data) => this.builder.solid(key, data), open: (key) => this.builder.furnish(key), undress: (key) => this.builder.undress(key), redress: (key, data) => this.builder.redress(key, data), opened: () => { this.fresh = true; } } });
     this.query.gate = (x, z, room) => this.stream.gate(x, z, room); this.openStreets = (root) => this.graph.grow((e) => this.stream.drivable(pieces.get(e)), root);
     this.picker = new Picker({ starts: STARTS, rides: RIDES, ride: params.get('ride'), home: params.get('home'), eras: openEras(), era: params.get('era'), streets, bounds, onPick: (s) => this.begin(s) }); this.slot = new SaveSlot(core.buildings); this.offer(this.slot.read()); this.boxPanel = new BoxPanel(new BoxSaves(core.buildings), (run) => { this.saved = run; this.carryOn(); }); $('boxLoad').hidden = $('boxSave').hidden = !ON_BOX; document.body.dataset.state = this.state = 'title'; const wish = STARTS.find((s) => s.id === params.get('at')); this.wantMarch = params.has('march'); if (wish || params.has('go') || params.has('demo')) this.begin(wish || this.picker.choice);

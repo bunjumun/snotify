@@ -23,4 +23,4 @@ test('the van knocks a hydrant over once, and it is back after a long drive', ()
   S.update(car(h.x + 400, h.z), 2010); assert.ok(!h.down);
 });
 test('a pay phone cannot be hit in a decade without pay phones', () => { const S = new StreetProps(), p = S.items.find((i) => i.kind.id === 'phone'); assert.ok(!S.update(car(p.x, p.z), 2020).some((e) => e.item === p)); assert.ok(S.update(car(p.x, p.z), 1990).some((e) => e.item === p)); });
-test('what cannot be knocked over is a bus shelter you bump into, or a signal you pass like a lamp', () => { assert.deepEqual(KINDS.filter((k) => !k.r).map((k) => k.id), ['shelter', 'signal']); assert.ok(all.posts().every(([, , r, h]) => r > 0 && h > 0)); });
+test('what cannot be knocked over is a bus shelter you bump into, or a pole you pass like a lamp', () => { assert.deepEqual(KINDS.filter((k) => !k.r).map((k) => k.id), ['shelter', 'signal', 'flag']); assert.ok(all.posts().every(([, , r, h]) => r > 0 && h > 0)); });

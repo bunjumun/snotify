@@ -33,7 +33,7 @@ Rules: real places, dates and positions come from a source (OpenStreetMap or a p
 - [x] L4. By decade: no Short North arches in the 1990s (they came back in 2002), and buildings, signs and riverfront that changed
 - [x] L5. Festivals by decade: ComFest, Doo Dah Parade, Gallery Hop, Red White & Boom, Jazz & Rib Fest, Arts Festival, Independents' Day and more, each only where and when it ran
 - [x] L6. Street furniture at real spots: bus stops, hydrants, mailboxes, benches, bike racks, traffic lights
-- [ ] L7. Names on real buildings: churches, theatres, schools, libraries, hotels
+- [x] L7. Names on real buildings: churches, theatres, schools, libraries, hotels
 - [ ] L8. Side street and alley details, off High Street, the hard ones to find
 - [ ] L9. Flyers, stickers, yard signs and marquees by decade (jokes)
 
@@ -62,3 +62,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28 04:25: L1 and L2 done, 90 finds. Next: L4 (the arches), then L5.
 - 2026-12-28 04:35: L4 (13 signs, arches from 2002 on) and L5 (16 festivals) done, 119 finds. Festival years marked ? are from memory. Next: L6, L7, L3, L8, L9.
 - 2026-12-28 04:45: L6 done, 3,690 pieces of street furniture, light ones can be knocked over, hydrants spray. Next: L7, L3, L8, L9.
+- 2026-12-28 05:00: L7 done, about 1,170 more real names over doors, and 70 or so steeples, domes and towers on real roofs (part of L3). Next: rest of L3, L8, L9.

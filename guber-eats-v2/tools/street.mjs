@@ -15,7 +15,7 @@ function put(kind, X, Z) {
   for (let r = 0; r <= reach; r += 0.8) for (let k = 0, n = r ? Math.ceil(r * 3) : 1; k < n; k++) { const a = k / n * 6.2832 + X, x = X + Math.cos(a) * r, z = Z + Math.sin(a) * r; if (!free(x, z, room)) continue; const s = city.street(x, z), h = s ? Math.atan2(s.x - x, s.z - z) : 0; claim(x, z, room); out.get(kind).push([x, z, h]); return true; }
   lost[kind] = (lost[kind] || 0) + 1; return false;
 }
-for (const kind of ['signal', 'shelter', 'dock', 'stop', 'hydrant', 'post', 'rack', 'bench', 'bin']) for (const [x, z] of raw[kind]) put(kind, x, z);
+for (const kind of ['signal', 'flag', 'shelter', 'dock', 'stop', 'hydrant', 'post', 'rack', 'bench', 'bin']) for (const [x, z] of raw[kind]) put(kind, x, z);
 const beside = (kind, of, every, d) => [...out.get(of)].forEach(([x, z, h], i) => { if (i % every === 0) put(kind, x + Math.cos(h) * d, z - Math.sin(h) * d); });
 beside('phone', 'stop', 4, 2); beside('papers', 'bin', 5, 1.8); beside('papers', 'shelter', 2, 3); beside('litter', 'rack', 3, 2.2); beside('litter', 'stop', 9, 3);
 /** Five bytes each: x and z in quarter metres, heading in 256ths of a turn. */

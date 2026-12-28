@@ -85,8 +85,11 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28 07:25: L20 done (src/traffic-kinds.js). It went out in the same commit as the plaques (d5cbef8) by mistake. To take out only the vehicles: leave `this.traffic.decade` unset in main.js. To take out only the plaques: drop PLAQUES from tools/locals.mjs and run the tools. Next: L18 weather.
 - 2026-12-28 08:00: L18 done as weather: rain, river fog, snow that settles, a windstorm, different ones each decade, umbrellas, less grip. Opening hours not built. `?sky=storm` (or drizzle, fog, flurries, blizzard, windstorm) holds one still. Next: L19 parks.
 - 2026-12-28 08:35: L19 done: Goodale, the Oval, Mirror Lake, Topiary Park, Genoa, Bicentennial, Weinland and Iuka parks filled (tools/park-src.mjs, src/park-shapes.js). Schiller and Franklin are off the map. Next: L21.
-- [ ] L21. Michigan week: every M on campus crossed out, tailgates, a scarlet and gray block party
-- [ ] L22. Porches and garages: a band practising with the door open, by decade; yard signs by decade
-- [ ] L23. Building sites: cranes, fences and "coming soon" boards, more of them every decade
-- [ ] L24. On the river: rowers, kayaks, herons, a barge of condos
-- [ ] L25. Outside the clubs: a line at the door, load-in, smokers, a merch table
+- [x] L21. Michigan week: every M on campus crossed out, tailgates, a scarlet and gray block party
+- [x] L22. Porches and garages: a band practising with the door open, by decade; yard signs by decade
+- [x] L23. Building sites: cranes, fences and "coming soon" boards, more of them every decade
+- [x] L24. On the river: rowers, kayaks, herons, a barge of condos
+- [x] L25. Outside the clubs: a line at the door, load-in, smokers, a merch table
+- 2026-12-28 08:55: L21 to L25 done (tools/scene-src.mjs, src/scene-shapes.js): crossed out Ms, tailgates, garage bands, 16 building sites and 8 cranes, rowers, kayaks, a condo barge, and a line at the door of every open venue. The dressed set piece rows have no name, so they are not finds. No herons on the river yet. Next: L26.
+- [ ] L26. Orders with local detail: what was ordered, the note to the driver, by part of town and decade
+- [ ] L27. What the radio says as you cross into a neighborhood, by decade

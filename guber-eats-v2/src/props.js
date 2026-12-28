@@ -1,5 +1,6 @@
 /* Instanced street life: trees, lamps, parked cars, bridge railings and the Short North arches. */
 import * as THREE from 'three';
+import { LONG, PARKED, slotFor } from './car-shapes.js';
 import { SUN } from './atmosphere.js';
 import { Config } from './config.js';
 import { canPark } from './roads.js';
@@ -80,23 +81,35 @@ export function carParts(kind) {
   const wheels = [], lights = [], tails = []; for (const sx of [-1, 1]) { for (const sz of [-1, 1]) wheels.push(place(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 16), sx * 0.83, 0.34, sz * L * 0.305, 0, 0, Math.PI / 2)); lights.push(place(new THREE.BoxGeometry(0.42, 0.13, 0.08), sx * 0.62, belt - 0.27, l - 0.01)); tails.push(place(new THREE.BoxGeometry(0.44, 0.14, 0.08), sx * 0.62, belt - 0.2, -l - 0.07)); }
   return { paint: join([body, top]), dark: join([glass]), tyre: join(wheels), lamp: join(lights), tail: join(tails) };
 }
+const side = (pts, w, b) => { const s = new THREE.Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); const g = new THREE.ExtrudeGeometry(s, { depth: w - b * 2, bevelEnabled: true, bevelThickness: b, bevelSize: b * 0.35, bevelSegments: 1 }); g.translate(0, 0, -w / 2 + b); g.rotateY(-Math.PI / 2); return g; };
+/** A parked car from its side view in car-shapes.js, in the same five pieces as carParts. */
+export function carFrom(k) {
+  const wheels = [], lights = [], tails = [], dark = [side(k.glass, k.w - (k.pane ? -k.pane : 0.24), 0.1)]; for (const sx of [-1, 1]) { for (const z of k.axles) wheels.push(place(new THREE.CylinderGeometry(k.r, k.r, 0.24, 12), sx * (k.w / 2 - 0.08), k.r, z, 0, 0, Math.PI / 2)); lights.push(place(new THREE.BoxGeometry(0.42, 0.13, 0.08), sx * (k.w / 2 - 0.29), k.belt - 0.3, k.front + 0.02)); tails.push(place(new THREE.BoxGeometry(0.3, 0.18, 0.08), sx * (k.w / 2 - 0.23), k.belt - 0.18, -k.back - 0.02)); }
+  if (k.bed) dark.push(place(new THREE.BoxGeometry(k.w - 0.3, 0.03, k.bed[1] - k.bed[0]), 0, k.belt + 0.03, (k.bed[0] + k.bed[1]) / 2)); return { paint: join([side(k.body, k.w, 0.08), ...(k.top ? [side(k.top, k.w - 0.4, 0.05)] : [])]), dark: join(dark), tyre: join(wheels), lamp: join(lights), tail: join(tails) };
+}
 export const PAINTS = [0xb9bcc0, 0x17181b, 0xe4e2dc, 0x4a4e55, 0x6d1a17, 0x1e2f4d, 0x8a8d91, 0x3a4238, 0x9c8f78, 0x23262b];
 const parkedParts = once(() => {
   const paint = std({ roughness: 0.28, metalness: 0.45 }), dark = std({ color: 0x0c0e12, roughness: 0.08, metalness: 0.75 }), tyre = std({ color: 0x0b0b0c, roughness: 0.8 }), lamp = std({ color: 0xd8d4c8, roughness: 0.15, metalness: 0.4 }), tail = std({ color: 0x7a0d0a, roughness: 0.2, emissive: 0x2a0302 }), far = Config.propFar;
-  return Object.fromEntries(['sedan', 'suv'].map((k) => { const g = carParts(k); return [k, [{ geo: g.paint, mat: paint, tint: true, shadow: true, far }, { geo: g.dark, mat: dark, shadow: true, far }, { geo: g.tyre, mat: tyre, far }, { geo: g.lamp, mat: lamp, far: far * 0.5 }, { geo: g.tail, mat: tail, far: far * 0.5 }]]; }));
+  return Object.fromEntries(Object.keys(PARKED).map((k) => { const g = carParts(LONG.has(k) ? 'suv' : 'sedan'); return [k, [{ geo: g.paint, mat: paint, tint: true, shadow: true, far }, { geo: g.dark, mat: dark, shadow: true, far }, { geo: g.tyre, mat: tyre, far }, { geo: g.lamp, mat: lamp, far: far * 0.5 }, { geo: g.tail, mat: tail, far: far * 0.5 }]]; }));
 });
+/** The five pieces of whatever fills a slot of car-shapes.js in that decade. */
+export const slotParts = (slot, decade) => { const shape = PARKED[slot][decade]; return shape ? carFrom(shape) : carParts(LONG.has(slot) ? 'suv' : 'sedan'); };
+/** Every parked car in town shares these pieces, so a new decade changes them in place. */
+export function setParkedEra(decade) {
+  const parts = parkedParts(); for (const k of Object.keys(PARKED)) { const g = slotParts(k, decade); ['paint', 'dark', 'tyre', 'lamp', 'tail'].forEach((n, i) => { parts[k][i].geo.dispose(); parts[k][i].geo.copy(g[n]); }); }
+}
 export function buildParkedCars(streets, blocked, seed = 31) {
-  const rng = mulberry32(seed), sets = { sedan: [], suv: [] };
+  const rng = mulberry32(seed), sets = Object.fromEntries(Object.keys(PARKED).map((k) => [k, []]));
   for (const st of streets) {
     if (st.cls === 3 || st.cls === 0 || st.length < 40 || !canPark(st)) continue; const odds = st.cls === 2 ? 0.46 : 0.2;
     for (const side of [-1, 1]) for (let d = 14; d < st.length - 14; d += 6.3) {
       if (rng() > odds) continue; const p = st.at(d), off = side * (st.width / 2 - 1.15), x = p.x - Math.cos(p.h) * off, z = p.z + Math.sin(p.h) * off; if (blocked(x, z, 1.1)) continue;
-      sets[rng() < 0.5 ? 'suv' : 'sedan'].push({ x, z, h: p.h + (side > 0 || st.oneway ? 0 : Math.PI) + (rng() - 0.5) * 0.05, c: PAINTS[Math.floor(rng() * PAINTS.length)] });
+      sets[slotFor(rng() < 0.5, x, z)].push({ x, z, h: p.h + (side > 0 || st.oneway ? 0 : Math.PI) + (rng() - 0.5) * 0.05, c: PAINTS[Math.floor(rng() * PAINTS.length)] });
     }
   }
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(), out = [];
   for (const [k, items] of Object.entries(sets)) { out.push(...scatter(items, parkedParts()[k], (c) => M.compose(new THREE.Vector3(c.x, 0, c.z), q.setFromAxisAngle(UP, c.h), ONE), (c) => col.set(c.c))); }
-  return { meshes: out, solids: [...sets.sedan, ...sets.suv.map((c) => ({ ...c, suv: true }))] };
+  return { meshes: out, solids: Object.entries(sets).flatMap(([k, items]) => (LONG.has(k) ? items.map((c) => ({ ...c, suv: true })) : items)) };
 }
 
 const lampParts = once(() => {

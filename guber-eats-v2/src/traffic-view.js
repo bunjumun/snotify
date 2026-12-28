@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { Config } from './config.js';
 import { solidsToGeometry } from './locals-view.js';
-import { carParts, PAINTS } from './props.js';
+import { PARKED, slotFor } from './car-shapes.js';
+import { PAINTS, slotParts } from './props.js';
 import { TRAFFIC_KINDS } from './traffic-kinds.js';
 
 const UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1);
@@ -26,9 +27,11 @@ export class TrafficView {
   constructor(count) {
     this.group = new THREE.Group(); this.sets = {}; const std = (o) => new THREE.MeshStandardMaterial(o), lit = () => new THREE.MeshBasicMaterial({ color: 0xffffff });
     const mats = { paint: std({ roughness: 0.28, metalness: 0.45 }), dark: std({ color: 0x0c0e12, roughness: 0.08, metalness: 0.75 }), tyre: std({ color: 0x0b0b0c, roughness: 0.8 }), lamp: new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.7, 2.0) }), tail: lit() };
-    for (const kind of ['sedan', 'suv']) { const geo = carParts(kind); this.sets[kind] = Object.entries(mats).map(([k, mat]) => { const m = new THREE.InstancedMesh(geo[k], mat, count); m.frustumCulled = false; m.castShadow = k === 'paint' || k === 'dark'; m.receiveShadow = k !== 'lamp' && k !== 'tail'; m.count = 0; if (k === 'paint' || k === 'tail') m.setColorAt(0, new THREE.Color()); m.userData.part = k; this.group.add(m); return m; }); }
+    for (const kind of Object.keys(PARKED)) { const geo = slotParts(kind, 2010); this.sets[kind] = Object.entries(mats).map(([k, mat]) => { const m = new THREE.InstancedMesh(geo[k], mat, count); m.frustumCulled = false; m.castShadow = k === 'paint' || k === 'dark'; m.receiveShadow = k !== 'lamp' && k !== 'tail'; m.count = 0; if (k === 'paint' || k === 'tail') m.setColorAt(0, new THREE.Color()); m.userData.part = k; this.group.add(m); return m; }); }
     this.M = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.p = new THREE.Vector3(); this.paints = PAINTS.map((c) => new THREE.Color(c)); this.tail = [new THREE.Color(0.55, 0.03, 0.02), new THREE.Color(4.2, 0.16, 0.08)];
   }
+  /** The same shapes as the parked cars. */
+  setEra(decade) { if (decade === this.decade) return; this.decade = decade; for (const [slot, parts] of Object.entries(this.sets)) { const geo = slotParts(slot, decade); for (const m of parts) { m.geometry.dispose(); m.geometry = geo[m.userData.part]; } } }
   /** Built the first time one is near, so a decade only pays for its own. */
   jobs(cars, x, z, van) {
     this.crews ||= new Map(); for (const s of this.crews.values()) s.n = 0;
@@ -43,7 +46,7 @@ export class TrafficView {
   update(cars, x, z, van) {
     this.jobs(cars, x, z, van);
     for (const [kind, parts] of Object.entries(this.sets)) {
-      let n = 0; for (const c of cars) { if (c.job || c.kind !== kind || Math.hypot(c.x - x, c.z - z) > Config.propFar + 60) continue; this.M.compose(this.p.set(c.x, 0, c.z), this.q.setFromAxisAngle(UP, c.h), ONE); for (const m of parts) { m.setMatrixAt(n, this.M); if (m.userData.part === 'paint') m.setColorAt(n, this.paints[Math.floor(c.paint * this.paints.length)]); else if (m.userData.part === 'tail') m.setColorAt(n, this.tail[c.braking ? 1 : 0]); } n += 1; }
+      let n = 0; for (const c of cars) { if (c.job || slotFor(c.kind === 'suv', c.id, c.paint * 100) !== kind || Math.hypot(c.x - x, c.z - z) > Config.propFar + 60) continue; this.M.compose(this.p.set(c.x, 0, c.z), this.q.setFromAxisAngle(UP, c.h), ONE); for (const m of parts) { m.setMatrixAt(n, this.M); if (m.userData.part === 'paint') m.setColorAt(n, this.paints[Math.floor(c.paint * this.paints.length)]); else if (m.userData.part === 'tail') m.setColorAt(n, this.tail[c.braking ? 1 : 0]); } n += 1; }
       for (const m of parts) { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
     }
   }

@@ -163,7 +163,12 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L69. Fire escapes on the backs and alley sides of old brick buildings, three to six floors
 - 2026-12-28: L69 done: 267 fire escapes (`src/fire-escape.js`, `escapeWall` in src/buildings.js).
 - 2026-12-28: L67 done: 95 finds about working musicians (`tools/gig-src.mjs`, 14 shapes in `src/gig-shapes.js`), on the corners farthest from any other find. 792 finds in all.
-- [ ] L70. The second look: things not yet looked at in Chrome (igloo, news crew, pigeons, lunch line, news boxes, kayaks, ducks, slackline, wires)
-- [ ] L71. Parked cars by part of town and decade
+- [x] L70. The second look: things not yet looked at in Chrome (igloo, news crew, pigeons, lunch line, news boxes, kayaks, ducks, slackline, wires)
+- [x] L71. Parked cars by part of town and decade
 - [x] L72. Porches: things on them, by decade
 - 2026-12-28: L72 done: front doors and steps on houses that face a street, things on 7 in 10 porches (`src/porch-things.js`; `frontDoor`, `stoop` in src/buildings.js; `SKIN.PAINT`). The same in every decade. Frames, full version, seven neighborhoods: median 16.7, worst 23.1 ms.
+- 2026-12-28: L70: 18 shapes looked at, all fine. L71: parked cars and traffic look like their decade (`src/car-shapes.js`, 16 shapes in 4 slots).
+- [ ] L73. Trash day: carts and piles at the curb, move-out heaps near campus
+- [ ] L74. Side street signs of life: basketball in the road, lemonade, garage doors, clotheslines over alleys, chalk
+- [ ] L75. Interiors behind shop windows, by kind of shop
+- [ ] L76. More for the radio, the order notes and the news ticker by decade

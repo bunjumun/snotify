@@ -5,7 +5,7 @@ import { BILLBOARDS, legsOf } from './billboards.js';
 import { buildBillboard } from './billboards-view.js';
 import { Config } from './config.js';
 import { buildGroundTile, groundMaterial, newSheet, paintStreet } from './ground.js';
-import { archSpots, buildArches, buildLamps, buildParkedCars, buildRailings, buildTrees } from './props.js';
+import { archSpots, buildArches, buildLamps, buildParkedCars, buildRailings, buildTrees, setParkedEra } from './props.js';
 import { hidesMural } from './finds.js';
 import { onTrack } from './train.js';
 import { clearOfShops } from './shop-spots.js';
@@ -34,7 +34,7 @@ export class CityBuilder {
   /** Nothing in the city moves, so its matrices are worked out once. */
   add(o) { o.updateMatrixWorld(true); o.traverse((c) => { c.matrixAutoUpdate = c.matrixWorldAutoUpdate = false; }); this.scene.add(o); }
   /** The Short North has its arches only from 2002 on. */
-  setEra(decade) { this.archesUp = decade + 9 >= Config.arches; for (const g of this.gates) g.visible = this.archesUp; }
+  setEra(decade) { if (decade !== this.parked) { this.parked = decade; setParkedEra(decade); } this.archesUp = decade + 9 >= Config.arches; for (const g of this.gates) g.visible = this.archesUp; }
   addProps(meshes) { meshes.forEach((m) => { m.visible = false; this.add(m); }); this.props.push(...meshes); }
   *solid(key, data) {
     const blds = readBuildings(data.buildings, data.first), { query } = this; this.blds.set(key, blds); for (let i = 0; i < blds.length; i += 60) { query.add(blds.slice(i, i + 60)); yield; } query.add([], data.rails, data.banks); yield;

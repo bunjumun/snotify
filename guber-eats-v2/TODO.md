@@ -223,7 +223,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L124. Weather leftovers: snowmen, puddles with boats, salt lines, leaf piles
 - [x] L125. Collections: a list on the pause screen of what is still unfound, by neighborhood
 - [x] L126. Another hundred finds in the areas the lawn batch skipped (Short North, Downtown, Italian Village, Weinland Park, SoHud, Old North, Olde Towne East, King-Lincoln, Arena, Scioto Mile, Brewery)
-- [ ] L127. Processions: small groups walking the sidewalks together, by decade (a bar crawl, movers with a piano, a ghost tour, a brass band)
+- [x] L127. Processions: small groups walking the sidewalks together, by decade (a bar crawl, movers with a piano, a ghost tour, a brass band)
 - [ ] L128. The road you feel: rumble and shake on brick, tracks and potholes
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
@@ -277,3 +277,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L121: 26 festivals each got their own things, 144 pieces of 49 kinds (smokers, bocce, a chair drill team, a tuba), during the festival rather than the day after. All made up.
 - 2026-12-28: L124: 24 kinds of snowmen and snow things on 4,763 lawns while snow lies, 17 kinds of puddle at 3,362 curbs after rain, 17 kinds of leaf pile the rest of the time. All made up.
 - 2026-12-28: L126: 131 finds in the 11 areas the lawn batch skipped, 14 new shapes. 1,584 finds in all. All made up.
+- 2026-12-28: L127: 23 kinds of groups walk the sidewalks near you, one at a time (piano movers, a ghost tour, nine dogs), and hop aside. All made up.

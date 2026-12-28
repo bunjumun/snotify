@@ -114,6 +114,7 @@ Run: the `guber-eats` launch.json entry (port 8778), open `/guber-eats-v2/`. `?g
 - Festivals (2026-12-28): `src/festival-kinds.js` (pieces), `src/festivals.js` (which and where), `src/festival-view.js`.
 - Weather leftovers (2026-12-28): `src/weather-things.js`, `src/weather-things-view.js`, spots from `node tools/weather-spots.mjs` (run last, after artboxes.mjs).
 - Walk-up finds (2026-12-28): `tools/walkup-src.mjs`, `src/walkup-shapes.js`.
+- Groups (2026-12-28): `src/crew-kinds.js`, `src/crews.js`, `src/crews-view.js`.
 - Order to run after a rebake: `rail`, `locals`, `names`, `street`, `yards`, `flyers`.
 - Rides (2026-12-27, `src/rides.js`, `rides-view.js`; the user's list, Claude's numbers): Lakehorse van (as before), Bird scooter (nimble, thin, 1.5x tips, spills 60%, rental $1 + $0.39 a minute per delivery), pedal bar (slow, 2.2x tips), COTA bus (long, shoves cars, 1.25x fares, 0.6x tips), horse (the dash jumps over cars, 1.4x tips). Picked on the title screen or with `?ride=scooter|pedal|bus|horse`; no switching mid-run. Slow rides get more time per order and slower army trucks. Bodies are invented, no real logos; "COTA" and "2 N HIGH" are plain lettering. Long rides collide at several points along the body (`ends`).
 - Orders: 578 of the 606 mapped places are used (28 are over 60 m from a road or by the map edge). Four pickups are open near the van, least-used places first. Drop-offs are real streets with their real cross street; customer first names are invented.

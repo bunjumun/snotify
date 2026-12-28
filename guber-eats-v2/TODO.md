@@ -74,10 +74,11 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28 06:05: L12 done, freight trains on the two real main lines (13 km of track, 30 crossings with gates, bells and a horn, traffic waits). Next: L11, L13, L14.
 - 2026-12-28 05:55: fixed a bug from the murals batch (04:56, commit 9110aed): every tree on the map stood downtown. Then L11 and L13 done: pigeons, geese, squirrels, banner plane, blimp, balloons, jet, starlings. Next: L14.
 - 2026-12-28 06:15: L14 done: the Horseshoe's field and stands, Huntington Park's diamond, the soccer stadium's pitch and ball, staff doors into the two sealed ones, touchdowns, home runs and goals; the library tower, the arena's curved roof, a planetarium dome.
-- [ ] L15. Historical plaques: true facts about real spots, readable from the van
-- [ ] L16. Lost campus and old High Street: the bars, record shops and diners that went, by decade
+- [x] L15. Historical plaques: true facts about real spots, readable from the van
+- [x] L16. Lost campus and old High Street: the bars, record shops and diners that went, by decade
 - [x] L17. People up to something: dogs on leads, joggers, strollers, guitar cases, amps, drums, boomboxes, by decade
 - [ ] L20. Vehicles with a job: buses on real routes, a street sweeper, cyclists
 - [ ] L18. Weather and hours by decade: a snow day, fog on the river, street lights going on
 - [ ] L19. Parks: Goodale, Schiller, Franklin, the Oval, with what really stands in them
 - 2026-12-28 06:30: L17 done (src/walker-kinds.js). Next: L15 plaques.
+- 2026-12-28 07:00: L15 and L16 done: 23 plaques and 22 lost bars, diners and shops in tools/plaque-src.mjs, sources at the top of it. Next: L20 vehicles.

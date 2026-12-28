@@ -1,9 +1,23 @@
 /* Draws the moving cars and the order beacons. */
 import * as THREE from 'three';
 import { Config } from './config.js';
+import { solidsToGeometry } from './locals-view.js';
 import { carParts, PAINTS } from './props.js';
+import { TRAFFIC_KINDS } from './traffic-kinds.js';
 
 const UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1);
+
+const AT_ONCE = 12, ROW = 128;
+/** Every word on one kind of vehicle, one row of the picture each. */
+function wordsOf(words) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = ROW * words.length; const g = c.getContext('2d'), pos = [], uv = [], nor = []; g.textAlign = 'center'; g.textBaseline = 'middle';
+  words.forEach(([text, x, y, z, w, h, turn, paper, ink], i) => {
+    g.fillStyle = paper; g.fillRect(0, i * ROW, 1024, ROW); g.save(); g.translate(512, (i + 0.54) * ROW); g.scale(1024 / w / (ROW / h), 1); g.font = '900 92px "Arial Black",Arial,sans-serif'; g.fillStyle = ink; g.fillText(text, 0, 0, w / h * ROW * 0.94); g.restore();
+    const s = Math.sin(turn), k = Math.cos(turn), p = (a, b) => [x + k * a * w / 2 + s * 0.02, y + b * h / 2, z - s * a * w / 2 + k * 0.02], v = (a, b) => [(a + 1) / 2, 1 - (i + (1 - b) / 2) / words.length];
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { pos.push(...p(a, b)); uv.push(...v(a, b)); nor.push(s, 0, k); }
+  });
+  const t = new THREE.CanvasTexture(c), q = new THREE.BufferGeometry(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; for (const [k, a, n] of [['position', pos, 3], ['uv', uv, 2], ['normal', nor, 3]]) q.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); return [q, new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 })];
+}
 
 export class TrafficView {
   constructor(count) {
@@ -12,9 +26,20 @@ export class TrafficView {
     for (const kind of ['sedan', 'suv']) { const geo = carParts(kind); this.sets[kind] = Object.entries(mats).map(([k, mat]) => { const m = new THREE.InstancedMesh(geo[k], mat, count); m.frustumCulled = false; m.castShadow = k === 'paint' || k === 'dark'; m.receiveShadow = k !== 'lamp' && k !== 'tail'; m.count = 0; if (k === 'paint' || k === 'tail') m.setColorAt(0, new THREE.Color()); m.userData.part = k; this.group.add(m); return m; }); }
     this.M = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.p = new THREE.Vector3(); this.paints = PAINTS.map((c) => new THREE.Color(c)); this.tail = [new THREE.Color(0.55, 0.03, 0.02), new THREE.Color(4.2, 0.16, 0.08)];
   }
+  /** Built the first time one is near, so a decade only pays for its own. */
+  jobs(cars, x, z) {
+    this.crews ||= new Map(); for (const s of this.crews.values()) s.n = 0;
+    for (const c of cars) {
+      if (!c.job || Math.hypot(c.x - x, c.z - z) > Config.propFar + 60) continue; let s = this.crews.get(c.job);
+      if (!s) { s = { n: 0, parts: [[solidsToGeometry(c.job.shape), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 })], wordsOf(c.job.words)].map(([g, mat], i) => { const m = new THREE.InstancedMesh(g, mat, AT_ONCE); m.frustumCulled = false; m.castShadow = !i; m.receiveShadow = true; this.group.add(m); return m; }) }; this.crews.set(c.job, s); }
+      if (s.n >= AT_ONCE) continue; this.M.compose(this.p.set(c.x, 0, c.z), this.q.setFromAxisAngle(UP, c.h), ONE); for (const m of s.parts) m.setMatrixAt(s.n, this.M); s.n += 1;
+    }
+    for (const s of this.crews.values()) for (const m of s.parts) { m.count = s.n; m.instanceMatrix.needsUpdate = true; }
+  }
   update(cars, x, z) {
+    this.jobs(cars, x, z);
     for (const [kind, parts] of Object.entries(this.sets)) {
-      let n = 0; for (const c of cars) { if (c.kind !== kind || Math.hypot(c.x - x, c.z - z) > Config.propFar + 60) continue; this.M.compose(this.p.set(c.x, 0, c.z), this.q.setFromAxisAngle(UP, c.h), ONE); for (const m of parts) { m.setMatrixAt(n, this.M); if (m.userData.part === 'paint') m.setColorAt(n, this.paints[Math.floor(c.paint * this.paints.length)]); else if (m.userData.part === 'tail') m.setColorAt(n, this.tail[c.braking ? 1 : 0]); } n += 1; }
+      let n = 0; for (const c of cars) { if (c.job || c.kind !== kind || Math.hypot(c.x - x, c.z - z) > Config.propFar + 60) continue; this.M.compose(this.p.set(c.x, 0, c.z), this.q.setFromAxisAngle(UP, c.h), ONE); for (const m of parts) { m.setMatrixAt(n, this.M); if (m.userData.part === 'paint') m.setColorAt(n, this.paints[Math.floor(c.paint * this.paints.length)]); else if (m.userData.part === 'tail') m.setColorAt(n, this.tail[c.braking ? 1 : 0]); } n += 1; }
       for (const m of parts) { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
     }
   }

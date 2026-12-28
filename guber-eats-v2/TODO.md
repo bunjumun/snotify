@@ -7,7 +7,7 @@ Stop and wait for the user only for: private home addresses, anything hard to un
 Limits: at most 6 items per run, and stop when the 5-hour or weekly usage limit is 80% used. When stopping, say why in one line under "Log" and cancel the wake-up timer.
 
 - [x] 1. Caffeine stops at the real coffee shops
-- [ ] 2. Shop signs: real names over the doors of the mapped food places
+- [x] 2. Shop signs: real names over the doors of the mapped food places
 - [ ] 3. Rent economy: make the late game winnable without removing the rent joke
 - [ ] 4. Vehicle choice: Lakehorse van, Bird scooter, pedal bar, COTA bus, horse
 - [ ] 5. Pro Skater-style mini game in the Dude Locker
@@ -19,3 +19,4 @@ Waiting for the user: house venues (private addresses, public repo); corrections
 
 ## Log
 - 2026-12-27: item 1 done, 29 shops.
+- 2026-12-27: item 2 done, 587 of 606 food places signed. The wake-up timer started this one by itself.

@@ -30,6 +30,7 @@ import { Beacons, TrafficView } from './traffic-view.js';
 import { mulberry32 } from './util.js';
 import { buildVan } from './van.js';
 import { isOpen } from './venues.js';
+import { ShopView } from './shops-view.js';
 import { VenueView } from './venues-view.js';
 
 const $ = (id) => document.getElementById(id), params = new URLSearchParams(location.search);
@@ -50,7 +51,7 @@ class Game {
   async load() {
     const core = this.core = await getJson('data/city.json'), bounds = core.bounds.map((v) => v / 10); this.credit = core.credit; $('credit').textContent = core.credit; const streets = readStreets(core.streets, core.names);
     this.query = new CityQuery({ streets, bounds, curb: Config.curb }); this.graph = new RoadGraph(streets); const chunks = new ChunkMap(bounds, core.piece, core.pieces), pieces = new Map(this.graph.edges.map((e) => [e, chunks.touched(e.st.pts)])); this.gentry = new GentrifyView(); this.venues = new VenueView(); this.scene.add(this.venues.group);
-    this.builder = new CityBuilder({ scene: this.scene, query: this.query, streets, chunks, tile: core.tile, bounds, onTile: (m) => this.gentry.add(m), onSigns: (m) => this.gentry.addSigns(m), venues: this.venues }); this.props = this.builder.props; this.river = this.builder.river;
+    this.builder = new CityBuilder({ scene: this.scene, query: this.query, streets, chunks, tile: core.tile, bounds, onTile: (m) => this.gentry.add(m), onSigns: (m) => this.gentry.addSigns(m), venues: this.venues, shops: this.shops = new ShopView({ food: core.food, graph: this.graph, query: this.query, homeOf: (x, z) => chunks.key(x, z) }) }); this.props = this.builder.props; this.river = this.builder.river;
     this.stream = new CityStream({ map: chunks, fetchPiece: (key) => getJson(`data/c/${key}.json`), make: { solid: (key, data) => this.builder.solid(key, data), open: (key) => this.builder.furnish(key), opened: () => { this.fresh = true; } } });
     this.query.gate = (x, z, room) => this.stream.gate(x, z, room); this.openStreets = (root) => this.graph.grow((e) => this.stream.drivable(pieces.get(e)), root);
     this.picker = new Picker({ starts: STARTS, streets, bounds, onPick: (s) => this.begin(s) }); document.body.dataset.state = this.state = 'title'; const wish = STARTS.find((s) => s.id === params.get('at')); if (wish || params.has('go') || params.has('demo')) this.begin(wish || this.picker.choice);

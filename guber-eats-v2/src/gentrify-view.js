@@ -10,17 +10,18 @@ const tower = (s, b, h) => { s.prism(b.pts, 0, h, DAZZLE, b.seed); s.flat(b.pts,
 
 export class GentrifyView {
   constructor() {
-    this.group = new THREE.Group(); this.mat = facadeMaterial(); this.home = new Map(); this.signs = new Map(); this.moving = []; this.tiles = new Map();
+    this.group = new THREE.Group(); this.mat = facadeMaterial(); this.home = new Map(); this.signs = new Map(); this.gone = new Set(); this.moving = []; this.tiles = new Map();
     const g = new THREE.BufferGeometry(); this.dust = { p: new Float32Array(PUFFS * 3).fill(-999), v: new Float32Array(PUFFS * 3), life: new Float32Array(PUFFS), next: 0 }; g.setAttribute('position', new THREE.BufferAttribute(this.dust.p, 3)); g.setAttribute('aLife', new THREE.BufferAttribute(this.dust.life, 1));
     this.puffs = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uH: { value: 800 } }, vertexShader: 'attribute float aLife; uniform float uH; varying float vL; void main() { vL = aLife; vec4 m = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * m; gl_PointSize = min(uH * .55, uH * (3.2 + 5. * (1. - aLife)) / max(1., -m.z)); }', fragmentShader: 'varying float vL; void main() { float d = length(gl_PointCoord - .5) * 2.; float a = smoothstep(1., .1, d) * smoothstep(0., .5, vL) * .5; if (a < .01) discard; gl_FragColor = vec4(vec3(.42, .33, .31), a); }' })); this.puffs.frustumCulled = false; this.group.add(this.puffs);
   }
   /** m: one of the city's building tiles, which knows which vertices belong to which building. */
   add(m) { for (const [id, r] of m.userData.ranges) this.home.set(id, { m, r }); }
-  addSigns(m) { for (const [id, r] of m.userData.ranges) this.signs.set(id, { m, r }); }
+  addSigns(m) { for (const [id, r] of m.userData.ranges) { if (this.gone.has(id)) this.wipe({ m, r }); else this.signs.set(id, [...(this.signs.get(id) || []), { m, r }]); } } // a sign can arrive after its building fell
   /** Every triangle collapses to one point: gone, without rebuilding the mesh. */
   wipe({ m, r: [from, n] }) { const p = m.geometry.attributes.position; p.array.fill(0, from * 3, (from + n) * 3); p.addUpdateRange(from * 3, n * 3); p.needsUpdate = true; }
   replace(b, h) {
-    const sign = this.signs.get(b.id); if (sign) this.wipe(sign);
+    this.gone.add(b.id);
+    for (const sign of this.signs.get(b.id) || []) this.wipe(sign);
     const { m, r: [from, n] } = this.home.get(b.id), g = m.geometry, old = new THREE.BufferGeometry(); for (const k of Object.keys(g.attributes)) { const a = g.attributes[k]; old.setAttribute(k, new THREE.BufferAttribute(a.array.slice(from * a.itemSize, (from + n) * a.itemSize), a.itemSize)); }
     this.wipe({ m, r: [from, n] });
     const gone = new THREE.Mesh(old, this.mat), s = new Shell(); gone.castShadow = gone.receiveShadow = true; tower(s, b, h); const up = s.mesh(this.mat); up.scale.y = 0.001; this.group.add(gone, up); this.moving.push({ b, h, gone, up, tile: m, t: 0 }); this.burst(b);

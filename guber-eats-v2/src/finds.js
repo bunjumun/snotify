@@ -1,0 +1,32 @@
+/* Local Knowledge: real things around Columbus, logged for good the first time you drive up to one. Far more than anybody finds in one run,
+   and some stand only in their own decades. The log is kept in this browser, apart from the run, so losing a run never loses it. No rendering. */
+import { AREAS, Config } from './config.js';
+import { LOCALS } from './local-list.js';
+import { SHAPES } from './local-shapes.js';
+
+const KEY = 'guber-eats-v2.finds', F = Config.finds;
+/** Everything on the list. Rows without a name are scenery and cannot be found. */
+export const PLACES = LOCALS.map(([id, kind, name, x, z, h, from, to, unsure, line, o]) => ({ id, kind, name, x, z, h, from, to, unsure: !!unsure, line, o, size: SHAPES[kind].size(o), area: AREAS.find((a) => a.test(x, z)).name }));
+/** Does it stand in this decade? Any year of the ten will do. */
+export const standing = (p, decade) => p.from <= decade + 9 && p.to >= decade;
+/** What locals call you, by the share you have found. */
+export const RANKS = [[0, 'Just moved here'], [0.04, 'Transplant'], [0.12, 'Has a parking spot'], [0.25, 'Regular'], [0.4, 'Townie'], [0.6, 'Knows a guy'], [0.8, 'Local legend'], [1, 'Founding member']];
+export const rankOf = (n, all) => RANKS.filter(([k]) => n >= k * all).at(-1)[1];
+
+export class Finds {
+  constructor({ places = PLACES, open = () => globalThis.localStorage } = {}) {
+    this.list = places.filter((p) => p.name); this.wait = 0; this.store = null; this.found = new Set();
+    try { this.store = open(); const known = new Set(this.list.map((p) => p.id)), kept = JSON.parse(this.store?.getItem(KEY) ?? '[]'); if (Array.isArray(kept)) this.found = new Set(kept.filter((id) => known.has(id))); } catch (e) { console.warn('The list of finds could not be read', e); }
+  }
+  get count() { return this.found.size; }
+  get rank() { return rankOf(this.count, this.list.length); }
+  /** Looks around the van a few times a second. Returns what is new. */
+  update(dt, car, decade) {
+    this.wait -= dt; if (this.wait > 0 || car.y < -2) return []; this.wait = F.every;
+    const now = this.list.filter((p) => !this.found.has(p.id) && standing(p, decade) && Math.hypot(p.x - car.x, p.z - car.z) < (p.o.near || F.radius + p.size)); if (!now.length) return now;
+    this.found = new Set([...this.found, ...now.map((p) => p.id)]); this.keep(); return now;
+  }
+  keep() { if (!this.store) return; try { this.store.setItem(KEY, JSON.stringify([...this.found])); } catch (e) { console.warn('The list of finds could not be saved', e); this.store = null; } }
+  /** Found and there to be found, by part of town, fullest first. */
+  areas() { const m = new Map(); for (const p of this.list) { const a = m.get(p.area) || { name: p.area, found: [], all: 0 }; m.set(p.area, { ...a, all: a.all + 1, found: this.found.has(p.id) ? [...a.found, p] : a.found }); } return [...m.values()].sort((a, b) => b.all - a.all); }
+}

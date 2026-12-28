@@ -15,6 +15,7 @@ export const Config = {
   gentrify: { rentStep: 5, tipStep: 0.25, orderStep: 1, blockPay: 25, minBlock: 3, hitSpeed: 3, slender: 3, minHeight: 26, maxHeight: 84 },
   doink: { time: 14, taper: 3, radius: 5.5, relight: 45, height: 15, minApart: 280, setback: 15, nag: 4 },
   baggie: { needed: 8, deck: [1, 1, 1, 2, 2, 4], radius: 3.2, respawn: 60, apart: 130 }, // worths in eighths, as in v1
+  finds: { radius: 15, every: 0.2 }, // metres from the edge of a local detail that count as found; seconds between looks
   coffee: { price: 4.5, time: 20, speed: 0.2, accel: 0.35, radius: 7, stopSpeed: 3, hold: 0.6, again: 90 }, // at today's prices; seconds of kick; extra top speed and pull; seconds until the same shop serves again
   era: { quota: 6, open: ['1990s', '2000s', '2010s', '2020s'] }, // quota: deliveries per decade, as in v1. open: the decades the menu offers; all of them for testing (the user, 2026-12-28), to be unlocked by playing later
   file: { needed: 4, deck: [1, 1, 2], radius: 3.4, respawn: 90, apart: 330 }, // folders, worths in quarters of a Bernstain file, as in v1

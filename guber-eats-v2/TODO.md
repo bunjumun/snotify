@@ -25,6 +25,18 @@ From v1 (the user, 2026-12-28, in this order; sound first at their word):
 - [x] 13. A decade ends only when you play your gig (the user, 2026-12-28)
 Not planned: police fines, the army hunt covers being chased. Also in v1 and not in v2, no order yet: the flying DOINK trip, the Digital DOINK, van damage, buses, trucks and motorbikes, smashable props, ramps, songs filtered by decade, sparks and smoke, night decades, cars by decade, a demo button, the DOINK tutorial, best net worth.
 
+Local details (the user, 2026-12-28 04:10: "keep adding local details to columbus map and keep it up until noon tommorow", taken as Tuesday 2026-12-29 12:00; then "get really super detailed", "include so many local details that someone could not find them all in one play", "look into local festivals that coincide with eras", "awesome, overdo it, i'll reel it in tomorrow when i see the results").
+Rules: real places, dates and positions come from a source (OpenStreetMap or a page, noted in the data file); unsure years are marked; invented jokes read as jokes. Never draw a real mural or statue as if it were a copy: own simple shapes. No private homes. Each batch is its own commit, so the user can take one back out. Watch frame rate (16.7 ms in Chrome) and download size.
+- [x] L1. Finds: a "Local Knowledge" counter. Drive past a detail and it is logged for good, by part of town, on the pause screen
+- [x] L2. Statues, fountains and plaques at their real spots (murals: with L8)
+- [ ] L3. Landmark shapes: the big buildings downtown, on campus and in the Short North that are still plain boxes
+- [ ] L4. By decade: no Short North arches in the 1990s (they came back in 2002), and buildings, signs and riverfront that changed
+- [ ] L5. Festivals by decade: ComFest, Doo Dah Parade, Gallery Hop, Red White & Boom, Jazz & Rib Fest, Arts Festival, Independents' Day and more, each only where and when it ran
+- [ ] L6. Street furniture at real spots: bus stops, hydrants, mailboxes, benches, bike racks, traffic lights
+- [ ] L7. Names on real buildings: churches, theatres, schools, libraries, hotels
+- [ ] L8. Side street and alley details, off High Street, the hard ones to find
+- [ ] L9. Flyers, stickers, yard signs and marquees by decade (jokes)
+
 Waiting for the user: house venues (private addresses, public repo); corrections to the venue years; the 70s, 80s or alternate reality bonus modes.
 
 Later (the user, 2026-12-28): unlock decades by playing. For now all are open in the menu (`Config.era.open`). The save (`src/save.js`) is the place to keep what is unlocked.
@@ -46,3 +58,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: item 9 done, sound effects. Next: item 10.
 - 2026-12-28: item 10 done, seven billboards. Next: item 11.
 - 2026-12-28: item 11 done, two rivals and up to 70 people. v1's CEO pedestrian waits for item 12, he only matters with insurance. Next: item 12, plan first.
+- 2026-12-28: local details run started, hourly timer on, until 2026-12-29 12:00. Drawing order: finds first, because every later batch adds to its count.
+- 2026-12-28 04:25: L1 and L2 done, 90 finds. Next: L4 (the arches), then L5.

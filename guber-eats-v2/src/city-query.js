@@ -33,7 +33,8 @@ export class CityQuery {
   }
   /** `low` walls hold up the sides of a cut: they stop who is down there, the rest only who is on the street. */
   wall(a, b, h, building, low = false) { this.walls.add({ a, b, h, building, low }, Math.min(a[0], b[0]) - 2, Math.min(a[1], b[1]) - 2, Math.max(a[0], b[0]) + 2, Math.max(a[1], b[1]) + 2); }
-  post(x, z, r, h) { this.posts.add({ x, z, r, h }, x - r - 2, z - r - 2, x + r + 2, z + r + 2); }
+  /** up, when given, says whether it stands right now. */
+  post(x, z, r, h, up = null) { this.posts.add({ x, z, r, h, up }, x - r - 2, z - r - 2, x + r + 2, z + r + 2); }
   /** Push a circle off every wall it overlaps. Returns contacts [{nx,nz,building}] and moves p. */
   collide(p, r, y, movers = true) {
     const hits = [], B = this.bounds, push = (nx, nz, d, building, mover = null) => { p.x += nx * d; p.z += nz * d; hits.push({ nx, nz, building, mover }); };
@@ -45,7 +46,7 @@ export class CityQuery {
         if (d > 1e-4) push(ox / d, oz / d, r - d, w.building); else { const l = Math.sqrt(l2); push(dz / l, -dx / l, r, w.building); }
       }
       if (under) continue;
-      for (const o of this.posts.at(p.x, p.z)) { if (y > o.h) continue; const ox = p.x - o.x, oz = p.z - o.z, d = Math.hypot(ox, oz) || 1e-4; if (d < r + o.r) push(ox / d, oz / d, r + o.r - d, null); }
+      for (const o of this.posts.at(p.x, p.z)) { if (y > o.h || (o.up && !o.up())) continue; const ox = p.x - o.x, oz = p.z - o.z, d = Math.hypot(ox, oz) || 1e-4; if (d < r + o.r) push(ox / d, oz / d, r + o.r - d, null); }
       for (const h of this.houses.at(p.x, p.z)) if (y < h.h - 0.4 && pointInRing(p.x, p.z, h.pts)) { const e = this.exit(p, h.pts); push(e.nx, e.nz, e.d + r, h); } // got inside in one step: leave by the nearest wall
     }
     for (const [lim, nx, nz] of [[p.x - B[0], 1, 0], [B[2] - p.x, -1, 0], [p.z - B[1], 0, 1], [B[3] - p.z, 0, -1]]) if (lim < 6) push(nx, nz, 6 - lim, null);

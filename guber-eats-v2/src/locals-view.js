@@ -20,7 +20,7 @@ export function solidsToGeometry(solids) {
 const PX = 72; // texture pixels to a metre of board
 /** The words of a sign, on both its faces. The first line is the big one. */
 function board({ lines, w, h, y, z, bg }) {
-  const W = Math.round(w * PX), H = Math.round(h * PX), ink = new THREE.Color(bg).getHSL({}).l > 0.62 ? '#1d1a18' : '#fff6df';
+  const W = Math.round(w * PX), H = Math.round(h * PX), ink = new THREE.Color(bg).getHSL({}, THREE.SRGBColorSpace).l > 0.62 ? '#1d1a18' : '#fff6df';
   const mat = litTexture(W, H, (g) => { g.fillStyle = `#${bg.toString(16).padStart(6, '0')}`; g.fillRect(0, 0, W, H); const room = H / (lines.length + (lines.length > 1 ? 0.5 : 0)); lines.forEach((t, i) => writeSign(g, t, W / 2, room * (i ? i + 1 : lines.length > 1 ? 0.8 : 0.52), room * (i ? 0.52 : 0.78), ink, W * 0.92)); }, 0.22), geo = new THREE.PlaneGeometry(w, h);
   return [1, -1].map((s) => { const m = new THREE.Mesh(geo, mat); m.position.set(0, y, s * z); if (s < 0) m.rotation.y = Math.PI; return m; });
 }

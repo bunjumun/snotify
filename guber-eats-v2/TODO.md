@@ -185,6 +185,11 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L85. Record shops, thrift stores and diners: their back rooms, sidewalk tables and sale bins on the walk
 - [x] L86. What dispatch texts you between orders, by decade
 - [ ] L87. Van interior and dashboard clutter that grows with the run
+- [ ] L89. High Street by decade: what the shop fronts have in their windows changes with the era
+- [ ] L90. Parking lots: painted rows, carts, light poles, oil spots, flattened cones
+- [ ] L91. Back yards: clotheslines, sheds, gardens, above-ground pools, dogs that bark
+- [x] L92. Church signs and school signs with their own words, one for every real church and school
+- [ ] L93. Bus stops: route numbers, timetables, who is waiting and how long
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
 - 2026-12-28: L80: 86 more finds, 16 new shapes (`src/odd-shapes.js`, `tools/odd-src.mjs`). 1367 placed, 896 to find.
@@ -196,3 +201,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L84: 31 more plaques of real history (`tools/plaque-more-src.mjs`, sources in its first comment).
 - 2026-12-28: L85: 18 kinds of things shops put out on the walk (`src/shop-walk-kinds.js`), three to a named shop. Back rooms not done.
 - 2026-12-28: L88: 81 finds about the working musician's bad luck, 14 shapes (`src/luck-shapes.js`, `tools/luck-src.mjs`); living people in every find now have skin, hair, trousers and a mask (`folk` in src/local-shapes.js).
+- 2026-12-28: L92: 86 word boards outside real churches and schools (`tools/pulpit-src.mjs`); pale boards now get dark ink, they were unreadable.

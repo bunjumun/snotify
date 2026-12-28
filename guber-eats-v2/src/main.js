@@ -32,6 +32,10 @@ import { isOpen } from './venues.js';
 import { ShopView } from './shops-view.js';
 import { buildRide } from './rides-view.js';
 import { RIDES } from './rides.js';
+import { SkateDoors } from './skate-door.js';
+import { SkateMode } from './skate-mode.js';
+import { DoorView } from './skate-view.js';
+import { labelTouch } from './touch.js';
 import { VenueView } from './venues-view.js';
 
 const $ = (id) => document.getElementById(id), params = new URLSearchParams(location.search);
@@ -63,10 +67,10 @@ class Game {
     this.root = graph.locate(start.x, start.z, null, true).e.a; S.startAt(start.x, start.z, Config.stream.reach); while (!S.ready) { S.tick(40); say(S.failed ? 'The map is slow to answer, trying again' : `Building ${start.name}`, S.startShare * 0.92); await nextFrame(); if (!S.jobs.length) await new Promise((r) => { setTimeout(r, 15); }); }
     this.fresh = false; this.openStreets(this.root); const rng = mulberry32(Date.now() >>> 0), base = [graph, this.query, rng];
     const ride = this.ride = this.picker.ride; this.car.setRide(ride.drive); this.chase.setView(ride.cam); this.van = buildRide(ride.id); add(this.van.group); this.traffic = new Traffic(...base); this.run = new Run(); this.traffic.count = this.carCount(); this.files = new Stash(...base, Config.file, 'file'); this.hunt = new Hunt(...base); this.hunt.pace = Math.min(1, this.car.spec.maxSpeed / Config.car.maxSpeed); this.huntView = new HuntView(this.files.list); add(this.huntView.group); this.query.movers = (x, z) => [...this.traffic.solids(x, z), ...this.hunt.solids(x, z)]; this.trafficView = new TrafficView(Config.traffic.count); this.beacons = new Beacons(); add(this.trafficView.group); add(this.beacons.group);
-    this.town = Town.sized(core.blocks); this.orders = new OrderBook({ food: core.food, graph, city: this.query, rng, town: this.town, run: this.run, ride }); this.stash = new Stash(...base); this.baggies = new BaggieView(this.stash.list); add(this.baggies.group); this.doinks = new Doinks(...base, this.stash); this.doinkView = new DoinkView(this.doinks.list); add(this.doinkView.group); add(this.gentry.group); this.coffee = new CoffeeRun(this.orders.places, graph, rng); this.coffeeView = new CoffeeView(this.coffee); add(this.coffeeView.group);
+    this.town = Town.sized(core.blocks); this.orders = new OrderBook({ food: core.food, graph, city: this.query, rng, town: this.town, run: this.run, ride }); this.stash = new Stash(...base); this.baggies = new BaggieView(this.stash.list); add(this.baggies.group); this.doinks = new Doinks(...base, this.stash); this.doinkView = new DoinkView(this.doinks.list); add(this.doinkView.group); add(this.gentry.group); this.coffee = new CoffeeRun(this.orders.places, graph, rng); this.coffeeView = new CoffeeView(this.coffee); add(this.coffeeView.group); this.doors = new SkateDoors(graph); this.doorView = new DoorView(this.doors); add(this.doorView.group);
     if (params.has('demo')) { const auto = new Autopilot(graph, this.orders, this.traffic); this.pilot = (c, dt) => { const inp = auto.drive(c, dt); if (inp.reset) this.act('reset'); return inp; }; }
     say('Waiting for the light', 0.95); await nextFrame(); this.place(start.x, start.z, start.heading); this.traffic.populate({ x: this.car.x, z: this.car.z, h: this.car.h }, true); this.resize(); this.update(0); await this.renderer.compileAsync(this.scene, this.camera); this.draw(0);
-    this.startMs = Math.round(performance.now() - t0); document.body.dataset.state = this.state = 'play'; this.last = 0;
+    this.startMs = Math.round(performance.now() - t0); document.body.dataset.state = this.state = 'play'; this.last = 0; const room = this.doors.list.find((d) => d.park.id === params.get('skate')); if (room) this.enter(room);
   }
   /** Between frames: build a little more city, then let the game use what has opened. */
   expand() {
@@ -76,27 +80,36 @@ class Game {
     S.tick(Config.stream.budget, this.car.x, this.car.z); const text = S.failed > 1 ? `Map ${Math.round(S.share * 100)}%, waiting for the rest` : `Map ${Math.round(S.share * 100)}%`; if (this.note !== text) { this.note = text; $('credit').textContent = `${text}. ${this.credit}`; }
     if (this.query.shutHits) { this.query.shutHits = 0; if (this.time > (this.shutCd || 0)) { this.shutCd = this.time + 5; this.hud.toast('Road closed', 'This part of town is still loading'); } }
   }
+  setState(s) { document.body.dataset.state = this.state = s; document.body.classList.toggle('skating', !!this.skate); }
+  /** Through the door of a skateable venue. The city and the order's clock wait outside. */
+  enter(door) { this.hud.queue = []; this.skate = new SkateMode(door, { hud: this.hud, shadows: QUALITY[this.quality].shadow > 0 }); labelTouch(true); this.resize(); this.setState('skate'); }
+  /** Time is up: pay, then offer another go. */
+  settle() { const pay = this.doors.finish(this.skate.door, this.skate.card) * this.orders.wage; if (pay > 0.004) this.orders.credit(pay); this.skate.summary(pay, money); this.setState('skated'); this.settled = performance.now(); }
+  leave() { const s = this.skate; if (!s) return; this.skate = null; s.view.dispose(); labelTouch(false); this.setState('play'); this.last = 0; this.car.reset(this.car.x, this.car.z, this.car.h); this.hud.toast('Back to work', 'Your van is where you left it'.replace('van', this.ride.id === 'van' ? 'van' : this.ride.name.toLowerCase())); }
   carCount() { return Math.round(Config.traffic.count * this.run.era.traffic); }
   place(x, z, h) { const p = this.graph.pose(x, z, h); this.car.reset(p.x, p.z, p.h); this.chase.snap(this.car); }
   act(a) {
     if (a === 'mute') { this.music.toggle(); return; }
     if (a === 'start' && this.state === 'title') this.begin(this.picker.choice);
-    else if (a === 'pause' && (this.state === 'play' || this.state === 'pause')) { document.body.dataset.state = this.state = this.state === 'play' ? 'pause' : 'play'; if (this.state === 'play') this.music.play(); else this.music.pause(); }
+    else if (a === 'pause' && this.state === 'skated') this.leave();
+    else if (a === 'start' && this.state === 'skated') { if (performance.now() - this.settled > 1200) $('skateAgain').click(); } // not on a button still held from the last trick
+    else if (a === 'pause' && ['play', 'skate', 'pause'].includes(this.state)) { const back = this.state === 'pause'; $('leaveSkate').hidden = !this.skate; $('pause').querySelector('p').textContent = this.skate ? 'Hold the ollie button and let go to jump. In the air: flip, or hold a grab and let go before you land. Come down along a rail to grind it, then steer against the lean to stay on. Flip on the ground starts a manual, which keeps a combo alive until your next jump.' : $('intro').textContent; this.setState(back ? (this.skate ? 'skate' : 'play') : 'pause'); if (back) this.music.play(); else this.music.pause(); }
+    else if (this.state === 'skate' && a === 'boost') this.skate.k.flip(); else if (this.state === 'skate' && a === 'reset') { this.skate.card.drop(); this.skate.k.reset(); }
     else if (a === 'start' && this.state === 'pause') this.act('pause');
     else if (this.state === 'play' && a === 'boost') this.car.tryBoost(); else if (this.state === 'play' && a === 'reset') this.place(this.car.x, this.car.z, this.car.h);
   }
   setQuality(q) { this.quality = Math.min(q, QUALITY.length - 1); this.resize(); }
   resize() {
-    const w = innerWidth || 2, h = innerHeight || 2, Q = QUALITY[this.quality], dpr = Math.min(devicePixelRatio || 1, Q.pixelRatio); this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.post.setSize(w, h, dpr); this.river?.setSize(w, h, Q.reflection);
+    const w = innerWidth || 2, h = innerHeight || 2, Q = QUALITY[this.quality], dpr = Math.min(devicePixelRatio || 1, Q.pixelRatio); this.renderer.setPixelRatio(dpr); this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.post.setSize(w, h, dpr); this.river?.setSize(w, h, Q.reflection); this.skate?.view.resize(w, h);
     this.sun.castShadow = Q.shadow > 0; if (Q.shadow && this.sun.shadow.mapSize.x !== Q.shadow) { this.sun.shadow.mapSize.set(Q.shadow, Q.shadow); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
     this.renderer.toneMapping = Q.post ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
   }
   update(dt) {
-    const c = this.car; this.input.poll();
+    const c = this.car; this.input.poll(); if (this.skate) { this.time += dt; if (this.state === 'skate' && dt) { this.skate.update(dt, this.skatePilot ? this.skatePilot(this.skate.k) : this.input.state); if (this.skate.over) this.settle(); } this.hud.message(dt); return; }
     if (this.state === 'play' && dt) { this.acc = Math.min(0.1, this.acc + dt); const inp = this.pilot ? this.pilot(c, dt) : this.input.state; while (this.acc >= STEP) { for (const e of c.step(STEP, inp, this.query)) this.react(e); this.acc -= STEP; } this.steer = inp.steer; this.play(dt); } else if (dt) this.traffic.update(dt, c, { x: c.x, z: c.z, h: this.chase.yaw });
     this.time += dt;
     this.chase.update(dt || 1e-3, c, this.query); if (this.free) { this.camera.position.set(...this.free[0]); this.camera.up.set(0, 1, 0); this.camera.lookAt(...this.free[1]); } const v = this.van.group; v.position.set(c.x, c.y, c.z); v.rotation.set(c.pitch, c.h, c.roll, 'YXZ'); this.van.animate(c, this.steer || 0, this.time);
-    this.trafficView.update(this.traffic.cars, this.camera.position.x, this.camera.position.z); if (this.state === 'play') this.beacons.update(this.orders, this.time); this.doinkView.update(this.time, this.doinks.lit); this.baggies.update(this.time, this.car.x, this.car.z, !this.doinks.lit && this.doinks.trip <= 0); this.coffeeView.update(this.time, c.x, c.z); this.huntView.update(this.time, c, this.hunt, !this.hunt.whistle && this.doinks.trip <= 0); if (dt) this.gentry.update(dt, this.renderer.domElement.height); if (dt) this.hud.update(dt, this);
+    this.trafficView.update(this.traffic.cars, this.camera.position.x, this.camera.position.z); if (this.state === 'play') this.beacons.update(this.orders, this.time); this.doinkView.update(this.time, this.doinks.lit); this.baggies.update(this.time, this.car.x, this.car.z, !this.doinks.lit && this.doinks.trip <= 0); this.coffeeView.update(this.time, c.x, c.z); this.doorView.update(this.time, c.x, c.z); this.huntView.update(this.time, c, this.hunt, !this.hunt.whistle && this.doinks.trip <= 0); if (dt) this.gentry.update(dt, this.renderer.domElement.height); if (dt) this.hud.update(dt, this);
   }
   /** Orders, traffic and what they do to the van. */
   play(dt) {
@@ -107,6 +120,7 @@ class Game {
       else if (e.type === 'baggie') { if (e.full) this.hud.toast('Stash full', 'The DOINKs are lit. Go find one.', 'good'); else this.hud.toast(`+${eighths(e.worth)}`, `Stash ${eighths(e.amount)}`); }
     }
     for (const e of this.coffee.update(dt, c)) { if (e.type === 'coffeeEnd') { this.hud.later('The coffee wore off', 'Back to regular tired'); continue; } const price = e.price * O.wage; O.credit(-price); this.hud.toast('Caffeinated', `${money(price)} at ${e.shop.name}. ${e.line}.`, 'good'); }
+    const near = this.doors.nearest(c), door = this.pilot || this.hunt.on || this.doinks.trip > 0 ? null : this.doors.update(dt, c); if (near && near.m < 90 && !near.d.told && !this.pilot) { near.d.told = true; this.hud.later(`You can skate ${near.d.name}`, 'Stop in the ring under the giant skateboard'); } if (door) { this.enter(door); return; }
     this.secrets(dt); for (const e of O.update(dt, c)) {
       const at = e.order.venue?.name; if (e.type === 'pickup') this.hud.toast('Order up', `Take it to ${e.order.who}${at ? ` at ${at}` : ''}`); else if (e.type === 'late') this.hud.toast('Too late', at ? `${at}: the set started without dinner` : `${e.order.who} cancelled`, 'bad');
       else this.hud.toast(`${e.total < 0 ? '' : '+'}${money(e.total)}`, [`${money(e.order.base)} fare`, `${money(e.bonus)} for speed`, e.tips > 0.005 ? `${money(e.tips)} tip` : '', e.rent ? (e.due > e.rent + 0.005 ? `${money(e.rent)} taken of ${money(e.due)} rent due. You live on tips now` : `${money(e.rent)} rent taken`) : '', e.fee ? `${money(e.fee)} scooter rental` : '', at ? 'plus two drink tickets' : ''].filter(Boolean).join(', '), e.total < 0 ? 'bad' : 'good');
@@ -132,7 +146,7 @@ class Game {
   }
   stunt(name, amount) { const got = this.orders.tip(amount); if (got) this.hud.toast(`${name} +${money(got)}`, '', 'good'); }
   gentrify(b) {
-    const g = this.town.take(b); if (!g) return; this.gentry.replace(b, g.height); b.h = g.height; this.chase.shake = 0.6; const lost = this.venues.fall(b.id), shows = lost.find((v) => isOpen(v, this.run.era.decade)); lost.forEach((v) => this.orders.shut(v.id)); // the walls stay where they were, only taller
+    const g = this.town.take(b); if (!g) return; this.gentry.replace(b, g.height); b.h = g.height; this.chase.shake = 0.6; const lost = this.venues.fall(b.id), shows = lost.find((v) => isOpen(v, this.run.era.decade)); lost.forEach((v) => { this.orders.shut(v.id); this.doors.list.filter((d) => d.name === v.name).forEach((d) => { d.shut = true; }); }); // the walls stay where they were, only taller
     if (g.finished) { const bonus = g.bonus * this.orders.wage; this.orders.credit(bonus); this.hud.toast(`Block bonus +${money(bonus)}`, `Guber Eats thanks you. Tips +${Math.round(this.town.tipBoost * 100)}%, ${this.orders.open} orders open at once`, 'good'); } else this.hud.toast(shows ? `${shows.name} is condos now` : 'Gentrified', `${shows ? 'Last call was tonight. ' : ''}Rent now ${money(this.orders.rent)} a delivery${g.counts ? `, ${g.got} of ${g.need} on this block` : ''}`, 'bad');
   }
   /** What the physics reported this step. */
@@ -141,18 +155,19 @@ class Game {
     if (e.speed > 9 && this.time > this.spillCd) { this.spillCd = this.time + 1.2; const lost = this.orders.spill(); if (lost > 0.005) this.hud.toast(`Spilled ${money(lost)}`, 'Hard hits cost you tip', 'bad'); }
   }
   draw(dt) {
-    const cam = this.camera, r = this.renderer; r.info.reset(); this.sky.material.uniforms.uTime.value = this.time; cullProps(this.props, cam.position.x, cam.position.z); cam.updateMatrixWorld(); followSun(this.sun, this.car.x, this.car.z, this.chase.yaw);
+    const r = this.renderer; r.info.reset(); if (this.skate) { const V = this.skate.view; if (QUALITY[this.quality].post) this.post.render(V.scene, V.camera, this.time, 0, 0); else { r.setRenderTarget(null); r.render(V.scene, V.camera); } return; }
+    const cam = this.camera; this.sky.material.uniforms.uTime.value = this.time; cullProps(this.props, cam.position.x, cam.position.z); cam.updateMatrixWorld(); followSun(this.sun, this.car.x, this.car.z, this.chase.yaw);
     if (!this.sun.castShadow || this.sun.shadow.map) this.river.render(r, this.scene, cam, this.time, []); /* the mirror borrows the last shadow map, so it waits for the first */ const dash = this.dash = THREE.MathUtils.damp(this.dash || 0, this.car.boostT > 0 ? 1 : 0, 6, dt); this.post.grade(this.run?.era.grade || ERAS[0].grade, dt ? 1 - Math.exp(-dt * 1.2) : 1); if (QUALITY[this.quality].post) this.post.render(this.scene, cam, this.time, dash, this.doinks.trip > 0 ? Math.max(0, this.doinks.level) : 0); else { r.setRenderTarget(null); r.render(this.scene, cam); }
   }
   frame(now) {
-    const ms = this.last ? now - this.last : 16; this.last = now; const dt = Math.min(0.05, ms / 1000); if (this.state === 'title') this.input.poll(); if (this.state !== 'play' && this.state !== 'pause') return; this.expand(); if (this.state !== 'pause') this.update(dt); this.draw(dt);
+    const ms = this.last ? now - this.last : 16; this.last = now; const dt = Math.min(0.05, ms / 1000); if (this.state === 'title') this.input.poll(); if (!['play', 'pause', 'skate', 'skated'].includes(this.state)) return; this.expand(); if (this.state !== 'pause') this.update(dt); this.draw(dt);
     const p = this.perf; if (this.state === 'play' && document.visibilityState === 'visible') { p.sum += ms; p.n += 1; if (p.sum > WINDOW_MS) { p.ms = p.sum / p.n; if (p.ms > SLOW_MS && !params.has('q')) this.setQuality(this.quality + 1); p.sum = p.n = 0; } }
   }
 }
 
-$('pause').querySelector('p').textContent = $('intro').textContent; installHaze(); const game = window.GuberV2 = new Game(); game.SUN = SUN;
+installHaze(); const game = window.GuberV2 = new Game(); game.SUN = SUN;
 /** Test handle: put the van somewhere and let the camera settle. */
 game.look = (x, z, h, snap = true) => { if (snap) game.place(x, z, h); else { game.car.reset(x, z, h); game.chase.snap(game.car); } for (let i = 0; i < 40; i++) game.chase.update(0.05, game.car, game.query); return [Math.round(game.car.x), Math.round(game.car.z), game.query.street(game.car.x, game.car.z)?.street.name]; };
 addEventListener('pointerdown', () => { if (game.state === 'play' && !game.music.wanted && !game.musicAsked) { game.musicAsked = true; game.music.play(); } });
-$('resume').addEventListener('click', () => game.act('start'));
+$('resume').addEventListener('click', () => game.act('start')); $('leaveSkate').addEventListener('click', () => { game.music.play(); game.leave(); }); $('skateLeave').addEventListener('click', () => game.leave()); $('skateAgain').addEventListener('click', () => { game.skate.again(); game.setState('skate'); });
 game.load().then(() => { const loop = (t) => { game.frame(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }).catch((e) => { console.error('Guber Eats v2 could not start', e); document.body.dataset.state = 'error'; $('errorText').textContent = e.message; });

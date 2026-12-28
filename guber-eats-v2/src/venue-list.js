@@ -48,4 +48,6 @@ export const ROWS = [
   ["Firexit", "196 S Grant Ave", 2000, 2000, 923.0, 424.6, 1],
   ["Carabar", "115 Parsons Ave", 2000, 2010, 1608.2, 42.5, 1],
   ["Columbus Music Hall", "734 Oak St", 1990, 2000, 1732.7, -99.4, 1],
+  ["Dude Locker", "527 East Hudson St", 2010, 2010, 337.4, -5838.5, 1],
+  ["Half Baked Brew", "765 N High St", 2020, 2020, -274.3, -1757.8, 1],
 ];

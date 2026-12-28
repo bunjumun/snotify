@@ -1,7 +1,10 @@
 /* On-screen buttons for phones. They fill `held`; input.js reads it beside the keys. */
-const DRIVE = [['left', '◀', 'Steer left'], ['right', '▶', 'Steer right'], ['gas', 'GAS', 'Accelerate'], ['brake', 'BRAKE', 'Brake and reverse'], ['hand', 'DRIFT', 'Handbrake']];
-const TAPS = [['boost', 'BOOST'], ['reset', 'RESET'], ['pause', 'II'], ['mute', '♪']];
+const DRIVE = [['left', '◀', 'Steer left'], ['right', '▶', 'Steer right'], ['gas', 'GAS', 'Accelerate', 'PUSH'], ['brake', 'BRAKE', 'Brake and reverse', 'GRAB'], ['hand', 'DRIFT', 'Handbrake', 'OLLIE']];
+const TAPS = [['boost', 'BOOST', '', 'FLIP'], ['reset', 'RESET'], ['pause', 'II'], ['mute', '♪']];
 export const touchState = (held) => ({ throttle: held.has('gas') ? 1 : 0, brake: held.has('brake') ? 1 : 0, steer: (held.has('left') ? 1 : 0) - (held.has('right') ? 1 : 0), hand: held.has('hand') });
+
+/** The same buttons do other things on a board. */
+export function labelTouch(skating) { for (const [id, , , text] of [...DRIVE, ...TAPS]) { const b = document.getElementById(`pad-${id}`); if (text) { b.dataset.drive ??= b.textContent; b.textContent = skating ? text : b.dataset.drive; b.setAttribute('aria-label', b.textContent); } } }
 
 export function buildTouch(held, on) {
   const root = document.createElement('div'); root.id = 'pads'; root.className = 'hud';

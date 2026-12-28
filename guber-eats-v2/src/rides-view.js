@@ -4,17 +4,17 @@ import { mulberry32 } from './util.js';
 import { buildVan } from './van.js';
 
 const ORANGE = '#ff5a36', SKINS = ['#8d5a3b', '#e0ac86', '#c68a5e', '#5b3a29', '#f0c8a4'], SHIRTS = ['#e85d9b', '#f4efe4', '#5dc7c0', '#f2c14e', '#e85d9b', '#9b7fd1'];
-const paint = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, ...o }), glow = (color, k) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k) });
-const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), rod = (r, l, n = 10) => new THREE.CylinderGeometry(r, r, l, n), ball = (r) => new THREE.SphereGeometry(r, 14, 10);
-function put(to, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; to.add(m); return m; }
-function canvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return paint('#ffffff', { map: t }); }
-const lettering = (text, w, h, bg, ink, size) => canvas(w, h, (g) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = ink; g.font = `900 ${size}px Helvetica,Arial,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 3, w * 0.9); });
-const pivot = (to, x, y, z) => { const p = new THREE.Group(); p.position.set(x, y, z); to.add(p); return p; };
+export const paint = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, ...o }), glow = (color, k) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k) });
+export const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), rod = (r, l, n = 10) => new THREE.CylinderGeometry(r, r, l, n), ball = (r) => new THREE.SphereGeometry(r, 14, 10);
+export function put(to, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; to.add(m); return m; }
+export function canvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return paint('#ffffff', { map: t }); }
+export const lettering = (text, w, h, bg, ink, size) => canvas(w, h, (g) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = ink; g.font = `900 ${size}px Helvetica,Arial,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 3, w * 0.9); });
+export const pivot = (to, x, y, z) => { const p = new THREE.Group(); p.position.set(x, y, z); to.add(p); return p; };
 const lamps = (g, x, y, front, back) => { for (const s of x ? [-1, 1] : [0]) { put(g, box(0.24, 0.16, 0.06), glow('#fff0c0', 4), s * x, y, front); put(g, box(0.24, 0.16, 0.06), glow('#ff2a2a', 1.6), s * x, y, back); } };
 const wheel = (g, r, w, x, z, steers = false) => { const hub = pivot(g, x, r, z), roll = pivot(hub, 0, 0, 0); put(roll, rod(r, w, 18), paint('#0c0c0e'), 0, 0, 0, 0, 0, Math.PI / 2); for (const a of [0, Math.PI / 2]) put(roll, box(w + 0.02, r * 1.3, r * 0.22), paint('#9a9a96'), 0, 0, 0, a); return { hub, roll, r, steers }; };
 const turn = (wheels, car, steer) => { for (const w of wheels) { w.roll.rotation.x = car.wheelSpin * 0.46 / w.r; if (w.steers) w.hub.rotation.y = steer * 0.42; } };
 /** Legs hang from the hips so they can pedal or stride. */
-function person(to, x, y, z, ry, skin, shirt, k = 1) {
+export function person(to, x, y, z, ry, skin, shirt, k = 1) {
   const p = pivot(to, x, y, z); p.rotation.y = ry; p.scale.setScalar(k); put(p, box(0.4, 0.6, 0.24), paint(shirt), 0, 0.34, 0); put(p, ball(0.15), paint(skin), 0, 0.84, 0.02); put(p, ball(0.16), paint('#2a1d18'), 0, 0.89, -0.03);
   for (const s of [-1, 1]) put(p, box(0.1, 0.1, 0.5), paint(skin), s * 0.24, 0.42, 0.24, 0.25); p.legs = [-1, 1].map((s) => { const l = pivot(p, s * 0.11, 0.04, 0); put(l, box(0.15, 0.72, 0.17), paint('#28324a'), 0, -0.36, 0); return l; }); return p;
 }

@@ -58,6 +58,8 @@ Mad Lab|105 North Grant Avenue|2000 2000|?|787 -302
 Firexit|196 South Grant Avenue|2000 2000|?|904 405
 Carabar|115 Parsons Avenue|2000 2010|?|1609 52
 Columbus Music Hall|734 Oak Street|1990 2000|?|1728 -98
+Dude Locker|527 East Hudson Street|2010 2010|?|352 -5847
+Half Baked Brew|765 North High Street|2020 2020|?|-265 -1750
 """
 APART = 3.2  # metres between the signs of neighbours in one building
 ORDINAL = {'5th': 'Fifth', '4th': 'Fourth'}

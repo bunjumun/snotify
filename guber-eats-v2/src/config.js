@@ -18,6 +18,8 @@ export const Config = {
   file: { needed: 4, deck: [1, 1, 2], radius: 3.4, respawn: 90, apart: 330 }, // folders, worths in quarters of a Bernstain file, as in v1
   // near/far: where trucks appear; caught = a truck within `reach` while the van gets no further than `spot` metres for `hold` seconds, however hard it is shoved
   hunt: { trucks: 4, near: 130, far: 280, lost: 420, top: 30, daze: 0.7, reach: 9, spot: 10, hold: 4, whistle: 9, minRun: 500, corners: [['Broad Street', 'High Street', 'Broad and High'], ['5th Avenue', 'North High Street', '5th and High'], ['Lane Avenue', 'North High Street', 'Lane and High'], ['North Broadway', 'North High Street', 'North Broadway and High']] },
+  // skating inside venues. metres and seconds; goalPay and pointPay (per 1,000 points) at today's prices
+  skate: { time: 90, push: 5, pushTop: 10, brake: 9, drag: 0.12, top: 15, gravity: 15, slope: 8.5 /* gravity while rolling up and down ramps: you pump */, turn: 2.7, spin: 7, pop: [4.3, 6.4], charge: 0.45, flip: 0.42, grindReach: 0.6, bail: 1.3, bank: 0.45, sway: 1.15, lean: 2.6, goalPay: 12, pointPay: 1, radius: 7, hold: 0.8, stopSpeed: 3 },
   curb: 0.14, waterY: -7, trenchY: -6, deck: 1.1,
   view: 2600, treeNear: 260, treeFar: 1300, propFar: 420,
   shadow: { size: 4096, extent: 170, depth: 900 },

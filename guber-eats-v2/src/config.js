@@ -10,7 +10,7 @@ export const Config = {
   // blockPay: Guber Eats' cash bonus for a finished block, per building replaced on it
   // rent per delivery for each replaced building; tip share and open orders for each finished block (the user's go-ahead, 2026-12-24)
   venue: { share: 0.3 }, // of the orders with an open music venue in range, this many go to the band
-  gentrify: { rentStep: 5, tipStep: 0.25, orderStep: 1, blockPay: 25, minBlock: 3, hitSpeed: 3, slender: 3, minHeight: 26, maxHeight: 84 },
+  gentrify: { rentStep: 5, rentShare: 0.8 /* the most of a fare that rent can take; tips are never touched */, tipStep: 0.25, orderStep: 1, blockPay: 25, minBlock: 3, hitSpeed: 3, slender: 3, minHeight: 26, maxHeight: 84 },
   doink: { time: 14, taper: 3, radius: 5.5, relight: 45, height: 15, minApart: 280, setback: 15, nag: 4 },
   baggie: { needed: 8, deck: [1, 1, 1, 2, 2, 4], radius: 3.2, respawn: 60, apart: 130 }, // worths in eighths, as in v1
   coffee: { price: 4.5, time: 20, speed: 0.2, accel: 0.35, radius: 7, stopSpeed: 3, hold: 0.6, again: 90 }, // at today's prices; seconds of kick; extra top speed and pull; seconds until the same shop serves again

@@ -14,7 +14,7 @@ const set = (el, v) => { if (el.textContent !== v) writeText(el, v); };
 export class Hud {
   constructor() { this.t = 0; this.shown = 0; this.route = null; this.queue = []; this.busy = 0; this.el = Object.fromEntries(['street', 'area', 'mph', 'wallet', 'tally', 'job', 'jobTitle', 'jobSub', 'clock', 'fuse', 'tip', 'nav', 'arrow', 'turn', 'togo', 'toast', 'town', 'high', 'highText', 'file', 'fileText', 'cafe', 'cafeText'].map((k) => [k, $(k)])); }
   /** kind: good, bad or plain. */
-  toast(big, small = '', kind = 'plain') { const t = this.el.toast, b = document.createElement('b'), s = document.createElement('span'); writeText(b, big); writeText(s, small); t.replaceChildren(b, s); t.dataset.kind = kind; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); this.busy = 1.9; }
+  toast(big, small = '', kind = 'plain') { const t = this.el.toast, b = document.createElement('b'), s = document.createElement('span'); writeText(b, big); writeText(s, small); t.replaceChildren(b, s); t.dataset.kind = kind; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); this.busy = Math.max(1.9, 0.9 + small.length * 0.028); t.style.animationDuration = `${this.busy}s`; /* long ones stay up long enough to read */ }
   /** Shown once the message now on screen has gone. */
   later(...message) { this.queue.push(message); }
   update(dt, G) {

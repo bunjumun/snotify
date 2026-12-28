@@ -28,6 +28,7 @@ export class OrderBook {
   credit(amount) { this.wallet += amount; }
   /** Prices and tips of the current era; today's when there is no run. */
   get wage() { return this.run?.wage ?? 1; }
+  /** What the landlords ask for each delivery. They get at most `rentShare` of the fare, so a delivery never costs you money. */
   get rent() { return (this.town?.rent || 0) * this.wage; }
   /** How many pickups are open at once: every finished block adds some. */
   get open() { return O.board + (this.town?.extraOrders || 0); }
@@ -56,7 +57,7 @@ export class OrderBook {
     const o = this.order, t = this.target, here = Math.hypot(t.x - car.x, t.z - car.z) < O.radius && car.speed < O.stopSpeed && car.grounded; this.hold = here ? this.hold + dt : Math.max(0, this.hold - dt * 2);
     if (!o) { if (this.hold < O.hold) return []; this.hold = 0; this.order = this.makeOrder(t.place, car); this.board = this.board.filter((p) => p !== t.place); this.target = { place: this.order.to, kind: 'drop', x: this.order.to.x, z: this.order.to.z, field: this.order.field }; return [{ type: 'pickup', order: this.order }]; }
     o.comboT -= dt; if (o.comboT <= 0) o.combo = 0;
-    if (this.hold >= O.hold) { const bonus = o.base * O.fastBonus * clamp(o.time / o.total, 0, 1), tips = o.pot * (this.run?.tips ?? 1) * (1 + (this.town?.tipBoost || 0)), rent = this.rent, total = o.base + bonus + tips - rent; this.wallet += total; this.delivered += 1; this.clear(); return [{ type: 'deliver', order: o, bonus, tips, rent, total }]; }
+    if (this.hold >= O.hold) { const bonus = o.base * O.fastBonus * clamp(o.time / o.total, 0, 1), tips = o.pot * (this.run?.tips ?? 1) * (1 + (this.town?.tipBoost || 0)), due = this.rent, rent = Math.min(due, (o.base + bonus) * Config.gentrify.rentShare), total = o.base + bonus + tips - rent; this.wallet += total; this.delivered += 1; this.clear(); return [{ type: 'deliver', order: o, bonus, tips, due, rent, total }]; }
     o.time -= dt; if (o.time > 0) return []; this.missed += 1; this.clear(); return [{ type: 'late', order: o }];
   }
   /** The order is taken off you. Returns it, or null. */

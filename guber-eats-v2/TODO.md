@@ -34,7 +34,7 @@ Rules: real places, dates and positions come from a source (OpenStreetMap or a p
 - [x] L5. Festivals by decade: ComFest, Doo Dah Parade, Gallery Hop, Red White & Boom, Jazz & Rib Fest, Arts Festival, Independents' Day and more, each only where and when it ran
 - [x] L6. Street furniture at real spots: bus stops, hydrants, mailboxes, benches, bike racks, traffic lights
 - [x] L7. Names on real buildings: churches, theatres, schools, libraries, hotels
-- [ ] L8. Side street and alley details, off High Street, the hard ones to find
+- [x] L8. Side street and alley details, off High Street, the hard ones to find
 - [ ] L9. Flyers, stickers, yard signs and marquees by decade (jokes)
 
 Waiting for the user: house venues (private addresses, public repo); corrections to the venue years; the 70s, 80s or alternate reality bonus modes.
@@ -63,3 +63,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28 04:35: L4 (13 signs, arches from 2002 on) and L5 (16 festivals) done, 119 finds. Festival years marked ? are from memory. Next: L6, L7, L3, L8, L9.
 - 2026-12-28 04:45: L6 done, 3,690 pieces of street furniture, light ones can be knocked over, hydrants spray. Next: L7, L3, L8, L9.
 - 2026-12-28 05:00: L7 done, about 1,170 more real names over doors, and 70 or so steeples, domes and towers on real roofs (part of L3). Next: rest of L3, L8, L9.
+- 2026-12-28 05:00: sound effects quieter with a dial (the user asked). L8 done: 13 murals on real walls, and 10,325 pieces of yard, curb, alley and cafe clutter of 39 kinds, by decade. Next: L9 flyers and marquees, rest of L3.

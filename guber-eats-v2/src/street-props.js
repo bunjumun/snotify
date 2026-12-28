@@ -1,6 +1,8 @@
 /* Benches, hydrants, bus stops and the rest of the sidewalk: where they stand, in which decade, and which the van has just run over. No rendering, so it can be tested in Node. */
 import { KINDS } from './street-kinds.js';
 import { STREET } from './street-list.js';
+import { YARD_KINDS } from './yard-kinds.js';
+import { YARDS } from './yard-list.js';
 
 export const CELL = 160; const HIT = 1.2, MIN_SPEED = 3, BACK = 320;
 const keyOf = (x, z) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
@@ -12,7 +14,7 @@ export function unpack(text) {
 export const around = (kind, decade) => (kind.from ?? 0) <= decade + 9 && (kind.to ?? 9999) >= decade;
 
 export class StreetProps {
-  constructor(list = STREET, kinds = KINDS) {
+  constructor(list = { ...STREET, ...YARDS }, kinds = [...KINDS, ...YARD_KINDS]) {
     this.kinds = kinds; this.items = kinds.flatMap((kind) => unpack(list[kind.id] || '').map((p) => ({ ...p, kind, down: false }))); this.cells = new Map(); this.fallen = new Set(); this.told = new Set(); this.count = 0;
     for (const it of this.items) { const k = keyOf(it.x, it.z); if (!this.cells.has(k)) this.cells.set(k, []); this.cells.get(k).push(it); }
   }

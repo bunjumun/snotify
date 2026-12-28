@@ -2,6 +2,7 @@
    Columns: kind | name (none = scenery, not a find) | x | z | years ("from to", empty = always, ? = years not certain) | line shown when found | options.
    Positions are OpenStreetMap's (c) contributors, read 2026-12-28, unless a line says otherwise.
    By hand: the Santa Maria (Battelle Riverfront Park, 1991 to August 2014, 98 ft: Wikipedia, WOSU) and Columbus at City Hall (its south front; it came down in July 2020, so it stands through the 2010s).
+   Murals: places are OpenStreetMap's where it has them. The Mona Lisa (1990, Pearl and Cedar Alleys) and Short North Gothic (2002) are matched to unnamed mural points by Claude; sources disagree on where the second one was. Arena District Wall, The Clintonville Cardinal and Budget Soup are made up. The pictures are our own.
    Options: near = metres at which it counts as found, h0 = heading, afloat = stands in the river, y = height of its foot, the rest belongs to the shape. */
 export const ROWS = `
 flex|Arnold Schwarzenegger Statue|-136|-1089|2014 -|He has been flexing at the Convention Center since before your last raise|
@@ -116,6 +117,19 @@ sign|Before the Cap|-190|-1180|1990 - 2003|A bare bridge over the freeway. Hold 
 sign|Arches, Coming Soon|-215|-1480|1990 - 2001|The Short North lost its arches early in the last century. They come back in 2002|t=ARCHES/BACK IN 2002/Lights not included,bg=2b3336
 sign|Lazarus|-10|420|1851 - 2004|The department store downtown grew up in. Closed in 2004, and people still miss the food|t=LAZARUS/MEET ME AT THE CLOCK/Everything must go,bg=7c1f2a,far=90
 sign|Scioto Mile, Coming Soon|-290|600|2000 - 2010|They are moving a whole road to make room for a park|t=SCIOTO MILE/OPENING 2011/Please enjoy this fence,bg=24607a
+mural|The Sideways Lisa|-222|-1629|1990 -|On her side since 1990, watching you look for parking|m=lisa,w=10,t=5
+mural|Short North Gothic|-270|-1740|2002 -|The farm couple of the arts district. They were priced out in 2009|m=gothic,w=7,t=5
+mural|Peace Train|-275|-1650|?2000 -|All aboard. No outside instruments|m=train,w=10,t=4.6
+mural|Arena District Wall|-173|-1040||Your van, the moon, and a load out that never ends|m=moon,w=9,t=4.6
+mural|Glen Echo Bird Tunnel|-105|-6296|?2010 -|Every bird of the ravine, and not one of them pays rent|m=birds,w=11,t=4
+mural|The Old North Wall|-951|-5865|?2010 -|Old enough to be north of everything, once|m=oldnorth,w=9,t=4
+mural|This Is Native Land|-577|-3545|2018 -|A reminder, painted large. Read it slowly|m=native,w=10,t=4.6
+mural|Ohio Versus|-563|-3499|?2015 -|Ohio against everybody, but mostly against the rent|m=ohio,w=9,t=4
+mural|Be Kind|-1160|-4725|2018 -|Two words your dispatcher has not seen|m=kind,w=8,t=3.6
+mural|Peach District|-1031|-3092|?2015 -|A district named for a color of house nobody could agree on|m=peach,w=9,t=4
+mural|The Natures|466|0|?2018 -|Faces and flowers on Broad Street. The flowers got the grant|m=natures,w=9,t=4.6
+mural|The Clintonville Cardinal|-1020|-6900||The state bird, in state colors, on a wall somebody else owns|m=cardinal,w=6,t=3.6
+mural|Budget Soup|-900|330|2010 -|Franklinton pop art. Every flavor is a bill|m=soup,w=9,t=4.4
 `;
 /* Festivals. name | x | z | years | line | colours of the tents | extras (any of: chairs, wheel, float, easels, tubes, flags) | how many tents.
    Sources, searched 2026-12-28: ComFest at Goodale Park since 1993 (WOSU); Doo Dah Parade since 1983 or 1984 (Short North Gazette, PBS); Gallery Hop since 1984 (Short North Alliance);

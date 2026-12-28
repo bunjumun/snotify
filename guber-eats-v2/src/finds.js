@@ -13,6 +13,10 @@ export const standing = (p, decade) => p.from <= decade + 9 && p.to >= decade;
 export const RANKS = [[0, 'Just moved here'], [0.04, 'Transplant'], [0.12, 'Has a parking spot'], [0.25, 'Regular'], [0.4, 'Townie'], [0.6, 'Knows a guy'], [0.8, 'Local legend'], [1, 'Founding member']];
 export const rankOf = (n, all) => RANKS.filter(([k]) => n >= k * all).at(-1)[1];
 
+const MURALS = PLACES.filter((p) => p.kind === 'mural');
+/** Would a tree here stand between a mural and whoever looks at it? */
+export const hidesMural = (x, z) => MURALS.some((p) => { const dx = x - p.x, dz = z - p.z, s = Math.sin(p.h), c = Math.cos(p.h), out = dx * s + dz * c; return out > -1 && out < 16 && Math.abs(dx * c - dz * s) < (p.o.w || 9) / 2 + 3; });
+
 export class Finds {
   constructor({ places = PLACES, open = () => globalThis.localStorage } = {}) {
     this.list = places.filter((p) => p.name); this.wait = 0; this.store = null; this.found = new Set();

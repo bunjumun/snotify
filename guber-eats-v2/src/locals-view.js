@@ -3,10 +3,11 @@ import * as THREE from 'three';
 import { SHAPES } from './local-shapes.js';
 import { standing } from './finds.js';
 import { litTexture, writeSign } from './signs.js';
+import { MURALS } from './murals.js';
 import { once } from './util.js';
 
 const SHOW = 380, TALL = 1500, PER_LOOK = 3, material = once(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0 }));
-const FORMS = { box: (a, b, c) => new THREE.BoxGeometry(a, b, c), cyl: (a, b, c) => new THREE.CylinderGeometry(b, a, c, 12), ball: (r, k) => new THREE.SphereGeometry(r, 14, 10).scale(1, k, 1), ring: (r, t) => new THREE.TorusGeometry(r, t, 7, 26) };
+const FORMS = { box: (a, b, c) => new THREE.BoxGeometry(a, b, c), cyl: (a, b, c) => new THREE.CylinderGeometry(b, a, c, 12), ball: (r, k) => new THREE.SphereGeometry(r, ...(r < 0.3 ? [8, 6] : [14, 10])).scale(1, k, 1), ring: (r, t) => new THREE.TorusGeometry(r, t, 7, 26) };
 /** Many solids to one geometry with a colour at every corner. */
 export function solidsToGeometry(solids) {
   const pos = [], nor = [], col = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1), c = new THREE.Color();
@@ -25,11 +26,14 @@ function board({ lines, w, h, y, z, bg }) {
   return [1, -1].map((s) => { const m = new THREE.Mesh(geo, mat); m.position.set(0, y, s * z); if (s < 0) m.rotation.y = Math.PI; return m; });
 }
 
+/** A picture on a wall. */
+function picture({ id, w, h, y, z }) { const k = 90, W = Math.round(w * k), H = Math.round(h * k), m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), litTexture(W, H, (g) => MURALS[id](g, W, H), 0.14)); m.position.set(0, y, z); return m; }
+
 export class LocalsView {
   /** groundAt(x, z): how high the grass is. */
   constructor(places, groundAt) { this.places = places; this.groundAt = groundAt; this.group = new THREE.Group(); this.meshes = new Map(); this.shapes = new Map(); this.look = 0; }
   geometry(p) { const key = `${p.kind} ${JSON.stringify(p.o)}`; if (!this.shapes.has(key)) this.shapes.set(key, solidsToGeometry(SHAPES[p.kind].make(p.o))); return this.shapes.get(key); }
-  build(p) { const m = new THREE.Mesh(this.geometry(p), material()); m.position.set(p.x, p.o.y ?? this.groundAt(p.x, p.z), p.z); m.rotation.y = p.h; m.castShadow = m.receiveShadow = true; const words = SHAPES[p.kind].text?.(p.o); if (words) m.add(...board(words)); m.updateMatrixWorld(true); m.traverse((c) => { c.matrixAutoUpdate = false; }); this.group.add(m); this.meshes.set(p, m); return m; }
+  build(p) { const m = new THREE.Mesh(this.geometry(p), material()); m.position.set(p.x, p.o.y ?? this.groundAt(p.x, p.z), p.z); m.rotation.y = p.h; m.castShadow = m.receiveShadow = true; const words = SHAPES[p.kind].text?.(p.o); if (words) m.add(...board(words)); const art = SHAPES[p.kind].paint?.(p.o); if (art) m.add(picture(art)); m.updateMatrixWorld(true); m.traverse((c) => { c.matrixAutoUpdate = false; }); this.group.add(m); this.meshes.set(p, m); return m; }
   /** A few new ones a time, nearest first, so driving into a full block does not stall a frame. */
   update(dt, x, z, decade) {
     this.look -= dt; if (this.look > 0) return; this.look = 0.25; const due = [];

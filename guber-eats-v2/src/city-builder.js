@@ -6,9 +6,11 @@ import { buildBillboard } from './billboards-view.js';
 import { Config } from './config.js';
 import { buildGroundTile, groundMaterial, newSheet, paintStreet } from './ground.js';
 import { archSpots, buildArches, buildLamps, buildParkedCars, buildRailings, buildTrees } from './props.js';
+import { hidesMural } from './finds.js';
 import { clearOfShops } from './shop-spots.js';
 import { signSpots } from './sign-spots.js';
 import { buildSigns } from './signs.js';
+import { pairs } from './util.js';
 import { River } from './water.js';
 
 const seedOf = (key) => { const [i, j] = key.split('_').map(Number); return i * 131 + j * 17 + 7; };
@@ -34,7 +36,7 @@ export class CityBuilder {
     const blds = readBuildings(data.buildings, data.first), { query } = this; this.blds.set(key, blds); for (let i = 0; i < blds.length; i += 60) { query.add(blds.slice(i, i + 60)); yield; } query.add([], data.rails, data.banks); yield;
     const worn = []; this.dress.set(key, worn); for (const m of this.shapes(key, data, blds)) { if (m) { worn.push(m); this.add(m); if (m.userData.ranges) this.onTile(m); } yield; }
     if (data.banks.length || data.rails.length) { this.add(buildBanks(data.banks, data.rails, Config.waterY, Config.deck)); yield; } if (data.rails.length) this.add(buildRailings(data.rails)); this.river.add(data.tiles); yield;
-    if (data.trees.length) this.addProps(buildTrees(data.trees, seedOf(key)));
+    const trees = pairs(data.trees).filter(([x, z]) => !hidesMural(x, z)).flat(); if (trees.length) this.addProps(buildTrees(trees, seedOf(key)));
   }
   /** Ground, streets and buildings: nearly all of the city's memory, and always the same meshes in the same order for the same piece. */
   *shapes(key, data, blds) {

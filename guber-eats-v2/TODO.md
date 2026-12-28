@@ -131,8 +131,13 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L44, L47, L48 done: 10 more festivals (4 real, from sources in tools/locals-src.mjs; 6 jokes, Gentrifest and every row after the Greek Festival), 585 finds; 40 more radio lines and 50 more order notes (src/more-words.js); samples in Clintonville, Linden and Franklinton looked at. Next: L49.
 - 2026-12-28: L49 done: box version, 2010s, ten neighborhoods: median 16.7 ms, p99 20.7, worst 28.7; memory 420 to 638 MB, not climbing on a second lap.
 - [x] L50. Alleys: loading docks, grease bins, back doors with band stickers, cats
-- [ ] L51. Parked bikes, scooters in trees, bus shelters with ads by decade
+- [x] L51. Parked bikes, scooters in trees, bus shelters with ads by decade
 - [x] L52. License plates and bumper stickers on parked cars
 - [x] L53. Things on porches and in windows at night: TV glow, a drummer's shadow
 - 2026-12-28: L50 not needed (yard-kinds.js already fills alleys with bins, dumpsters, pallets, grease, cats). L52 done: a plate on every parked car, stickers on about half, a new sheet each decade (src/bumpers.js, src/bumpers-view.js). Parked cars' tail lights were buried in the body; fixed. Next: L53, L51.
 - 2026-12-28: L53 done: people, guitarists, cats, plants and TV light in lit upstairs windows, in the wall shader (`who` in src/facade.js), no extra objects; 28% of house windows are lit, was 18%. Next: L51.
+- 2026-12-28: L51 done: lit ads in all 102 bus shelters, eight a decade (src/shelter-ads.js, src/shelter-ads-view.js). Parked bikes and dropped scooters were there already. ship.sh now tries the box up to three times.
+- [ ] L54. Moving things: a street sweeper, an ice cream truck with a tune, a mail truck, a tow truck by decade
+- [ ] L55. A second look at downtown: Statehouse lawn, Broad and High, the riverfront, by decade
+- [ ] L56. Easter eggs that need two finds or a certain hour or weather
+- [ ] L57. A count of finds by part of town and decade, then fill the thinnest

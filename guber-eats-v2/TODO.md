@@ -212,7 +212,11 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L113. More plaques from real history, sources checked
 - [x] L114. Things in the trees: kites, swings, yarn, toilet paper
 - [x] L115. Crowds and lines outside real venues at dusk, by decade
-- [ ] L116. What floats, flies or parks on the rivers
+- [x] L116. What floats, flies or parks on the rivers
+- [ ] L117. Mailboxes, hydrants and signal boxes painted by artists, by neighborhood
+- [ ] L118. Tiny things on the sidewalk: chalk, hopscotch, lost cat posters, gum, band stickers
+- [ ] L119. Roof edges and walls: ghost signs of businesses long gone
+- [ ] L120. More radio news, passenger shouts and order notes that name the new things
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
 - 2026-12-28: L80: 86 more finds, 16 new shapes (`src/odd-shapes.js`, `tools/odd-src.mjs`). 1367 placed, 896 to find.
@@ -253,3 +257,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L112: 98 corner finds, 14 new shapes (dinosaur on a skateboard, gnome band, skeleton waiting for royalties...). Finds: 1,289.
 - 2026-12-28: L113: 52 more plaques from Wikipedia articles, sources in tools/plaque-third-src.mjs. Finds: 1,341.
 - 2026-12-28: L115: a line and a door person outside every venue open that decade; six feet apart in the 2020s. A demolished venue loses its line.
+- 2026-12-28: L116: 763 things drift on the rivers: geese, ducklings, swan boats, a kick drum, scooters from 2018.

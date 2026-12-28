@@ -174,7 +174,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L76. More for the radio, the order notes and the news ticker by decade
 - 2026-12-28: L73 and L74: 24 more kinds in `src/yard-kinds-more.js`, 14,618 things in yards, alleys, curbs and patios (was 10,249).
 - 2026-12-28: L76: `src/radio-ads.js` (54 made-up commercials, after 80 s in one part of town), 48 more orders and 16 more band orders in `src/more-words.js`.
-- [ ] L77. Things hanging over the street: laundry lines, wind chimes, banners between houses, stuck kites and balloons
+- [x] L77. Things hanging over the street: laundry lines, wind chimes, banners between houses, stuck kites and balloons
 - [x] L78. Roads that remember: potholes with things growing in them, patched bricks, streetcar rails showing through
 - [x] L79. Murals, second helping
 - [x] L80. More finds: a second pass of every neighborhood, 100 or more
@@ -183,3 +183,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
 - 2026-12-28: L80: 86 more finds, 16 new shapes (`src/odd-shapes.js`, `tools/odd-src.mjs`). 1367 placed, 896 to find.
 - 2026-12-28: L78 + L82: 16 more pictures on the road (`src/road-pictures-more.js`), marks closer together, 13 more kinds of walker with their own shouts.
+- 2026-12-28: L77: 15 things caught or hung on the alley wires (`src/line-things.js`), one wire in six.

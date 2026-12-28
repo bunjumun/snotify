@@ -1,5 +1,6 @@
 /* Utility poles and the wires between them, down the alleys behind the houses. Downtown's are underground. Crows, a pair of shoes and strings of lights hang on some. No rendering. */
 import { ball, box, cyl } from './local-shapes.js';
+import { thingAt } from './line-things.js';
 import { areaOf } from './order-words.js';
 import { mulberry32 } from './util.js';
 
@@ -24,6 +25,7 @@ export function solidsOf(p, y0, y1, decade) {
   for (const k of [-ARM * 0.9, ARM * 0.9]) run(k, TALL - 0.45, 0.03, SAG); run(0, TALL - 2.5, 0.055, SAG * 1.2);
   for (let i = 0; i < p.crows; i += 1) { const [x, y, z] = on(ARM * 0.9, TALL - 0.45, 0.32 + i * 0.026); out.push(ball(x, y + 0.13, z, 0.1, 1.25, 0x121317), ball(x, y + 0.29, z, 0.055, 1, 0x121317)); }
   if (p.shoes) { const [x, y, z] = on(0, TALL - 2.5, 0.45, SAG * 1.2); for (const s of [-0.12, 0.12]) out.push(box(x + s, y - 0.25, z, 0.015, 0.5, 0.015, 0xeeeeea), box(x + s, y - 0.56, z + 0.05, 0.1, 0.12, 0.29, 0xd8d4c8), box(x + s, y - 0.62, z + 0.05, 0.11, 0.03, 0.31, 0xb3202c)); }
+  if (!p.shoes) { const thing = thingAt(p.x, p.z, decade); if (thing) out.push(...thing.make((t) => on(0, TALL - 2.5, t, SAG * 1.2), Math.atan2(q.x - p.x, q.z - p.z))); }
   if (p.lights && decade >= LIGHTS_FROM) run(0, TALL - 4.12, 0.02, 0.7); if (p.lights && decade >= LIGHTS_FROM) for (let i = 1; i < 22; i += 1) { const [x, y, z] = on(0, TALL - 4.2, i / 22, 0.7); out.push(ball(x, y, z, 0.06, 1.2, 0xffd27a)); }
   return out;
 }

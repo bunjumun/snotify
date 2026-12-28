@@ -21,6 +21,9 @@ for (const r of city.freeway.roads) {
   for (; box < line.length; box += BOX) { const p = line.at(box); put('fwcallbox', ...beside(p, half + 2.2), p.h + Math.PI, 0.6); } box = Math.max(20, box - line.length);
   for (let d = LOOSE * rng(); d < line.length; d += LOOSE * (0.5 + rng())) { const p = line.at(d), id = next(), o = rng() < 0.22 ? (rng() - 0.5) * (r.width - 3) : (rng() < 0.6 ? 1 : -1) * (half + 0.3 + rng() * 1.6); put(id, ...beside(p, o), rng() * 6.283, 1.2); }
 }
+/* Under the bridges, where the rain does not reach and the sound does: one thing a bridge, off the lanes. */
+const UNDER = FW_KINDS.filter((k) => k.under), dry = (x, z) => city.onStreet(x, z, -1.5) && city.freeway.at(x, z, -6)?.y < FLOOR && !city.freeway.at(x, z, -6).ramp && x > B[0] + 8 && x < B[2] - 8 && z > B[1] + 8 && z < B[3] - 8; let turn = 0;
+for (const r of city.freeway.roads) { const line = walk(r.pts); for (let d = 4; d < line.length; d += 3) { const p = line.at(d), [x, z] = beside(p, r.width / 2 + 2.6); if (!dry(x, z) || taken.some(([a, b, q]) => q === 9 ? Math.hypot(a - x, b - z) < 26 : Math.hypot(a - x, b - z) < q + 1.6)) continue; taken.push([x, z, 9]); out.get(UNDER[turn++ % UNDER.length].id).push([x, z, p.h + Math.PI / 2]); } }
 const pack = (rows) => { const b = Buffer.alloc(rows.length * 5); rows.forEach(([x, z, h], i) => { b.writeInt16LE(Math.round(x * 4), i * 5); b.writeInt16LE(Math.round(z * 4), i * 5 + 2); b.writeUInt8(((Math.round(h / 6.283185 * 256) % 256) + 256) % 256, i * 5 + 4); }); return b.toString('base64'); };
 writeFileSync(new URL('../src/fw-list.js', import.meta.url), `/* Written by tools/fw.mjs. Five bytes a piece: x, z (quarter metres, 16 bit), heading. */\nexport const FREEWAY = {\n${FW_KINDS.map((k) => `  ${k.id}: '${pack(out.get(k.id))}',`).join('\n')}\n};\n`);
 console.log([...out].map(([k, v]) => `${k} ${v.length}`).join(', '));

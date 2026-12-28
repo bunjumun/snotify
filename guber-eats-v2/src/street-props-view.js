@@ -5,6 +5,7 @@ import { CELL, around } from './street-props.js';
 
 const SHOW = 240, DROP = 420, FLYING = 14, SPRAY = 220, JET = 14, GRAVITY = 14;
 
+const DOWN = -6; // what lies on the freeway is looked up from down there, or it would stand on the bridge above it
 export class StreetPropsView {
   constructor(props, groundAt) {
     this.props = props; this.groundAt = groundAt; this.group = new THREE.Group(); this.blocks = new Map(); this.shapes = new Map(); this.flying = []; this.jets = []; this.look = 0; this.decade = null; this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 });
@@ -16,7 +17,7 @@ export class StreetPropsView {
     const here = items.filter((i) => around(i.kind, this.decade)); if (!here.length) { this.blocks.set(key, { mesh: null, from: new Map() }); return; }
     const total = here.reduce((n, i) => n + this.shape(i.kind).attributes.position.count, 0) * 3, pos = new Float32Array(total), nor = new Float32Array(total), col = new Float32Array(total), from = new Map(); let o = 0;
     for (const it of here) {
-      const g = this.shape(it.kind), P = g.attributes.position.array, N = g.attributes.normal.array, s = Math.sin(it.h), c = Math.cos(it.h), y = this.groundAt(it.x, it.z); from.set(it, [o, P.length]); col.set(g.attributes.color.array, o);
+      const g = this.shape(it.kind), P = g.attributes.position.array, N = g.attributes.normal.array, s = Math.sin(it.h), c = Math.cos(it.h), y = this.groundAt(it.x, it.z, it.kind.low ? DOWN : 0); from.set(it, [o, P.length]); col.set(g.attributes.color.array, o);
       for (let i = 0; i < P.length; i += 3) { pos[o + i] = it.x + P[i] * c + P[i + 2] * s; pos[o + i + 1] = y + P[i + 1]; pos[o + i + 2] = it.z - P[i] * s + P[i + 2] * c; nor[o + i] = N[i] * c + N[i + 2] * s; nor[o + i + 1] = N[i + 1]; nor[o + i + 2] = N[i + 2] * c - N[i] * s; } o += P.length;
     }
     const g = new THREE.BufferGeometry(); for (const [k, v] of [['position', pos], ['normal', nor], ['color', col]]) g.setAttribute(k, new THREE.BufferAttribute(v, 3)); g.computeBoundingSphere();
@@ -32,13 +33,13 @@ export class StreetPropsView {
   keyOf(it) { return `${Math.floor(it.x / CELL)},${Math.floor(it.z / CELL)}`; }
   /** The van hit it: off it goes. */
   fling(it, car) {
-    this.take(it, this.keyOf(it)); const m = new THREE.Mesh(this.shape(it.kind), this.mat); m.position.set(it.x, this.groundAt(it.x, it.z), it.z); m.rotation.y = it.h; m.castShadow = true; this.group.add(m); const v = Math.hypot(car.vx, car.vz), side = Math.sign((it.x - car.x) * car.vz - (it.z - car.z) * car.vx) || 1;
+    this.take(it, this.keyOf(it)); const m = new THREE.Mesh(this.shape(it.kind), this.mat); m.position.set(it.x, this.groundAt(it.x, it.z, it.kind.low ? DOWN : 0), it.z); m.rotation.y = it.h; m.castShadow = true; this.group.add(m); const v = Math.hypot(car.vx, car.vz), side = Math.sign((it.x - car.x) * car.vz - (it.z - car.z) * car.vx) || 1;
     this.flying.push({ m, x: car.vx * 1.05 + car.vz * 0.22 * side, y: 3 + v * 0.22, z: car.vz * 1.05 - car.vx * 0.22 * side, spin: 3 + v * 0.25, t: 0 }); if (this.flying.length > FLYING) this.group.remove(this.flying.shift().m);
     if (it.kind.id === 'hydrant') { this.jets.push({ x: it.x, z: it.z, t: 0 }); if (this.jets.length > 2) this.jets.shift(); }
   }
   update(dt, x, z, decade) {
     if (decade !== this.decade) { this.decade = decade; for (const k of [...this.blocks.keys()]) this.drop(k); this.look = 0; }
-    for (const f of this.flying) { f.t += dt; const p = f.m.position, floor = this.groundAt(p.x, p.z) + 0.15; f.y -= GRAVITY * dt; p.x += f.x * dt; p.y += f.y * dt; p.z += f.z * dt; if (p.y < floor && f.y < 0) { p.y = floor; f.y *= -0.35; f.x *= 0.6; f.z *= 0.6; f.spin *= 0.5; } f.m.rotation.x += f.spin * dt; f.m.rotation.z += f.spin * 0.6 * dt; if (f.t > 5) this.group.remove(f.m); }
+    for (const f of this.flying) { f.t += dt; const p = f.m.position, floor = this.groundAt(p.x, p.z, p.y) + 0.15; f.y -= GRAVITY * dt; p.x += f.x * dt; p.y += f.y * dt; p.z += f.z * dt; if (p.y < floor && f.y < 0) { p.y = floor; f.y *= -0.35; f.x *= 0.6; f.z *= 0.6; f.spin *= 0.5; } f.m.rotation.x += f.spin * dt; f.m.rotation.z += f.spin * 0.6 * dt; if (f.t > 5) this.group.remove(f.m); }
     if (this.flying.some((f) => f.t > 5)) this.flying = this.flying.filter((f) => f.t <= 5); this.spray(dt);
     this.look -= dt; if (this.look > 0) return; this.look = 0.2; const due = [], C = CELL, i0 = Math.floor(x / C), j0 = Math.floor(z / C);
     for (let i = i0 - 2; i <= i0 + 2; i++) for (let j = j0 - 2; j <= j0 + 2; j++) { const key = `${i},${j}`, items = this.props.cells.get(key); if (!items || this.blocks.has(key)) continue; const d = Math.hypot((i + 0.5) * C - x, (j + 0.5) * C - z); if (d < SHOW + C / 2) due.push([d, key, items]); }

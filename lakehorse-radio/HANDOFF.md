@@ -1467,3 +1467,14 @@ light from the torch. Still no drawn metal.
   given as output). This change was finished in a clone from GitHub.
   The folder was restored from a snapshot. `pack_game.py` now refuses any output folder that has files in it, except its
   own `build/sd-game`.
+
+## 2026-12-28: load test on 1.6.0 - the box fails under parallel downloads
+
+Reported by the Guber Eats session, Bluetooth off; not re-run or checked by the session writing this.
+- One song plus 4 parallel `/game/` downloads: 2 of 84 files arrived, the song broke, and the box was back about 15 s after
+  the test (freeHeap 85872, minFreeHeap 85804, which looks like a restart).
+- 4 parallel downloads, no song: 24 of 84 timed out, minFreeHeap 13356.
+- One song plus 1 download at a time: 84 of 84.
+- One `city.json` response in Chrome stopped at 120 of 223 KB while a song loaded.
+- Guber Eats v2 loads one map file at a time, so it is not blocked. **Next firmware work:** reproduce it with serial attached,
+  and get the reset reason before changing anything.

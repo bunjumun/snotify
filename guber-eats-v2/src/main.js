@@ -59,6 +59,8 @@ import { VENUES, isOpen } from './venues.js';
 import { ShopView } from './shops-view.js';
 import { NAMES, ROOFS } from './name-list.js';
 import { Messages } from './messages.js';
+import { STAGES } from './festivals.js';
+import { bulletinsFor } from './bulletins.js';
 import { Radio } from './radio.js';
 import { RoofView } from './roofs-view.js';
 import { FLYERS } from './flyer-list.js';
@@ -279,7 +281,7 @@ class Game {
     for (const e of this.coffee.update(dt, c)) { if (e.type === 'coffeeEnd') { this.hud.later('The coffee wore off', 'Back to regular tired'); continue; } const price = e.price * O.wage; O.credit(-price); this.sounds.ding(true); this.hud.toast('Caffeinated', `${money(price)} at ${e.shop.name}. ${e.line}.`, 'good'); }
     const near = this.doors.nearest(c), door = this.pilot || this.hunt.on || this.doinks.trip > 0 ? null : this.doors.update(dt, c); if (near && near.m < 90 && !near.d.told && !this.pilot) { near.d.told = true; this.hud.later(`You can skate ${near.d.name}`, 'Stop in the ring under the giant skateboard'); } if (door) { this.enter(door); return; }
     for (const e of this.rivals.update(dt, c, O, this.traffic.cars)) { this.sounds.tune(false); this.hud.toast('Too slow', `A rival took the order from ${e.order.from.name}. Ram it while your hands are empty`, 'bad'); }
-    const news = this.hunt.on || this.pilot ? null : this.radio.update(dt, c.x, c.z, this.run.era.decade); if (news) this.hud.later(news.ad ? 'A word from our sponsor' : `On the radio in ${news.area}`, news.line); const ping = this.messages.update(dt, this.run.era.decade, !!news || this.hunt.on || !!this.pilot || this.hud.queue.length > 0); if (ping) this.hud.later(...ping); const said = this.hunt.on || this.pilot || this.hud.queue.length ? null : this.busTalk.update(dt, c, this.run.era.decade); if (said) this.hud.later('Somebody at the bus stop', said);
+    const news = this.hunt.on || this.pilot ? null : this.radio.update(dt, c.x, c.z, this.run.era.decade, () => bulletinsFor(this.now())); if (news) this.hud.later(news.ad ? 'A word from our sponsor' : `On the radio in ${news.area}`, news.line); const ping = this.messages.update(dt, this.run.era.decade, !!news || this.hunt.on || !!this.pilot || this.hud.queue.length > 0); if (ping) this.hud.later(...ping); const said = this.hunt.on || this.pilot || this.hud.queue.length ? null : this.busTalk.update(dt, c, this.run.era.decade); if (said) this.hud.later('Somebody at the bus stop', said);
     for (const e of this.walkers.update(dt, c, { x: this.car.x, z: this.car.z, h: this.chase.yaw })) this.hud.later('Watch it!', e.line); const group = this.crews.update(dt, c, this.run.era.decade); this.crewsView.update(this.crews.crew, (x, z) => this.query.groundAt(x, z) || 0.12); if (group) this.hud.later(group.title, group.line);
     this.secrets(dt); for (const e of O.update(dt, c)) {
       if (e.type === 'gig') { this.sounds.ding(true); this.hud.toast(`You made the gig +${money(e.share)}`, `${e.venue ? e.venue.name : 'The basement'} paid ${money(e.door)}, split four ways`, 'good'); this.decade(this.run.advance()); continue; }
@@ -289,6 +291,8 @@ class Game {
     }
     this.bills(dt, c);
   }
+  /** What bulletins.js wants to know. */
+  now() { const { x, z } = this.car, d = this.run.era.decade; return { x, z, weather: this.weather, brick: this.chase.hum > 0, tracks: this.feel.rail, stages: STAGES.filter((s) => s[6] <= d + 9 && s[7] >= d).map((s) => [s[3], s[4]]), crew: !!this.crews.crew, found: this.finds.found.size }; }
   /** The last delivery is made: tonight you play. */
   gigCall(e) { if (e) this.hud.later('You have a gig tonight', 'Follow the arrow and load in. The decade is not over until you play', 'good'); }
   /** Bernstain folders, the trucks they bring and the whistle that ends it. */

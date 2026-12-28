@@ -4,7 +4,7 @@ import { THIRD_NEWS } from './third-words.js';
 import { areaOf, Dealer } from './order-words.js';
 import { adsFor } from './radio-ads.js';
 
-const HOLD = 3, GAP = 50, AD = 80; // AD: a commercial after this long in one place without news. seconds inside a neighborhood before the radio notices, and between two lines
+const TIMELY = 0.3 /* how often a neighborhood's news gives way to a bulletin */, HOLD = 3, GAP = 50, AD = 80; // AD: a commercial after this long in one place without news. seconds inside a neighborhood before the radio notices, and between two lines
 export const NEWS = {
   'German Village': { any: ['A tour bus is stuck between two flower boxes. It lives there now'], 1990: ['A cottage sold for ninety thousand. Neighbors call it obscene', 'The bookstore added a room. It has thirty one'], 2000: ['A committee has approved a shade of green', 'Someone moved a brick. Meeting at seven'], 2010: ['A cottage sold for six hundred thousand. It has one closet', 'The bookstore has lost a customer. He was last seen in room nineteen'], 2020: ['A cottage sold for a million. The closet was the selling point', 'The committee has approved your haircut'] },
   'Brewery District': { any: ['No beer is brewed on this block. The name is a memorial'], 1990: ['Eleven nightclubs, one parking lot, no survivors', 'Two for one drinks until the liquor board arrives'], 2000: ['The nightclub is an office. The office has a foosball table', 'The last dance floor is now a dentist'], 2010: ['The brewery opened a brewery', 'Loft living from the twelve hundreds. The ghost is extra'], 2020: ['The office is an apartment. The foosball table is a bedroom', 'A brewery closed. A brewery opened. Same guy'] },
@@ -30,10 +30,10 @@ export const linesFor = (area, decade) => { const n = NEWS[area]; return n ? [..
 
 export class Radio {
   constructor(rng) { this.dealer = new Dealer(rng); this.area = null; this.inside = 0; this.quiet = 12; this.said = false; }
-  /** Returns { area, line } when there is something to say, or null. */
-  update(dt, x, z, decade) {
-    this.quiet -= dt; const area = areaOf(x, z); if (area !== this.area) { this.area = area; this.inside = 0; this.said = false; } this.inside += dt; if (this.said && this.inside > AD && this.quiet < GAP - AD) { this.quiet = GAP; return { ad: true, area: null, line: this.dealer.deal(adsFor(decade)) }; }
+  /** bulletins(): what it could say about right now; those take turns with the commercials. Returns { area, line } when there is something to say, or null. */
+  update(dt, x, z, decade, bulletins = null) {
+    this.quiet -= dt; const area = areaOf(x, z); if (area !== this.area) { this.area = area; this.inside = 0; this.said = false; } this.inside += dt; if (this.said && this.inside > AD && this.quiet < GAP - AD) { this.quiet = GAP; const now = this.turn ? null : bulletins?.(); this.turn = !this.turn && !!now?.length; if (this.turn) return { area, line: this.dealer.deal(now) }; return { ad: true, area: null, line: this.dealer.deal(adsFor(decade)) }; }
     if (this.said || this.inside < HOLD || this.quiet > 0) return null;
-    const lines = linesFor(area, decade); this.said = true; if (!lines.length) return null; this.quiet = GAP; return { area, line: this.dealer.deal(lines) };
+    const lines = linesFor(area, decade); const now = (this.dealer.rng() < TIMELY && bulletins?.()) || []; this.said = true; if (!lines.length) return null; this.quiet = GAP; return { area, line: this.dealer.deal(now.length ? now : lines) };
   }
 }

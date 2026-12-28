@@ -17,15 +17,16 @@ function join(parts) {
 }
 const strap = (y, r) => new THREE.TorusGeometry(r * 1.05, r * 0.1, 6, 24).rotateX(Math.PI / 2).translate(0, y, 0), front = (y, r, from, to, out = 1.13) => new THREE.SphereGeometry(r * out, 18, 10, 0, Math.PI, Math.PI * from, Math.PI * (to - from)).translate(0, y, 0);
 /** A cloth mask from the nose to under the chin, with loops that show from behind. For a head of radius r at height y, facing +z. */
-const mask = (y, r) => join([[front(y, r, 0.42, 0.9), '#ffffff'], [strap(y - r * 0.05, r), '#ffffff']]);
-const goggles = (y, r) => join([[front(y, r, 0.3, 0.44, 1.2), '#7fd0e6'], [strap(y + r * 0.35, r), '#17181b']]);
+export const mask = (y, r) => join([[front(y, r, 0.42, 0.9), '#ffffff'], [strap(y - r * 0.05, r), '#ffffff']]);
+export const goggles = (y, r) => join([[front(y, r, 0.3, 0.44, 1.2), '#7fd0e6'], [strap(y + r * 0.35, r), '#17181b']]);
 /** A gas mask: grey rubber, one wide tinted visor and a filter on each cheek. Never two round pale eyes on a dark head, which reads as a caricature. */
 const respirator = (y, r) => join([[front(y, r, 0.46, 0.95, 1.2), '#8a9186'], [front(y, r, 0.26, 0.47, 1.24), '#2f7f96'], [strap(y + r * 0.45, r), '#5d635b'], [strap(y - r * 0.2, r), '#5d635b'], ...[-1, 1].map((s) => [new THREE.CylinderGeometry(r * 0.36, r * 0.36, r * 0.3, 14).rotateX(Math.PI / 2).rotateY(s * 0.9).translate(s * r * 0.98, y - r * 0.5, r * 0.85), '#d0568c'])]);
 /** Hair, or a police helmet, over the top and back of the head. */
 export const cap = (y, r, down) => new THREE.SphereGeometry(r * 1.1, 16, 8, 0, Math.PI * 2, 0, Math.PI * down).rotateX(-0.45).translate(0, y, 0);
 /** What somebody in the crowd wears over the mouth and eyes. */
 const gear = (id) => (id % 6 === 4 ? 'respirator' : id % 3 === 1 ? 'goggles' : 'mask');
-const cloth = (color) => paint(color, { side: THREE.DoubleSide, roughness: 0.9, vertexColors: true }), MASKS = ['#f2efe8', '#8fc7dd', '#17181b', '#d8412f', '#e8c24a', '#f2efe8'];
+export const cloth = (color) => paint(color, { side: THREE.DoubleSide, roughness: 0.9, vertexColors: true });
+export const MASKS = ['#f2efe8', '#8fc7dd', '#17181b', '#d8412f', '#e8c24a', '#f2efe8'];
 /** People as four instanced parts. */
 export class Figures {
   constructor(group, max, { legs, torso, head, extra }) {
@@ -50,7 +51,7 @@ export class MarchView {
     this.puffs = many(g, new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: smoke(), color: 0xcdbfa6, transparent: true, opacity: 0.55, depthWrite: false }), CLOUDS * PUFFS); this.puffs.castShadow = false; this.cans = many(g, new THREE.CylinderGeometry(0.09, 0.09, 0.32, 10).rotateZ(Math.PI / 2).translate(0, 0.1, 0), paint('#8f959c', { metalness: 0.7, roughness: 0.3 }), CLOUDS); this.rings = many(g, new THREE.RingGeometry(0.86, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 0.7, 0.25), transparent: true, opacity: 0.75, depthWrite: false }), CLOUDS); this.rings.castShadow = false;
     this.gate = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 2.2, 0.8), transparent: true, opacity: 0.35, depthWrite: false })); this.gates = [this.gate, this.gate.clone(), this.gate.clone()]; g.add(...this.gates);
     this.tables = [0, 1, 2].map(() => { const t = new THREE.Group(), white = paint('#f4efe4'); put(t, box(2, 0.08, 0.8), white, 0, 0.8, 0); for (const x of [-0.9, 0.9]) for (const z of [-0.3, 0.3]) put(t, box(0.06, 0.8, 0.06), paint('#555555'), x, 0.4, z); t.userData.jugs = [-0.7, -0.35, 0, 0.35, 0.7].map((x) => put(t, box(0.2, 0.3, 0.2), paint('#bfe3f2', { roughness: 0.2 }), x, 1, 0)); put(t, box(1.7, 0.42, 0.03), lettering('FREE WATER', 512, 128, '#2f7f86', '#f6ead2', 84), 0, 0.52, 0.42); put(t, box(1.7, 0.42, 0.03), lettering('FREE WATER', 512, 128, '#2f7f86', '#f6ead2', 84), 0, 0.52, -0.42, 0, Math.PI); g.add(t); return t; });
-    this.me = new THREE.Group(); this.body = person(this.me, 0, 0.86, 0, 0, SKINS[0], '#f0a92c'); this.body.add(new THREE.Mesh(mask(0.84, 0.165), cloth('#f2efe8'))); put(this.me, box(0.52, 0.5, 0.42), paint('#d8412f'), 0, 1.3, -0.42); put(this.me, box(0.44, 0.16, 0.02), lettering('GUBER', 256, 96, '#d8412f', '#f6ead2', 64), 0, 1.36, -0.64, 0, Math.PI); this.jug = put(this.me, box(0.17, 0.28, 0.17), paint('#bfe3f2', { roughness: 0.2 }), 0.36, 0.95, 0.24); this.splash = many(g, new THREE.SphereGeometry(0.07, 6, 5), paint('#cfefff', { emissive: 0x335566 }), 24); g.add(this.me); this.splashAge = 9;
+    this.me = new THREE.Group(); this.body = person(this.me, 0, 0.86, 0, 0, SKINS[0], '#f0a92c'); put(this.me, box(0.52, 0.5, 0.42), paint('#d8412f'), 0, 1.3, -0.42); put(this.me, box(0.44, 0.16, 0.02), lettering('GUBER', 256, 96, '#d8412f', '#f6ead2', 64), 0, 1.36, -0.64, 0, Math.PI); this.jug = put(this.me, box(0.17, 0.28, 0.17), paint('#bfe3f2', { roughness: 0.2 }), 0.36, 0.95, 0.24); this.splash = many(g, new THREE.SphereGeometry(0.07, 6, 5), paint('#cfefff', { emissive: 0x335566 }), 24); g.add(this.me); this.splashAge = 9;
     this.mat = new THREE.Matrix4(); this.pos = new THREE.Vector3(); this.scl = new THREE.Vector3(); this.rot = new THREE.Quaternion(); this.faces = []; this.facing = new THREE.Quaternion(); this.spin = new THREE.Quaternion(); this.fwd = new THREE.Vector3(0, 0, 1);
   }
   y(x, z) { return this.query.groundAt(x, z); }

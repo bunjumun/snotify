@@ -1,7 +1,7 @@
 /* Draws the people on the sidewalks and the rival vans. */
 import * as THREE from 'three';
 import { Config } from './config.js';
-import { Figures, HAIR, SHIRTS, SKINS, cap, many, tint } from './march-view.js';
+import { Figures, HAIR, MASKS, SHIRTS, SKINS, cap, cloth, goggles, many, mask, tint } from './march-view.js';
 import { paint } from './rides-view.js';
 import { mulberry32 } from './util.js';
 import { buildVan } from './van.js';
@@ -12,7 +12,10 @@ import { solidsToGeometry } from './locals-view.js';
 const MAX = Config.people.count, SHOW_KIT = 130, SHOW = 420, LOOK = { year: 2020, accent: '#35c96b', night: false, plate: '5 STARS', name: 'top rated' };
 
 export class PeopleView {
-  constructor(query) { this.query = query; this.group = new THREE.Group(); this.figures = new Figures(this.group, MAX, { legs: (i) => ['#2f3a52', '#4a4a4f', '#6a5a44', '#23252b'][i % 4], torso: (i) => SHIRTS[(i * 5 + 3) % 8], head: (i) => SKINS[(i * 7 + 2) % 6] }); this.hair = many(this.group, cap(1.72, 0.17, 0.46), paint('#ffffff', { roughness: 0.95 }), MAX); for (let i = 0; i < MAX; i += 1) this.hair.setColorAt(i, tint(HAIR[(i * 3 + 1) % 8])); }
+  constructor(query) { this.query = query; this.group = new THREE.Group(); this.figures = new Figures(this.group, MAX, { legs: (i) => ['#2f3a52', '#4a4a4f', '#6a5a44', '#23252b'][i % 4], torso: (i) => SHIRTS[(i * 5 + 3) % 8], head: (i) => SKINS[(i * 7 + 2) % 6] }); this.hair = many(this.group, cap(1.72, 0.17, 0.46), paint('#ffffff', { roughness: 0.95 }), MAX); for (let i = 0; i < MAX; i += 1) this.hair.setColorAt(i, tint(HAIR[(i * 3 + 1) % 8]));
+    /* Everybody wears a mask, and one in nine goggles as well. */
+    this.masks = many(this.group, mask(1.72, 0.17), cloth('#ffffff'), MAX); for (let i = 0; i < MAX; i += 1) this.masks.setColorAt(i, tint(MASKS[(i * 5 + 1) % 6])); this.goggles = many(this.group, goggles(1.72, 0.17), cloth('#ffffff'), MAX); this.eyes = many(this.group, solidsToGeometry([-0.06, 0.06].map((x) => ['box', x, 1.765, 0.157, 0.035, 0.03, 0.02, 0x17181b, 0, 0, 0])), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 }), MAX);
+    this.worn = [this.hair, this.masks, this.eyes]; }
   /** The dogs, the strollers, the gear. */
   carry(list, x, z) {
     this.things ||= KINDS.map((k) => ({ k, mesh: many(this.group, solidsToGeometry(k.shape), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), 24), n: 0 })); for (const t of this.things) t.n = 0;
@@ -26,8 +29,8 @@ export class PeopleView {
     for (const t of this.things) { t.mesh.count = t.n; t.mesh.instanceMatrix.needsUpdate = true; }
   }
   update(list, x, z) {
-    this.carry(list, x, z); let n = 0; for (const w of list) { if (n >= MAX || Math.hypot(w.x - x, w.z - z) > Config.people.gone) continue; const { flat, up } = Walkers.pose(w), y = this.query.groundAt(w.x, w.z); this.figures.put(n, w.x, y + up + flat * 0.2, w.z, w.h, flat ? 0 : Math.sin(w.step), false, flat * 2.6, flat * 1.5); this.hair.setMatrixAt(n, this.figures.b); n += 1; }
-    this.figures.done(n); this.hair.count = n; this.hair.instanceMatrix.needsUpdate = true;
+    this.carry(list, x, z); let n = 0, g = 0; for (const w of list) { if (n >= MAX || Math.hypot(w.x - x, w.z - z) > Config.people.gone) continue; const { flat, up } = Walkers.pose(w), y = this.query.groundAt(w.x, w.z); this.figures.put(n, w.x, y + up + flat * 0.2, w.z, w.h, flat ? 0 : Math.sin(w.step), false, flat * 2.6, flat * 1.5); for (const m of this.worn) m.setMatrixAt(n, this.figures.b); if (n % 9 === 4) this.goggles.setMatrixAt(g++, this.figures.b); n += 1; }
+    this.figures.done(n); for (const m of this.worn) m.count = n; this.goggles.count = g; for (const m of [...this.worn, this.goggles]) m.instanceMatrix.needsUpdate = true;
   }
 }
 

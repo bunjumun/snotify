@@ -13,16 +13,18 @@ export const pivot = (to, x, y, z) => { const p = new THREE.Group(); p.position.
 const lamps = (g, x, y, front, back) => { for (const s of x ? [-1, 1] : [0]) { put(g, box(0.24, 0.16, 0.06), glow('#fff0c0', 4), s * x, y, front); put(g, box(0.24, 0.16, 0.06), glow('#ff2a2a', 1.6), s * x, y, back); } };
 const wheel = (g, r, w, x, z, steers = false) => { const hub = pivot(g, x, r, z), roll = pivot(hub, 0, 0, 0); put(roll, rod(r, w, 18), paint('#0c0c0e'), 0, 0, 0, 0, 0, Math.PI / 2); for (const a of [0, Math.PI / 2]) put(roll, box(w + 0.02, r * 1.3, r * 0.22), paint('#9a9a96'), 0, 0, 0, a); return { hub, roll, r, steers }; };
 const turn = (wheels, car, steer) => { for (const w of wheels) { w.roll.rotation.x = car.wheelSpin * 0.46 / w.r; if (w.steers) w.hub.rotation.y = steer * 0.42; } };
+/** Half a ball over nose, mouth and chin. Everybody in this town wears one. */
+const MASK_R = 0.172, maskShape = () => new THREE.SphereGeometry(MASK_R, 16, 8, 0, Math.PI, Math.PI * 0.44, Math.PI * 0.46), MASKS = ['#f2efe8', '#8fc7dd', '#17181b', '#e8c24a'];
 /** Legs hang from the hips so they can pedal or stride. */
 export function person(to, x, y, z, ry, skin, shirt, k = 1) {
-  const p = pivot(to, x, y, z); p.rotation.y = ry; p.scale.setScalar(k); put(p, box(0.4, 0.6, 0.24), paint(shirt), 0, 0.34, 0); put(p, ball(0.15), paint(skin), 0, 0.84, 0.02); put(p, ball(0.16), paint('#2a1d18'), 0, 0.89, -0.03);
+  const p = pivot(to, x, y, z); p.rotation.y = ry; p.scale.setScalar(k); put(p, box(0.4, 0.6, 0.24), paint(shirt), 0, 0.34, 0); put(p, ball(0.15), paint(skin), 0, 0.84, 0.02); put(p, ball(0.16), paint('#2a1d18'), 0, 0.89, -0.03); put(p, maskShape(), paint(MASKS[Math.abs(Math.round(x * 7 + z * 3)) % MASKS.length], { side: THREE.DoubleSide }), 0, 0.84, 0.02); for (const s of [-1, 1]) put(p, box(0.03, 0.03, 0.02), paint('#17181b'), s * 0.055, 0.875, 0.165);
   for (const s of [-1, 1]) put(p, box(0.1, 0.1, 0.5), paint(skin), s * 0.24, 0.42, 0.24, 0.25); p.legs = [-1, 1].map((s) => { const l = pivot(p, s * 0.11, 0.04, 0); put(l, box(0.15, 0.72, 0.17), paint('#28324a'), 0, -0.36, 0); return l; }); return p;
 }
 
 function scooter() {
   const g = new THREE.Group(), dark = paint('#17181b'), silver = paint('#c9ccd2', { metalness: 0.7, roughness: 0.3 }), wheels = [wheel(g, 0.13, 0.08, 0, 0.55, true), wheel(g, 0.13, 0.08, 0, -0.5)];
   put(g, box(0.2, 0.07, 1), dark, 0, 0.2, 0); const post = pivot(g, 0, 0.2, 0.52); post.rotation.x = -0.12; put(post, rod(0.035, 1.05), silver, 0, 0.52, 0); put(post, box(0.58, 0.05, 0.05), dark, 0, 1.05, 0); put(post, box(0.12, 0.1, 0.05), glow('#fff0c0', 4), 0, 0.88, 0.05); put(g, box(0.12, 0.06, 0.04), glow('#ff2a2a', 2), 0, 0.26, -0.56);
-  const rider = person(g, 0, 0.95, -0.12, 0, SKINS[1], '#2f3b2f'); rider.legs[0].rotation.x = 0.16; rider.legs[1].rotation.x = -0.16; put(rider, ball(0.19), paint('#f4efe4'), 0, 0.91, -0.03); // a helmet, for once
+  const rider = person(g, 0, 0.95, -0.12, 0, SKINS[1], '#2f3b2f'); rider.legs[0].rotation.x = 0.16; rider.legs[1].rotation.x = -0.16; put(rider, ball(0.18), paint('#f4efe4'), 0, 0.925, -0.03); // a helmet, for once
   const bag = canvas(128, 128, (c) => { c.fillStyle = ORANGE; c.fillRect(0, 0, 128, 128); c.fillStyle = '#17120f'; c.font = '900 34px Helvetica,Arial,sans-serif'; c.textAlign = 'center'; c.fillText('GUBER', 64, 60, 118); c.fillText('EATS', 64, 94, 118); }); put(rider, box(0.58, 0.6, 0.42), bag, 0, 0.42, -0.36);
   return { g, animate(car, steer) { turn(wheels, car, steer); post.rotation.y = steer * 0.35; rider.rotation.z = -car.roll * 1.5; rider.rotation.x = car.boostT > 0 ? 0.3 : 0.05; } };
 }

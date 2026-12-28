@@ -6,7 +6,7 @@ import { kindOf } from './walker-kinds.js';
 const P = Config.people, WEIGHT = [3, 1.6, 0.35];
 
 export class Walkers {
-  constructor(graph, city, rng, count = P.count) { Object.assign(this, { graph, city, rng, count, list: [], look: 0, next: 0, born: 0, quiet: 0, decade: 2020 }); }
+  constructor(graph, city, rng, count = P.count) { Object.assign(this, { graph, city, rng, count, list: [], look: 0, next: 0, born: 0, quiet: 0, decade: 2020, stops: [] }); }
   spot(w, d) { const st = w.e.st, p = st.at(d), off = w.side * (st.width / 2 + P.off); return { x: p.x - Math.cos(p.h) * off, z: p.z + Math.sin(p.h) * off, h: p.h + (w.dir > 0 ? 0 : Math.PI) }; }
   free(p) { return !this.city.onStreet(p.x, p.z, 0.4) && !this.city.pointInBuilding(p.x, p.z, 0, 0.5) && this.city.groundAt(p.x, p.z) > 0; }
   /** New people come out where you are not looking, or far enough off. */
@@ -14,7 +14,7 @@ export class Walkers {
     if (this.list.length >= this.count) return; const near = this.graph.edges.filter((e) => e.open && e.len > 24 && Math.hypot(e.st.at(e.len / 2).x - view.x, e.st.at(e.len / 2).z - view.z) < P.far), weigh = (e) => e.len * WEIGHT[e.st.cls], total = near.reduce((s, e) => s + weigh(e), 0); if (!total) return; const most = Math.min(this.count, total / P.spread);
     for (let tries = 0; this.list.length < most && tries < this.count * 2; tries += 1) {
       let r = this.rng() * total, e = near[0]; for (e of near) { r -= weigh(e); if (r <= 0) break; } const w = { e, side: this.rng() < 0.5 ? 1 : -1, dir: this.rng() < 0.5 ? 1 : -1, d: 6 + this.rng() * (e.len - 12), pace: P.pace[0] + this.rng() * (P.pace[1] - P.pace[0]), step: this.rng() * 6, look: this.next, dive: 0, ox: 0, oz: 0 }, p = this.spot(w, w.d), m = Math.hypot(p.x - view.x, p.z - view.z), seen = (p.x - view.x) * Math.sin(view.h) + (p.z - view.z) * Math.cos(view.h) > -5;
-      if (m > P.far || (first ? m < 8 : seen && m < P.hidden) || !this.free(p)) continue; this.next = (this.next + 1) % P.count; w.kind = kindOf(this.born, this.decade); this.born += 1; w.pace *= w.kind?.pace ?? 1; this.list.push(Object.assign(w, p));
+      if (m > P.far || (first ? m < 8 : seen && m < P.hidden) || !this.free(p)) continue; this.next = (this.next + 1) % P.count; w.kind = kindOf(this.born, this.decade); this.born += 1; w.pace *= w.kind?.pace ?? 1; this.list.push(Object.assign(w, p)); if (this.stops.length) this.queue(w);
     }
   }
   /** car: the player at street level. Returns shout when somebody had to jump. */
@@ -23,9 +23,15 @@ export class Walkers {
     for (const w of this.list) {
       if (w.dive > 0) { this.dive(w, dt); continue; }
       const dx = w.x - car.x, dz = w.z - car.z, m = Math.hypot(dx, dz); if (car.speed > P.scare && car.grounded && m < (curb ? 13 : 4.5) + car.speed * 0.12 && this.coming(car, dx, dz)) { this.jump(w, car, dx, dz); if (curb && m < 9 && this.quiet <= 0) { this.quiet = P.quiet; this.said = shoutFor(this.rng, w, this.decade, this.said); ev.push({ type: 'shout', line: this.said }); } continue; }
-      const was = Math.floor(w.d), d = w.d + w.dir * w.pace * dt; if (Math.floor(d) !== was && (d < 3 || d > w.e.len - 3 || !this.free(this.spot(w, d + w.dir)))) w.dir = -w.dir; else w.d = d; const p = this.spot(w, w.d), k = Math.exp(-2.5 * dt); w.ox *= k; w.oz *= k; Object.assign(w, { x: p.x + w.ox, z: p.z + w.oz, h: p.h, step: w.step + Math.min(w.pace, 2.6) * dt * 3.4 });
+      if (w.wait > 0) { w.wait -= dt; w.step = 0; w.h = w.faces; continue; }
+      const was = Math.floor(w.d), d = w.d + w.dir * w.pace * dt; if (Math.floor(d) !== was && (d < 3 || d > w.e.len - 3 || !this.free(this.spot(w, d + w.dir)))) w.dir = -w.dir; else w.d = d; if (Math.floor(d) !== was && !w.waited) this.queue(w); const p = this.spot(w, w.d), k = Math.exp(-2.5 * dt); w.ox *= k; w.oz *= k; Object.assign(w, { x: p.x + w.ox, z: p.z + w.oz, h: p.h, step: w.step + Math.min(w.pace, 2.6) * dt * 3.4 });
     }
     return ev;
+  }
+  /** At a bus stop some stand a while and look down the road. Everybody keeps their distance. */
+  queue(w) {
+    const at = this.stops.find((s) => Math.hypot(s.x - w.x, s.z - w.z) < P.stop); if (!at) return; if (this.list.some((o) => o !== w && o.wait > 0 && Math.hypot(o.x - w.x, o.z - w.z) < P.apart)) return;
+    w.waited = true; if (this.rng() < P.ride) { w.wait = P.wait[0] + this.rng() * (P.wait[1] - P.wait[0]); w.faces = at.h + (this.rng() - 0.5) * 1.4; }
   }
   /** Is the van's path going to pass within arm's reach? */
   coming(car, dx, dz) { const f = (dx * car.vx + dz * car.vz) / (car.speed || 1), side = Math.abs(dx * car.vz - dz * car.vx) / (car.speed || 1); return f > -2 && side < 3.4; }

@@ -189,7 +189,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L90. Parking lots: painted rows, carts, light poles, oil spots, flattened cones
 - [x] L91. Back yards: clotheslines, sheds, gardens, above-ground pools, dogs that bark
 - [x] L92. Church signs and school signs with their own words, one for every real church and school
-- [ ] L93. Bus stops: route numbers, timetables, who is waiting and how long
+- [x] L93. Bus stops: route numbers, timetables, who is waiting and how long
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
 - 2026-12-28: L80: 86 more finds, 16 new shapes (`src/odd-shapes.js`, `tools/odd-src.mjs`). 1367 placed, 896 to find.
@@ -205,3 +205,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L83: fireflies, bats, geese in a V, and 2020s delivery drones (`src/dusk-life.js`, `src/dusk-view.js`).
 - 2026-12-28: L91: about 16,000 things out back of the houses, 18 kinds (`src/back-yard-kinds.js`).
 - 2026-12-28: L90: every real surface lot has painted stalls, about 20,000 parked cars, lights, oil and 15 kinds of things (`src/lots.js`, `tools/lots.mjs`).
+- 2026-12-28: L93: route signs and timetables on 380 stops, people waiting, and masks on every person on the sidewalk, every ride and in the skate rooms.

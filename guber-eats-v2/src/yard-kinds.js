@@ -5,6 +5,7 @@ import { BACK_YARD_KINDS } from './back-yard-kinds.js';
 import { CORNER_KINDS } from './corner-kinds.js';
 import { FENCE_KINDS } from './fence-kinds.js';
 import { FW_KINDS } from './fw-kinds.js';
+import { ALLEY_KINDS } from './alley-kinds.js';
 import { JOB_KINDS } from './job-kinds.js';
 import { LOT_KINDS } from './lot-kinds.js';
 import { MORE_YARD_KINDS } from './yard-kinds-more.js';
@@ -65,4 +66,5 @@ export const YARD_KINDS = [
   ...FENCE_KINDS,
   ...FW_KINDS,
   ...JOB_KINDS,
+  ...ALLEY_KINDS,
 ];

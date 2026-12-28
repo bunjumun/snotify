@@ -72,7 +72,7 @@ function cornice(s, b, f) {
 const FIELD = { x: -1624, z: -4374, low: 3.5 };
 function stadium(s, b, sd) {
   const far = b.pts.map((p) => Math.hypot(p[0] - FIELD.x, (p[1] - FIELD.z) * 0.62)), n = b.pts.length, y = far.map((d) => (d < 60 ? FIELD.low : b.h));
-  b.pts.forEach((p, i) => { const j = (i + 1) % n, q = b.pts[j]; if (y[i] === y[j]) s.wallQuad(p, q, 0, y[i], y[i] === b.h ? 3 : SKIN.STONE, sd); else s.face([[p[0], 0, p[1]], [p[0], y[i], p[1]], [q[0], y[j], q[1]], [q[0], 0, q[1]]], SKIN.STONE, sd); });
+  b.pts.forEach((p, i) => { const j = (i + 1) % n, q = b.pts[j]; if (y[i] === y[j]) s.wallQuad(p, q, 0, y[i], y[i] === b.h ? OFFICE + CIVIC_SKIN : SKIN.STONE, sd); else s.face([[p[0], 0, p[1]], [p[0], y[i], p[1]], [q[0], y[j], q[1]], [q[0], 0, q[1]]], SKIN.STONE, sd); });
   for (const f of THREE.ShapeUtils.triangulateShape(b.pts.map(([x, z]) => new THREE.Vector2(x, z)), [])) { const [i, j, k] = f, P = (v) => [b.pts[v][0], y[v], b.pts[v][1]], up = (b.pts[j][1] - b.pts[i][1]) * (b.pts[k][0] - b.pts[i][0]) - (b.pts[j][0] - b.pts[i][0]) * (b.pts[k][1] - b.pts[i][1]) > 0; s.face(up ? [P(i), P(j), P(k)] : [P(i), P(k), P(j)], SKIN.STONE, 0.5); }
 }
 
@@ -83,13 +83,17 @@ function statehouse(s, b, sd) {
   s.prism(b.pts, 0, b.h, wall, 0.3); s.flat(b.pts, b.h - PARAPET, SKIN.ROOF, sd);
   for (const [out, along] of [[-30.2, 3.2], [29.6, 3.2]]) { const m = at(out, 0), span = COLUMNS * along; for (let i = 0; i < COLUMNS; i += 1) { const p = at(out, (i - (COLUMNS - 1) / 2) * along); s.prism(ringPoly(p, 0.85, 10), 0.7, 13, SKIN.STONE, 0.4); } s.box(m[0], 0, m[1], 3.4, 0.7, span + 1.4, STATEHOUSE.turn, SKIN.STONE, 0.4); s.box(m[0], 13, m[1], 2.6, 2.6, span + 0.8, STATEHOUSE.turn, SKIN.STONE, 0.4); }
 }
+/** The LeVeque Tower: wings at its feet, then a square shaft with three setbacks and big carved figures on the first two, turning many sided above (its National Register form, sah-archipedia.org). Shops at street level only. */
+function leveque(s, b, sd) {
+  const wall = OFFICE + CIVIC_SKIN, turn = 0.14, c = centre(b.pts), w = Math.min(30, Math.sqrt(area(b.pts)) * 0.55), WINGS = 58, step = (y0, y1, k) => s.box(c[0], y0, c[1], w * k, y1 - y0, w * k, turn, wall, sd), round = (y0, y1, k, st) => { const p = ringPoly(c, w * k, 8); s.prism(p, y0, y1, st, sd); s.flat(p, y1, SKIN.ROOF, sd); };
+  const figures = (y, k, h) => { for (const q of rect(c[0], c[1], w * k, w * k, turn)) { s.box(q[0], y, q[1], 2.6, h, 2.6, turn, SKIN.STONE, 0.4); s.box(q[0], y + h, q[1], 1.6, 1.4, 1.6, turn, SKIN.STONE, 0.5); } };
+  s.prism(b.pts, 0, WINGS, OFFICE, sd); s.flat(b.pts, WINGS, SKIN.ROOF, sd);
+  step(WINGS, 122, 1); figures(121, 0.93, 6); step(122, 137, 0.84); figures(136.5, 0.76, 5); round(137, 150, 0.4, wall); round(150, 159, 0.31, wall); round(159, 160.2, 0.33, SKIN.STONE); round(160.2, 164, 0.2, SKIN.STONE); round(164, 169, 0.1, SKIN.COPPER);
+}
 /* Buildings people know by outline get their own shape. */
 const SPECIAL = {
   'Ohio Stadium': stadium,
-  'LeVeque Tower': (s, b, sd) => {
-    const c = centre(b.pts), w = Math.min(30, Math.sqrt(area(b.pts)) * 0.55); s.prism(b.pts, 0, 58, 3, sd); s.flat(b.pts, 58, SKIN.ROOF, sd);
-    s.box(c[0], 58, c[1], w, 78, w, 0.14, 3, sd); const o = [ringPoly(c, w * 0.52, 8), ringPoly(c, w * 0.42, 8), ringPoly(c, w * 0.3, 8)]; s.prism(o[0], 136, 150, 3, sd); s.flat(o[0], 150, SKIN.ROOF, sd); s.prism(o[1], 150, 160, 3, sd); s.flat(o[1], 160, SKIN.ROOF, sd); s.prism(o[2], 160, 167, 3, sd); s.flat(o[2], 167, SKIN.COPPER, sd);
-  },
+  'LeVeque Tower': leveque,
   'Ohio Statehouse': statehouse,
 };
 function area(p) { return Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2; }

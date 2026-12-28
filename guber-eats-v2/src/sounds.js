@@ -90,5 +90,6 @@ export class Sounds {
   whoosh() { if (!this.may('whoosh', 0.2)) return; this.burst(0.5, 0.9, 900, 'bandpass'); this.tone(150, 0.4, 'sawtooth', 0.16, { slide: 600 }); }
   /** Lighting up: v1's low thump and long breath out. */
   doink() { if (!this.may('doink', 0.5)) return; this.tone(55, 0.6, 'sine', 0.35); this.tone(82, 0.4, 'triangle', 0.18); this.burst(1.8, 0.25, 900, 'lowpass'); this.tune(true); }
+  bark() { if (!this.may('bark', 0.5)) return; for (const at of [0, 0.19]) { this.tone(420, 0.1, 'sawtooth', 0.06, { at, slide: 190 }); this.burst(0.07, 0.09, 900, 'bandpass', at); } }
   whistle() { if (!this.may('whistle', 0.5)) return; for (const [f, to, at, dur] of [[2350, 2500, 0, 0.45], [2600, 2400, 0.5, 0.9]]) { this.tone(f, dur, 'sine', 0.16, { at, slide: to }); this.tone(f + 30, dur, 'triangle', 0.08, { at }); } }
 }

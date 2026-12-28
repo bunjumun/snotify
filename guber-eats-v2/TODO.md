@@ -115,7 +115,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L37 done: box version, four decades, middle frame 16.5 to 16.6 ms, 99 in 100 under 20, worst 22; memory 426 to 729 MB. L39 done: crows, rabbits, raccoons, and deer north of -5600 (src/critters.js); no loose dog yet.
 - [x] L40. Ghost stories, things that started here, band life: 33 finds (tools/lore-src.mjs, src/lore-shapes.js), 524 finds
 - [x] L41. Corner stores, laundromats and churches with their own message boards, by neighborhood and decade
-- [ ] L42. A loose dog that follows the van a block
+- [x] L42. A loose dog that follows the van a block
 - [x] L43. Not needed: the pause menu already lists finds by part of town
 - 2026-12-28: L41 done: 31 letter boards that belong to nobody in particular (tools/board-src.mjs, src/board-shapes.js). The clock times once in this log were guesses and are gone; git has the real ones.
 - 2026-12-28: 22 signs stood where no street could read them (13 behind buildings, 9 too far off). tools/locals.mjs now looks for a spot the street can see, and a test guards it. 35 objects without words are still behind buildings, on purpose.
@@ -127,3 +127,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [ ] L47. More festivals and one-off nights by decade, from sources (block parties, record fairs, art hops)
 - [ ] L48. More radio lines and order notes that mention the new finds
 - [ ] L49. Second look at frame rate and memory on a long drive, after everything above
+- 2026-12-28: L42 done: a loose dog runs beside the van every minute or two, never within 3.4 m (src/dog.js). Next: L44, L47, L48, L49.

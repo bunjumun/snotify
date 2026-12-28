@@ -7,7 +7,7 @@ import { angDiff, clamp, damp, dampAngle, lerp } from './util.js';
 export class VehiclePhysics {
   constructor() { this.reset(0, 0, 0); }
   reset(x, z, heading) {
-    Object.assign(this, { x, z, y: 0, vx: 0, vz: 0, vy: 0, h: heading, grounded: true, airTime: 0, health: this.health ?? 100, dashBank: this.dashBank ?? 0, boostBanked: false, boostT: 0, boostCd: 0, driftT: 0, driftPaid: 0, drifting: false,
+    Object.assign(this, { x, z, y: 0, vx: 0, vz: 0, vy: 0, h: heading, grounded: true, airTime: 0, health: this.health ?? 100, dashBank: this.dashBank ?? 0, kick: this.kick ?? 0 /* 1 on coffee */, boostBanked: false, boostT: 0, boostCd: 0, driftT: 0, driftPaid: 0, drifting: false,
       yawRate: 0, vyPrev: 0, pitch: 0, roll: 0, dead: false, vf: 0, vl: 0, speed: 0, wheelSpin: 0 });
   }
   get forward() { return [Math.sin(this.h), Math.cos(this.h)]; }
@@ -15,13 +15,13 @@ export class VehiclePhysics {
   /** Returns events for the game: impacts, landing, drift ticks. */
   step(dt, inp, wq) {
     const c = Config.car, ev = [], s = this, d = DRIVE, D = Config.drive;
-    s.boostT = Math.max(0, s.boostT - dt); if (s.boostT <= 0) s.boostBanked = false; if (s.boostT <= 0) s.boostCd = Math.max(0, s.boostCd - dt);
+    s.boostT = Math.max(0, s.boostT - dt); if (s.boostT <= 0) s.boostBanked = false; if (s.boostT <= 0) s.boostCd = Math.max(0, s.boostCd - dt * (1 + s.kick));
     let fx = Math.sin(s.h), fz = Math.cos(s.h);
     if (s.grounded) {
       // 1. throttle/brake act along the OLD heading, straight on the world velocity
-      let vf = s.vx * fx + s.vz * fz; const v0 = vf, boosting = s.boostT > 0, topSpeed = c.maxSpeed * d.speed, maxF = boosting ? c.boostMax : topSpeed;
+      let vf = s.vx * fx + s.vz * fz; const v0 = vf, boosting = s.boostT > 0, topSpeed = c.maxSpeed * d.speed * (1 + Config.coffee.speed * s.kick), maxF = boosting ? c.boostMax : topSpeed;
       const steerIn = inp.steer;
-      if (inp.throttle > 0.05) { vf += (vf < 0 ? c.brake : c.accel * (1 - clamp(vf / maxF, 0, 1) * 0.85) * (boosting ? 2.4 : 1) * inp.throttle) * dt; }
+      if (inp.throttle > 0.05) { vf += (vf < 0 ? c.brake : c.accel * (1 - clamp(vf / maxF, 0, 1) * 0.85) * (boosting ? 2.4 : 1) * (1 + Config.coffee.accel * s.kick) * inp.throttle) * dt; }
       else if (inp.brake > 0.05) { vf -= (vf > 1 ? c.brake : c.accel * 0.55) * inp.brake * dt; vf = Math.max(vf, -c.reverseMax); }
       else if (vf !== 0) vf -= Math.sign(vf) * Math.min(Math.abs(vf), (c.drag * Math.abs(vf) + 3) * dt);
       if (!boosting && vf > topSpeed) vf -= 16 * dt;

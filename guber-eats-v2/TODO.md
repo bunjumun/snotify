@@ -94,5 +94,8 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L26. Orders with local detail: what was ordered, the note to the driver, by part of town and decade
 - [x] L27. What the radio says as you cross into a neighborhood, by decade
 - 2026-12-28 09:10: L26 and L27 done: about 150 things to order and notes to the driver (src/order-words.js), 180 or so radio lines for 18 parts of town (src/radio.js), dealt so none repeats before the rest have been heard. Next: L28.
-- [ ] L28. The road itself: potholes, patches, manholes, chalk, painted crossings, by decade
-- [ ] L29. Overhead: utility poles and wires down the alleys, shoes on a wire, string lights
+- [x] L28. The road itself: potholes, patches, manholes, chalk, painted crossings, by decade
+- [x] L29. Overhead: utility poles and wires down the alleys, shoes on a wire, string lights
+- 2026-12-28 09:35: L28 and L29 done: about 30,000 marks on the road, 16 pictures with four of them different each decade (src/road-marks.js), and 6,200 utility poles with sagging wires, crows, shoes and, from 2010, bulbs over the alleys (src/overhead.js). Downtown and German Village have none, by guess, not checked. Next: L30.
+- [ ] L30. More people doing things on High Street: buskers, sign spinners, a street preacher, a petition
+- [ ] L31. A second hundred finds in the parts of town that have fewest

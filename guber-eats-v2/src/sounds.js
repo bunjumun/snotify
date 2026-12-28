@@ -51,6 +51,8 @@ export class Sounds {
   /** False while the same sound was made less than `gap` seconds ago, or there is nothing to make it with. */
   may(name, gap) { if (!this.ctx || !this.on) return false; const t = this.now(); if (t - (this.last.get(name) ?? -1e9) < gap) return false; this.last.set(name, t); return true; }
 
+  /** Something off the sidewalk meets the bumper. wet: and it was a hydrant. */
+  knock(wet = false) { if (!this.may('knock', 0.06)) return; this.burst(0.12, 0.7, 700, 'bandpass'); this.tone(180, 0.12, 'square', 0.14, { slide: 70 }); this.tone(900, 0.18, 'triangle', 0.08, { at: 0.02, slide: 420 }); if (wet) this.burst(2.4, 0.22, 2600, 'highpass', 0.05); }
   /** Every frame. car: null when nobody is driving, which lets the engine fall silent. */
   drive(dt, car = null, throttle = 0) {
     if (!this.ctx) return; const V = this.voice, v = car ? car.speed : 0, boost = car?.boostT > 0;

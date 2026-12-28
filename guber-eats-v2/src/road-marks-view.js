@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { MARKS, marksOf } from './road-marks.js';
 import { moreDraw } from './road-pictures-more.js';
+import { thirdDraw } from './road-pictures-third.js';
 import { mulberry32 } from './util.js';
 
 const COLS = 4, ROWS = Math.ceil(MARKS.length / COLS), S = 256, SEEN = 170, LIFT = 0.032, CHALK = ['#e9e6dc', '#f2a7c0', '#9fd0ea', '#f3e08a'];
@@ -23,7 +24,7 @@ const DRAW = {
   glove: (g) => { g.fillStyle = '#7a2d3a'; g.fillRect(-44, -10, 88, 96); g.strokeStyle = '#7a2d3a'; g.lineWidth = 21; g.lineCap = 'round'; g.beginPath(); for (const [x, y] of [[-34, -84], [-11, -100], [13, -96], [35, -74]]) { g.moveTo(x, 0); g.lineTo(x * 1.2, y); } g.moveTo(44, 50); g.lineTo(88, 12); g.stroke(); g.fillStyle = '#e9e2d2'; g.fillRect(-46, 84, 92, 18); },
   hopscotch: (g, rng) => { g.lineWidth = 5; [[0], [1, 2], [3], [4, 5], [6]].forEach((row, i) => row.forEach((n, k) => { const w = row.length > 1 ? 112 : 124, x = row.length > 1 ? -112 + k * 112 : -62, y = 72 - i * 48; g.strokeStyle = g.fillStyle = CHALK[n % 4]; g.strokeRect(x, y, w, 46); g.font = '900 34px "Marker Felt",cursive'; g.textAlign = 'center'; g.save(); g.translate(x + w / 2, y + 34); g.fillText(String(n + 1), 0, 0); g.restore(); })); wear(g, rng); },
 };
-Object.assign(DRAW, moreDraw({ blob, chalk, wear }));
+Object.assign(DRAW, moreDraw({ blob, chalk, wear }), thirdDraw({ blob, chalk, wear }));
 const board = (g, dark, light) => { g.fillStyle = dark; g.fillRect(-58, -80, 116, 160); g.fillStyle = light; g.fillRect(-44, -66, 88, 62); }, bike = (g) => { g.strokeStyle = '#e8e6de'; g.lineWidth = 9; for (const x of [-48, 48]) { g.beginPath(); g.arc(x, 48, 30, 0, 7); g.stroke(); } g.beginPath(); g.moveTo(-48, 48); g.lineTo(-20, 0); g.lineTo(32, 0); g.lineTo(0, 48); g.lineTo(-48, 48); g.moveTo(0, 48); g.lineTo(-26, -16); g.moveTo(48, 48); g.lineTo(28, -20); g.lineTo(48, -20); g.stroke(); g.lineWidth = 13; for (const y of [-50, -82]) { g.beginPath(); g.moveTo(-44, y + 22); g.lineTo(0, y - 12); g.lineTo(44, y + 22); g.stroke(); } };
 /** Four pictures of the times: two in chalk or paint, one thing dropped, one more line. */
 export const TIMES = {

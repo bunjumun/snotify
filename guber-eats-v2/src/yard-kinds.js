@@ -4,6 +4,7 @@ import { SHOP_WALK_KINDS } from './shop-walk-kinds.js';
 import { BACK_YARD_KINDS } from './back-yard-kinds.js';
 import { CORNER_KINDS } from './corner-kinds.js';
 import { FENCE_KINDS } from './fence-kinds.js';
+import { FW_KINDS } from './fw-kinds.js';
 import { LOT_KINDS } from './lot-kinds.js';
 import { MORE_YARD_KINDS } from './yard-kinds-more.js';
 
@@ -61,4 +62,5 @@ export const YARD_KINDS = [
   ...LOT_KINDS,
   ...CORNER_KINDS,
   ...FENCE_KINDS,
+  ...FW_KINDS,
 ];

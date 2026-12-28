@@ -1,6 +1,7 @@
 /* Benches, hydrants, bus stops and the rest of the sidewalk: where they stand, in which decade, and which the van has just run over. No rendering, so it can be tested in Node. */
 import { CORNERS } from './corner-list.js';
 import { FENCES } from './fence-list.js';
+import { FREEWAY } from './fw-list.js';
 import { KINDS } from './street-kinds.js';
 import { STREET } from './street-list.js';
 import { YARD_KINDS } from './yard-kinds.js';
@@ -15,8 +16,9 @@ export function unpack(text) {
 }
 export const around = (kind, decade) => (kind.from ?? 0) <= decade + 9 && (kind.to ?? 9999) >= decade;
 
+const DOWN_THERE = -2; // lower than this the van is on the freeway, under the streets
 export class StreetProps {
-  constructor(list = { ...STREET, ...YARDS, ...CORNERS, ...FENCES }, kinds = [...KINDS, ...YARD_KINDS]) {
+  constructor(list = { ...STREET, ...YARDS, ...CORNERS, ...FENCES, ...FREEWAY }, kinds = [...KINDS, ...YARD_KINDS]) {
     this.kinds = kinds; this.items = kinds.flatMap((kind) => unpack(list[kind.id] || '').map((p) => ({ ...p, kind, down: false }))); this.cells = new Map(); this.fallen = new Set(); this.told = new Set(); this.count = 0;
     for (const it of this.items) { const k = keyOf(it.x, it.z); if (!this.cells.has(k)) this.cells.set(k, []); this.cells.get(k).push(it); }
   }
@@ -27,7 +29,7 @@ export class StreetProps {
   update(car, decade) {
     for (const it of this.fallen) if (Math.hypot(it.x - car.x, it.z - car.z) > BACK) { it.down = false; this.fallen.delete(it); }
     if (car.y > 1 || Math.hypot(car.vx, car.vz) < MIN_SPEED) return []; const out = [];
-    for (const it of this.near(car.x, car.z)) { if (it.down || !it.kind.r || !around(it.kind, decade) || Math.hypot(it.x - car.x, it.z - car.z) > it.kind.r + HIT) continue; it.down = true; this.fallen.add(it); this.count += 1; out.push({ item: it, first: !this.told.has(it.kind.id) }); this.told.add(it.kind.id); }
+    for (const it of this.near(car.x, car.z)) { if (it.down || !it.kind.r || !!it.kind.low !== car.y < DOWN_THERE || !around(it.kind, decade) || Math.hypot(it.x - car.x, it.z - car.z) > it.kind.r + HIT) continue; it.down = true; this.fallen.add(it); this.count += 1; out.push({ item: it, first: !this.told.has(it.kind.id) }); this.told.add(it.kind.id); }
     return out;
   }
 }

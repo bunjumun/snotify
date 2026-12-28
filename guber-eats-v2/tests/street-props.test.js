@@ -10,7 +10,7 @@ const all = new StreetProps(), car = (x, z, v = 10) => ({ x, z, y: 0, vx: v, vz:
 
 test('thousands of real pieces stand on the sidewalk: none in a street, a wall or the river', () => {
   assert.ok(all.items.length > 2800, `${all.items.length}`);
-  const bad = all.items.filter((i) => city.onStreet(i.x, i.z) || city.pointInBuilding(i.x, i.z, 1) || overDrop(i.x, i.z)); assert.deepEqual(bad.map((i) => `${i.kind.id} ${i.x} ${i.z}`), []);
+  const bad = all.items.filter((i) => !i.kind.low && (city.onStreet(i.x, i.z) || city.pointInBuilding(i.x, i.z, 1) || overDrop(i.x, i.z))); assert.deepEqual(bad.map((i) => `${i.kind.id} ${i.x} ${i.z}`), []);
   for (const k of [...KINDS, ...YARD_KINDS]) assert.ok(all.items.some((i) => i.kind === k), `no ${k.id}`);
 });
 test('an empty list gives an empty street', () => { assert.deepEqual(unpack(''), []); const none = new StreetProps({}); assert.equal(none.items.length, 0); assert.deepEqual(none.update(car(0, 0), 2010), []); });

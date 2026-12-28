@@ -198,7 +198,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L99. Highway signs: overhead gantries and mile markers on the real freeways
 - [x] L100. Another hundred finds, thinnest corners first
 - [ ] L101. Frames and memory again in the box version, all decades
-- [ ] L102. Down on the freeway: orange barrels, a broken-down van, things that fell off trucks, wall tags
+- [x] L102. Down on the freeway: orange barrels, a broken-down van, things that fell off trucks, wall tags
 - [ ] L103. Bridges and underpasses: what hangs on the railings, who sits under them
 - [ ] L104. School yards, playgrounds and ball courts where the map has them
 - [ ] L105. Graffiti and stickers low on alley walls and on poles, by decade
@@ -228,3 +228,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L98: steam from the manholes and grates downtown: some always, all of them in snow, none in a storm.
 - 2026-12-28: L99: 74 big green signs and over 200 mile markers on I 70, I 71, I 670 and SR 315. Directions and the street overhead are real; where the signs stand, the jokes and the exact mile numbers are not.
 - 2026-12-28: L100: 97 more finds on the emptiest corners, 12 new shapes (tiny houses, dunk tanks, vans on blocks, cat towers and so on). All made up.
+- 2026-12-28: L102: down on the freeways: 750 orange barrels behind 48 arrow boards, 40 broken-down vans, call boxes (1990s and early 2000s), and some 840 things that fell off trucks. All made up. A van on a bridge cannot hit what lies below it.

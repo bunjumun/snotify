@@ -228,8 +228,8 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L129. More finds where corners are still empty (Linden, Clintonville, Campus, Franklinton, Milo-Grogan)
 - [x] L130. New radio, order and shout lines about the new things (snowmen, festivals, bus stops, walking groups, brick)
 - [x] L131. Things on the riverbanks and paths: joggers, bikes, anglers, geese that will not move
-- [ ] L132. Frame check of the box version after ships 112 to 122
-- [ ] L133. Railroad: things along the tracks (graffiti boxcars at rest, a signal man, trainspotters, flattened pennies)
+- [x] L132. Frame check of the box version after ships 112 to 122
+- [x] L133. Railroad: things along the tracks (graffiti boxcars at rest, a signal man, trainspotters, flattened pennies)
 - [ ] L134. Second pass on walkers: more kinds by decade
 - [ ] L135. Dogs, cats and squirrels with places to be
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -290,3 +290,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L129: 109 finds on the emptiest corners of eight parts of town, 12 new shapes. 1,693 finds in all. All made up.
 - 2026-12-28: L130: 53 radio bulletins that answer to snow, rain, fog, wind, brick, tracks, a festival or a group nearby, and how much you have found.
 - 2026-12-28: L131: 870 people, geese and things along the riverbanks and ponds, 17 kinds, each with a line when you pull up. All made up; the water is OpenStreetMap's.
+- 2026-12-28: L132: box version after ship 122: campus 2010s and downtown 2020s, median 16.7 ms, p95 under 19, no frame over 25 ms; heap 773 to 809 MB, up to 1,942 draw calls.
+- 2026-12-28: L133: 259 things along the real railroad, 12 kinds, each with a line. All made up; the tracks are OpenStreetMap's.

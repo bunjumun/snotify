@@ -241,7 +241,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L142. Frame check of the box version after ships 123 to 130
 - [x] L143. More walking groups by decade, and groups that react to weather
 - [x] L144. Radio: 40 more neighborhood news lines about block parties, rivers, rails
-- [ ] L145. Things on porch roofs and in gutters (frisbees, a kid, a goat weather vane)
+- [x] L145. Things on porch roofs and in gutters (frisbees, a kid, a goat weather vane)
 - [ ] L146. Third round of finds on the emptiest corners
 - [x] L147. More overheard messages on the phone from bandmates, by decade
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -316,3 +316,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L144: 38 more neighborhood news lines (`src/fourth-words.js`).
 - 2026-12-28: L147: 48 more messages from bandmates, landlords and mom, 28 a decade (`src/more-messages.js`).
 - 2026-12-28: L143: 15 more walking groups; six come out only in snow, rain, fog or wind (`src/crew-more.js`). Groups no longer walk through phone booths and other bulky finds. Shovel Brigade seen in place.
+- 2026-12-28: L145: things on top of 1 wide porch in 5 (about 1,600 in Clintonville and SoHud alone as loaded): 18 kinds, some only in certain decades; they go when the house does. One seen in place.

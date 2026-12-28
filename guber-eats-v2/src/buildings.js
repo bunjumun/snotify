@@ -75,6 +75,7 @@ function porch(s, b, f, rng) {
   const quad = (p, st, sd) => s.face(p, st, sd); quad([P(u0, deep, 0), P(u0, deep, 0.5), P(u1, deep, 0.5), P(u1, deep, 0)], SKIN.STONE, 0.5); quad([P(u0, 0, 0.5), P(u1, 0, 0.5), P(u1, deep, 0.5), P(u0, deep, 0.5)].reverse(), SKIN.PLAIN, 0.6);
   quad([P(u0, deep + 0.2, rim), P(u0, 0, hi), P(u1, 0, hi), P(u1, deep + 0.2, rim)], SKIN.SHINGLE, b.seed); quad([P(u0, deep + 0.2, top), P(u0, deep + 0.2, rim), P(u1, deep + 0.2, rim), P(u1, deep + 0.2, top)], SKIN.PLAIN, tone); for (const u of [u0, u1]) quad([P(u, 0, top), P(u, 0, hi), P(u, deep + 0.2, rim), P(u, deep + 0.2, top)], SKIN.PLAIN, tone);
   for (const u of [u0 + 0.12, u1 - 0.12]) quad([P(u - 0.12, deep, 0.5), P(u - 0.12, deep, top), P(u + 0.12, deep, top), P(u + 0.12, deep, 0.5)], SKIN.PLAIN, tone);
+  const top0 = P((u0 + u1) / 2, (deep + 0.2) / 2, (hi + rim) / 2); b.porch = { x: top0[0], y: top0[1], z: top0[2], h: Math.atan2(f.n[0], f.n[1]), w };
   if (w > 3) { const at = P(u1 - DOOR.in, 0, 0); frontDoor(s, at, t, f.n, 0.5, b.seed); b.door = { x: at[0], z: at[2], n: f.n, up: 0.5 }; }
   if (rng() < 0.7) for (const k of porchThings(w, deep, rng, SKIN)) { const [x, , z] = P(u0 + k.u, k.o, 0); s.box(x, k.y, z, k.w, k.h, k.d, Math.atan2(t[1], t[0]), k.skin, k.tone); }
 }

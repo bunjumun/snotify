@@ -217,7 +217,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L118. Tiny things on the sidewalk: chalk, hopscotch, lost cat posters, gum, band stickers
 - [x] L119. Roof edges and walls: ghost signs of businesses long gone
 - [x] L120. More radio news, passenger shouts and order notes that name the new things
-- [ ] L121. Festival leftovers: the day after, at the real festival spots, by decade (wristbands, cups, a lost tuba)
+- [x] L121. Festival leftovers: the day after, at the real festival spots, by decade (wristbands, cups, a lost tuba)
 - [x] L122. Bus stop people and what they say, by decade and part of town
 - [ ] L123. Night only: lit windows with somebody practicing, porch lights, fireflies, moths at the lamps
 - [ ] L124. Weather leftovers: snowmen, puddles with boats, salt lines, leaf piles
@@ -271,3 +271,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: 112 finds on lawns, fourteen in each of the eight emptiest parts of town, 14 new shapes (1,453 finds in all).
 - 2026-12-28: L122: people waiting at 482 bus stops, 22 kinds by decade; pull up slowly and somebody talks (47 lines).
 - 2026-12-28: L125: pause screen says what people say about the three nearest unfound things, how far and which way, never what.
+- 2026-12-28: L121: 26 festivals each got their own things, 144 pieces of 49 kinds (smokers, bocce, a chair drill team, a tuba), during the festival rather than the day after. All made up.

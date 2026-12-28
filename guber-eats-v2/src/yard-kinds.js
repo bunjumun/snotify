@@ -1,5 +1,6 @@
 /* What people leave in front yards, on curbs, outside cafes and down the alleys, by decade. Same fields as street-kinds.js. where: which stretch of town deals it out, and how many of them in a full deck. */
 import { ball, box, cyl } from './local-shapes.js';
+import { SHOP_WALK_KINDS } from './shop-walk-kinds.js';
 import { MORE_YARD_KINDS } from './yard-kinds-more.js';
 
 const DARK = 0x2b2d31, STEEL = 0xb4bcc4, WOOD = 0x8a6540, PALE = 0xc9a877, WHITE = 0xf0e8d6, RED = 0xc4333b, GREEN = 0x3f7a4a, HALF = Math.PI / 2;
@@ -51,4 +52,5 @@ export const YARD_KINDS = [
   { id: 'heater', r: 0.5, from: 2020, where: { cafe: 4 }, name: 'A patio heater', line: 'The dining room moved outside and never went back', make: () => [cyl(0, 0.4, 0, 0.24, 0.2, 0.8, STEEL), cyl(0, 1.4, 0, 0.035, 0.035, 1.3, STEEL), cyl(0, 2.1, 0, 0.12, 0.14, 0.22, 0xff9a4a), cyl(0, 2.28, 0, 0.46, 0.08, 0.14, STEEL)] },
   { id: 'smoke', r: 0.45, to: 2006, where: { cafe: 4 }, name: 'A sand ashtray', line: 'Indoors, that was called ambience', make: () => [cyl(0, 0.35, 0, 0.17, 0.2, 0.7, 0x5b5148), cyl(0, 0.71, 0, 0.18, 0.18, 0.02, 0xd9c79a), ...[0, 2, 4].map((a) => cyl(Math.cos(a) * 0.08, 0.75, Math.sin(a) * 0.08, 0.012, 0.012, 0.07, WHITE, 0.3))] },
   ...MORE_YARD_KINDS,
+  ...SHOP_WALK_KINDS,
 ];

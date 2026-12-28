@@ -2,7 +2,10 @@
    The houses, alleys and food places are real; which yard has which thing is made up. The same map always gives the same yards. */
 import { writeFileSync } from 'node:fs';
 import { buildings, city, core, overDrop, pieces, streets } from '../tests/world.js';
+import { CIVIC } from '../src/civic-list.js';
 import { LOCALS } from '../src/local-list.js';
+import { NAMES } from '../src/name-list.js';
+import { tallestAt } from '../src/finds.js';
 import { onTrack } from '../src/train.js';
 import { YARD_KINDS } from '../src/yard-kinds.js';
 import { AREAS } from '../src/config.js';
@@ -19,7 +22,7 @@ const B = city.bounds, room = (k) => Math.min(1.1, k.r || k.solid?.[0] || 0.4);
 const free = (x, z, r) => !onTrack(x, z, r + 2) && x > B[0] + 8 && x < B[2] - 8 && z > B[1] + 8 && z < B[3] - 8 && !city.onStreet(x, z, r + 0.15) && !city.pointInBuilding(x, z, 1, r) && !overDrop(x, z) && !city.freeway?.at(x, z) && !city.freeway?.ramp(x, z) && !near(x, z, r);
 /** A shuffled deck of kinds in the right mix, dealt until it is empty and then shuffled again: a rare thing is rare, never missing. */
 function deck(where) { const full = YARD_KINDS.flatMap((k) => Array(k.where[where] || 0).fill(k)); let left = []; return () => { if (!left.length) { left = [...full]; for (let i = left.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [left[i], left[j]] = [left[j], left[i]]; } } return left.pop(); }; }
-const deal = { yard: deck('yard'), campus: deck('campus'), curb: deck('curb'), alley: deck('alley'), cafe: deck('cafe') };
+const deal = { yard: deck('yard'), campus: deck('campus'), curb: deck('curb'), alley: deck('alley'), cafe: deck('cafe'), shop: deck('shop') };
 function put(kind, x, z, h) { const r = room(kind); if (!free(x, z, r)) return false; claim(x, z, r); out.get(kind.id).push([x, z, h]); return true; }
 
 const STUDENTS = /campus|sohud|old north|weinland/i, area = (x, z) => AREAS.find((a) => a.test(x, z)).name, size = (b) => Math.abs(b.pts.reduce((s, p, i) => { const q = b.pts[(i + 1) % b.pts.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
@@ -34,6 +37,9 @@ for (const s of streets) if (s.cls === 3 && !s.name) for (let d = ALLEY_STEP * r
   for (let t = 0; t < 5; t++) { const o = s.width / 2 + room(kind) + 0.35 + t * 0.5; if (put(kind, p.x + n[0] * o, p.z + n[1] * o, Math.atan2(-n[0], -n[1]) + (rng() - 0.5) * 0.3)) break; }
 }
 for (const [X, Z] of core.food) for (let i = 0; i < 4; i++) { const kind = deal.cafe(); for (let t = 0; t < 14; t++) { const a = rng() * 6.283, r = 1.5 + rng() * 7, x = X / 10 + Math.cos(a) * r, z = Z / 10 + Math.sin(a) * r, s = city.street(x, z); if (put(kind, x, z, s ? Math.atan2(s.x - x, s.z - z) : a)) break; } }
+/* Out on the walk by the doors of the shops with a name: three each, never more than ROOMY metres from the curb. Dealt last, so nothing above moves. */
+const ROOMY = 6;
+for (const [X, Z] of [...NAMES, ...core.food]) { const home = tallestAt(city, X / 10, Z / 10); if (home && CIVIC.has(home.id)) continue; for (let i = 0; i < 3; i++) { const kind = deal.shop(); for (let t = 0; t < 26; t++) { const a = rng() * 6.283, r = 2 + rng() * 14, x = X / 10 + Math.cos(a) * r, z = Z / 10 + Math.sin(a) * r, s = city.street(x, z), off = s ? s.d - s.street.width / 2 : 99; if (off > 1 && off < ROOMY && s.street.name && put(kind, x, z, Math.atan2(s.x - x, s.z - z))) break; } } }
 
 const pack = (rows) => { const b = Buffer.alloc(rows.length * 5); rows.forEach(([x, z, h], i) => { b.writeInt16LE(Math.round(x * 4), i * 5); b.writeInt16LE(Math.round(z * 4), i * 5 + 2); b.writeUInt8(Math.round(h / 6.283185 * 256 + 512) % 256, i * 5 + 4); }); return b.toString('base64'); };
 writeFileSync(new URL('../src/yard-list.js', import.meta.url), `/* Written by tools/yards.mjs. Five bytes a piece: x, z (quarter metres, 16 bit), heading. */\nexport const YARDS = {\n${YARD_KINDS.map((k) => `  ${k.id}: '${pack(out.get(k.id))}',`).join('\n')}\n};\n`);

@@ -185,7 +185,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L85. Record shops, thrift stores and diners: their back rooms, sidewalk tables and sale bins on the walk
 - [x] L86. What dispatch texts you between orders, by decade
 - [ ] L87. Van interior and dashboard clutter that grows with the run
-- [ ] L88. Third helping of finds: working musician's Columbus, 80 more
+- [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
 - 2026-12-28: L80: 86 more finds, 16 new shapes (`src/odd-shapes.js`, `tools/odd-src.mjs`). 1367 placed, 896 to find.
 - 2026-12-28: L78 + L82: 16 more pictures on the road (`src/road-pictures-more.js`), marks closer together, 13 more kinds of walker with their own shouts.
@@ -195,3 +195,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L86: 64 messages between orders, 16 a decade (`src/messages.js`): pager, flip phone, group chat, the app.
 - 2026-12-28: L84: 31 more plaques of real history (`tools/plaque-more-src.mjs`, sources in its first comment).
 - 2026-12-28: L85: 18 kinds of things shops put out on the walk (`src/shop-walk-kinds.js`), three to a named shop. Back rooms not done.
+- 2026-12-28: L88: 81 finds about the working musician's bad luck, 14 shapes (`src/luck-shapes.js`, `tools/luck-src.mjs`); living people in every find now have skin, hair, trousers and a mask (`folk` in src/local-shapes.js).

@@ -6,6 +6,7 @@ import { boardShapes } from './board-shapes.js';
 import { expoShapes } from './expo-shapes.js';
 import { downtownShapes } from './downtown-shapes.js';
 import { gigShapes } from './gig-shapes.js';
+import { luckShapes } from './luck-shapes.js';
 import { oddShapes } from './odd-shapes.js';
 import { skyShapes } from './sky-shapes.js';
 import { waterShapes } from './water-shapes.js';
@@ -21,6 +22,13 @@ export const box = (x, y, z, w, h, d, c, rx = 0, ry = 0, rz = 0) => ['box', x, y
 /** Somebody standing, feet at y. arms: [turn out left, turn out right]. */
 const person = (x, y, z, c, { k = 1, arms = [0.15, 0.15], wide = 1 } = {}) => [box(x - 0.13 * k, y + 0.42 * k, z, 0.2 * k, 0.84 * k, 0.24 * k, c), box(x + 0.13 * k, y + 0.42 * k, z, 0.2 * k, 0.84 * k, 0.24 * k, c), box(x, y + 1.13 * k, z, 0.52 * k * wide, 0.62 * k, 0.3 * k, c), ball(x, y + 1.64 * k, z, 0.15 * k, 1.2, c),
   ...arms.map((a, i) => { const s = i ? 1 : -1, r = 0.33 * k * wide; return box(x + s * (r + Math.sin(a) * 0.3 * k), y + 1.4 * k - Math.cos(a) * 0.3 * k, z, 0.13 * k, 0.62 * k, 0.15 * k, c, 0, 0, s * a); })];
+const SKIN = [0x5a3a28, 0x8a5a3c, 0xb9774f, 0xd9a07a, 0xefc6a2], LEGS = [0x2f3a52, 0x3a3a40, 0x5a4a38, 0x46505c], HAIR = [0x1c1714, 0x3a2618, 0x7a5230, 0x9a9690, 0xb8542a], MASKS = [0xf2f0ea, 0x8fc4dc, 0x24262b, 0xb3202c, 0x3f7a4a];
+/** Somebody alive: a person with trousers, skin, hair, hands and the face mask everyone in this town wears. White clothes stay white to the shoes. Statues use person. */
+const folk = (x, y, z, c, o = {}) => {
+  const k = o.k || 1, n = Math.abs(Math.round(x * 7 + z * 13 + (c % 97))), skin = SKIN[n % 5], legs = c >= 0xeeeae0 ? c : LEGS[n % 4], dye = (s, hue) => s.map((v, i) => (i === 7 ? hue : v)), [left, right, chest, head, ...arms] = person(x, y, z, c, o);
+  const hands = arms.map(([, ax, ay, az, , h, , , , , rz]) => box(ax + Math.sin(rz) * h * 0.5, ay - Math.cos(rz) * h * 0.5, az, 0.12 * k, 0.12 * k, 0.13 * k, skin, 0, 0, rz));
+  return [dye(left, legs), dye(right, legs), chest, dye(head, skin), ...arms, ...hands, ball(x, y + 1.7 * k, z - 0.03 * k, 0.158 * k, 1, HAIR[(n >> 1) % 5]), box(x, y + 1.59 * k, z + 0.115 * k, 0.2 * k, 0.13 * k, 0.08 * k, MASKS[(n >> 2) % 5])];
+};
 const plinth = (h, w = 1.5, c = STONE) => [box(0, 0.15, 0, w + 0.5, 0.3, w + 0.5, c), box(0, 0.3 + h / 2, 0, w, h, w, c), box(0, 0.36 + h, 0, w + 0.24, 0.14, w + 0.24, c)];
 const top = (h) => h + 0.43;
 /* Which bars of a pocket calculator digit are on: top, top right, bottom right, bottom, bottom left, top left, middle. */
@@ -74,19 +82,19 @@ export const SHAPES = {
   /* Things with words on them: text says where the board is. w, h: its size; y: its middle; z: how far its faces stand out. */
   sign: { size: () => 1.9, solid: () => null, text: (o) => ({ lines: o.t.split('/'), w: 3.5, h: 1.75, y: 2.35, z: 0.07, bg: o.bg }), make: (o) => [box(0, 2.35, 0, 3.7, 1.95, 0.1, 0xf0e8d6), ...[-1.5, 1.5].map((x) => box(x, 1.2, 0, 0.14, 2.4, 0.14, WOOD))] },
   ...wallSigns({ box, ball }),
-  ...actShapes({ box, cyl, ball, ring, person }),
-  ...campusShapes({ box, cyl, ball, ring, person }),
-  ...loreShapes({ box, cyl, ball, ring, person }),
+  ...actShapes({ box, cyl, ball, ring, person: folk, statue: person }),
+  ...campusShapes({ box, cyl, ball, ring, person: folk }),
+  ...loreShapes({ box, cyl, ball, ring, person: folk }),
   ...boardShapes({ box, cyl, ball }),
-  ...expoShapes({ box, cyl, ball, ring, person }),
-  ...downtownShapes({ box, cyl, ball, person }),
-  ...gigShapes({ box, cyl, ball, ring, person }),
-  ...oddShapes({ box, cyl, ball, ring, person }),
-  ...skyShapes({ box, cyl, ball, ring, person }),
-  ...waterShapes({ box, cyl, ball, ring, person }),
+  ...expoShapes({ box, cyl, ball, ring, person: folk }),
+  ...downtownShapes({ box, cyl, ball, person: folk }),
+  ...gigShapes({ box, cyl, ball, ring, person: folk }),
+  ...luckShapes({ box, cyl, ball, ring, person: folk }), ...oddShapes({ box, cyl, ball, ring, person: folk }),
+  ...skyShapes({ box, cyl, ball, ring, person: folk }),
+  ...waterShapes({ box, cyl, ball, ring, person: folk }),
   ...parkShapes({ box, cyl, ball, ring }),
-  ...sceneShapes({ box, cyl, ball, ring, person }),
-  ...townShapes({ box, cyl, ball, ring, person, plinth }),
+  ...sceneShapes({ box, cyl, ball, ring, person: folk }),
+  ...townShapes({ box, cyl, ball, ring, person: folk, plinth }),
   banner: { size: () => 4.4, solid: () => null, text: (o) => ({ lines: [o.t], w: 7.4, h: 1.3, y: 5, z: 0.05, bg: isPale(o.c) ? NIGHT : o.c }), make: (o) => [box(0, 5, 0, 7.5, 1.4, 0.06, o.c), ...[-3.9, 3.9].flatMap((x) => [cyl(x, 3, 0, 0.11, 0.08, 6, WHITE), ball(x, 6.1, 0, 0.17, 1, 0xd9b04a)])] },
   stage: { size: () => 5, solid: () => [4, 5], make: (o) => [box(0, 0.55, 0, 8, 1.1, 5.4, DARK), box(0, 3, -2.5, 8, 4.2, 0.12, o.c), box(0, 5.3, 0, 8.6, 0.25, 6, STEEL), ...[-3.9, 3.9].flatMap((x) => [box(x, 3.1, 2.5, 0.22, 4.4, 0.22, STEEL), box(x, 3.1, -2.5, 0.22, 4.4, 0.22, STEEL), box(x * 0.82, 2, 1.7, 1, 1.9, 0.9, 0x1c1c20), cyl(x * 0.82, 1.7, 2.17, 0.32, 0.32, 0.04, 0x6a6a70, Math.PI / 2)]), ...[-2.4, -1.2, 0, 1.2, 2.4].map((x, i) => cyl(x, 5, 2.5, 0.2, 0.14, 0.4, [0xff5a36, 0xffd23f, 0x5dffa0, 0x58c8ff, 0xff6fb5][i], 0.6)),
     ...person(-1.5, 1.1, 0.9, 0x7a4b8f, { arms: [0.5, 1.1] }), ...person(1.4, 1.1, 0.8, 0x3d7a6a, { arms: [1.1, 0.5] }), box(-1.5, 2.15, 1.15, 1.1, 0.3, 0.1, 0xc4532e, 0, 0, 0.35), box(1.4, 2.15, 1.05, 1.2, 0.26, 0.1, 0x2f62b5, 0, 0, -0.35), ...person(0, 1.1, -1.4, 0xb0522f, { arms: [1.2, 1.2] }), cyl(0, 1.75, -0.7, 0.45, 0.45, 0.7, 0xc3202b, Math.PI / 2), cyl(-0.75, 1.9, -0.9, 0.3, 0.3, 0.35, 0xc3202b), cyl(0.8, 2.5, -0.9, 0.36, 0.36, 0.03, 0xe0b84a, 0.2)] },

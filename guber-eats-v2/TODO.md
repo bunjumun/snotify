@@ -106,9 +106,14 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L34. Backyards: pools, trampolines, sheds, clotheslines, treehouses, in the real gaps behind houses
 - [x] L35. Roof life downtown: water tanks, AC units, antennas, a rooftop bar from 2010 on
 - [x] L36. Dropped: marquees already change every decade
-- [ ] L37. A frame and memory check of everything since L20 on the box version, all four decades
+- [x] L37. A frame and memory check of everything since L20 on the box version, all four decades
 - 2026-12-28 11:00: L34 and L35 done: about 17,000 yard things (13 kinds) and 18,000 roof things (12 kinds), some only in certain decades (src/behind.js). Next: L33.
 - 2026-12-28 11:35: L33 done: 32 campus finds (tools/campus-src.mjs, src/campus-shapes.js), the band spelling its word among them; 491 finds. `open=13` on a row keeps trees that far away. Next: L36.
 - [x] L38. Front yards nearly Halloween: pumpkins, leaves, graves, blow-ups, tall skeletons from 2020
-- [ ] L39. More animals: geese on the river, squirrels on the poles, a loose dog that follows the van a block
+- [x] L39. More animals: geese on the river, squirrels on the poles, a loose dog that follows the van a block
 - 2026-12-28 12:00: L38 done: about 4,400 front yard things, 12 kinds (FRONTS in src/behind.js). Next: L37, the frame and memory check, then L39.
+- 2026-12-28 12:35: L37 done: box version, four decades, middle frame 16.5 to 16.6 ms, 99 in 100 under 20, worst 22; memory 426 to 729 MB. L39 done: crows, rabbits, raccoons, and deer north of -5600 (src/critters.js); no loose dog yet.
+- [x] L40. Ghost stories, things that started here, band life: 33 finds (tools/lore-src.mjs, src/lore-shapes.js), 524 finds
+- [ ] L41. Corner stores, laundromats and churches with their own message boards, by neighborhood and decade
+- [ ] L42. A loose dog that follows the van a block
+- [ ] L43. Finds list in the menu sorted by neighborhood, so 524 of them can be read

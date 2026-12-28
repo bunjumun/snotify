@@ -3,6 +3,7 @@
    +z is the front. size: how much ground it takes. solid: radius and height that stop the van, none = drive through. */
 import { actShapes } from './act-shapes.js';
 import { campusShapes } from './campus-shapes.js';
+import { loreShapes } from './lore-shapes.js';
 import { parkShapes } from './park-shapes.js';
 import { sceneShapes } from './scene-shapes.js';
 import { townShapes } from './town-shapes.js';
@@ -66,6 +67,7 @@ export const SHAPES = {
   ...wallSigns({ box, ball }),
   ...actShapes({ box, cyl, ball, ring, person }),
   ...campusShapes({ box, cyl, ball, ring, person }),
+  ...loreShapes({ box, cyl, ball, ring, person }),
   ...parkShapes({ box, cyl, ball, ring }),
   ...sceneShapes({ box, cyl, ball, ring, person }),
   ...townShapes({ box, cyl, ball, ring, person, plinth }),

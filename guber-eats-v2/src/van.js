@@ -13,9 +13,9 @@ function sprayText(g, text, cx, cy, size, rng, outline) {
   });
   g.restore();
 }
-function plateCanvas() {
+function plateCanvas(text = 'LKEHRSE') {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#e6e2cc'; g.fillRect(0, 0, 256, 128); g.strokeStyle = '#2a2a30'; g.lineWidth = 6; g.strokeRect(5, 5, 246, 118);
-  g.fillStyle = '#16161a'; g.font = '900 56px "Courier New",monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('LKEHRSE', 128, 66, 226); /* maxWidth: 7 Courier glyphs at 66px (277px) overran the 256px plate and clipped the L and E */ return c;
+  g.fillStyle = '#16161a'; g.font = '900 56px "Courier New",monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 66, 226); /* maxWidth: 7 Courier glyphs at 66px (277px) overran the 256px plate and clipped the L and E */ return c;
 }
 /* Profiles are [x, y] in the design frame: x 55..505 is nose to tail, y 89..256 is roof to sill. `flat` is where the roof levels out
    (0..1 from the nose), `arch` the wheel-arch radius there, `rackZ` the roof rack's centre. `body` is the paint below the belt line. */
@@ -153,7 +153,7 @@ export function buildVan(dec, rng, tierId) {
   const lg = geom(new THREE.BoxGeometry(0.4, 0.22, 0.08)), head = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff0c0).multiplyScalar(4) }), tail = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff2a2a).multiplyScalar(1.6) }); own.push(head, tail);
   for (const sx of [-1, 1]) { const h = new THREE.Mesh(lg, head); h.position.set(sx * S.wid * 0.34, y0 + 0.5, S.len / 2 + 0.02); g.add(h); const t = new THREE.Mesh(lg, tail); t.position.set(sx * S.wid * 0.34, y0 + 0.5, -S.len / 2 - 0.02); g.add(t); }
   const bumper = new THREE.Mesh(geom(new THREE.BoxGeometry(S.wid + 0.06, 0.17, 0.2)), mat({ color: 0x8d8b86, roughness: 0.35, metalness: 0.8 })); for (const e of [-1, 1]) { const b = bumper.clone(); b.position.set(0, y0 + 0.04, e * (S.len / 2 + 0.06)); g.add(b); }
-  const plateT = tex(plateCanvas()), plateM = new THREE.MeshBasicMaterial({ map: plateT }), plateG = geom(new THREE.BoxGeometry(0.62, 0.31, 0.03)); own.push(plateM);
+  const plateT = tex(plateCanvas(dec.plate)), plateM = new THREE.MeshBasicMaterial({ map: plateT }), plateG = geom(new THREE.BoxGeometry(0.62, 0.31, 0.03)); own.push(plateM);
   for (const [pz, py] of [[S.len / 2 + 0.05, y0 + 0.3], [-S.len / 2 - 0.05, y0 + 0.3]]) { const p = new THREE.Mesh(plateG, plateM); p.position.set(0, py, pz); if (pz < 0) p.rotation.y = Math.PI; g.add(p); }
   const roofY = y0 + S.hgt * (256 - Math.min(...T.profile.map(p => p[1]))) / 167, rackM = mat({ color: T.rack });
   const rack = new THREE.Mesh(geom(new THREE.BoxGeometry(1.7, 0.08, 2.3)), rackM); rack.position.set(0, roofY + 0.08, T.rackZ); g.add(rack);

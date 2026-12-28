@@ -28,7 +28,7 @@ Run: the `guber-eats` launch.json entry (port 8778), open `/guber-eats-v2/`. `?g
 - Eras (`src/eras.js`, `Run`): 1990s, 2000s, 2010s and 2020s (the user's call, 2026-12-27; it was six from the 1970s), six deliveries each (`Config.era.quota`), so 24 win the run. Each sets a wage (v1's curve, 0.72 of today's prices in the 1990s up to 1.00) that scales fares, tips, rent and block bonuses, plus v1's tip and traffic figures and a colour grade in postfx (skipped at the lowest quality, which has no postfx; the 90s are faded, the 2000s blue, the 2010s warm). After the last era the run is won and driving goes on. Claude's defaults, not the user's word: towers, rent and the wallet CARRY OVER between eras. Cars, van, buildings, shops and music do not change by era.
 - Bernstain files (`Config.file`, a second `Stash`): about 210 folders in the lanes, worth 1/4 or 1/2. A whole file starts the hunt (`src/hunt.js`, `Config.hunt`): 4 army trucks, and a whistle that skips to the next era, at the nearest of Broad, 5th, Lane or North Broadway and High that is at least 500 m off. A DOINK shakes the trucks off and leaves the whistle standing. Staying within 10 m of one spot for 4 s with a truck near = caught: the file, the stash and the current order are lost (v1 killed the van; v2 has no death). No police, unlike v1.
 - Economy (2026-12-27, Claude's pick, not yet played by the user): rent keeps climbing $5 per tower without limit, but it can take at most 80% of a fare (`Config.gentrify.rentShare`) and never the tips. So a delivery always pays something. Test run of 24 deliveries at top speed bonus with 6 near misses each: $2,741 with no towers, $1,308 with 15, $1,303 with 45, $1,756 with 90. The first towers hurt, then block tips (+25% each) carry you. Before the cap, about 15 towers made every delivery lose money. Only coffee can put the wallet below zero. Nothing resets rent; a reload starts over.
-- Facades are invented per building type, not real photos. No people.
+- Facades are invented per building type, not real photos.
 - Simplified: the city is flat; every freeway is sunk in a cut 6 m down, and freeways cross each other on one level; rail lines are baked but not drawn; van passes through trees and lamps. Streets that cross on a bridge in reality cross at the same level here but are not joined, so routes never turn there.
 
 ## Files
@@ -47,7 +47,7 @@ Each building has a `block` id (1,278 blocks) and its own vertex range (`mesh.us
 4. `npm test`. Raw files are NOT kept in the project. Area: `BOX` in bake.py; start points and area names in config.js.
 
 ## Checked
-- `npm test`, 151 tests, about 16 s: 300 random full-throttle drives (86 km) with 0 ending in a building, over a drop or NaN; 10 minutes of traffic with 0 cars in walls and none giving up; lanes, routes, pay, ramming, R from 400 random spots.
+- `npm test`, 158 tests, about 16 s: 300 random full-throttle drives (86 km) with 0 ending in a building, over a drop or NaN; 10 minutes of traffic with 0 cars in walls and none giving up; lanes, routes, pay, ramming, R from 400 random spots.
 - Demo driver, 11 simulated 15 minute shifts with different seeds: 105 delivered, 4 late. `tests/shift.js` runs one shift for any seed.
 - Real Chrome, 1920x1080, M4, top quality, with traffic: 16.7 ms median, p99 about 21 ms; traffic costs 0.7 ms a frame. The in-app preview pane is about 7x slower: do not judge speed there.
 - Gentrification in Chrome: a DOINK, a driven hit that swapped the right building, and a finished block of 8 (the other 7 swapped by script). With 409 towers: 16.6 ms median, p99 22 ms.
@@ -123,3 +123,11 @@ Chrome on the M4 Mac, 1452x869 at 1x, top quality, box on Wi-Fi with Bluetooth o
 - Every order carries one silly thing: v1's list for homes (`ITEMS`), band things for venues (`GIG_ITEMS`), both in `src/orders.js`.
 - Seven HELL IS REAL billboards on vacant ground beside the freeways (`src/billboards.js`, drawn by `src/billboards-view.js`). The back says IF YOU DIED TONIGHT WHO WOULD GET YOUR LEASE? (Claude's line). Spots come from `node tools/billboards.mjs` (about 75 s); only the legs are solid.
 - Quit to menu in the pause menu starts the page over, so nothing of the old city stays in memory. The run is saved on the way out and Continue brings it back; an order in hand is lost, as with any reload.
+
+## Rival vans and pedestrians (2026-12-28, TODO item 11)
+- `src/rivals.js`: two rival Guber vans race you to the pickup you are heading for, carry the order off and deliver it. 30 s head start, 40 s between thefts, never within 16 m of you, never while you carry an order. Numbers in `Config.rival`.
+- Bump one (over 2 m/s) that carries an order while your hands are empty: it is yours, same order, fresh clock. Bump an empty one while you carry: it is theirs, no penalty. 6 s before the same van can swap again. During a DOINK it flies and pays $3 to $9. The green box on the roof means it has an order.
+- `src/roll.js` holds the movement they share with the army trucks (moved out of `hunt.js`).
+- `src/walkers.js`: up to 70 people on the sidewalks near you, most on the busy streets. They always dive clear, nobody is hurt and nothing is charged (v1 billed for it and called the police; v2 has neither). Driving on the sidewalk gets you a shout. Drawn by `src/street-view.js` with the 2020 level's figures.
+- They do not cross streets and rivals are not slowed by traffic lights or cars: they shove.
+- Chrome, Short North, whole map loaded: 17.7 ms a frame on average, 23 ms for the slowest twentieth.

@@ -3,12 +3,12 @@ import * as THREE from 'three';
 import { Config } from './config.js';
 import { box, canvas, lettering, paint, person, pivot, put } from './rides-view.js';
 
-const M = Config.march, MAX = M.max, SKINS = ['#8d5a3c', '#5b3a29', '#c99470', '#e6b893', '#6f4630', '#a9714f'], SHIRTS = ['#d9b44a', '#3f6fa8', '#b8483e', '#e9e2d2', '#4a7d5b', '#7a5aa0', '#2c2c34', '#d9823b'], SIGNS = ['BLACK LIVES MATTER', 'NO JUSTICE NO PEACE', 'WE ARE STILL HERE', 'JUSTICE'], COPS = 34, CLOUDS = 14, PUFFS = 14;
-const tint = (hex) => new THREE.Color(hex);
+const M = Config.march, MAX = M.max; export const SKINS = ['#8d5a3c', '#5b3a29', '#c99470', '#e6b893', '#6f4630', '#a9714f'], HAIR = ['#1c1512', '#3a2417', '#17120f', '#7a4a24', '#2a1d18', '#c9a45c', '#5b5560', '#b8483e'], SHIRTS = ['#d9b44a', '#3f6fa8', '#b8483e', '#e9e2d2', '#4a7d5b', '#7a5aa0', '#2c2c34', '#d9823b']; const SIGNS = ['BLACK LIVES MATTER', 'NO JUSTICE NO PEACE', 'WE ARE STILL HERE', 'JUSTICE'], COPS = 34, CLOUDS = 14, PUFFS = 14;
+export const tint = (hex) => new THREE.Color(hex);
 /** One soft puff. */
 const smoke = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 4, 64, 64, 62); r.addColorStop(0, 'rgba(255,255,255,.8)'); r.addColorStop(0.45, 'rgba(255,255,255,.42)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); };
 /** Many of one shape. set(i, matrix), then done(count). */
-function many(group, geo, mat, max) { const q = new THREE.InstancedMesh(geo, mat, max); q.frustumCulled = false; q.castShadow = true; q.count = 0; group.add(q); return q; }
+export function many(group, geo, mat, max) { const q = new THREE.InstancedMesh(geo, mat, max); q.frustumCulled = false; q.castShadow = true; q.count = 0; group.add(q); return q; }
 
 /** Several shapes, each with its own colour, as one. */
 function join(parts) {
@@ -22,20 +22,20 @@ const goggles = (y, r) => join([[front(y, r, 0.3, 0.44, 1.2), '#7fd0e6'], [strap
 /** A gas mask: grey rubber, one wide tinted visor and a filter on each cheek. Never two round pale eyes on a dark head, which reads as a caricature. */
 const respirator = (y, r) => join([[front(y, r, 0.46, 0.95, 1.2), '#8a9186'], [front(y, r, 0.26, 0.47, 1.24), '#2f7f96'], [strap(y + r * 0.45, r), '#5d635b'], [strap(y - r * 0.2, r), '#5d635b'], ...[-1, 1].map((s) => [new THREE.CylinderGeometry(r * 0.36, r * 0.36, r * 0.3, 14).rotateX(Math.PI / 2).rotateY(s * 0.9).translate(s * r * 0.98, y - r * 0.5, r * 0.85), '#d0568c'])]);
 /** Hair, or a police helmet, over the top and back of the head. */
-const cap = (y, r, down) => new THREE.SphereGeometry(r * 1.1, 16, 8, 0, Math.PI * 2, 0, Math.PI * down).rotateX(-0.45).translate(0, y, 0);
+export const cap = (y, r, down) => new THREE.SphereGeometry(r * 1.1, 16, 8, 0, Math.PI * 2, 0, Math.PI * down).rotateX(-0.45).translate(0, y, 0);
 /** What somebody in the crowd wears over the mouth and eyes. */
 const gear = (id) => (id % 6 === 4 ? 'respirator' : id % 3 === 1 ? 'goggles' : 'mask');
 const cloth = (color) => paint(color, { side: THREE.DoubleSide, roughness: 0.9, vertexColors: true }), MASKS = ['#f2efe8', '#8fc7dd', '#17181b', '#d8412f', '#e8c24a', '#f2efe8'];
 /** People as four instanced parts. */
-class Figures {
+export class Figures {
   constructor(group, max, { legs, torso, head, extra }) {
     this.legs = many(group, new THREE.BoxGeometry(0.17, 0.8, 0.2).translate(0, -0.4, 0), paint('#ffffff'), max * 2); this.torso = many(group, new THREE.CapsuleGeometry(0.23, 0.42, 4, 10).scale(1, 1, 0.72).translate(0, 1.16, 0), paint('#ffffff'), max); this.head = many(group, new THREE.SphereGeometry(0.17, 14, 10).translate(0, 1.72, 0), paint('#ffffff'), max); this.arms = many(group, new THREE.BoxGeometry(0.11, 0.6, 0.13).translate(0, -0.27, 0), paint('#ffffff'), max * 2);
     for (let i = 0; i < max; i++) { const c = tint(torso(i)); this.torso.setColorAt(i, c); this.head.setColorAt(i, tint(head(i))); for (const k of [0, 1]) { this.legs.setColorAt(i * 2 + k, tint(legs(i))); this.arms.setColorAt(i * 2 + k, extra ? tint(extra) : c); } }
     this.b = new THREE.Matrix4(); this.t = new THREE.Matrix4(); this.r = new THREE.Matrix4(); this.e = new THREE.Euler(); this.q = new THREE.Quaternion(); this.v = new THREE.Vector3(); this.one = new THREE.Vector3(1, 1, 1);
   }
-  /** swing: walking phase, 0 when standing. pose: 'sit' for people blinded by gas. arms: how far they are raised. */
-  put(i, x, y, z, h, swing, sit = false, arms = 0) {
-    const B = this.b.compose(this.v.set(x, sit ? y - 0.62 : y, z), this.q.setFromEuler(this.e.set(sit ? 0.25 : 0, h, 0, 'YXZ')), this.one); this.torso.setMatrixAt(i, B); this.head.setMatrixAt(i, B);
+  /** swing: walking phase, 0 when standing. pose: 'sit' for people blinded by gas. arms: how far they are raised. lean: 0 upright, a quarter turn flat on the face. */
+  put(i, x, y, z, h, swing, sit = false, arms = 0, lean = 0) {
+    const B = this.b.compose(this.v.set(x, sit ? y - 0.62 : y, z), this.q.setFromEuler(this.e.set(sit ? 0.25 : lean, h, 0, 'YXZ')), this.one); this.torso.setMatrixAt(i, B); this.head.setMatrixAt(i, B);
     for (const k of [0, 1]) { const s = k ? 1 : -1; this.legs.setMatrixAt(i * 2 + k, this.t.multiplyMatrices(B, this.r.makeRotationX(sit ? -1.45 : swing * s * 0.6).setPosition(s * 0.11, 0.82, 0))); this.arms.setMatrixAt(i * 2 + k, this.t.multiplyMatrices(B, this.r.makeRotationX(sit ? -2.5 : -arms - swing * s * 0.45).setPosition(s * 0.29, 1.42, 0))); }
   }
   hide(i) { const z = this.zero ??= new THREE.Matrix4().makeScale(0, 0, 0); this.torso.setMatrixAt(i, z); this.head.setMatrixAt(i, z); for (const k of [0, 1]) { this.legs.setMatrixAt(i * 2 + k, z); this.arms.setMatrixAt(i * 2 + k, z); } }
@@ -46,7 +46,7 @@ export class MarchView {
   constructor(query) {
     this.query = query; const g = this.group = new THREE.Group(); this.crowd = new Figures(g, MAX, { legs: (i) => ['#2f3a52', '#4a4a4f', '#6a5a44'][i % 3], torso: (i) => SHIRTS[(i * 5) % 8], head: (i) => SKINS[(i * 7) % 6] }); this.masks = many(g, mask(1.72, 0.17), cloth('#ffffff'), MAX); for (let i = 0; i < MAX; i++) this.masks.setColorAt(i, tint(MASKS[(i * 5) % 6])); this.goggles = many(g, goggles(1.72, 0.17), cloth('#ffffff'), MAX); this.respirators = many(g, respirator(1.72, 0.17), cloth('#ffffff'), MAX);
     this.signs = SIGNS.map((t) => { const m = many(g, new THREE.BoxGeometry(1.15, 0.72, 0.03).translate(0, 2.55, 0.2), canvas(512, 320, (c) => { c.fillStyle = '#efe6d0'; c.fillRect(0, 0, 512, 320); c.fillStyle = '#17120f'; c.textAlign = 'center'; c.font = '900 84px Helvetica,Arial,sans-serif'; const w = t.split(' '), rows = w.length > 3 ? [w.slice(0, 2).join(' '), w.slice(2).join(' ')] : w; rows.forEach((r, i) => c.fillText(r, 256, 188 + (i - (rows.length - 1) / 2) * 92, 470)); }), MAX); return m; }); this.sticks = many(g, new THREE.BoxGeometry(0.04, 1.1, 0.04).translate(0, 1.85, 0.18), paint('#9a7a4f'), MAX);
-    this.cops = new Figures(g, COPS, { legs: () => '#14161c', torso: () => '#1b2029', head: (i) => SKINS[(i * 5) % 6], extra: '#1b2029' }); this.hair = many(g, cap(1.72, 0.17, 0.46), paint('#ffffff', { roughness: 0.95 }), MAX); for (let i = 0; i < MAX; i++) this.hair.setColorAt(i, tint(['#1c1512', '#3a2417', '#17120f', '#7a4a24', '#2a1d18', '#c9a45c', '#5b5560', '#b8483e'][(i * 3) % 8])); this.helmets = many(g, cap(1.74, 0.19, 0.5), paint('#2b3a5c', { roughness: 0.35 }), COPS); this.copMasks = many(g, respirator(1.72, 0.17), cloth('#ffffff'), COPS); this.shields = many(g, new THREE.BoxGeometry(0.62, 1.2, 0.04).translate(0, 1.1, 0.5), new THREE.MeshStandardMaterial({ color: 0x9fb4c4, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.5 }), COPS);
+    this.cops = new Figures(g, COPS, { legs: () => '#14161c', torso: () => '#1b2029', head: (i) => SKINS[(i * 5) % 6], extra: '#1b2029' }); this.hair = many(g, cap(1.72, 0.17, 0.46), paint('#ffffff', { roughness: 0.95 }), MAX); for (let i = 0; i < MAX; i++) this.hair.setColorAt(i, tint(HAIR[(i * 3) % 8])); this.helmets = many(g, cap(1.74, 0.19, 0.5), paint('#2b3a5c', { roughness: 0.35 }), COPS); this.copMasks = many(g, respirator(1.72, 0.17), cloth('#ffffff'), COPS); this.shields = many(g, new THREE.BoxGeometry(0.62, 1.2, 0.04).translate(0, 1.1, 0.5), new THREE.MeshStandardMaterial({ color: 0x9fb4c4, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.5 }), COPS);
     this.puffs = many(g, new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: smoke(), color: 0xcdbfa6, transparent: true, opacity: 0.55, depthWrite: false }), CLOUDS * PUFFS); this.puffs.castShadow = false; this.cans = many(g, new THREE.CylinderGeometry(0.09, 0.09, 0.32, 10).rotateZ(Math.PI / 2).translate(0, 0.1, 0), paint('#8f959c', { metalness: 0.7, roughness: 0.3 }), CLOUDS); this.rings = many(g, new THREE.RingGeometry(0.86, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 0.7, 0.25), transparent: true, opacity: 0.75, depthWrite: false }), CLOUDS); this.rings.castShadow = false;
     this.gate = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 2.2, 0.8), transparent: true, opacity: 0.35, depthWrite: false })); this.gates = [this.gate, this.gate.clone(), this.gate.clone()]; g.add(...this.gates);
     this.tables = [0, 1, 2].map(() => { const t = new THREE.Group(), white = paint('#f4efe4'); put(t, box(2, 0.08, 0.8), white, 0, 0.8, 0); for (const x of [-0.9, 0.9]) for (const z of [-0.3, 0.3]) put(t, box(0.06, 0.8, 0.06), paint('#555555'), x, 0.4, z); t.userData.jugs = [-0.7, -0.35, 0, 0.35, 0.7].map((x) => put(t, box(0.2, 0.3, 0.2), paint('#bfe3f2', { roughness: 0.2 }), x, 1, 0)); put(t, box(1.7, 0.42, 0.03), lettering('FREE WATER', 512, 128, '#2f7f86', '#f6ead2', 84), 0, 0.52, 0.42); put(t, box(1.7, 0.42, 0.03), lettering('FREE WATER', 512, 128, '#2f7f86', '#f6ead2', 84), 0, 0.52, -0.42, 0, Math.PI); g.add(t); return t; });

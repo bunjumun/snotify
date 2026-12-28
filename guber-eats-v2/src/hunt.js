@@ -2,8 +2,8 @@
    hit a DOINK to lose them. Stay boxed in by a truck too long and they take what you have. No rendering. */
 import { Config } from './config.js';
 import { RoadGraph } from './roads.js';
-import { Traffic } from './traffic.js';
-import { angDiff, clamp } from './util.js';
+import { bends, roll, rolling } from './roll.js';
+import { angDiff } from './util.js';
 
 const H = Config.hunt;
 export class Hunt {
@@ -20,7 +20,7 @@ export class Hunt {
   place(t, car) {
     const pool = this.graph.traffic.filter((l) => { const p = l.e.st.at(l.e.len / 2), m = Math.hypot(p.x - car.x, p.z - car.z); return m > H.near && m < H.far; }), away = (l) => { const p = l.e.st.at(l.e.len / 2); return (p.x - car.x) * Math.sin(car.h) + (p.z - car.z) * Math.cos(car.h) < 0; };
     const behind = pool.filter(away), from = behind.length ? behind : pool.length ? pool : this.graph.traffic, l = from[Math.floor(this.rng() * from.length)], p = this.graph.point(l, l.e.len / 2, l.lanes[0]);
-    return Object.assign(t, { x: p.x, z: p.z, h: p.h, v: 0, vx: 0, vz: 0, kx: 0, kz: 0, spin: 0, dazed: 0, nearCd: 0, stuck: 0, route: null });
+    return Object.assign(t, { x: p.x, z: p.z, h: p.h, ...rolling() });
   }
   /** `live` is false during a trip. Returns caught or whistle. */
   update(dt, car, cars = [], live = true) {
@@ -38,15 +38,10 @@ export class Hunt {
     let want = 0, top = 0; t.dazed = Math.max(0, Math.min(t.dazed, H.daze) - dt);
     if (this.on && t.dazed <= 0) {
       const r = t.route, direct = gap < 14 || !r || r.dist < 24, a = direct ? car : RoadGraph.ahead(r, 5 + t.v * 0.4); want = angDiff(t.h, Math.atan2(a.x - t.x, a.z - t.z)); top = H.top * this.pace; if (direct) top = Math.min(top, gap < 7 ? Math.max(3, car.speed * 0.8) : car.speed + 9); /* ram, then fall back: pushing would give the van a free ride */
-      else for (const m of [10, 20, 32]) { const q = RoadGraph.ahead(r, Math.min(r.dist, m)), b = q.h === null ? 0 : Math.abs(angDiff(t.h, q.h)); if (b > 0.5) top = Math.min(top, Math.sqrt(81 + 2 * 12 * Math.max(0, m - 10))); } if (Math.abs(want) > 0.8) top = Math.min(top, 6);
+      else top = bends(t, r, RoadGraph.ahead, angDiff, top); if (Math.abs(want) > 0.8) top = Math.min(top, 6);
       for (const o of this.trucks) if (o !== t && this.behind(t, o, 9)) top = Math.min(top, Math.max(2, o.v - 2)); // queue up, do not push
     }
-    t.h += clamp(want * 4, -2.4, 2.4) * dt * Math.min(1, t.v / 3 + 0.3); t.v = clamp(top, t.v - 20 * dt, t.v + 13 * dt); const x0 = t.x, z0 = t.z, k = Math.max(0, 1 - 4 * dt);
-    const p = { x: t.x + (Math.sin(t.h) * t.v + t.kx * 0.4) * dt, z: t.z + (Math.cos(t.h) * t.v + t.kz * 0.4) * dt }; t.kx *= k; t.kz *= k; t.spin = 0;
-    for (const o of this.trucks) { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz); if (o !== t && d > 0.01 && d < 5 && (this.behind(t, o, 5) || !this.behind(o, t, 5))) { p.x += dx / d * (5 - d) * 0.3; p.z += dz / d * (5 - d) * 0.3; } }
-    if (this.city.collide(p, 1.3, 0, false).length) t.v = Math.min(t.v, Math.max(5, t.v - 30 * dt)); t.x = p.x; t.z = p.z; t.vx = (t.x - x0) / dt; t.vz = (t.z - z0) / dt;
-    t.stuck = this.on && top > 5 && Math.hypot(t.vx, t.vz) < 1.5 ? t.stuck + dt : 0;
-    if (t.v > 3) for (const c of cars) { const dx = c.x - t.x, dz = c.z - t.z, d = Math.hypot(dx, dz); if (d > 0.01 && d < 4 && c.dazed <= 0) Traffic.shove(c, dx / d, dz / d, t.v * 0.7, 1); } // cars in the way are pushed aside
+    roll(t, dt, { want, top, city: this.city, cars, keen: this.on, apart: (p) => { for (const o of this.trucks) { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz); if (o !== t && d > 0.01 && d < 5 && (this.behind(t, o, 5) || !this.behind(o, t, 5))) { p.x += dx / d * (5 - d) * 0.3; p.z += dz / d * (5 - d) * 0.3; } } } });
   }
   /** Is truck t right behind truck o? */
   behind(t, o, reach) { const dx = o.x - t.x, dz = o.z - t.z, f = dx * Math.sin(t.h) + dz * Math.cos(t.h); return f > 0 && f < reach && Math.abs(dx * Math.cos(t.h) - dz * Math.sin(t.h)) < 2.6; }

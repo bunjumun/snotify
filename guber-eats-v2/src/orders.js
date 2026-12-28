@@ -52,20 +52,28 @@ export class OrderBook {
   /** The place has been torn down. */
   shut(id) { this.closed.add(id); }
   aim(p, kind) { if (this.target?.place === p) return; this.target = { place: p, kind, x: p.x, z: p.z, field: this.graph.field(p.at) }; }
-  makeOrder(from, car) {
-    const span = (h) => Math.hypot(h.x - from.x, h.z - from.z), f = this.graph.field(from.at), fits = (h) => span(h) > O.minDrop && span(h) < O.maxDrop && Number.isFinite(f.cost[h.at.e.a.id]), gigs = this.gigs().filter(fits), near = gigs.length && this.rng() < Config.venue.share ? gigs : this.homes.filter(fits), pool = near.length ? near : this.homes.filter((h) => h.at.e !== from.at.e), to = pool[Math.floor(this.rng() * pool.length)];
+  /** keep: an order that changes hands stays the same order, with a fresh clock from here. */
+  makeOrder(from, car, keep = null) {
+    const span = (h) => Math.hypot(h.x - from.x, h.z - from.z), f = this.graph.field(from.at), fits = (h) => span(h) > O.minDrop && span(h) < O.maxDrop && Number.isFinite(f.cost[h.at.e.a.id]), gigs = this.gigs().filter(fits), near = gigs.length && this.rng() < Config.venue.share ? gigs : this.homes.filter(fits), pool = near.length ? near : this.homes.filter((h) => h.at.e !== from.at.e), to = keep?.to || pool[Math.floor(this.rng() * pool.length)];
     const field = this.graph.field(to.at), dist = this.graph.route(field, from.x, from.z)?.dist ?? span(to), drive = Math.max(dist, this.graph.route(field, car.x, car.z, car.h ?? null)?.dist ?? 0) /* the way the arrow will send you: it avoids U-turns */, total = Math.max(O.minTime, drive / O.pace + O.slack) * this.ride.clock, cross = crossStreet(this.graph, to.at);
-    return { from, to, field, dist, venue: to.venue || null, who: pick(this.rng, to.venue ? WHO : NAMES), item: pick(this.rng, to.venue ? GIG_ITEMS : ITEMS), street: to.at.e.st.name, cross, base: (O.base + dist * O.perMetre) * this.wage * this.ride.fare, total, time: total, pot: 0, combo: 0, comboT: 0 };
+    return { from, to, field, dist, venue: to.venue || null, who: keep?.who || pick(this.rng, to.venue ? WHO : NAMES), item: keep?.item || pick(this.rng, to.venue ? GIG_ITEMS : ITEMS), street: to.at.e.st.name, cross, base: (O.base + dist * O.perMetre) * this.wage * this.ride.fare, total, time: total, pot: 0, combo: 0, comboT: 0 };
   }
   /** Returns what happened: pickup, deliver, late. */
   update(dt, car) {
     if (!this.order) { this.refill(car); const d = (p) => Math.hypot(p.x - car.x, p.z - car.z), best = [...this.board].sort((a, b) => d(a) - d(b))[0]; if (!best) { this.target = null; return []; } const cur = this.target?.kind === 'pickup' && this.board.includes(this.target.place) ? this.target.place : null; if (!cur || d(best) < d(cur) - 40 || d(best) < O.radius) this.aim(best, 'pickup'); }
     const o = this.order, t = this.target, here = Math.hypot(t.x - car.x, t.z - car.z) < O.radius && car.speed < O.stopSpeed && car.grounded; this.hold = here ? this.hold + dt : Math.max(0, this.hold - dt * 2);
-    if (!o) { if (this.hold < O.hold) return []; this.hold = 0; this.order = this.makeOrder(t.place, car); this.board = this.board.filter((p) => p !== t.place); this.target = { place: this.order.to, kind: 'drop', x: this.order.to.x, z: this.order.to.z, field: this.order.field }; return [{ type: 'pickup', order: this.order }]; }
+    if (!o) { if (this.hold < O.hold) return []; this.carry(this.give(t.place, car)); return [{ type: 'pickup', order: this.order }]; }
     o.comboT -= dt; if (o.comboT <= 0) o.combo = 0;
     if (this.hold >= O.hold) { const bonus = o.base * O.fastBonus * clamp(o.time / o.total, 0, 1), tips = o.pot * (this.run?.tips ?? 1) * (1 + (this.town?.tipBoost || 0)), due = this.rent, rent = Math.min(due, (o.base + bonus) * Config.gentrify.rentShare), fee = feeFor(this.ride, o.total - o.time) * this.wage, total = o.base + bonus + tips - rent - fee; this.wallet += total; this.delivered += 1; this.clear(); return [{ type: 'deliver', order: o, bonus, tips, due, rent, fee, total }]; }
     o.time -= dt; if (o.time > 0) return []; this.missed += 1; this.clear(); return [{ type: 'late', order: o }];
   }
+  /** Somebody picks up at p, you or a rival: it leaves the board. */
+  give(p, by) { this.board = this.board.filter((q) => q !== p); return this.makeOrder(p, by); }
+  carry(o) { this.hold = 0; this.order = o; this.target = { place: o.to, kind: 'drop', x: o.to.x, z: o.to.z, field: o.field }; }
+  /** A rival's order is yours now. */
+  receive(o, car) { this.carry(this.makeOrder(o.from, car, o)); }
+  /** Yours is a rival's now. No penalty beyond losing it. */
+  hand() { const o = this.order; this.clear(); return o; }
   /** The order is taken off you. Returns it, or null. */
   lose() { const o = this.order; if (o) { this.missed += 1; this.clear(); } return o; }
   clear() { this.order = null; this.target = null; this.hold = 0; }

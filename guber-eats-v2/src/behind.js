@@ -1,5 +1,6 @@
 /* What is behind the houses, in front of them and on top of the flat roofs, by decade. The houses and roofs are real; who has a trampoline is made up, the same every time. No rendering. */
 import { ball, box, cyl, ring } from './local-shapes.js';
+import { EVENING_YARDS } from './evening-yards.js';
 import { LOCAL_FRONTS } from './front-kinds.js';
 import { areaOf as hoodOf } from './order-words.js';
 import { MORE_ROOFTOPS } from './rooftop-kinds.js';
@@ -22,6 +23,7 @@ export const YARDS = [
   { id: 'drums', r: 1.4, n: 2, make: () => [cyl(0, 0.36, 0, 0.36, 0.36, 0.4, RED, Q), cyl(-0.5, 0.35, -0.3, 0.22, 0.22, 0.4, RED), cyl(0.6, 1, -0.1, 0.24, 0.24, 0.02, 0xd9b04a, 0.2), cyl(0.6, 0.5, -0.1, 0.015, 0.015, 1, STEEL), box(0, 0.02, 0, 1.9, 0.03, 1.5, 0x6a3f5a)] },
   { id: 'studio', r: 2.2, n: 5, from: 2015, make: () => [box(0, 1.3, 0, 3.2, 2.5, 2.6, 0x2f3a40), box(0, 2.62, 0, 3.5, 0.12, 2.9, 0xc9a877), box(-0.4, 1.2, 1.31, 1.7, 1.9, 0.03, 0xffdfa0), box(1.1, 1.05, 1.31, 0.8, 2, 0.04, 0xe0662e)] },
   { id: 'patio', r: 1.8, n: 4, from: 2010, make: () => [box(0, 0.72, 0, 1.5, 0.06, 0.9, WOOD), ...legs(0.65, 0.38, 0.7, DARK), cyl(0, 1.4, 0, 0.03, 0.03, 2.8, WHITE), cyl(0, 2.6, 0, 1.6, 0.05, 0.5, 0xd9694a), ...[-1.1, 1.1].flatMap((x) => chair(x, 0, DARK))] },
+  ...EVENING_YARDS,
 ];
 /** Between the porch and the sidewalk. It is always fall here, so it is always nearly Halloween. */
 const PUMP = 0xe07a22, LEAF = [0xc9702a, 0xb8483e, 0xd9a441], stem = (x, y, z, r) => [ball(x, y + r * 0.8, z, r, 0.8, PUMP), cyl(x, y + r * 1.7, z, r * 0.12, r * 0.12, r * 0.4, GREEN)], bone = (x, y, z, l, t, rz = 0) => box(x, y, z, t, l, t, WHITE, 0, 0, rz);

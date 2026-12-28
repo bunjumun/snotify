@@ -12,19 +12,25 @@ export const ERAS = [
 /** The decades the menu lets the player start in. */
 export const openEras = () => ERAS.filter((e) => Config.era.open.includes(e.id));
 
-/** One run through the decades. */
+/** What a dollar figure from today is worth in an era. v1's curve: fares, rent and bonuses all follow it. */
+export const wageOf = (era) => era.cpi ** 0.55;
+
+/** One run through the decades. A decade's deliveries earn you the gig; playing the gig ends the decade (the user's call, 2026-12-28). */
 export class Run {
   /** start: the id of the first decade, the earliest when it is unknown. */
   constructor(start) { this.index = Math.max(0, ERAS.findIndex((e) => e.id === start)); this.first = this.era; this.done = 0; this.finished = false; }
   /** A run picked up from a save: see save.js. */
-  static from({ era, first, done, finished }) { const r = new Run(first); r.index = ERAS.findIndex((e) => e.id === era); r.finished = finished; r.done = finished ? 0 : Math.min(done, Config.era.quota - 1); return r; }
+  static from({ era, first, done, finished }) { const r = new Run(first); r.index = ERAS.findIndex((e) => e.id === era); r.finished = finished; r.done = finished ? 0 : Math.min(done, Config.era.quota); return r; }
   get era() { return ERAS[this.index]; }
-  /** What a dollar figure from today is worth in this era. v1's curve: fares, rent and bonuses all follow it. */
-  get wage() { return this.era.cpi ** 0.55; }
+  get wage() { return wageOf(this.era); }
+  /** The deliveries are done: drive to the gig. */
+  get gigDue() { return !this.finished && this.done >= Config.era.quota; }
   get tips() { return this.era.tips; }
-  /** A delivery made. Returns the era change it causes, or null. */
-  deliver() { if (this.finished) return null; this.done += 1; return this.done >= Config.era.quota ? this.advance() : null; }
-  /** On to the next decade. After the last one the run is won and driving simply goes on. */
+  /** A delivery made. Returns gig when it was the last one needed, or null. */
+  deliver() { if (this.finished || this.gigDue) return null; this.done += 1; return this.gigDue ? { type: 'gig' } : null; }
+  /** The rest of the deliveries do not matter any more. The gig still does. */
+  skip() { if (this.finished || this.gigDue) return null; this.done = Config.era.quota; return { type: 'gig' }; }
+  /** The gig is played: on to the next decade. After the last one the run is won and driving simply goes on. */
   advance() {
     if (this.finished) return null; const from = this.era; this.done = 0;
     if (this.index === ERAS.length - 1) { this.finished = true; return { type: 'won', from }; }

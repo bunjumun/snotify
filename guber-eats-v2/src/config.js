@@ -10,9 +10,9 @@ export const Config = {
   // base, fastBonus, hold, stunts and combo are v1's; distances and pace are set for the real map
   order: { radius: 9, stopSpeed: 10, hold: 0.35, board: 4, boardRange: 700, maxWalk: 60, minDrop: 280, maxDrop: 900, pace: 11.5, slack: 16, minTime: 30, base: 14, perMetre: 0.06, fastBonus: 0.6, nearMiss: 2, drift: 5, driftTime: 0.4, comboWindow: 4.5, maxCombo: 30 },
   // blockPay: Guber Eats' cash bonus for a finished block, per building replaced on it
-  // rent per delivery for each replaced building; tip share and open orders for each finished block (the user's go-ahead, 2026-12-24)
+  // rent per month for each replaced building; tip share and open orders for each finished block (the user's go-ahead, 2026-12-24)
   venue: { share: 0.3 }, // of the orders with an open music venue in range, this many go to the band
-  gentrify: { rentStep: 5, rentShare: 0.8 /* the most of a fare that rent can take; tips are never touched */, tipStep: 0.25, orderStep: 1, blockPay: 25, minBlock: 3, hitSpeed: 3, slender: 3, minHeight: 26, maxHeight: 84 },
+  gentrify: { rentStep: 5, tipStep: 0.25, orderStep: 1, blockPay: 25, minBlock: 3, hitSpeed: 3, slender: 3, minHeight: 26, maxHeight: 84 },
   doink: { time: 14, taper: 3, radius: 5.5, relight: 45, height: 15, minApart: 280, setback: 15, nag: 4 },
   baggie: { needed: 8, deck: [1, 1, 1, 2, 2, 4], radius: 3.2, respawn: 60, apart: 130 }, // worths in eighths, as in v1
   coffee: { price: 4.5, time: 20, speed: 0.2, accel: 0.35, radius: 7, stopSpeed: 3, hold: 0.6, again: 90 }, // at today's prices; seconds of kick; extra top speed and pull; seconds until the same shop serves again
@@ -23,6 +23,11 @@ export const Config = {
   // rival vans: metres, m/s and seconds. start: head start before the first theft; fair: they never take an order from under your nose; cash at today's prices, yours if you hit one during a DOINK
   rival: { count: 2, near: 130, far: 330, lost: 620, top: 22, idle: 13, daze: 1.6, radius: 10, hold: 0.5, start: 30, again: 40, fair: 16, grace: 6, bump: 2, lift: 14, cash: [3, 9] },
   people: { count: 70, spread: 26 /* weighted metres of street each */, off: 1.9, far: 170, gone: 210, hidden: 95, pace: [1, 1.7], scare: 6, leap: 6.5, air: 0.5, down: 2.4, quiet: 20 },
+  // money at today's prices; month in seconds, quarter in months. free: impact speed below which a scrape costs nothing. towerCap: the most that gentrifying adds to the rent
+  money: { month: 100, quarter: 3, rent: 140, towerCap: 200, repair: { building: 30, traffic: 25 }, free: 6, span: 20, least: 0.1, most: 2.2, wait: 1.2, surcharge: 0.08, surchargeCap: 0.6, waive: 120, leastStake: 120, funeral: 9400, funeralParts: [['Casket and vault', 0.36], ['Burial plot, opening and closing', 0.22], ['Funeral home services', 0.24], ['Hearse, flowers and obituary', 0.1]] },
+  ticket: { needed: Infinity, deck: [1], radius: 3.2, respawn: 180, apart: 600 },
+  ceo: { first: 20, again: 90, near: 110, far: 420, lost: 650, pace: 1.1, radius: 2.8, speed: 5, fly: 1 },
+  gig: { near: 350, far: 2200, pay: 50, split: 4 }, // the door money, at today's prices, and how many people are in the band
   // skating inside venues. metres and seconds; goalPay and pointPay (per 1,000 points) at today's prices
   march: { crowd: 34, join: 5, max: 44, run: 6, walk: 4.3, lostWalk: 1.8, lost: 34, gassed: 0.5 /* share of your speed left in gas */, line: 2.4, lineFast: 5, lineGap: 42, gasEvery: [6.5, 4.6], fuse: 1.7, gasRadius: 6, gasTime: 9, sting: 0.2, clear: 0.15, water: 8, sip: 0.35, reach: 4.6, douse: 4, half: 9.5, kettleSee: 65, gapWide: 9, gapThin: 4.4, gapTime: 26, shove: 0.8 },
   skate: { time: 90, push: 5, pushTop: 10, brake: 9, drag: 0.12, top: 15, gravity: 15, slope: 8.5 /* gravity while rolling up and down ramps: you pump */, turn: 2.7, spin: 7, pop: [4.3, 6.4], charge: 0.45, flip: 0.42, grindReach: 0.6, bail: 1.3, bank: 0.45, sway: 1.15, lean: 2.6, goalPay: 12, pointPay: 1, radius: 7, hold: 0.8, stopSpeed: 3 },

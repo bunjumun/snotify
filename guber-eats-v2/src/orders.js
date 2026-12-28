@@ -4,7 +4,7 @@ import { Config } from './config.js';
 import { clamp } from './util.js';
 import { VENUES, WHO, isOpen } from './venues.js';
 
-const O = Config.order;
+const O = Config.order, G = Config.gig;
 export const NAMES = ['Marcy', 'Deshawn', 'Priya', 'Walt', 'Rosa', 'Kenji', 'Tasha', 'Omar', 'Birdie', 'Luis', 'Greta', 'Femi', 'Joan', 'Theo', 'Nadia', 'Curtis'];
 
 /** What people have brought to their door these days, v1's list. */
@@ -22,8 +22,8 @@ export function crossStreet(graph, at) {
 }
 
 export class OrderBook {
-  constructor({ food, graph, city, rng, town = null, run = null, ride = RIDES[0] }) {
-    this.town = town; this.run = run; this.ride = ride; this.graph = graph; this.city = city; this.rng = rng; this.order = null; this.board = []; this.hold = 0; this.wallet = 0; this.delivered = 0; this.missed = 0; this.target = null;
+  constructor({ food, graph, city, rng, town = null, run = null, ride = RIDES[0], home = null }) {
+    this.town = town; this.run = run; this.ride = ride; this.home = home; this.gig = null; this.graph = graph; this.city = city; this.rng = rng; this.order = null; this.board = []; this.hold = 0; this.wallet = 0; this.delivered = 0; this.missed = 0; this.target = null;
     this.places = food.map(([x, z, name], id) => ({ id, name, ...this.stop(x / 10, z / 10), used: 0 })).filter((p) => p.at && p.at.gap < O.maxWalk && this.inside(p)); this.homes = []; this.stages = VENUES.map((v) => ({ venue: v, ...this.stop(v.x, v.z) })).filter((p) => p.at && p.at.gap < O.maxWalk && this.inside(p)); this.closed = new Set(); this.extend(graph.edges.filter((e) => e.open && graph.main.has(e.a)));
   }
   /** More streets to deliver to. */
@@ -34,8 +34,6 @@ export class OrderBook {
   credit(amount) { this.wallet += amount; }
   /** Prices and tips of the current era; today's when there is no run. */
   get wage() { return this.run?.wage ?? 1; }
-  /** What the landlords ask for each delivery. They get at most `rentShare` of the fare, so a delivery never costs you money. */
-  get rent() { return (this.town?.rent || 0) * this.wage; }
   /** How many pickups are open at once: every finished block adds some. */
   get open() { return O.board + (this.town?.extraOrders || 0); }
   inside(p) { const b = this.city.bounds; return p.x > b[0] + 25 && p.x < b[2] - 25 && p.z > b[1] + 25 && p.z < b[3] - 25; }
@@ -56,15 +54,26 @@ export class OrderBook {
   makeOrder(from, car, keep = null) {
     const span = (h) => Math.hypot(h.x - from.x, h.z - from.z), f = this.graph.field(from.at), fits = (h) => span(h) > O.minDrop && span(h) < O.maxDrop && Number.isFinite(f.cost[h.at.e.a.id]), gigs = this.gigs().filter(fits), near = gigs.length && this.rng() < Config.venue.share ? gigs : this.homes.filter(fits), pool = near.length ? near : this.homes.filter((h) => h.at.e !== from.at.e), to = keep?.to || pool[Math.floor(this.rng() * pool.length)];
     const field = this.graph.field(to.at), dist = this.graph.route(field, from.x, from.z)?.dist ?? span(to), drive = Math.max(dist, this.graph.route(field, car.x, car.z, car.h ?? null)?.dist ?? 0) /* the way the arrow will send you: it avoids U-turns */, total = Math.max(O.minTime, drive / O.pace + O.slack) * this.ride.clock, cross = crossStreet(this.graph, to.at);
-    return { from, to, field, dist, venue: to.venue || null, who: keep?.who || pick(this.rng, to.venue ? WHO : NAMES), item: keep?.item || pick(this.rng, to.venue ? GIG_ITEMS : ITEMS), street: to.at.e.st.name, cross, base: (O.base + dist * O.perMetre) * this.wage * this.ride.fare, total, time: total, pot: 0, combo: 0, comboT: 0 };
+    return { from, to, field, dist, venue: to.venue || null, who: keep?.who || pick(this.rng, to.venue ? WHO : NAMES), item: keep?.item || pick(this.rng, to.venue ? GIG_ITEMS : ITEMS), street: to.at.e.st.name, cross, base: (O.base + dist * O.perMetre) * this.wage * this.ride.fare * (this.home?.pay ?? 1), total, time: total, pot: 0, combo: 0, comboT: 0 };
   }
-  /** Returns what happened: pickup, deliver, late. */
+  /** Where you play tonight: a venue open this decade, a fair drive away. With none left standing or loaded, somebody's basement. */
+  booking(car) {
+    const far = (p) => Math.hypot(p.x - car.x, p.z - car.z), pool = this.gigs(), fit = pool.filter((p) => far(p) > G.near && far(p) < G.far); if (fit.length) return pick(this.rng, fit); if (pool.length) return pool.sort((a, b) => far(b) - far(a))[0];
+    const homes = this.homes.filter((h) => far(h) > G.near && far(h) < G.far); return pick(this.rng, homes.length ? homes : this.homes);
+  }
+  /** On the way to the gig. The place can be torn down, or replaced, before you get there. */
+  loadIn(dt, car) {
+    this.board = []; if (!this.gig || (this.gig.venue && !this.gigs().includes(this.gig))) this.gig = this.booking(car); this.aim(this.gig, 'gig'); const t = this.target, here = Math.hypot(t.x - car.x, t.z - car.z) < O.radius && car.speed < O.stopSpeed && car.grounded; this.hold = here ? this.hold + dt : 0;
+    if (this.hold < O.hold) return []; const g = this.gig, door = G.pay * this.wage; this.gig = null; this.clear(); this.wallet += door / G.split; return [{ type: 'gig', venue: g.venue || null, door, share: door / G.split }];
+  }
+  /** Returns what happened: pickup, deliver, late, gig. */
   update(dt, car) {
+    if (!this.order && this.run?.gigDue) return this.loadIn(dt, car);
     if (!this.order) { this.refill(car); const d = (p) => Math.hypot(p.x - car.x, p.z - car.z), best = [...this.board].sort((a, b) => d(a) - d(b))[0]; if (!best) { this.target = null; return []; } const cur = this.target?.kind === 'pickup' && this.board.includes(this.target.place) ? this.target.place : null; if (!cur || d(best) < d(cur) - 40 || d(best) < O.radius) this.aim(best, 'pickup'); }
     const o = this.order, t = this.target, here = Math.hypot(t.x - car.x, t.z - car.z) < O.radius && car.speed < O.stopSpeed && car.grounded; this.hold = here ? this.hold + dt : Math.max(0, this.hold - dt * 2);
     if (!o) { if (this.hold < O.hold) return []; this.carry(this.give(t.place, car)); return [{ type: 'pickup', order: this.order }]; }
     o.comboT -= dt; if (o.comboT <= 0) o.combo = 0;
-    if (this.hold >= O.hold) { const bonus = o.base * O.fastBonus * clamp(o.time / o.total, 0, 1), tips = o.pot * (this.run?.tips ?? 1) * (1 + (this.town?.tipBoost || 0)), due = this.rent, rent = Math.min(due, (o.base + bonus) * Config.gentrify.rentShare), fee = feeFor(this.ride, o.total - o.time) * this.wage, total = o.base + bonus + tips - rent - fee; this.wallet += total; this.delivered += 1; this.clear(); return [{ type: 'deliver', order: o, bonus, tips, due, rent, fee, total }]; }
+    if (this.hold >= O.hold) { const bonus = o.base * O.fastBonus * clamp(o.time / o.total, 0, 1), tips = o.pot * (this.run?.tips ?? 1) * (1 + (this.town?.tipBoost || 0)), fee = feeFor(this.ride, o.total - o.time) * this.wage, total = o.base + bonus + tips - fee; this.wallet += total; this.delivered += 1; this.clear(); return [{ type: 'deliver', order: o, bonus, tips, fee, total }]; }
     o.time -= dt; if (o.time > 0) return []; this.missed += 1; this.clear(); return [{ type: 'late', order: o }];
   }
   /** Somebody picks up at p, you or a rival: it leaves the board. */
@@ -78,7 +87,7 @@ export class OrderBook {
   lose() { const o = this.order; if (o) { this.missed += 1; this.clear(); } return o; }
   clear() { this.order = null; this.target = null; this.hold = 0; }
   /** A stunt adds to the tip, more with each one in a row. Returns the dollars added. */
-  tip(amount) { const o = this.order; if (!o) return 0; const add = amount * this.wage * this.ride.tips * (1 + o.combo * 0.1); o.pot += add; o.combo = Math.min(o.combo + 1, O.maxCombo); o.comboT = O.comboWindow; return add; }
+  tip(amount) { const o = this.order; if (!o) return 0; const add = amount * this.wage * this.ride.tips * (this.home?.tips ?? 1) * (1 + o.combo * 0.1); o.pot += add; o.combo = Math.min(o.combo + 1, O.maxCombo); o.comboT = O.comboWindow; return add; }
   /** A hard crash spills part of the tip and ends the streak. Returns the dollars lost. */
   spill() { const o = this.order; if (!o) return 0; const lost = o.pot * this.ride.spill; o.pot -= lost; o.combo = 0; return lost; }
 }

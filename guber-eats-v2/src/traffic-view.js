@@ -35,6 +35,6 @@ export class Beacons {
   update(orders, time) {
     const pulse = 1 + Math.sin(time * 3.6) * 0.05, show = (b, p) => { b.group.visible = !!p; if (!p) return; b.group.position.set(p.x, 0, p.z); b.ring.scale.set(pulse, 1, pulse); };
     while (this.pick.length < orders.board.length) { const b = this.make(); this.pick.push(b); this.group.add(b.group); }
-    this.pick.forEach((b, i) => show(b, orders.order ? null : orders.board[i])); show(this.drop, orders.order?.to);
+    this.pick.forEach((b, i) => show(b, orders.order ? null : orders.board[i])); show(this.drop, orders.order?.to || (orders.target?.kind === 'gig' ? orders.target : null));
   }
 }

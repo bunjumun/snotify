@@ -7,13 +7,14 @@ import { CityQuery } from '../src/city-query.js';
 import { Config } from '../src/config.js';
 import { ERAS, Run } from '../src/eras.js';
 import { Town } from '../src/gentrify.js';
+import { homeOf, readBooks, startCash } from '../src/household.js';
 import { OrderBook } from '../src/orders.js';
 import { RoadGraph } from '../src/roads.js';
-import { SaveSlot, pack, unpack, worthKeeping } from '../src/save.js';
+import { SaveSlot, pack, summary, unpack, worthKeeping } from '../src/save.js';
 import { Traffic } from '../src/traffic.js';
 import { mulberry32 } from '../src/util.js';
 
-const state = (over = {}) => ({ run: new Run('2000s'), ride: { id: 'scooter' }, orders: { wallet: 0, delivered: 0, missed: 0 }, town: Town.sized(core.blocks), stash: { amount: 0 }, files: { amount: 0, rules: Config.file }, hunt: { whistle: null }, doors: { list: [] }, car: { x: 12.34, z: -56.78, h: 1.234 }, ...over });
+const state = (over = {}) => ({ run: new Run('2000s'), ride: { id: 'scooter' }, house: { home: homeOf('struggle'), books: readBooks({ clock: 40, months: 3, surcharge: 0.16, tickets: -20 }) }, orders: { wallet: startCash(homeOf('struggle'), new Run('2000s').era), delivered: 0, missed: 0 }, town: Town.sized(core.blocks), stash: { amount: 0 }, files: { amount: 0, rules: Config.file }, hunt: { whistle: null }, doors: { list: [] }, car: { x: 12.34, z: -56.78, h: 1.234 }, ...over });
 const trip = (s) => unpack(JSON.stringify(pack(s, buildings.length)), buildings.length);
 
 test('money, decade, towers, collected things and the spot survive a save', () => {
@@ -48,3 +49,10 @@ test('wherever the van was left there is somewhere to go and something to delive
     assert.ok(Math.hypot(p.x - s.x, p.z - s.z) < 60, `${at} moved ${Math.hypot(p.x - s.x, p.z - s.z) | 0} m`); assert.ok(b.board.length, at); assert.ok(b.homes.length > 5, at); assert.ok(t.cars.length, at); assert.ok(Number.isFinite(graph.route(b.target.field, p.x, p.z).dist), at);
   } console.log(`at most ${most} of ${core.pieces.length} pieces open before driving`);
 });
+test('background and books survive a save, and a gig that is due stays due', () => {
+  const s = state(); s.run.skip(); const o = trip(s); assert.equal(o.home, 'struggle'); assert.equal(o.older, false); assert.deepEqual(o.books, s.house.books); assert.ok(Run.from(o).gigDue); assert.match(summary(o), /gig tonight/);
+});
+test('a run from before there was rent loads as Middle Class with clean books', () => {
+  const { home, books, ...old } = pack(state({ orders: { wallet: 92.55, delivered: 1, missed: 0 } }), 1), o = unpack(JSON.stringify(old), 1); assert.equal(o.home, 'middle'); assert.equal(o.older, true); assert.equal(o.wallet, 92.55); assert.deepEqual(o.books, readBooks(null)); assert.deepEqual(readBooks({ clock: NaN, rent: -5, months: 'x', tickets: -9 }), { ...readBooks(null), tickets: -9 });
+});
+test('a run that is over is gone from this browser', () => { const m = new Map(), slot = new SaveSlot(1, () => ({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) })); slot.write(pack(state(), 1)); assert.ok(slot.read()); slot.clear(); assert.equal(slot.read(), null); });

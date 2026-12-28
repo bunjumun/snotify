@@ -21,7 +21,8 @@ From v1 (the user, 2026-12-28, in this order; sound first at their word):
 - [x] 9. Sound effects: engine, horn, crash, dings
 - [x] 10. Silly delivery items, HELL IS REAL billboards, Quit to menu
 - [x] 11. Rival Guber vans that steal orders, and pedestrians
-- [ ] 12. Family backgrounds (Nepo, Middle Class, Struggle Mode) with bills, insurance, lottery and the estate screen; the biggest, and v2's rent needs rebalancing with it
+- [x] 12. Family backgrounds (Nepo, Middle Class, Struggle Mode) with monthly rent, repairs, insurance, scratch-offs, the CEO and the estate screen. Done 2026-12-28
+- [x] 13. A decade ends only when you play your gig (the user, 2026-12-28)
 Not planned: police fines, the army hunt covers being chased. Also in v1 and not in v2, no order yet: the flying DOINK trip, the Digital DOINK, van damage, buses, trucks and motorbikes, smashable props, ramps, songs filtered by decade, sparks and smoke, night decades, cars by decade, a demo button, the DOINK tutorial, best net worth.
 
 Waiting for the user: house venues (private addresses, public repo); corrections to the venue years; the 70s, 80s or alternate reality bonus modes.

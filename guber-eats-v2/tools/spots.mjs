@@ -1,0 +1,4 @@
+/* For each part of town: named streets' points farthest from any find. */
+const W=await import('../tests/world.js'),L=await import('../src/local-list.js'),O=await import('../src/order-words.js');
+const have=L.LOCALS.map(r=>[r[3],r[4]]),P={};for(const s of W.streets){if(!s.name||/ramp|315|670|71|70 /i.test(s.name))continue;for(const e of W.graph.edges.filter(e=>e.st===s&&e.len>40)){const p=s.at(e.len/2);if(p.x<-1950||p.x>1720||p.z<-7850||p.z>1780)continue;(P[O.areaOf(p.x,p.z)]??=[]).push([p.x,p.z])}}
+const n=+process.argv[2]||6;for(const a in P){const got=[];for(let k=0;k<n;k++){let b=null,bd=0;for(const p of P[a]){let d=1e9;for(const h of [...have,...got])d=Math.min(d,Math.hypot(h[0]-p[0],h[1]-p[1]));if(d>bd){bd=d;b=p}}if(b)got.push([Math.round(b[0]),Math.round(b[1]),Math.round(bd)])}console.log(a+': '+got.map(g=>g.join(',')).join(' | '))}

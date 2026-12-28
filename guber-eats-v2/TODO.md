@@ -155,10 +155,14 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [ ] L64. North Market, Ohio Theatre, the Convention Center: outsides closer to the real ones
 - [x] L65. Venues: what is on the sidewalk outside each on a gig night, by decade
 - [x] L66. More pedestrians with something to say when nearly hit
-- [ ] L67. Second helping for the thinnest parts after this count
+- [x] L67. Second helping for the thinnest parts after this count
 - 2026-12-28: L65 was there already (tools/scene-src.mjs). L66 done: what walkers shout depends on part of town, decade and what they carry (src/shouts.js), about 120 lines, was 10.
 - 2026-12-28: shopfronts only on walls that look at a street (`onStreet` in src/buildings.js); they used to go all the way round.
 - [x] L68. Backs of buildings: fire escapes, air conditioners, painted-out ads
 - 2026-12-28: L68 done in the wall shader (`back` in src/facade.js, BACK_SKIN in src/buildings.js): air conditioners, drainpipes, painted-over tags. No fire escapes yet, see L69.
 - [x] L69. Fire escapes on the backs and alley sides of old brick buildings, three to six floors
 - 2026-12-28: L69 done: 267 fire escapes (`src/fire-escape.js`, `escapeWall` in src/buildings.js).
+- 2026-12-28: L67 done: 95 finds about working musicians (`tools/gig-src.mjs`, 14 shapes in `src/gig-shapes.js`), on the corners farthest from any other find. 792 finds in all.
+- [ ] L70. The second look: things not yet looked at in Chrome (igloo, news crew, pigeons, lunch line, news boxes, kayaks, ducks, slackline, wires)
+- [ ] L71. Parked cars by part of town and decade
+- [ ] L72. Porches: things on them, by decade

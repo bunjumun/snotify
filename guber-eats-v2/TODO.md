@@ -19,7 +19,7 @@ Cancel the timer only when the user says stop or every open item is waiting for 
 
 From v1 (the user, 2026-12-28, in this order; sound first at their word):
 - [x] 9. Sound effects: engine, horn, crash, dings
-- [ ] 10. Silly delivery items, HELL IS REAL billboards, Quit to menu
+- [x] 10. Silly delivery items, HELL IS REAL billboards, Quit to menu
 - [ ] 11. Rival Guber vans that steal orders, and pedestrians
 - [ ] 12. Family backgrounds (Nepo, Middle Class, Struggle Mode) with bills, insurance, lottery and the estate screen; the biggest, and v2's rent needs rebalancing with it
 Not planned: police fines, the army hunt covers being chased. Also in v1 and not in v2, no order yet: the flying DOINK trip, the Digital DOINK, van damage, buses, trucks and motorbikes, smashable props, ramps, songs filtered by decade, sparks and smoke, night decades, cars by decade, a demo button, the DOINK tutorial, best net worth.
@@ -43,3 +43,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-27: item 8 done. 41 real ramps, freeways drivable, no traffic on them.
 - 2026-12-28: autosave with Continue, four save slots on the radio box, and points for the encrypted drive.
 - 2026-12-28: item 9 done, sound effects. Next: item 10.
+- 2026-12-28: item 10 done, seven billboards. Next: item 11.

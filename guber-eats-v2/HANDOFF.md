@@ -47,7 +47,7 @@ Each building has a `block` id (1,278 blocks) and its own vertex range (`mesh.us
 4. `npm test`. Raw files are NOT kept in the project. Area: `BOX` in bake.py; start points and area names in config.js.
 
 ## Checked
-- `npm test`, 149 tests, about 16 s: 300 random full-throttle drives (86 km) with 0 ending in a building, over a drop or NaN; 10 minutes of traffic with 0 cars in walls and none giving up; lanes, routes, pay, ramming, R from 400 random spots.
+- `npm test`, 151 tests, about 16 s: 300 random full-throttle drives (86 km) with 0 ending in a building, over a drop or NaN; 10 minutes of traffic with 0 cars in walls and none giving up; lanes, routes, pay, ramming, R from 400 random spots.
 - Demo driver, 11 simulated 15 minute shifts with different seeds: 105 delivered, 4 late. `tests/shift.js` runs one shift for any seed.
 - Real Chrome, 1920x1080, M4, top quality, with traffic: 16.7 ms median, p99 about 21 ms; traffic costs 0.7 ms a frame. The in-app preview pane is about 7x slower: do not judge speed there.
 - Gentrification in Chrome: a DOINK, a driven hit that swapped the right building, and a finished block of 8 (the other 7 swapped by script). With 409 towers: 16.6 ms median, p99 22 ms.
@@ -118,3 +118,8 @@ Chrome on the M4 Mac, 1452x869 at 1x, top quality, box on Wi-Fi with Bluetooth o
 - M goes round: everything, songs only, nothing. Muted stays muted through a pause (before, resuming switched the songs back on). Not remembered between visits.
 - Loudness measured in Chrome, loudest tenth of a second: van at speed -28 dB, horn -23, hard crash -22, everything at once -16.5; Currency averages -14. Judged by numbers only: nobody has listened to it yet.
 - Not covered: the skating rooms and the 2020 level have no effects.
+
+## Items, billboards, Quit to menu (2026-12-28, TODO item 10)
+- Every order carries one silly thing: v1's list for homes (`ITEMS`), band things for venues (`GIG_ITEMS`), both in `src/orders.js`.
+- Seven HELL IS REAL billboards on vacant ground beside the freeways (`src/billboards.js`, drawn by `src/billboards-view.js`). The back says IF YOU DIED TONIGHT WHO WOULD GET YOUR LEASE? (Claude's line). Spots come from `node tools/billboards.mjs` (about 75 s); only the legs are solid.
+- Quit to menu in the pause menu starts the page over, so nothing of the old city stays in memory. The run is saved on the way out and Continue brings it back; an order in hand is lost, as with any reload.

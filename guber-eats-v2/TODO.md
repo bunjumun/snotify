@@ -177,7 +177,8 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [ ] L77. Things hanging over the street: laundry lines, wind chimes, banners between houses, stuck kites and balloons
 - [ ] L78. Roads that remember: potholes with things growing in them, patched bricks, streetcar rails showing through
 - [x] L79. Murals, second helping
-- [ ] L80. More finds: a second pass of every neighborhood, 100 or more
+- [x] L80. More finds: a second pass of every neighborhood, 100 or more
 - [ ] L81. Billboards and bench ads, second helping
 - [ ] L82. More walkers: who is out, by part of town
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
+- 2026-12-28: L80: 86 more finds, 16 new shapes (`src/odd-shapes.js`, `tools/odd-src.mjs`). 1367 placed, 896 to find.

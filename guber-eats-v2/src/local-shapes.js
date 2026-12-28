@@ -6,6 +6,7 @@ import { boardShapes } from './board-shapes.js';
 import { expoShapes } from './expo-shapes.js';
 import { downtownShapes } from './downtown-shapes.js';
 import { gigShapes } from './gig-shapes.js';
+import { oddShapes } from './odd-shapes.js';
 import { skyShapes } from './sky-shapes.js';
 import { waterShapes } from './water-shapes.js';
 import { campusShapes } from './campus-shapes.js';
@@ -80,6 +81,7 @@ export const SHAPES = {
   ...expoShapes({ box, cyl, ball, ring, person }),
   ...downtownShapes({ box, cyl, ball, person }),
   ...gigShapes({ box, cyl, ball, ring, person }),
+  ...oddShapes({ box, cyl, ball, ring, person }),
   ...skyShapes({ box, cyl, ball, ring, person }),
   ...waterShapes({ box, cyl, ball, ring, person }),
   ...parkShapes({ box, cyl, ball, ring }),

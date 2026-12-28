@@ -28,7 +28,7 @@ export class CityBuilder {
     const blds = readBuildings(data.buildings, data.first), { query } = this; this.blds.set(key, blds); for (let i = 0; i < blds.length; i += 60) { query.add(blds.slice(i, i + 60)); yield; } query.add([], data.rails); yield;
     for (const t of data.tiles) { const m = buildGroundTile(t, this.ground); if (m) this.add(m); yield; }
     const sheet = newSheet(); for (const [i, s] of (this.streets.get(key) || []).entries()) { paintStreet(sheet, s); if (i % 40 === 39) yield; } if (sheet.pos.length) this.add(sheet.mesh(this.ground)); yield;
-    for (const m of buildBuildings(blds, this.tile, this.bounds)) { if (m) { this.add(m); this.onTile(m); } yield; }
+    for (const m of buildBuildings(blds, this.tile, this.bounds, (x, z) => query.street(x, z))) { if (m) { this.add(m); this.onTile(m); } yield; }
     if (data.banks.length || data.rails.length) { this.add(buildBanks(data.banks, data.rails, Config.waterY, Config.deck)); yield; } if (data.rails.length) this.add(buildRailings(data.rails)); this.river.add(data.tiles); yield;
     if (data.trees.length) this.addProps(buildTrees(data.trees, seedOf(key)));
   }

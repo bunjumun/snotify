@@ -30,3 +30,4 @@ Waiting for the user: house venues (private addresses, public repo); corrections
 - 2026-12-27: item 7 design (Claude's pick): on foot, not in the van, so nobody drives through a crowd. You lead people from the lawn to Kafe Kerouac in four stretches with time cuts; a police line pushes from behind, kettles close ahead, water rinses eyes and douses canisters. The joke is on the Guber app, not the protesters.
 - 2026-12-27: the user wants everyone in the 2020 level in a face mask that covers most of the face, and some in goggles or gas masks (police all wear gas masks).
 - 2026-12-27: item 7 done.
+- 2026-12-27: item 8, facade half shipped. Ramps next.

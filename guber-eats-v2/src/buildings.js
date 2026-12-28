@@ -48,6 +48,23 @@ function gable(s, b, sd, rng) {
   if (rng() < 0.7) { const q = P(l * (rng() - 0.5), w * 0.3, 0); s.box(q[0], y, q[2], 0.8, rise + 0.9, 0.6, a, SKIN.PLAIN, 0.1); }
 }
 
+/** The wall that looks at the street, and how far from the kerb it stands. */
+function front(b, streetAt) {
+  let best = null; b.pts.forEach((a, i) => { const q = b.pts[(i + 1) % b.pts.length], L = Math.hypot(q[0] - a[0], q[1] - a[1]); if (L < 4) return; const m = [(a[0] + q[0]) / 2, (a[1] + q[1]) / 2], n = [(q[1] - a[1]) / L, -(q[0] - a[0]) / L], s = streetAt(m[0], m[1]); if (!s || !s.street.name) return; const face = ((s.x - m[0]) * n[0] + (s.z - m[1]) * n[1]) / (s.d || 1), room = s.d - s.street.width / 2; if (face > 0.8 && (!best || room < best.room)) best = { a, q, L, m, n, room }; });
+  return best;
+}
+/** A front porch: a floor, two posts and a roof. Kept to a few faces, because there are thousands. */
+function porch(s, b, f, rng) {
+  const deep = 1.9, w = f.L * (rng() < 0.6 ? 0.94 : 0.55), side = (f.L - w) / 2 * (rng() < 0.5 ? 1 : 0.1), t = [(f.q[0] - f.a[0]) / f.L, (f.q[1] - f.a[1]) / f.L], P = (u, o, y) => [f.a[0] + t[0] * u + f.n[0] * o, y, f.a[1] + t[1] * u + f.n[1] * o], u0 = side, u1 = side + w, tone = rng() < 0.5 ? 0.4 : b.seed, top = 2.75, rim = 3.05, hi = 3.55;
+  const quad = (p, st, sd) => s.face(p, st, sd); quad([P(u0, deep, 0), P(u0, deep, 0.5), P(u1, deep, 0.5), P(u1, deep, 0)], SKIN.STONE, 0.5); quad([P(u0, 0, 0.5), P(u1, 0, 0.5), P(u1, deep, 0.5), P(u0, deep, 0.5)].reverse(), SKIN.PLAIN, 0.6);
+  quad([P(u0, deep + 0.2, rim), P(u0, 0, hi), P(u1, 0, hi), P(u1, deep + 0.2, rim)], SKIN.SHINGLE, b.seed); quad([P(u0, deep + 0.2, top), P(u0, deep + 0.2, rim), P(u1, deep + 0.2, rim), P(u1, deep + 0.2, top)], SKIN.PLAIN, tone); for (const u of [u0, u1]) quad([P(u, 0, top), P(u, 0, hi), P(u, deep + 0.2, rim), P(u, deep + 0.2, top)], SKIN.PLAIN, tone);
+  for (const u of [u0 + 0.12, u1 - 0.12]) quad([P(u - 0.12, deep, 0.5), P(u - 0.12, deep, top), P(u + 0.12, deep, top), P(u + 0.12, deep, 0.5)], SKIN.PLAIN, tone);
+}
+/** A cornice standing out from the top of the street front of an old commercial block. */
+function cornice(s, b, f) {
+  const o = 0.55, h = b.h, y = h - 0.85, P = (p, k, v) => [p[0] + f.n[0] * k, v, p[1] + f.n[1] * k], sd = (b.seed * 5) % 1; s.face([P(f.a, o, y + 0.3), P(f.a, o, h + 0.15), P(f.q, o, h + 0.15), P(f.q, o, y + 0.3)], SKIN.PLAIN, sd); s.face([P(f.a, 0, h + 0.15), P(f.q, 0, h + 0.15), P(f.q, o, h + 0.15), P(f.a, o, h + 0.15)].reverse(), SKIN.PLAIN, sd); s.face([P(f.a, 0, y), P(f.a, o, y + 0.3), P(f.q, o, y + 0.3), P(f.q, 0, y)], SKIN.PLAIN, sd);
+}
+
 /** A bowl: each half of the ring falls from its outer wall to the field. Corners near the field are low, the rest full height. */
 const FIELD = { x: -1624, z: -4374, low: 3.5 };
 function stadium(s, b, sd) {
@@ -67,11 +84,12 @@ const SPECIAL = {
 };
 function area(p) { return Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2; }
 
-function raise(s, b, rng) {
+function raise(s, b, rng, streetAt) {
   const sd = b.seed, special = Object.keys(SPECIAL).find((k) => b.name.includes(k)); if (special) return SPECIAL[special](s, b, sd);
-  if (b.roof) { s.prism(b.pts, 0, b.h, b.style, sd); s.flat(b.pts, b.h, SKIN.ROOF, sd); return gable(s, b, sd, rng); }
+  if (b.roof) { s.prism(b.pts, 0, b.h, b.style, sd); s.flat(b.pts, b.h, SKIN.ROOF, sd); gable(s, b, sd, rng); if (streetAt && b.h > 3.6 && rng() < 0.62) { const f = front(b, streetAt); if (f && f.room > 4.2 && f.room < 22) porch(s, b, f, rng); } return; }
   const a = area(b.pts), setback = b.h > 70 && b.style !== 6 && a > 500, y1 = setback ? b.h * (0.78 + rng() * 0.12) : b.h;
   s.prism(b.pts, 0, y1, b.style, sd); s.flat(b.pts, y1 - (HOUSE_STYLES.has(b.style) ? 0.1 : PARAPET), SKIN.ROOF, sd);
+  if (streetAt && b.h < 26 && b.h > 5 && (b.style === 0 || b.style === 3) && rng() < 0.75) { const f = front(b, streetAt); if (f && f.room < 9) cornice(s, b, f); }
   const c = centre(b.pts);
   if (setback) { const t = shrink(b.pts, 0.8, c); s.prism(t, y1 - PARAPET, b.h, b.style, sd, y1 - 6); s.flat(t, b.h - PARAPET, SKIN.ROOF, sd); s.box(c[0], b.h - PARAPET, c[1], 9, 5, 7, 0.1, SKIN.METAL, sd); }
   else if (a > 160 && b.style !== 6) { const n = Math.min(7, 1 + Math.floor(a / 420)), w = Math.sqrt(a) * 0.28; for (let i = 0; i < n; i++) { const x = c[0] + (rng() - 0.5) * w * 2, z = c[1] + (rng() - 0.5) * w * 2; if (inside(x, z, b.pts, 2)) s.box(x, y1 - PARAPET, z, 1.4 + rng() * 2.6, 1.1 + rng() * 1.7, 1.3 + rng() * 2, 0.14, SKIN.METAL, rng()); } }
@@ -85,11 +103,11 @@ export const readBuildings = (rows, first = 0) => rows.map(([h, style, block, na
 });
 
 /** Yields a mesh for each tile, and null in between so the caller can pause: a tile can hold a hundred buildings. */
-export function* buildBuildings(list, tileSize, [ox, oz] = [0, 0]) {
+export function* buildBuildings(list, tileSize, [ox, oz] = [0, 0], streetAt = null) {
   const mat = facadeMaterial(), tiles = new Map();
   for (const b of list) { const k = `${Math.floor(((b.x0 + b.x1) / 2 - ox) / tileSize)},${Math.floor(((b.z0 + b.z1) / 2 - oz) / tileSize)}`; if (!tiles.has(k)) tiles.set(k, []); tiles.get(k).push(b); }
   for (const group of tiles.values()) {
-    const s = new Shell(), ranges = new Map(); for (const [n, b] of group.entries()) { const from = s.count; raise(s, b, mulberry32(b.id + 99)); ranges.set(b.id, [from, s.count - from]); if (n % 12 === 11) yield null; }
+    const s = new Shell(), ranges = new Map(); for (const [n, b] of group.entries()) { const from = s.count; raise(s, b, mulberry32(b.id + 99), streetAt); ranges.set(b.id, [from, s.count - from]); if (n % 12 === 11) yield null; }
     const m = s.mesh(mat); m.userData.ranges = ranges; yield m;
   }
 }

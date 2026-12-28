@@ -3,6 +3,8 @@
 import { writeFileSync } from 'node:fs';
 import { buildings, city, core, overDrop, pieces, streets } from '../tests/world.js';
 import { CIVIC } from '../src/civic-list.js';
+import { CORNER_KINDS } from '../src/corner-kinds.js';
+import { CORNERS } from '../src/corner-list.js';
 import { LOCALS } from '../src/local-list.js';
 import { LOTS } from '../src/lot-list.js';
 import { DEEP, STALL, carsOf, stallAt, unpack } from '../src/lots.js';
@@ -19,7 +21,7 @@ import { mulberry32, pairs } from '../src/util.js';
 const HOUSES = 0.52, ALLEY_STEP = 24, CELL = 8, rng = mulberry32(1812), out = new Map(YARD_KINDS.map((k) => [k.id, []])), grid = new Map(), cell = (x, z) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
 const claim = (x, z, r) => { const k = cell(x, z); if (!grid.has(k)) grid.set(k, []); grid.get(k).push([x, z, r]); };
 const near = (x, z, r) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b, q] of grid.get(cell(x + i * CELL, z + j * CELL)) || []) if (Math.hypot(a - x, b - z) < q + r) return true; return false; };
-for (const [, , , x, z, , , , , , o] of LOCALS) if (!o.afloat) claim(x, z, 2); for (const i of new StreetProps(STREET, KINDS).items) claim(i.x, i.z, 1); for (const p of pieces.values()) for (const [x, z] of pairs(p.trees || [])) claim(x, z, 0.3);
+for (const [, , , x, z, , , , , , o] of LOCALS) if (!o.afloat) claim(x, z, 2); for (const i of new StreetProps({ ...STREET, ...CORNERS }, [...KINDS, ...CORNER_KINDS]).items) claim(i.x, i.z, 1); for (const p of pieces.values()) for (const [x, z] of pairs(p.trees || [])) claim(x, z, 0.3);
 const ROWS = Object.values(LOTS).flatMap(unpack), CAR = 2.2; for (const r of ROWS) for (const c of carsOf(r)) claim(c.x, c.z, CAR);
 const B = city.bounds, room = (k) => k.span || Math.min(1.1, k.r || k.solid?.[0] || 0.4);
 const free = (x, z, r) => !onTrack(x, z, r + 2) && x > B[0] + 8 && x < B[2] - 8 && z > B[1] + 8 && z < B[3] - 8 && !city.onStreet(x, z, r + 0.15) && !city.pointInBuilding(x, z, 1, r) && !overDrop(x, z) && !city.freeway?.at(x, z) && !city.freeway?.ramp(x, z) && !near(x, z, r);

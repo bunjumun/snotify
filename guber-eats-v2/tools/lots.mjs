@@ -3,6 +3,8 @@
 import { writeFileSync } from 'node:fs';
 import { city, core, overDrop, pieces } from '../tests/world.js';
 import { DOORS } from '../src/grounds.js';
+import { CORNER_KINDS } from '../src/corner-kinds.js';
+import { CORNERS } from '../src/corner-list.js';
 import { LOCALS } from '../src/local-list.js';
 import { carsOf, pack, rowsOf } from '../src/lots.js';
 import { KINDS } from '../src/street-kinds.js';
@@ -14,7 +16,7 @@ import { VENUES } from '../src/venues.js';
 
 const SMALL = 220, CELL = 12, B = city.bounds, grid = new Map(), cell = (x, z) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
 const keep = (x, z, r) => { const k = cell(x, z); if (!grid.has(k)) grid.set(k, []); grid.get(k).push([x, z, r]); }, busy = (x, z) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b, r] of grid.get(cell(x + i * CELL, z + j * CELL)) || []) if (Math.hypot(a - x, b - z) < r) return true; return false; };
-for (const r of LOCALS) if (!r[10].afloat) keep(r[3], r[4], 5.5); for (const i of new StreetProps(STREET, KINDS).items) keep(i.x, i.z, 2.6); for (const p of pieces.values()) for (const [x, z] of pairs(p.trees || [])) keep(x, z, 2.4);
+for (const r of LOCALS) if (!r[10].afloat) keep(r[3], r[4], 5.5); for (const i of new StreetProps({ ...STREET, ...CORNERS }, [...KINDS, ...CORNER_KINDS]).items) keep(i.x, i.z, 2.6); for (const p of pieces.values()) for (const [x, z] of pairs(p.trees || [])) keep(x, z, 2.4);
 for (const [x, z] of core.food) keep(x / 10, z / 10, 9); for (const d of DOORS) keep(d.out.x, d.out.z, 11); for (const v of VENUES) { const { x, z } = v; if (!Number.isFinite(x) || !Number.isFinite(z)) throw new Error(`A venue without a place: ${JSON.stringify(v).slice(0, 80)}`); keep(x, z, 11); }
 const free = (x, z) => !busy(x, z) && !city.onStreet(x, z, 1.6) && !city.pointInBuilding(x, z, 1, 1.8) && !overDrop(x, z) && !city.freeway?.at(x, z) && !city.freeway?.ramp(x, z) && !onTrack(x, z, 4);
 const area = (p) => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2), sliced = (v, o) => Math.abs(((v - o) / core.tile) - Math.round((v - o) / core.tile)) * core.tile < 0.3, cut = (a, b) => (Math.abs(a[0] - b[0]) < 0.3 && sliced(a[0], B[0])) || (Math.abs(a[1] - b[1]) < 0.3 && sliced(a[1], B[1]));

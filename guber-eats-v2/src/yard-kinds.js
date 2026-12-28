@@ -2,6 +2,7 @@
 import { ball, box, cyl } from './local-shapes.js';
 import { SHOP_WALK_KINDS } from './shop-walk-kinds.js';
 import { BACK_YARD_KINDS } from './back-yard-kinds.js';
+import { CORNER_KINDS } from './corner-kinds.js';
 import { LOT_KINDS } from './lot-kinds.js';
 import { MORE_YARD_KINDS } from './yard-kinds-more.js';
 
@@ -57,4 +58,5 @@ export const YARD_KINDS = [
   ...SHOP_WALK_KINDS,
   ...BACK_YARD_KINDS,
   ...LOT_KINDS,
+  ...CORNER_KINDS,
 ];

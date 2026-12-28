@@ -190,6 +190,14 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L91. Back yards: clotheslines, sheds, gardens, above-ground pools, dogs that bark
 - [x] L92. Church signs and school signs with their own words, one for every real church and school
 - [x] L93. Bus stops: route numbers, timetables, who is waiting and how long
+- [x] L94. Street name signs and stop signs at the real corners
+- [ ] L95. Brick streets and brick sidewalks in German Village and the other brick parts, looked up first
+- [ ] L96. Fences between the yards: picket, chain-link, iron, by neighborhood
+- [ ] L97. House numbers and porch mailboxes
+- [ ] L98. Steam from the manholes downtown when it is cold
+- [ ] L99. Highway signs: overhead gantries and mile markers on the real freeways
+- [ ] L100. Another hundred finds, thinnest corners first
+- [ ] L101. Frames and memory again in the box version, all decades
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
 - 2026-12-28: L80: 86 more finds, 16 new shapes (`src/odd-shapes.js`, `tools/odd-src.mjs`). 1367 placed, 896 to find.
@@ -208,3 +216,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L93: route signs and timetables on 380 stops, people waiting, and masks on every person on the sidewalk, every ride and in the skate rooms.
 - 2026-12-28: L89: neon and paper signs under 1,758 shop boards, 16 a decade (`src/window-words.js`).
 - 2026-12-28: L87: the van fills up: 11 things tied on and 12 stickers over a run (`src/van-load.js`). There is no inside view, so it is all outside.
+- 2026-12-28: L94: 1,561 street signs with the real names at the real crossings, 1,703 stop signs (which small streets have one is a guess).

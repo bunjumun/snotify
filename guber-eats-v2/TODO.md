@@ -235,7 +235,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L136. Second round of finds on the emptiest corners (Linden, Clintonville, Campus, Franklinton, Milo-Grogan)
 - [x] L137. Order notes and shouts about rivers, trains, animals, brick, snow
 - [x] L138. Things parked at the curb: a couch on a roof, a boat, a parade float at rest
-- [ ] L139. Block parties: whole small streets with tables, a band, kids and one lawn chair too many (on yards beside small streets, by decade)
+- [x] L139. Block parties: whole small streets with tables, a band, kids and one lawn chair too many (on yards beside small streets, by decade)
 - [x] L140. Things in upstairs windows: people practicing, cats, neon, a landlord
 - [ ] L141. Gutter and storm drain life: painted storm drains, lost things, a duck
 - [ ] L142. Frame check of the box version after ships 123 to 130
@@ -305,3 +305,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L137: 28 shouts and 30 order notes used only while true: snow, rain, fog, wind, brick, tracks, festival, a group, and doors by the river or railroad.
 - 2026-12-28: L138: about one parked car in seven carries something (19 kinds: couch, canoe, upright bass, tickets, a boot, a cat on the hood), each with a line.
 - 2026-12-28: L140: eight more silhouettes in lit upstairs windows (upright bass, keys, drums, horn, lamp, dog, mirror ball) and a few rooms lit pink or green. Seen in Chrome: standing person, keys, cat; the others not yet close up.
+- 2026-12-28: L139: 621 block parties beside the small streets, 9 kinds (porch band, nine potato salads, big wheel race, movie on a bedsheet); each is held in two of the four decades, so about 310 at a time.

@@ -55,10 +55,11 @@ export const linesAt = (x, z, decade) => [...(SAY_AT[areaOf(x, z)] ? [SAY_AT[are
 export const TALK = { near: 7, slow: 2.5, rest: 40 };
 /** Somebody at a stop talks to you when you pull up slowly: once a stop, and not all the time. stops: [{x, z, people(decade)}]. */
 export class BusTalk {
-  constructor(stops, rng, areas = linesAt) { Object.assign(this, { stops, rng, lines: areas, told: new Set(), used: new Set(), rest: 0, look: 0 }); }
+  /** near: metres at which they speak. */
+  constructor(stops, rng, areas = linesAt, near = TALK.near) { Object.assign(this, { stops, rng, near, lines: areas, told: new Set(), used: new Set(), rest: 0, look: 0 }); }
   update(dt, car, decade) {
     this.rest -= dt; this.look -= dt; if (this.look > 0 || this.rest > 0 || car.y < -2 || Math.hypot(car.vx, car.vz) > TALK.slow) return null; this.look = 0.4;
-    const s = this.stops.find((t) => !this.told.has(t) && Math.hypot(t.x - car.x, t.z - car.z) < TALK.near && t.people(decade).length); if (!s) return null; this.told.add(s); this.rest = TALK.rest;
+    const s = this.stops.find((t) => !this.told.has(t) && Math.hypot(t.x - car.x, t.z - car.z) < this.near && t.people(decade).length); if (!s) return null; this.told.add(s); this.rest = TALK.rest;
     const all = this.lines(s.x, s.z, decade), fresh = all.filter((l) => !this.used.has(l)), from = fresh.length ? fresh : all, line = from[0] === all[0] && this.rng() < 0.4 ? from[0] : from[Math.floor(this.rng() * from.length)]; this.used.add(line); return line;
   }
 }

@@ -1,9 +1,11 @@
 /* What the people on the sidewalk are up to, by decade. Which one somebody is follows from their number, so nothing random moves. */
 import { box, ball, cyl } from './local-shapes.js';
+import { MORE_KINDS } from './walker-more.js';
 
 const DARK = 0x1c1c20, WOOD = 0x8a4b2a, Q = Math.PI / 2, wheel = (x, z, r = 0.12) => cyl(x, r, z, r, r, 0.05, DARK, 0, 0, Q);
 const dog = (c, k = 1) => [box(0, 0.42 * k, 0, 0.22 * k, 0.24 * k, 0.62 * k, c), box(0, 0.6 * k, 0.38 * k, 0.19 * k, 0.2 * k, 0.24 * k, c), box(0, 0.56 * k, 0.54 * k, 0.1 * k, 0.1 * k, 0.14 * k, DARK), box(0, 0.6 * k, -0.4 * k, 0.05 * k, 0.26 * k, 0.05 * k, c, -0.5), ...[-0.08, 0.08].flatMap((x) => [-0.22, 0.22].map((z) => box(x * k, 0.16 * k, z * k, 0.07 * k, 0.32 * k, 0.07 * k, c))), ...[-0.07, 0.07].map((x) => box(x * k, 0.73 * k, 0.34 * k, 0.05 * k, 0.1 * k, 0.05 * k, DARK))];
-/** share: how many in a hundred. pace: times a normal walk. at: where the thing is, [sideways, ahead], in metres. up: carried, so it falls when they do. */
+const OF = 180;
+/** share: how many in OF. pace: times a normal walk. at: where the thing is, [sideways, ahead], in metres. up: carried, so it falls when they do. */
 export const KINDS = [
   { id: 'dog', share: 7, at: [0.55, 0.9], shape: [...dog(0xa8743c), cyl(-0.25, 0.8, -0.35, 0.012, 0.012, 1.05, DARK, 0.75, 0, 0.45)] },
   { id: 'small dog', share: 4, at: [0.45, 0.8], shape: [...dog(0xefe6d4, 0.55), cyl(-0.2, 0.62, -0.35, 0.012, 0.012, 1.15, 0xb3202c, 0.75, 0, 0.35)] },
@@ -33,7 +35,8 @@ export const KINDS = [
   { id: 'plastic guitar', share: 4, from: 2005, to: 2012, at: [0, 0.25], up: true, shape: [box(0, 1.05, 0, 0.42, 0.28, 0.06, DARK), box(0.42, 1.2, 0, 0.5, 0.06, 0.05, DARK, 0, 0, 0.35), ...[[0.28, 0x4fc07a], [0.36, 0xe4574f], [0.44, 0xf2c62e], [0.52, 0x3f9fd0]].map(([x, c]) => box(x, 1.15 + (x - 0.28) * 0.37, 0.035, 0.05, 0.05, 0.02, c))] },
   { id: 'selfie', share: 5, from: 2012, to: 2019, pace: 0.6, at: [0.25, 0.3], up: true, shape: [cyl(0, 1.75, 0.3, 0.012, 0.012, 1, 0xb4bcc4, 1), box(0, 2.03, 0.72, 0.09, 0.17, 0.02, DARK)] },
   { id: 'bread', share: 3, from: 2020, at: [0, 0.38], up: true, shape: [ball(0, 1.18, 0, 0.2, 0.65, 0xc58a45), box(0, 1.08, 0, 0.44, 0.03, 0.34, 0xf0e8d6), box(0, 1.3, 0, 0.2, 0.01, 0.03, 0xf4e2bc, 0, 0.5)] },
+  ...MORE_KINDS,
 ];
 const open = (k, decade) => (k.from ?? 0) <= decade + 9 && (k.to ?? 9999) >= decade;
 /** Person number n, any whole number. Null: just walking. */
-export function kindOf(n, decade) { let r = (n * 37 + 11) % 100; for (const k of KINDS) { if (!open(k, decade)) continue; r -= k.share; if (r < 0) return k; } return null; }
+export function kindOf(n, decade) { let r = (n * 37 + 11) % OF; for (const k of KINDS) { if (!open(k, decade)) continue; r -= k.share; if (r < 0) return k; } return null; }

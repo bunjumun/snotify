@@ -13,6 +13,20 @@ float fH(vec2 p) { return aHash(p + vSkin.y * 71.7); }
 /* Paint on brick and clapboard: Columbus has every colour of it. */
 vec3 paintOf(float r) { return r < .125 ? vec3(.60, .55, .45) : r < .25 ? vec3(.17, .25, .30) : r < .375 ? vec3(.27, .33, .25) : r < .5 ? vec3(.10, .105, .115) : r < .625 ? vec3(.66, .63, .57) : r < .75 ? vec3(.42, .13, .10) : r < .875 ? vec3(.50, .36, .13) : vec3(.22, .19, .30); }
 vec3 pick(float r, vec3 a, vec3 b, vec3 c, vec3 d) { return r < .25 ? a : r < .5 ? b : r < .75 ? c : d; }
+float fDot(vec2 p, vec2 c, vec2 r, float w) { return 1. - smoothstep(1. - w / r.y, 1. + w / r.y, length((p - c) / r)); }
+/* What is in a shop window: p in metres along the shop and up, w how wide it is, k which kind (0 to 1), f how big a pixel is. Light, 1 is the plain glow. */
+vec3 shopIn(vec2 p, float w, float k, float f) {
+  float s = k * 8., cell, x, id; vec3 c = vec3(.55);
+  if (s < 1.) { cell = 1.15; x = fract(p.x / cell) * cell; id = floor(p.x / cell); c = vec3(.5) + 1.9 * fDot(vec2(x, p.y), vec2(.57, 2.35), vec2(.17, .13), f); c *= 1. - .85 * fBox(p.y, .86, .93, f) * fBox(x, .2, .95, f) - .8 * max(fDot(vec2(x, p.y), vec2(.22, 1.28), vec2(.12, .15), f), fBox(x, .06, .38, f) * fBox(p.y, .5, 1.12, f)) * step(.4, fH(vec2(id, 51.))); } // a cafe: lamps, tables, somebody writing a screenplay
+  else if (s < 2.) { float r = floor(p.y / .42), q = floor(p.x / .055), n = fH(vec2(q, r + 60.)); c = pick(fH(vec2(floor(q / 5.), r)), vec3(1.1, .5, .3), vec3(.35, .6, .8), vec3(.95, .85, .5), vec3(.4, .7, .45)) * (.35 + .8 * n) * step(fract(p.y / .42), .55 + .3 * n); c = mix(c, vec3(.5, .45, .38), smoothstep(.02, .06, f)); c *= 1. - .85 * fBox(fract(p.x / 1.6), .0, .04, f / 1.6); } // records or books
+  else if (s < 3.) { cell = .72; x = fract(p.x / cell) * cell - .36; id = floor(p.x / cell); vec3 g = pick(fH(vec2(id, 71.)), vec3(1.4, .3, .12), vec3(1.3, .9, .3), vec3(.2, .5, .9), vec3(.9, .85, .75)); vec2 q = vec2(x, p.y); float b = max(fDot(q, vec2(0., 1.12), vec2(.19, .2), f), max(fDot(q, vec2(0., 1.42), vec2(.14, .16), f), fBox(x, -.03, .03, f) * fBox(p.y, 1.4, 2.25, f))); c = mix(vec3(.42), g, b); } // guitars on hooks
+  else if (s < 4.) { cell = 1.25; x = fract(p.x / cell) * cell - .62; id = floor(p.x / cell); vec2 q = vec2(x, p.y); vec3 g = pick(fH(vec2(id, 81.)), vec3(.9, .2, .25), vec3(.12), vec3(.25, .45, .6), vec3(1., .85, .6)); float b = max(fDot(q, vec2(0., 1.75), vec2(.22, .34), f), fDot(q, vec2(0., 1.2), vec2(.3, .5), f)); c = mix(vec3(.75), g, b); c *= 1. - .9 * fDot(q, vec2(0., 2.2), vec2(.09, .12), f); } // clothes nobody in a band can afford
+  else if (s < 5.) { float r = floor((p.y - 1.3) / .38), q = floor(p.x / .13); c = vec3(.28); if (p.y > 1.3 && r < 3.) { float h = fract((p.y - 1.3) / .38), bx = fract(p.x / .13); c = mix(c, pick(fH(vec2(q, r + 90.)), vec3(.3, 1.2, .5), vec3(1.6, .8, .2), vec3(1.5, .35, .2), vec3(.8, 1., 1.2)), step(h, .72 - .5 * step(.7, abs(bx - .5) * 2.) - .3 * step(.55, h) * step(.3, abs(bx - .5) * 2.)) * (1. - smoothstep(.03, .09, f))); } c *= 1. - .9 * fBox(p.y, .95, 1.1, f); cell = .9; c *= 1. - .85 * fDot(vec2(fract(p.x / cell) * cell, p.y), vec2(.45, 1.5), vec2(.15, .17), f) * step(.45, fH(vec2(floor(p.x / cell), 95.))); } // the back bar
+  else if (s < 6.) { vec2 g = p / vec2(.34, .5); float n = fH(floor(g) + 100.); c = vec3(.4, .5, .6) + pick(n, vec3(.2, .9, 1.5), vec3(.0), vec3(1.4, .3, .9), vec3(.6, 1.3, .5)) * fBox(fract(g.x), .22, .78, f / .34) * fBox(fract(g.y), .15, .85, f / .5); } // phone repair
+  else if (s < 7.) { cell = .95; x = fract(p.x / cell) * cell; c = vec3(.95, 1.05, 1.1); vec2 q = vec2(x, p.y); c *= 1. - .45 * fBox(p.y, .0, 1.5, f) * fBox(x, .03, .92, f); c = mix(c, vec3(.12, .16, .2), fDot(q, vec2(.47, .95), vec2(.28, .28), f)); c = mix(c, vec3(.5, .8, 1.1), fDot(q, vec2(.47, .9), vec2(.2, .18), f) * .8); } // the laundromat
+  else { float n = aNoise(p * vec2(1.4, 1.1) + k * 40.); c = vec3(.34, .3, .24) * (.7 + .5 * n); } // papered over
+  return c;
+}
 /* Dazzle camouflage: skewed panels, hard stripes that change angle, width and order from panel to panel, the odd accent panel. */
 vec3 dazzle(vec2 p, float sd, float px) {
   vec2 c = floor(vec2((p.x + p.y * .32) / 8.5, (p.y - p.x * .22) / 12.5)); float r = aHash(c + sd * 53.), q = aHash(c * 1.7 + 9. + sd * 31.), a = (r > .5 ? 1. : -1.) * (.45 + .75 * q), w = mix(1.3, 3.1, aHash(c + 4.4 + sd * 17.));
@@ -75,7 +89,7 @@ void facade() {
     glass = fBox(sf, .06, .94, fu / sbw) * fBox(v, .55, shop * .66, fv); frame = glass * (1. - fBox(fract(sx * 3.), .03, .97, 3. * fu / sbw) * (1. - fBox(v, 2.45, 2.55, fv)));
     float band = fBox(v, shop * .68, shop * .86, fv) * fBox(sf, .04, .96, fu / sbw); vec3 bc = pick(fH(id + 9.), vec3(.06, .17, .13), vec3(.36, .06, .05), vec3(.05, .07, .15), vec3(.05, .045, .04)); if (fH(id + 11.) > .62) bc = mix(bc * 1.6, vec3(.62, .58, .5), step(.5, fract(u / .7)) * (1. - smoothstep(.15, .5, fu / .7))); // some awnings are striped
     fCol = mix(fCol * .7, bc, band * .92); lit = kind > .3 ? .55 + .9 * fH(id + 3.) : .06;
-    fCol = mix(fCol, vec3(.05), glass); vec3 inside = mix(vec3(1., .36, .09), vec3(1., .55, .24), fH(id + 5.)) * (.25 + .75 * aNoise(vec2(u * 2.3, v * 1.7)) * smoothstep(-.6, 2.8, v)); fGlow = inside * lit * glass * (1. - frame) * .72;
+    fCol = mix(fCol, vec3(.05), glass); float what = fH(id + 21.); vec3 inside = mix(vec3(1., .42, .14), vec3(1., .62, .32), fH(id + 5.)); if (what > .62 && what < .875) inside = vec3(.72, .8, .9); /* tube lights */ fGlow = inside * shopIn(vec2(sf * sbw, v), sbw, what, max(fu, fv)) * (.6 + .4 * smoothstep(-.6, 2.8, v)) * lit * glass * (1. - frame) * 1.15;
     fRough = mix(fRough, .08, glass); fMetal = mix(0., .55, glass); fCol = mix(fCol, vec3(.03), frame); fRough = mix(fRough, .5, frame); return;
   }
   if (v < top && ww > 0.) {

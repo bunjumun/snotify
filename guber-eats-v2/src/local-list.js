@@ -1188,7 +1188,7 @@ export const LOCALS = [
   ["the-practice-unit","storage","The Practice Unit",-1899,1061,-1.41,0,9999,0,"Eleven bands share it. Nine of them have your cable",{"far":90}],
   ["amp-graveyard","ampwall","Amp Graveyard",-703,1708.3,-0.65,0,9999,0,"They all work. They just need a guy",{"far":90}],
   ["broad-street-hill-start","pushvan","Broad Street Hill Start",-1952.7,-151.6,3.07,0,9999,0,"There is no hill. That is the problem",{"far":90,"c":9062970}],
-  ["the-tape-from-the-flood","cassette","The Tape From The Flood",-1495.8,1420.5,2.51,1990,2009,0,"It still plays. It gurgles, but so did the band",{"far":90,"c":5925717,"k":"27508f"}],
+  ["the-tape-from-the-basement","cassette","The Tape From The Basement",-1495.8,1420.5,2.51,1990,2009,0,"It still plays. It gurgles, but so did the band",{"far":90,"c":5925717,"k":"27508f"}],
   ["rock-camp-day-one","lesson","Rock Camp, Day One",-738,-953,-1.61,2000,9999,0,"By Friday they will have a manager",{"far":90}],
   ["corporate-tip-jar","tipjar","Corporate Tip Jar",-189,-417.5,-3,2010,9999,0,"It takes cards. It asks for thirty percent",{"far":90}],
   ["third-opener-first-to-arrive","gearpile","Third Opener, First To Arrive",-352.6,-843.3,-0.05,2000,9999,0,"Load in was at two. Doors are at seven. You are on at six fifty",{"far":90}],

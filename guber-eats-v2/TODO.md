@@ -170,5 +170,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L70: 18 shapes looked at, all fine. L71: parked cars and traffic look like their decade (`src/car-shapes.js`, 16 shapes in 4 slots).
 - [ ] L73. Trash day: carts and piles at the curb, move-out heaps near campus
 - [ ] L74. Side street signs of life: basketball in the road, lemonade, garage doors, clotheslines over alleys, chalk
-- [ ] L75. Interiors behind shop windows, by kind of shop
+- [x] L75. Interiors behind shop windows, by kind of shop
 - [ ] L76. More for the radio, the order notes and the news ticker by decade

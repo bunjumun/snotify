@@ -11,7 +11,7 @@ import { CoffeeRun } from './coffee.js';
 import { CoffeeView } from './coffee-view.js';
 import { Doinks } from './doinks.js';
 import { DoinkView, GentrifyView } from './gentrify-view.js';
-import { Town } from './gentrify.js';
+import { Town, towerHeight } from './gentrify.js';
 import { ChaseCamera, VehiclePhysics } from './driving.js';
 import { Autopilot } from './autopilot.js';
 import { ERAS, openEras, Run } from './eras.js';
@@ -22,6 +22,9 @@ import { HuntView } from './hunt-view.js';
 import { Hud, money } from './hud.js';
 import { Input } from './input.js';
 import { Music } from './music.js';
+import { SaveSlot, pack, summary, worthKeeping } from './save.js';
+import { ATTEMPT_SECONDS, BoxSaves, MARCH_LEVEL, ON_BOX, levelOf, report, reportLeaving } from './box.js';
+import { BoxPanel } from './box-panel.js';
 import { OrderBook } from './orders.js';
 import { Picker } from './picker.js';
 import { PostFX } from './postfx.js';
@@ -33,7 +36,7 @@ import { mulberry32 } from './util.js';
 import { isOpen } from './venues.js';
 import { ShopView } from './shops-view.js';
 import { buildRide } from './rides-view.js';
-import { RIDES } from './rides.js';
+import { RIDES, rideOf } from './rides.js';
 import { SkateDoors } from './skate-door.js';
 import { SkateMode } from './skate-mode.js';
 import { DoorView } from './skate-view.js';
@@ -43,7 +46,7 @@ import { VenueView } from './venues-view.js';
 const AWAY = 1e5;
 
 const $ = (id) => document.getElementById(id), params = new URLSearchParams(location.search);
-const STEP = 1 / 120, SLOW_MS = 27, WINDOW_MS = 4000;
+const STEP = 1 / 120, ROOM = 40 /* junctions */, SLOW_MS = 27, WINDOW_MS = 4000;
 const nextFrame = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
 
 async function getJson(url) { const r = await fetch(url); if (!r.ok) throw new Error(`Map file ${url} answered ${r.status}`); return r.json(); }
@@ -60,21 +63,48 @@ class Game {
   async load() {
     const core = this.core = await getJson('data/city.json'), bounds = core.bounds.map((v) => v / 10); this.credit = core.credit; $('credit').textContent = core.credit; const streets = readStreets(core.streets, core.names);
     this.query = new CityQuery({ streets, bounds, curb: Config.curb, freeway: new Freeway(core.freeway) }); this.graph = new RoadGraph(streets); const chunks = new ChunkMap(bounds, core.piece, core.pieces), pieces = new Map(this.graph.edges.map((e) => [e, chunks.touched(e.st.pts)])); this.gentry = new GentrifyView(); this.venues = new VenueView(); this.scene.add(this.venues.group);
-    this.builder = new CityBuilder({ scene: this.scene, query: this.query, streets, chunks, tile: core.tile, bounds, onTile: (m) => this.gentry.add(m), onSigns: (m) => this.gentry.addSigns(m), onDressed: (m) => this.gentry.rewipe(m), venues: this.venues, shops: this.shops = new ShopView({ food: core.food, graph: this.graph, query: this.query, homeOf: (x, z) => chunks.key(x, z) }) }); this.props = this.builder.props; this.river = this.builder.river; this.builder.add(buildFreeway(this.query.freeway, this.builder.ground));
+    this.builder = new CityBuilder({ scene: this.scene, query: this.query, streets, chunks, tile: core.tile, bounds, onTile: (m) => this.gentry.add(m), onSigns: (m) => this.gentry.addSigns(m), onDressed: (m) => this.gentry.rewipe(m), onFurnished: (blds) => this.raise(blds), venues: this.venues, shops: this.shops = new ShopView({ food: core.food, graph: this.graph, query: this.query, homeOf: (x, z) => chunks.key(x, z) }) }); this.props = this.builder.props; this.river = this.builder.river; this.builder.add(buildFreeway(this.query.freeway, this.builder.ground));
     this.stream = new CityStream({ map: chunks, fetchPiece: (key) => getJson(`data/c/${key}.json`), make: { solid: (key, data) => this.builder.solid(key, data), open: (key) => this.builder.furnish(key), undress: (key) => this.builder.undress(key), redress: (key, data) => this.builder.redress(key, data), opened: () => { this.fresh = true; } } });
     this.query.gate = (x, z, room) => this.stream.gate(x, z, room); this.openStreets = (root) => this.graph.grow((e) => this.stream.drivable(pieces.get(e)), root);
-    this.picker = new Picker({ starts: STARTS, rides: RIDES, ride: params.get('ride'), eras: openEras(), era: params.get('era'), streets, bounds, onPick: (s) => this.begin(s) }); document.body.dataset.state = this.state = 'title'; const wish = STARTS.find((s) => s.id === params.get('at')); this.wantMarch = params.has('march'); if (wish || params.has('go') || params.has('demo')) this.begin(wish || this.picker.choice);
+    this.picker = new Picker({ starts: STARTS, rides: RIDES, ride: params.get('ride'), eras: openEras(), era: params.get('era'), streets, bounds, onPick: (s) => this.begin(s) }); this.slot = new SaveSlot(core.buildings); this.offer(this.slot.read()); this.boxPanel = new BoxPanel(new BoxSaves(core.buildings), (run) => { this.saved = run; this.carryOn(); }); $('boxLoad').hidden = $('boxSave').hidden = !ON_BOX; document.body.dataset.state = this.state = 'title'; const wish = STARTS.find((s) => s.id === params.get('at')); this.wantMarch = params.has('march'); if (wish || params.has('go') || params.has('demo')) this.begin(wish || this.picker.choice);
   }
+  /** Put the saved run on the menu, if there is one. */
+  offer(saved) {
+    this.saved = saved; $('carryOn').hidden = !saved; if (!saved) return;
+    $('carryNote').textContent = summary(saved);
+  }
+  /** Pick the saved run up where the van stood. */
+  carryOn() { const s = this.saved; if (s) this.begin({ name: 'the streets you left', x: s.x, z: s.z, heading: s.h }, s); }
+  /** Save the run. A fresh one waits until something has happened, so a look around does not cost you the old one. The demo driver never saves. */
+  keep() { this.saveT = Config.saveEvery; if (this.pilot || !this.doors || ['title', 'load', 'error'].includes(this.state)) return; const s = pack(this, this.core.buildings); if (this.old || worthKeeping(s)) this.slot.write(s); }
+  /** A decade or the march is behind you: that helps the ship's drive on the box. */
+  async cleared(level) { this.levelT = 0; if (await report(level, 'clear', !!this.pilot) > 0) this.hud.later('Signal accepted', 'The ENIAS drive pieced a little more of itself together', 'good'); }
+  /** Leaving after a real try counts a little too. */
+  leaving() { if (this.levelT >= ATTEMPT_SECONDS) reportLeaving(this.march ? MARCH_LEVEL : levelOf(this.run.era), 'attempt', !!this.pilot); this.levelT = 0; }
+  /** Towers of a saved run go up as their part of town arrives. */
+  raise(blds) {
+    if (!this.old?.taken.length) return; this.owed ??= new Set(this.old.taken.map(([id]) => id)); const list = blds.filter((b) => this.owed.has(b.id)).map((b) => [b, towerHeight(b)]); if (!list.length) return;
+    this.gentry.stand(list); for (const [b, h] of list) { b.h = h; this.demolish(this.venues.fall(b.id)); }
+  }
+  /** These venues are gone: no more gigs, no more skating. During loading there is nobody to tell yet. */
+  demolish(lost) { if (!this.doors) { this.fallen = [...(this.fallen || []), ...lost]; return; } for (const v of lost) { this.orders.shut(v.id); for (const d of this.doors.list) if (d.name === v.name) d.shut = true; } }
+  /** Is there enough open street around a saved spot to work from? The menu's starts are chosen so that there is. */
+  roomy() { if (this.stream.open.size === this.tried) return false; this.tried = this.stream.open.size; this.openStreets(this.root); return this.stream.done || (this.graph.main.size >= ROOM && this.core.food.some(([x, z]) => { const at = this.graph.locate(x / 10, z / 10, null, true); return at && at.gap < Config.order.maxWalk && this.graph.reachable(at.e); })); }
   /** Load the chosen part of town, then drive. The rest of the city keeps arriving meanwhile. */
-  async begin(start) {
-    if (this.state !== 'title') return; document.body.dataset.state = this.state = 'load'; others?.postMessage('driving'); this.music.play(); const say = (t, k) => { $('loadText').textContent = t; $('bar').style.width = `${Math.round(k * 100)}%`; }, S = this.stream, add = (o) => this.scene.add(o), { core, graph } = this, t0 = performance.now();
-    this.root = graph.locate(start.x, start.z, null, true).e.a; S.startAt(start.x, start.z, Config.stream.reach); while (!S.ready) { S.tick(40); say(S.failed ? 'The map is slow to answer, trying again' : `Building ${start.name}`, S.startShare * 0.92); await nextFrame(); if (!S.jobs.length) await new Promise((r) => { setTimeout(r, 15); }); }
+  async begin(start, old = null) {
+    if (this.state !== 'title') return; this.old = old; document.body.dataset.state = this.state = 'load'; others?.postMessage('driving'); this.music.play(); const say = (t, k) => { $('loadText').textContent = t; $('bar').style.width = `${Math.round(k * 100)}%`; }, S = this.stream, add = (o) => this.scene.add(o), { core, graph } = this, t0 = performance.now();
+    this.root = graph.locate(start.x, start.z, null, true).e.a; S.startAt(start.x, start.z, Config.stream.reach); while (!S.ready || (old && !this.roomy())) { S.tick(40); say(S.failed ? 'The map is slow to answer, trying again' : `Building ${start.name}`, S.startShare * 0.92); await nextFrame(); if (!S.jobs.length) await new Promise((r) => { setTimeout(r, 15); }); }
     this.fresh = false; this.openStreets(this.root); const rng = mulberry32(Date.now() >>> 0), base = [graph, this.query, rng];
-    const ride = this.ride = this.picker.ride; this.car.setRide(ride.drive); this.chase.setView(ride.cam); this.van = buildRide(ride.id); add(this.van.group); this.traffic = new Traffic(...base); this.run = new Run(this.picker.era.id); this.venues.setEra(this.run.era.decade); this.traffic.count = this.carCount(); this.files = new Stash(...base, Config.file, 'file'); this.hunt = new Hunt(...base); this.hunt.pace = Math.min(1, this.car.spec.maxSpeed / Config.car.maxSpeed); this.huntView = new HuntView(this.files.list); add(this.huntView.group); this.query.movers = (x, z) => [...this.traffic.solids(x, z), ...this.hunt.solids(x, z)]; this.trafficView = new TrafficView(Config.traffic.count); this.beacons = new Beacons(); add(this.trafficView.group); add(this.beacons.group);
-    this.town = Town.sized(core.blocks); this.orders = new OrderBook({ food: core.food, graph, city: this.query, rng, town: this.town, run: this.run, ride }); this.stash = new Stash(...base); this.baggies = new BaggieView(this.stash.list); add(this.baggies.group); this.doinks = new Doinks(...base, this.stash); this.doinkView = new DoinkView(this.doinks.list); add(this.doinkView.group); add(this.gentry.group); this.coffee = new CoffeeRun(this.orders.places, graph, rng); this.coffeeView = new CoffeeView(this.coffee); add(this.coffeeView.group); this.doors = new SkateDoors(graph); this.doorView = new DoorView(this.doors); add(this.doorView.group);
+    const ride = this.ride = old ? rideOf(old.ride) : this.picker.ride; this.car.setRide(ride.drive); this.chase.setView(ride.cam); this.van = buildRide(ride.id); add(this.van.group); this.traffic = new Traffic(...base); this.run = old ? Run.from(old) : new Run(this.picker.era.id); this.venues.setEra(this.run.era.decade); this.traffic.count = this.carCount(); this.files = new Stash(...base, Config.file, 'file'); this.hunt = new Hunt(...base); this.hunt.pace = Math.min(1, this.car.spec.maxSpeed / Config.car.maxSpeed); this.huntView = new HuntView(this.files.list); add(this.huntView.group); this.query.movers = (x, z) => [...this.traffic.solids(x, z), ...this.hunt.solids(x, z)]; this.trafficView = new TrafficView(Config.traffic.count); this.beacons = new Beacons(); add(this.trafficView.group); add(this.beacons.group);
+    this.town = Town.sized(core.blocks); if (old) this.town.restore(old.taken); this.orders = new OrderBook({ food: core.food, graph, city: this.query, rng, town: this.town, run: this.run, ride }); this.stash = new Stash(...base); this.baggies = new BaggieView(this.stash.list); add(this.baggies.group); this.doinks = new Doinks(...base, this.stash); this.doinkView = new DoinkView(this.doinks.list); add(this.doinkView.group); add(this.gentry.group); this.coffee = new CoffeeRun(this.orders.places, graph, rng); this.coffeeView = new CoffeeView(this.coffee); add(this.coffeeView.group); this.doors = new SkateDoors(graph); this.doorView = new DoorView(this.doors); add(this.doorView.group); if (old) this.restore(old);
     if (params.has('demo')) { const auto = new Autopilot(graph, this.orders, this.traffic); this.pilot = (c, dt) => { const inp = auto.drive(c, dt); if (inp.reset) this.act('reset'); return inp; }; }
     say('Waiting for the light', 0.95); await nextFrame(); this.place(start.x, start.z, start.heading); this.traffic.populate({ x: this.car.x, z: this.car.z, h: this.car.h }, true); this.resize(); this.update(0); await this.renderer.compileAsync(this.scene, this.camera); this.draw(0);
     this.startMs = Math.round(performance.now() - t0); document.body.dataset.state = this.state = 'play'; this.last = 0; const room = this.doors.list.find((d) => d.park.id === params.get('skate')); if (room) this.enter(room); if (this.wantMarch) this.startMarch();
+  }
+  /** What a saved run had, handed to those who look after it now. */
+  restore(old) {
+    Object.assign(this.orders, { wallet: old.wallet, delivered: old.delivered, missed: old.missed }); this.stash.amount = Math.min(old.stash, this.stash.rules.needed); this.files.amount = Math.min(old.files, this.files.rules.needed - 1);
+    for (const [id, record, done] of old.skate) { const d = this.doors.list.find((q) => q.park.id === id); if (d) { d.record = Number(record) || 0; d.done = new Set(done); } } const lost = this.fallen || []; this.fallen = null; this.demolish(lost);
   }
   /** Between frames: build a little more city, then let the game use what has opened. */
   expand() {
@@ -92,17 +122,17 @@ class Game {
   /** Through the door of a skateable venue. The city and the order's clock wait outside. */
   enter(door) { this.hud.queue = []; this.skate = new SkateMode(door, { hud: this.hud, shadows: QUALITY[this.quality].shadow > 0 }); labelTouch(true); this.resize(); this.setState('skate'); }
   /** The 2020 level: the same city, on foot. Everything about deliveries stays out of sight until it is over. */
-  startMarch() { this.wantMarch = false; this.hud.queue = []; this.extras(false); labelTouch('march'); this.march = new MarchMode(this); this.setState('march'); }
+  startMarch() { this.wantMarch = false; this.levelT = 0; this.hud.queue = []; this.extras(false); labelTouch('march'); this.march = new MarchMode(this); this.setState('march'); }
   extras(on) { for (const v of [this.van, this.trafficView, this.beacons, this.doinkView, this.baggies, this.coffeeView, this.doorView, this.huntView]) v.group.visible = on; }
-  endMarch() { const m = this.march; if (!m) return; this.march = null; m.dispose(); labelTouch(false); this.extras(true); this.setState('play'); this.last = 0; this.place(this.car.x, this.car.z, this.car.h); this.traffic.populate({ x: this.car.x, z: this.car.z, h: this.car.h }, true); this.hud.toast('Back to work', 'Guber Eats noticed you were gone'); }
+  endMarch() { const m = this.march; if (!m) return; this.leaving(); this.march = null; m.dispose(); labelTouch(false); this.extras(true); this.setState('play'); this.last = 0; this.place(this.car.x, this.car.z, this.car.h); this.traffic.populate({ x: this.car.x, z: this.car.z, h: this.car.h }, true); this.hud.toast('Back to work', 'Guber Eats noticed you were gone'); }
   /** Time is up: pay, then offer another go. */
   settle() { const pay = this.doors.finish(this.skate.door, this.skate.card) * this.orders.wage; if (pay > 0.004) this.orders.credit(pay); this.skate.summary(pay, money); this.setState('skated'); this.settled = performance.now(); }
   leave() { const s = this.skate; if (!s) return; this.skate = null; s.view.dispose(); labelTouch(false); this.setState('play'); this.last = 0; this.car.reset(this.car.x, this.car.z, this.car.h); this.hud.toast('Back to work', 'Your van is where you left it'.replace('van', this.ride.id === 'van' ? 'van' : this.ride.name.toLowerCase())); }
   carCount() { return Math.round(Config.traffic.count * this.run.era.traffic); }
   place(x, z, h) { const p = this.graph.pose(x, z, h); this.car.reset(p.x, p.z, p.h); this.chase.snap(this.car); }
   act(a) {
-    if (a === 'mute') { this.music.toggle(); return; }
-    if (a === 'start' && this.state === 'title') this.begin(this.picker.choice);
+    if (a === 'mute') { this.music.toggle(); return; } if (this.boxPanel?.open) { if (a === 'pause') this.boxPanel.close(); return; }
+    if (a === 'start' && this.state === 'title') { if (document.activeElement?.closest?.('#title button')) return; /* that button does its own thing */ if (this.saved) this.carryOn(); else this.begin(this.picker.choice); }
     else if (a === 'pause' && this.state === 'skated') this.leave(); else if (a === 'pause' && this.state === 'marched') this.endMarch(); else if (a === 'boost' && this.state === 'march') this.march.pour = true;
     else if (a === 'start' && this.state === 'skated') { if (performance.now() - this.settled > 1200) $('skateAgain').click(); } // not on a button still held from the last trick
     else if (a === 'pause' && ['play', 'skate', 'march', 'pause'].includes(this.state)) { const back = this.state === 'pause'; $('leaveSkate').hidden = !this.skate && !this.march; $('pause').querySelector('p').textContent = this.skate ? 'Hold the ollie button and let go to jump. In the air: flip, or hold a grab and let go before you land. Come down along a rail to grind it, then steer against the lean to stay on. Flip on the ground starts a manual, which keeps a combo alive until your next jump.' : this.march ? this.march.help : $('intro').textContent; this.setState(back ? (this.skate ? 'skate' : this.march ? 'march' : 'play') : 'pause'); if (back) this.music.play(); else this.music.pause(); }
@@ -139,7 +169,7 @@ class Game {
     this.secrets(dt); for (const e of O.update(dt, c)) {
       const at = e.order.venue?.name; if (e.type === 'pickup') this.hud.toast('Order up', `Take it to ${e.order.who}${at ? ` at ${at}` : ''}`); else if (e.type === 'late') this.hud.toast('Too late', at ? `${at}: the set started without dinner` : `${e.order.who} cancelled`, 'bad');
       else this.hud.toast(`${e.total < 0 ? '' : '+'}${money(e.total)}`, [`${money(e.order.base)} fare`, `${money(e.bonus)} for speed`, e.tips > 0.005 ? `${money(e.tips)} tip` : '', e.rent ? (e.due > e.rent + 0.005 ? `${money(e.rent)} taken of ${money(e.due)} rent due. You live on tips now` : `${money(e.rent)} rent taken`) : '', e.fee ? `${money(e.fee)} scooter rental` : '', at ? 'plus two drink tickets' : ''].filter(Boolean).join(', '), e.total < 0 ? 'bad' : 'good');
-      if (e.type === 'deliver') this.decade(this.run.deliver());
+      if (e.type === 'deliver') { this.decade(this.run.deliver()); this.saveT = 0; }
     }
   }
   /** Bernstain folders, the trucks they bring and the whistle that ends it. */
@@ -156,12 +186,12 @@ class Game {
   }
   /** What a finished decade changes: prices, tips, traffic and the light. Towers and the wallet carry over. */
   decade(e) {
-    if (!e) return; this.traffic.count = this.carCount(); this.venues.setEra(this.run.era.decade);
+    if (!e) return; this.cleared(levelOf(e.from)); this.saveT = 0; this.traffic.count = this.carCount(); this.venues.setEra(this.run.era.decade);
     if (e.type === 'era') this.hud.later(`Welcome to the ${e.to.id}`, e.to.tag, 'good'); else this.hud.later('You beat the economy', `${this.run.first === ERAS[0] ? 'Every decade,' : 'From the'} ${this.run.first.id} to today, and ${money(this.orders.wallet)} to show for it`, this.orders.wallet < 0 ? 'bad' : 'good');
   }
   stunt(name, amount) { const got = this.orders.tip(amount); if (got) this.hud.toast(`${name} +${money(got)}`, '', 'good'); }
   gentrify(b) {
-    const g = this.town.take(b); if (!g) return; this.gentry.replace(b, g.height); b.h = g.height; this.chase.shake = 0.6; const lost = this.venues.fall(b.id), shows = lost.find((v) => isOpen(v, this.run.era.decade)); lost.forEach((v) => { this.orders.shut(v.id); this.doors.list.filter((d) => d.name === v.name).forEach((d) => { d.shut = true; }); }); // the walls stay where they were, only taller
+    const g = this.town.take(b); if (!g) return; this.gentry.replace(b, g.height); b.h = g.height; this.chase.shake = 0.6; this.saveT = 0; const lost = this.venues.fall(b.id), shows = lost.find((v) => isOpen(v, this.run.era.decade)); this.demolish(lost); // the walls stay where they were, only taller
     if (g.finished) { const bonus = g.bonus * this.orders.wage; this.orders.credit(bonus); this.hud.toast(`Block bonus +${money(bonus)}`, `Guber Eats thanks you. Tips +${Math.round(this.town.tipBoost * 100)}%, ${this.orders.open} orders open at once`, 'good'); } else this.hud.toast(shows ? `${shows.name} is condos now` : 'Gentrified', `${shows ? 'Last call was tonight. ' : ''}Rent now ${money(this.orders.rent)} a delivery${g.counts ? `, ${g.got} of ${g.need} on this block` : ''}`, 'bad');
   }
   /** What the physics reported this step. */
@@ -175,13 +205,14 @@ class Game {
     if (!this.sun.castShadow || this.sun.shadow.map) this.river.render(r, this.scene, cam, this.time, []); /* the mirror borrows the last shadow map, so it waits for the first */ const dash = this.dash = THREE.MathUtils.damp(this.dash || 0, this.car.boostT > 0 ? 1 : 0, 6, dt); this.post.grade(this.march?.grade || this.run?.era.grade || ERAS[0].grade, dt ? 1 - Math.exp(-dt * 1.2) : 1); if (QUALITY[this.quality].post) this.post.render(this.scene, cam, this.time, dash, this.doinks.trip > 0 ? Math.max(0, this.doinks.level) : 0); else { r.setRenderTarget(null); r.render(this.scene, cam); }
   }
   frame(now) {
-    const ms = this.last ? now - this.last : 16; this.last = now; const dt = Math.min(0.05, ms / 1000); if (this.state === 'title') this.input.poll(); if (!['play', 'pause', 'skate', 'skated', 'march', 'marched'].includes(this.state)) return; this.expand(); if (this.state !== 'pause') this.update(dt); this.draw(dt);
+    const ms = this.last ? now - this.last : 16; this.last = now; const dt = Math.min(0.05, ms / 1000); if (this.state === 'title') this.input.poll(); if (!['play', 'pause', 'skate', 'skated', 'march', 'marched'].includes(this.state)) return; this.expand(); if (this.state !== 'pause') this.update(dt); this.draw(dt); if (this.state === 'play' || this.state === 'march') this.levelT = (this.levelT || 0) + dt; this.saveT = (this.saveT ?? Config.saveEvery) - dt; if (this.saveT <= 0) this.keep();
     const p = this.perf; if ((this.state === 'play' || this.state === 'march') && document.visibilityState === 'visible') { p.sum += ms; p.n += 1; if (p.sum > WINDOW_MS) { p.ms = p.sum / p.n; if (p.ms > SLOW_MS && !params.has('q')) this.setQuality(this.quality + 1); p.sum = p.n = 0; } }
   }
 }
 
 installHaze(); const game = window.GuberV2 = new Game(); game.SUN = SUN;
-addEventListener('pagehide', (e) => { if (e.persisted) game.thin(); });
+$('boxSave').addEventListener('click', () => game.boxPanel.show(pack(game, game.core.buildings))); $('boxLoad').addEventListener('click', () => game.boxPanel.show()); $('continueRun').addEventListener('click', () => game.carryOn()); document.addEventListener('visibilitychange', () => { if (document.hidden) game.keep(); });
+addEventListener('pagehide', (e) => { game.keep(); game.leaving(); if (e.persisted) game.thin(); });
 /** A browser throws away a kept page that is sent a message. So a drive that begins clears the older copies of the game behind it; one that is open in another tab hears it and carries on. */
 const others = 'BroadcastChannel' in window ? new BroadcastChannel('guber-eats-v2') : null; if (others) others.onmessage = () => {};
 /** Test handle: put the van somewhere and let the camera settle. */

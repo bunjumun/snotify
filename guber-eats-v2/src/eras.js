@@ -16,6 +16,8 @@ export const openEras = () => ERAS.filter((e) => Config.era.open.includes(e.id))
 export class Run {
   /** start: the id of the first decade, the earliest when it is unknown. */
   constructor(start) { this.index = Math.max(0, ERAS.findIndex((e) => e.id === start)); this.first = this.era; this.done = 0; this.finished = false; }
+  /** A run picked up from a save: see save.js. */
+  static from({ era, first, done, finished }) { const r = new Run(first); r.index = ERAS.findIndex((e) => e.id === era); r.finished = finished; r.done = finished ? 0 : Math.min(done, Config.era.quota - 1); return r; }
   get era() { return ERAS[this.index]; }
   /** What a dollar figure from today is worth in this era. v1's curve: fares, rent and bonuses all follow it. */
   get wage() { return this.era.cpi ** 0.55; }

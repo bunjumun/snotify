@@ -1,4 +1,5 @@
 /* Runs the 2020 level inside the city main.js has already built: four stretches with cuts in time between them, the camera, the words on the screen and the ending. */
+import { MARCH_LEVEL } from './box.js';
 import { Config } from './config.js';
 import { labelTouch } from './touch.js';
 import { March, STAGES, highStreet, wayOf } from './march.js';
@@ -45,7 +46,7 @@ export class MarchMode {
     const m = this.m, p = this.way.at(m.p.s, m.p.u), ahead = this.way.at(m.p.s + 14, m.p.u * 0.6), h = Math.atan2(ahead.x - p.x, ahead.z - p.z), k = this.placed ? 1 - Math.exp(-dt * 3) : 1; this.yaw += Math.atan2(Math.sin(h - this.yaw), Math.cos(h - this.yaw)) * k; this.shake = Math.max(0, (this.shake || 0) - dt); const back = 13, j = this.shake * Math.sin(this.g.time * 60) * 0.3, x = p.x - Math.sin(this.yaw) * back, z = p.z - Math.cos(this.yaw) * back; this.placed = true; cam.up.set(0, 1, 0); cam.position.set(x + j, 9.4, z); cam.lookAt(p.x + Math.sin(this.yaw) * 6, 1.2, p.z + Math.cos(this.yaw) * 6); if (free) { cam.position.set(...free[0]); cam.lookAt(...free[1]); } this.view.face(cam.quaternion); if (cam.fov !== 58) { cam.fov = 58; cam.updateProjectionMatrix(); }
   }
   finish() {
-    const m = this.m, end = this.i === STAGES.length - 1 && m.safe, late = (9 + this.i * 7.5).toFixed(2); this.best = Math.max(this.best, end ? m.safe : 0); put('marchDone', end ? `${m.safe} made it` : 'The street is empty'); put('marchNote', end ? `Kafe Kerouac props the door open and pushes the tables back. ${this.best > m.safe ? `Your best is ${this.best}. ` : ''}Guber Eats charged you $${late} for the hours you were not delivering.` : `The line caught everyone at ${STAGES[this.i].name}. Guber Eats charged you $${late} for the hours you were not delivering.`); this.g.setState('marched'); this.g.settled = performance.now();
+    const m = this.m, end = this.i === STAGES.length - 1 && m.safe, late = (9 + this.i * 7.5).toFixed(2); this.best = Math.max(this.best, end ? m.safe : 0); put('marchDone', end ? `${m.safe} made it` : 'The street is empty'); put('marchNote', end ? `Kafe Kerouac props the door open and pushes the tables back. ${this.best > m.safe ? `Your best is ${this.best}. ` : ''}Guber Eats charged you $${late} for the hours you were not delivering.` : `The line caught everyone at ${STAGES[this.i].name}. Guber Eats charged you $${late} for the hours you were not delivering.`); if (end) this.g.cleared(MARCH_LEVEL); else this.g.leaving(); this.g.setState('marched'); this.g.settled = performance.now();
   }
   dispose() { this.view.dispose(); document.body.classList.remove('marching'); $('marchCard').classList.remove('on'); labelTouch(false); }
 }

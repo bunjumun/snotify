@@ -19,7 +19,7 @@ Cancel the timer only when the user says stop or every open item is waiting for 
 
 Waiting for the user: house venues (private addresses, public repo); corrections to the venue years; the 70s, 80s or alternate reality bonus modes.
 
-Later (the user, 2026-12-28): unlock decades by playing. For now all are open in the menu (`Config.era.open`).
+Later (the user, 2026-12-28): unlock decades by playing. For now all are open in the menu (`Config.era.open`). The save (`src/save.js`) is the place to keep what is unlocked.
 
 ## Log
 - 2026-12-27: item 1 done, 29 shops.
@@ -34,3 +34,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-27: item 7 done.
 - 2026-12-27: item 8, facade half shipped. Ramps next.
 - 2026-12-27: item 8 done. 41 real ramps, freeways drivable, no traffic on them.
+- 2026-12-28: autosave with Continue, four save slots on the radio box, and points for the encrypted drive.

@@ -13,6 +13,7 @@ Run: the `guber-eats` launch.json entry (port 8778), open `/guber-eats-v2/`. `?g
 - Music venues (2026-12-27, `src/venues.js`, `venues-view.js`): 43 signs of real past and present venues at their addresses, each up only in its decades, then a *EXNER REALTY lease sign. In range, 30% of orders (`Config.venue.share`) go to an open venue. Gentrify its building and the sign falls, orders stop and the message says it is condos. The table is in `tools/venues.py`; it picks the wall and writes `src/venue-list.js` (last column 1 = years not certain; decades are plain years). Five that closed before 1990 (Agora, Mr. Brown's, Sugar Shack, Sufa Cough, Garden Theater) stay in the file but not in the game; they return by themselves if an earlier era is added. Left out: house venues (private homes, public repo), Mekka (address not found), Club Regal (no sign of it after the 1960s), Alrosa Villa and Thirsty Ear (off the map). Era-correct names only where sourced; what stands at an address today is a present-day building.
 - Caffeine stops (2026-12-27, `src/coffee.js`, `coffee-view.js`, `Config.coffee`): 29 real coffee shops from the map's food places, by name. Stop under the turning cup for 0.6 s: $4.50 at today's prices (era wage applies, the wallet may go below zero) buys 20 s of +20% top speed, more pull and dashes that recharge twice as fast. A shop serves again after 90 s. Amounts are Claude's picks. The same shops trade in every decade.
 - Shop signs (2026-12-27, `src/shop-spots.js`, `shops-view.js`): 587 of the 606 mapped food places have their real name on the wall nearest their door that faces the street; the other 19 have no free wall. Colours and lettering are invented, no logos. A sign falls with its gentrified building. A *EXNER sign that would cover a shop name is dropped. The names are today's in every decade.
+- Rides (2026-12-27, `src/rides.js`, `rides-view.js`; the user's list, Claude's numbers): Lakehorse van (as before), Bird scooter (nimble, thin, 1.5x tips, spills 60%, rental $1 + $0.39 a minute per delivery), pedal bar (slow, 2.2x tips), COTA bus (long, shoves cars, 1.25x fares, 0.6x tips), horse (the dash jumps over cars, 1.4x tips). Picked on the title screen or with `?ride=scooter|pedal|bus|horse`; no switching mid-run. Slow rides get more time per order and slower army trucks. Bodies are invented, no real logos; "COTA" and "2 N HIGH" are plain lettering. Long rides collide at several points along the body (`ends`).
 - Orders: 578 of the 606 mapped places are used (28 are over 60 m from a road or by the map edge). Four pickups are open near the van, least-used places first. Drop-offs are real streets with their real cross street; customer first names are invented.
 - Pay (`Config.order`): $14 + $0.06/m, up to 60% more for speed, tips from near misses ($2) and drifts ($5) that grow with a streak. A hard crash spills 25% of the tip and ends the streak. Late means no pay. No damage, running costs other than rent, saving or end of shift yet.
 - Clock: route at 11.5 m/s plus 16 s, using the route the arrow gives, so a driver who never overtakes usually just makes it.
@@ -41,7 +42,7 @@ Each building has a `block` id (1,278 blocks) and its own vertex range (`mesh.us
 4. `npm test`. Raw files are NOT kept in the project. Area: `BOX` in bake.py; start points and area names in config.js.
 
 ## Checked
-- `npm test`, 87 tests, about 16 s: 300 random full-throttle drives (86 km) with 0 ending in a building, over a drop or NaN; 10 minutes of traffic with 0 cars in walls and none giving up; lanes, routes, pay, ramming, R from 400 random spots.
+- `npm test`, 97 tests, about 16 s: 300 random full-throttle drives (86 km) with 0 ending in a building, over a drop or NaN; 10 minutes of traffic with 0 cars in walls and none giving up; lanes, routes, pay, ramming, R from 400 random spots.
 - Demo driver, 11 simulated 15 minute shifts with different seeds: 105 delivered, 4 late. `tests/shift.js` runs one shift for any seed.
 - Real Chrome, 1920x1080, M4, top quality, with traffic: 16.7 ms median, p99 about 21 ms; traffic costs 0.7 ms a frame. The in-app preview pane is about 7x slower: do not judge speed there.
 - Gentrification in Chrome: a DOINK, a driven hit that swapped the right building, and a finished block of 8 (the other 7 swapped by script). With 409 towers: 16.6 ms median, p99 22 ms.
@@ -50,6 +51,7 @@ Each building has a `block` id (1,278 blocks) and its own vertex range (`mesh.us
 - Streaming, tests: every start opens on 9 to 12 of 84 pieces with 4 pickups; the city ends up identical to loading it at once; reckless driving and traffic never leave the open part; failed downloads are retried.
 - Streaming, real Chrome on the M4: playing 1.2 s after the choice (local), 3.3 s from the box, whole city in 14.5 s more from the box. While it streams: 16.5 ms median, p99 28 ms, 2 to 4 frames over 33 ms (from the box: p99 37 ms, 20 over 33 ms, worst 54). No console errors. Menu fits 740x360.
 - Shop signs, real Chrome 1372x874 with the demo driver, whole city loaded: 16.7 ms median, p99 33.4 ms, no console errors; a sign fell with its building.
+- Rides: the demo driver delivered 3 to 4 orders in 6 simulated minutes with each, none late. Chrome with the pedal bar (the most parts): 16.7 ms median, p99 34 ms. Models looked at from the side in Chrome. The hunt was not tried with the new rides.
 ## Not checked
 Feel by hand, whether pay and clock are fun, a gamepad, Safari/Firefox, weaker machines, a real phone with the bigger map (memory above all).
 
@@ -75,7 +77,7 @@ The working list, in order, with the rules for carrying on without asking: `TODO
    - Also wanted: house and DIY show venues of past eras, starting with Monster House and Skylab. Skylab is in the game. Monster House and the other houses are researched in the review list, not in the game or this repo. The repo is public: ask the user before committing the address of a private home.
    - Also wanted, later: Pro Skater-style mini games inside the Dude Locker and Half Baked Brew venues.
    - Also wanted, later: a "2020 protest" bonus level: police kettling and pepper gassing protestors on the Statehouse lawn, then pushing them all the way up High Street to Kafe Kerouac. Kafe Kerouac is on the map now: 2250 N High St.
-   - Also wanted, later (the user, 2026-12-27): vehicle choice. Options named: Bird scooter, pedal bar, COTA bus, Lakehorse van, horse. Plan only; how each one drives and pays is not designed yet.
+   - Also wanted, later (the user, 2026-12-27): vehicle choice. Built the same day, see State.
 4. Before publishing: Overture's height data mixes OSM (ODbL), Esri Community Maps (CC BY 4.0), Microsoft and USGS; confirm the credit line covers them.
 
 ## Phones and music (2026-12-24)

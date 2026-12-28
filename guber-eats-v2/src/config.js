@@ -6,7 +6,7 @@ export const Config = {
   stream: { reach: 220, budget: 4 }, // metres round the start that must be open before play; milliseconds of building per frame
   traffic: { count: 110, far: 430, gone: 480, hidden: 330, clear: 28, spread: 50 }, // metres from the camera; spread: at least this many metres of lane per car
   // base, fastBonus, hold, stunts and combo are v1's; distances and pace are set for the real map
-  order: { radius: 9, stopSpeed: 10, hold: 0.35, board: 4, boardRange: 700, maxWalk: 60, minDrop: 280, maxDrop: 900, pace: 11.5, slack: 16, minTime: 30, base: 14, perMetre: 0.06, fastBonus: 0.6, spill: 0.25, nearMiss: 2, drift: 5, driftTime: 0.4, comboWindow: 4.5, maxCombo: 30 },
+  order: { radius: 9, stopSpeed: 10, hold: 0.35, board: 4, boardRange: 700, maxWalk: 60, minDrop: 280, maxDrop: 900, pace: 11.5, slack: 16, minTime: 30, base: 14, perMetre: 0.06, fastBonus: 0.6, nearMiss: 2, drift: 5, driftTime: 0.4, comboWindow: 4.5, maxCombo: 30 },
   // blockPay: Guber Eats' cash bonus for a finished block, per building replaced on it
   // rent per delivery for each replaced building; tip share and open orders for each finished block (the user's go-ahead, 2026-12-24)
   venue: { share: 0.3 }, // of the orders with an open music venue in range, this many go to the band

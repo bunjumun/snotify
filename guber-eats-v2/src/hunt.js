@@ -8,7 +8,7 @@ import { angDiff, clamp } from './util.js';
 const H = Config.hunt;
 export class Hunt {
   constructor(graph, city, rng) {
-    Object.assign(this, { graph, city, rng, trucks: [], on: false, held: 0, whistle: null, spot: null, field: null, look: 0 });
+    Object.assign(this, { graph, city, rng, trucks: [], on: false, held: 0, whistle: null, spot: null, field: null, look: 0, pace: 1 /* below 1 for slow rides, so the chase stays fair */ });
     this.corners = H.corners.flatMap(([a, b, name]) => { const n = graph.corner(a, b); return n ? [{ x: n.x, z: n.z, name, node: n }] : []; });
   }
   /** Where the whistle goes: the nearest corner that is still a real drive away. Null while no corner can be reached. */
@@ -37,7 +37,7 @@ export class Hunt {
     if (think && this.field) t.route = this.graph.route(this.field, t.x, t.z, t.v > 3 ? t.h : null);
     let want = 0, top = 0; t.dazed = Math.max(0, Math.min(t.dazed, H.daze) - dt);
     if (this.on && t.dazed <= 0) {
-      const r = t.route, direct = gap < 14 || !r || r.dist < 24, a = direct ? car : RoadGraph.ahead(r, 5 + t.v * 0.4); want = angDiff(t.h, Math.atan2(a.x - t.x, a.z - t.z)); top = H.top; if (direct) top = Math.min(top, gap < 7 ? Math.max(3, car.speed * 0.8) : car.speed + 9); /* ram, then fall back: pushing would give the van a free ride */
+      const r = t.route, direct = gap < 14 || !r || r.dist < 24, a = direct ? car : RoadGraph.ahead(r, 5 + t.v * 0.4); want = angDiff(t.h, Math.atan2(a.x - t.x, a.z - t.z)); top = H.top * this.pace; if (direct) top = Math.min(top, gap < 7 ? Math.max(3, car.speed * 0.8) : car.speed + 9); /* ram, then fall back: pushing would give the van a free ride */
       else for (const m of [10, 20, 32]) { const q = RoadGraph.ahead(r, Math.min(r.dist, m)), b = q.h === null ? 0 : Math.abs(angDiff(t.h, q.h)); if (b > 0.5) top = Math.min(top, Math.sqrt(81 + 2 * 12 * Math.max(0, m - 10))); } if (Math.abs(want) > 0.8) top = Math.min(top, 6);
       for (const o of this.trucks) if (o !== t && this.behind(t, o, 9)) top = Math.min(top, Math.max(2, o.v - 2)); // queue up, do not push
     }

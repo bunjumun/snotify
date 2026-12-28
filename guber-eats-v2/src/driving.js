@@ -5,16 +5,18 @@ import { Traffic } from './traffic.js';
 import { angDiff, clamp, damp, dampAngle, lerp } from './util.js';
 
 export class VehiclePhysics {
-  constructor() { this.reset(0, 0, 0); }
+  /** drive: how this ride differs from Config.car, see rides.js. */
+  constructor(drive = {}) { this.setRide(drive); this.reset(0, 0, 0); }
+  setRide(drive) { this.spec = { ...Config.car, grip: DRIVE.grip, ends: [0], ram: 1, leap: 0, ...drive }; }
   reset(x, z, heading) {
     Object.assign(this, { x, z, y: 0, vx: 0, vz: 0, vy: 0, h: heading, grounded: true, airTime: 0, health: this.health ?? 100, dashBank: this.dashBank ?? 0, kick: this.kick ?? 0 /* 1 on coffee */, boostBanked: false, boostT: 0, boostCd: 0, driftT: 0, driftPaid: 0, drifting: false,
       yawRate: 0, vyPrev: 0, pitch: 0, roll: 0, dead: false, vf: 0, vl: 0, speed: 0, wheelSpin: 0 });
   }
   get forward() { return [Math.sin(this.h), Math.cos(this.h)]; }
-  tryBoost() { if (this.dead) return false; let banked = false; if (this.boostCd > 0) { if (this.dashBank < 1) return false; this.dashBank -= 1; banked = true; } /* a banked dash (from a doink) fires through the recharge */ this.boostT = Config.car.boostTime; this.boostBanked = banked; /* doink dash: Game.invincible() reads this */ this.boostCd = Config.car.boostCd + Config.car.boostTime; const [fx, fz] = this.forward; this.vx += fx * Config.car.boostImpulse; this.vz += fz * Config.car.boostImpulse; return true; }
+  tryBoost() { const c = this.spec; if (this.dead || (c.leap && !this.grounded)) return false; let banked = false; if (this.boostCd > 0) { if (this.dashBank < 1) return false; this.dashBank -= 1; banked = true; } /* a banked dash (from a doink) fires through the recharge */ this.boostT = c.boostTime; this.boostBanked = banked; /* doink dash: Game.invincible() reads this */ this.boostCd = c.boostCd + c.boostTime; const [fx, fz] = this.forward; this.vx += fx * c.boostImpulse; this.vz += fz * c.boostImpulse; if (c.leap) { this.grounded = false; this.vy = c.leap; this.airTime = 0; } return true; }
   /** Returns events for the game: impacts, landing, drift ticks. */
   step(dt, inp, wq) {
-    const c = Config.car, ev = [], s = this, d = DRIVE, D = Config.drive;
+    const c = this.spec, ev = [], s = this, d = DRIVE, D = Config.drive;
     s.boostT = Math.max(0, s.boostT - dt); if (s.boostT <= 0) s.boostBanked = false; if (s.boostT <= 0) s.boostCd = Math.max(0, s.boostCd - dt * (1 + s.kick));
     let fx = Math.sin(s.h), fz = Math.cos(s.h);
     if (s.grounded) {
@@ -33,7 +35,7 @@ export class VehiclePhysics {
       if (!inp.hand && Math.abs(steerIn) < 0.12 && Math.abs(vf) > D.alignMinSpeed) { const ax = wq.streetHeading(s.x, s.z, s.h); if (ax !== null && Math.abs(angDiff(s.h, ax)) < D.alignWindow) s.h = dampAngle(s.h, ax, d.align, dt); }
       fx = Math.sin(s.h); fz = Math.cos(s.h); const lx = Math.cos(s.h), lz = -Math.sin(s.h);
       // 3. the velocity kept its old direction, so against the NEW heading part of it is sideways; grip bleeds that off
-      let vF = s.vx * fx + s.vz * fz, vL = s.vx * lx + s.vz * lz; const grip = inp.hand ? c.gripDrift : d.grip, lost = vL * (1 - Math.exp(-grip * dt));
+      let vF = s.vx * fx + s.vz * fz, vL = s.vx * lx + s.vz * lz; const grip = inp.hand ? c.gripDrift : c.grip, lost = vL * (1 - Math.exp(-grip * dt));
       vL -= lost; if (!inp.hand) vF += Math.sign(vF || 1) * Math.abs(lost) * 0.75; else vF *= Math.exp(-0.28 * dt);
       s.vx = fx * vF + lx * vL; s.vz = fz * vF + lz * vL; s.vf = vF; s.vl = vL;
       const was = s.drifting; s.drifting = Math.abs(vL) > 5 && Math.abs(vF) > 12;
@@ -43,10 +45,10 @@ export class VehiclePhysics {
     const px = s.x, pz = s.z; s.x += s.vx * dt; s.z += s.vz * dt;
     const gyNew = wq.groundAt(s.x, s.z);
     if (s.grounded && gyNew - s.y > 0.9) { s.x = px; s.z = pz; const sp = Math.hypot(s.vx, s.vz); if (sp > 3) ev.push({ type: 'impact', speed: sp * 0.5, nx: -s.vx / sp, nz: -s.vz / sp, soft: true }); s.vx *= -0.2; s.vz *= -0.2; }
-    const p = { x: s.x, z: s.z }, hits = wq.collide(p, c.radius, s.y);
+    const hits = []; for (const o of c.ends) { const p = { x: s.x + fx * o, z: s.z + fz * o }, got = wq.collide(p, c.radius, s.y); if (got.length) { s.x = p.x - fx * o; s.z = p.z - fz * o; hits.push(...got); } }
     if (hits.length) {
-      s.x = p.x; s.z = p.z; let worst = 0, wn = null;
-      for (const hh of hits) { if (hh.mover) { const m = hh.mover, rel = (s.vx - m.vx) * hh.nx + (s.vz - m.vz) * hh.nz; if (rel < 0) { s.vx -= 0.5 * rel * hh.nx; s.vz -= 0.5 * rel * hh.nz; Traffic.shove(m, -hh.nx, -hh.nz, -rel * 0.75, Math.sign((s.x - m.x) * Math.cos(m.h) - (s.z - m.z) * Math.sin(m.h)) || 1); ev.push({ type: 'crash', speed: -rel, mover: m }); } continue; } const vn = s.vx * hh.nx + s.vz * hh.nz; if (vn < 0) { s.vx -= d.wall * vn * hh.nx; s.vz -= d.wall * vn * hh.nz; if (-vn > worst) { worst = -vn; wn = hh; } } }
+      let worst = 0, wn = null;
+      for (const hh of hits) { if (hh.mover) { const m = hh.mover, rel = (s.vx - m.vx) * hh.nx + (s.vz - m.vz) * hh.nz; if (rel < 0) { s.vx -= 0.5 / Math.max(1, c.ram) * rel * hh.nx; s.vz -= 0.5 / Math.max(1, c.ram) * rel * hh.nz; Traffic.shove(m, -hh.nx, -hh.nz, -rel * 0.75 * c.ram, Math.sign((s.x - m.x) * Math.cos(m.h) - (s.z - m.z) * Math.sin(m.h)) || 1); ev.push({ type: 'crash', speed: -rel, mover: m }); } continue; } const vn = s.vx * hh.nx + s.vz * hh.nz; if (vn < 0) { s.vx -= d.wall * vn * hh.nx; s.vz -= d.wall * vn * hh.nz; if (-vn > worst) { worst = -vn; wn = hh; } } }
       const sp = Math.hypot(s.vx, s.vz); if (sp > 2 && wn) s.h = dampAngle(s.h, Math.atan2(s.vx, s.vz), 6, dt); // nudge along the wall so it never wedges
       s.vx *= 0.985; s.vz *= 0.985;
       if (wn) ev.push({ type: 'impact', speed: worst, nx: wn.nx, nz: wn.nz, building: wn.building });
@@ -69,10 +71,12 @@ export class VehiclePhysics {
 }
 
 export class ChaseCamera {
-  constructor(camera) { this.cam = camera; this.yaw = 0; this.pos = new THREE.Vector3(); this.look = new THREE.Vector3(); this.fov = Config.cam.fov; this.init = false; this.shake = 0; }
+  constructor(camera) { this.cam = camera; this.yaw = 0; this.pos = new THREE.Vector3(); this.look = new THREE.Vector3(); this.fov = Config.cam.fov; this.init = false; this.shake = 0; this.setView(null); }
+  /** Bigger rides want more room. */
+  setView(view) { this.view = { ...Config.cam, ...view }; }
   snap(car) { this.yaw = car.h; this.init = false; }
   update(dt, car, wq) {
-    const k = Config.cam, sp = car.speed, fwdSpeed = car.vf;
+    const k = this.view, sp = car.speed, fwdSpeed = car.vf;
     let target = car.h;
     if (sp > 6 && fwdSpeed > 0) target = car.h + clamp(angDiff(car.h, Math.atan2(car.vx, car.vz)), -0.9, 0.9) * 0.55; // lean toward travel in a drift
     if (!this.orbit) this.yaw = dampAngle(this.yaw, target, sp > 8 ? 3.4 : 1.6, dt);

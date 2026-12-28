@@ -195,9 +195,14 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L96. Fences between the yards: picket, chain-link, iron, by neighborhood
 - [x] L97. House numbers and porch mailboxes
 - [x] L98. Steam from the manholes downtown when it is cold
-- [ ] L99. Highway signs: overhead gantries and mile markers on the real freeways
+- [x] L99. Highway signs: overhead gantries and mile markers on the real freeways
 - [ ] L100. Another hundred finds, thinnest corners first
 - [ ] L101. Frames and memory again in the box version, all decades
+- [ ] L102. Down on the freeway: orange barrels, a broken-down van, things that fell off trucks, wall tags
+- [ ] L103. Bridges and underpasses: what hangs on the railings, who sits under them
+- [ ] L104. School yards, playgrounds and ball courts where the map has them
+- [ ] L105. Graffiti and stickers low on alley walls and on poles, by decade
+- [ ] L106. Construction downtown and in the Short North, by decade: cranes, plywood walls with posters
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
 - 2026-12-28: L80: 86 more finds, 16 new shapes (`src/odd-shapes.js`, `tools/odd-src.mjs`). 1367 placed, 896 to find.
@@ -221,3 +226,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L96: 62,000 panels of fence and hedge round 5,213 front yards: iron and hedges in the old brick parts, picket in Clintonville, chain-link more in Linden and Franklinton. Each panel can be run over.
 - 2026-12-28: L97: a number and a mailbox on every front door (16,000 near one start). Numbers climb from Broad and High but none is a real address.
 - 2026-12-28: L98: steam from the manholes and grates downtown: some always, all of them in snow, none in a storm.
+- 2026-12-28: L99: 74 big green signs and over 200 mile markers on I 70, I 71, I 670 and SR 315. Directions and the street overhead are real; where the signs stand, the jokes and the exact mile numbers are not.

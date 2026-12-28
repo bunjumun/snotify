@@ -1,5 +1,6 @@
 /* What people order, and the note they leave the driver, by decade and part of town. Everybody here is made up. No rendering. */
 import { MORE_BY, MORE_GIG, MORE_ITEMS, MORE_NOTES } from './more-words.js';
+import { THIRD_ITEMS, THIRD_NOTES } from './third-words.js';
 import { AREAS } from './config.js';
 
 /** What people have brought to their door these days, v1's list. In every decade. */
@@ -18,7 +19,7 @@ export const GIG_BY = {
   2010: ['A banjo string', 'A laptop charger', 'A suspender', 'A loop pedal manual'],
   2020: ['A webcam', 'A fan, for the merch', 'In ear monitors, one ear', 'A drummer, any'],
 };
-export const itemsFor = (decade, gig = false) => [...(gig ? GIG_ITEMS : ITEMS), ...((gig ? GIG_BY : ITEMS_BY)[decade] || []), ...((gig ? MORE_GIG : MORE_ITEMS)[decade] || [])];
+export const itemsFor = (decade, gig = false) => [...(gig ? GIG_ITEMS : ITEMS), ...((gig ? GIG_BY : ITEMS_BY)[decade] || []), ...((gig ? MORE_GIG : MORE_ITEMS)[decade] || []), ...(gig ? [] : THIRD_ITEMS[decade] || [])];
 
 const NOTES = ['Do not ring. The dog is a drummer', 'Leave it on the step. Not that step', 'Knock like you do not want money', 'I can see you on the map. You are lost', 'Third door. It is not marked. Good luck', 'Please hurry, but be safe, but hurry', 'If I do not answer I am fine', 'The buzzer works for one person and it is not you', 'Hand it to the guy on the porch. He knows', 'Tip is in the mailbox. Mailbox is locked', 'Ignore my roommate', 'It is my birthday. No reason', 'I ordered this from the couch it is going to', 'Walk around back. Not that far back'];
 const NOTES_BY = {
@@ -50,7 +51,7 @@ const NOTES_AT = {
   'Scioto Mile': ['I am on the swing. The end one', 'By the fountain. You will get wet', 'I am in a kayak. Wave'],
 };
 export const areaOf = (x, z) => AREAS.find((a) => a.test(x, z)).name;
-export const notesFor = (x, z, decade) => [...(NOTES_AT[areaOf(x, z)] || []), ...(MORE_NOTES[areaOf(x, z)] || []), ...(NOTES_BY[decade] || []), ...(MORE_BY[decade] || []), ...NOTES];
+export const notesFor = (x, z, decade) => [...(NOTES_AT[areaOf(x, z)] || []), ...(MORE_NOTES[areaOf(x, z)] || []), ...(THIRD_NOTES[areaOf(x, z)] || []), ...(NOTES_BY[decade] || []), ...(MORE_BY[decade] || []), ...NOTES];
 
 /** Deals every line of a list once, in a mixed order, before any comes round again. */
 export class Dealer {

@@ -1,5 +1,6 @@
 /* What the van's radio says as you cross into a neighborhood. Two lines for each decade and one for any, in the order they are dealt. The places are real, the news is made up. No rendering. */
 import { MORE_NEWS } from './more-words.js';
+import { THIRD_NEWS } from './third-words.js';
 import { areaOf, Dealer } from './order-words.js';
 import { adsFor } from './radio-ads.js';
 
@@ -25,7 +26,7 @@ export const NEWS = {
   'Scioto Mile': { any: ['The river is brown, calm, and not for sale until Tuesday'], 1990: ['There is a Santa Maria in the river. It is not lost, and neither was he, he said', 'The riverfront is a parking lot with ducks'], 2000: ['The city would like you to notice the river', 'A plan for the river has been put in a drawer with the other plans'], 2010: ['There are fountains now. Children have taken control of them', 'They took out the dam, and the river lost forty pounds'], 2020: ['The swings along the river are full of people not talking', 'Condos with a view of the river. River with a view of the condos'] },
   Downtown: { any: ['It is after five. You may lie down in Broad Street'], 1990: ['The mall is full. It has three floors and a glass bridge', 'City Center will last forever, says City Center'], 2000: ['The mall has a department store, a pretzel, and an echo', 'The city turns 200 in 2012. A committee has begun choosing the committee'], 2010: ['The mall is a lawn. The lawn has a carousel', 'Four food carts have been declared a scene'], 2020: ['The offices are apartments, and the apartments have a desk', 'The tallest building is still the old one, if you ask the old one'] },
 };
-export const linesFor = (area, decade) => { const n = NEWS[area]; return n ? [...(n[decade] || []), ...n.any, ...(MORE_NEWS[area] || [])] : []; };
+export const linesFor = (area, decade) => { const n = NEWS[area]; return n ? [...(n[decade] || []), ...n.any, ...(MORE_NEWS[area] || []), ...(THIRD_NEWS[area] || [])] : []; };
 
 export class Radio {
   constructor(rng) { this.dealer = new Dealer(rng); this.area = null; this.inside = 0; this.quiet = 12; this.said = false; }

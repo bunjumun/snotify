@@ -187,7 +187,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [ ] L87. Van interior and dashboard clutter that grows with the run
 - [ ] L89. High Street by decade: what the shop fronts have in their windows changes with the era
 - [ ] L90. Parking lots: painted rows, carts, light poles, oil spots, flattened cones
-- [ ] L91. Back yards: clotheslines, sheds, gardens, above-ground pools, dogs that bark
+- [x] L91. Back yards: clotheslines, sheds, gardens, above-ground pools, dogs that bark
 - [x] L92. Church signs and school signs with their own words, one for every real church and school
 - [ ] L93. Bus stops: route numbers, timetables, who is waiting and how long
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -203,3 +203,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L88: 81 finds about the working musician's bad luck, 14 shapes (`src/luck-shapes.js`, `tools/luck-src.mjs`); living people in every find now have skin, hair, trousers and a mask (`folk` in src/local-shapes.js).
 - 2026-12-28: L92: 86 word boards outside real churches and schools (`tools/pulpit-src.mjs`); pale boards now get dark ink, they were unreadable.
 - 2026-12-28: L83: fireflies, bats, geese in a V, and 2020s delivery drones (`src/dusk-life.js`, `src/dusk-view.js`).
+- 2026-12-28: L91: about 16,000 things out back of the houses, 18 kinds (`src/back-yard-kinds.js`).

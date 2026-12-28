@@ -14,7 +14,7 @@ export const Config = {
   doink: { time: 14, taper: 3, radius: 5.5, relight: 45, height: 15, minApart: 280, setback: 15, nag: 4 },
   baggie: { needed: 8, deck: [1, 1, 1, 2, 2, 4], radius: 3.2, respawn: 60, apart: 130 }, // worths in eighths, as in v1
   coffee: { price: 4.5, time: 20, speed: 0.2, accel: 0.35, radius: 7, stopSpeed: 3, hold: 0.6, again: 90 }, // at today's prices; seconds of kick; extra top speed and pull; seconds until the same shop serves again
-  era: { quota: 6 }, // deliveries per decade, as in v1
+  era: { quota: 6, open: ['1990s', '2000s', '2010s', '2020s'] }, // quota: deliveries per decade, as in v1. open: the decades the menu offers; all of them for testing (the user, 2026-12-28), to be unlocked by playing later
   file: { needed: 4, deck: [1, 1, 2], radius: 3.4, respawn: 90, apart: 330 }, // folders, worths in quarters of a Bernstain file, as in v1
   // near/far: where trucks appear; caught = a truck within `reach` while the van gets no further than `spot` metres for `hold` seconds, however hard it is shoved
   hunt: { trucks: 4, near: 130, far: 280, lost: 420, top: 30, daze: 0.7, reach: 9, spot: 10, hold: 4, whistle: 9, minRun: 500, corners: [['Broad Street', 'High Street', 'Broad and High'], ['5th Avenue', 'North High Street', '5th and High'], ['Lane Avenue', 'North High Street', 'Lane and High'], ['North Broadway', 'North High Street', 'North Broadway and High']] },

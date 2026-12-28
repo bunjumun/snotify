@@ -14,7 +14,7 @@ import { DoinkView, GentrifyView } from './gentrify-view.js';
 import { Town } from './gentrify.js';
 import { ChaseCamera, VehiclePhysics } from './driving.js';
 import { Autopilot } from './autopilot.js';
-import { ERAS, Run } from './eras.js';
+import { ERAS, openEras, Run } from './eras.js';
 import { Freeway, UNDER } from './freeway.js';
 import { buildFreeway } from './freeway-view.js';
 import { Hunt } from './hunt.js';
@@ -63,14 +63,14 @@ class Game {
     this.builder = new CityBuilder({ scene: this.scene, query: this.query, streets, chunks, tile: core.tile, bounds, onTile: (m) => this.gentry.add(m), onSigns: (m) => this.gentry.addSigns(m), venues: this.venues, shops: this.shops = new ShopView({ food: core.food, graph: this.graph, query: this.query, homeOf: (x, z) => chunks.key(x, z) }) }); this.props = this.builder.props; this.river = this.builder.river; this.builder.add(buildFreeway(this.query.freeway, this.builder.ground));
     this.stream = new CityStream({ map: chunks, fetchPiece: (key) => getJson(`data/c/${key}.json`), make: { solid: (key, data) => this.builder.solid(key, data), open: (key) => this.builder.furnish(key), opened: () => { this.fresh = true; } } });
     this.query.gate = (x, z, room) => this.stream.gate(x, z, room); this.openStreets = (root) => this.graph.grow((e) => this.stream.drivable(pieces.get(e)), root);
-    this.picker = new Picker({ starts: STARTS, rides: RIDES, ride: params.get('ride'), streets, bounds, onPick: (s) => this.begin(s) }); document.body.dataset.state = this.state = 'title'; const wish = STARTS.find((s) => s.id === params.get('at')); this.wantMarch = params.has('march'); if (wish || params.has('go') || params.has('demo')) this.begin(wish || this.picker.choice);
+    this.picker = new Picker({ starts: STARTS, rides: RIDES, ride: params.get('ride'), eras: openEras(), era: params.get('era'), streets, bounds, onPick: (s) => this.begin(s) }); document.body.dataset.state = this.state = 'title'; const wish = STARTS.find((s) => s.id === params.get('at')); this.wantMarch = params.has('march'); if (wish || params.has('go') || params.has('demo')) this.begin(wish || this.picker.choice);
   }
   /** Load the chosen part of town, then drive. The rest of the city keeps arriving meanwhile. */
   async begin(start) {
     if (this.state !== 'title') return; document.body.dataset.state = this.state = 'load'; this.music.play(); const say = (t, k) => { $('loadText').textContent = t; $('bar').style.width = `${Math.round(k * 100)}%`; }, S = this.stream, add = (o) => this.scene.add(o), { core, graph } = this, t0 = performance.now();
     this.root = graph.locate(start.x, start.z, null, true).e.a; S.startAt(start.x, start.z, Config.stream.reach); while (!S.ready) { S.tick(40); say(S.failed ? 'The map is slow to answer, trying again' : `Building ${start.name}`, S.startShare * 0.92); await nextFrame(); if (!S.jobs.length) await new Promise((r) => { setTimeout(r, 15); }); }
     this.fresh = false; this.openStreets(this.root); const rng = mulberry32(Date.now() >>> 0), base = [graph, this.query, rng];
-    const ride = this.ride = this.picker.ride; this.car.setRide(ride.drive); this.chase.setView(ride.cam); this.van = buildRide(ride.id); add(this.van.group); this.traffic = new Traffic(...base); this.run = new Run(); this.traffic.count = this.carCount(); this.files = new Stash(...base, Config.file, 'file'); this.hunt = new Hunt(...base); this.hunt.pace = Math.min(1, this.car.spec.maxSpeed / Config.car.maxSpeed); this.huntView = new HuntView(this.files.list); add(this.huntView.group); this.query.movers = (x, z) => [...this.traffic.solids(x, z), ...this.hunt.solids(x, z)]; this.trafficView = new TrafficView(Config.traffic.count); this.beacons = new Beacons(); add(this.trafficView.group); add(this.beacons.group);
+    const ride = this.ride = this.picker.ride; this.car.setRide(ride.drive); this.chase.setView(ride.cam); this.van = buildRide(ride.id); add(this.van.group); this.traffic = new Traffic(...base); this.run = new Run(this.picker.era.id); this.venues.setEra(this.run.era.decade); this.traffic.count = this.carCount(); this.files = new Stash(...base, Config.file, 'file'); this.hunt = new Hunt(...base); this.hunt.pace = Math.min(1, this.car.spec.maxSpeed / Config.car.maxSpeed); this.huntView = new HuntView(this.files.list); add(this.huntView.group); this.query.movers = (x, z) => [...this.traffic.solids(x, z), ...this.hunt.solids(x, z)]; this.trafficView = new TrafficView(Config.traffic.count); this.beacons = new Beacons(); add(this.trafficView.group); add(this.beacons.group);
     this.town = Town.sized(core.blocks); this.orders = new OrderBook({ food: core.food, graph, city: this.query, rng, town: this.town, run: this.run, ride }); this.stash = new Stash(...base); this.baggies = new BaggieView(this.stash.list); add(this.baggies.group); this.doinks = new Doinks(...base, this.stash); this.doinkView = new DoinkView(this.doinks.list); add(this.doinkView.group); add(this.gentry.group); this.coffee = new CoffeeRun(this.orders.places, graph, rng); this.coffeeView = new CoffeeView(this.coffee); add(this.coffeeView.group); this.doors = new SkateDoors(graph); this.doorView = new DoorView(this.doors); add(this.doorView.group);
     if (params.has('demo')) { const auto = new Autopilot(graph, this.orders, this.traffic); this.pilot = (c, dt) => { const inp = auto.drive(c, dt); if (inp.reset) this.act('reset'); return inp; }; }
     say('Waiting for the light', 0.95); await nextFrame(); this.place(start.x, start.z, start.heading); this.traffic.populate({ x: this.car.x, z: this.car.z, h: this.car.h }, true); this.resize(); this.update(0); await this.renderer.compileAsync(this.scene, this.camera); this.draw(0);
@@ -153,7 +153,7 @@ class Game {
   /** What a finished decade changes: prices, tips, traffic and the light. Towers and the wallet carry over. */
   decade(e) {
     if (!e) return; this.traffic.count = this.carCount(); this.venues.setEra(this.run.era.decade);
-    if (e.type === 'era') this.hud.later(`Welcome to the ${e.to.id}`, e.to.tag, 'good'); else this.hud.later('You beat the economy', `Every decade, ${ERAS[0].id} to today, and ${money(this.orders.wallet)} to show for it`, this.orders.wallet < 0 ? 'bad' : 'good');
+    if (e.type === 'era') this.hud.later(`Welcome to the ${e.to.id}`, e.to.tag, 'good'); else this.hud.later('You beat the economy', `${this.run.first === ERAS[0] ? 'Every decade,' : 'From the'} ${this.run.first.id} to today, and ${money(this.orders.wallet)} to show for it`, this.orders.wallet < 0 ? 'bad' : 'good');
   }
   stunt(name, amount) { const got = this.orders.tip(amount); if (got) this.hud.toast(`${name} +${money(got)}`, '', 'good'); }
   gentrify(b) {

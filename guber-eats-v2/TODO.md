@@ -19,6 +19,8 @@ Cancel the timer only when the user says stop or every open item is waiting for 
 
 Waiting for the user: house venues (private addresses, public repo); corrections to the venue years; the 70s, 80s or alternate reality bonus modes.
 
+Later (the user, 2026-12-28): unlock decades by playing. For now all are open in the menu (`Config.era.open`).
+
 ## Log
 - 2026-12-27: item 1 done, 29 shops.
 - 2026-12-27: item 2 done, 587 of 606 food places signed. The wake-up timer started this one by itself.

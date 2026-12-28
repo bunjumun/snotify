@@ -9,9 +9,13 @@ export const ERAS = [
   { id: '2020s', decade: 2020, tag: 'Today', cpi: 1, tips: 0.9, traffic: 1, grade: [[1, 1, 1], 1, 0] },
 ];
 
+/** The decades the menu lets the player start in. */
+export const openEras = () => ERAS.filter((e) => Config.era.open.includes(e.id));
+
 /** One run through the decades. */
 export class Run {
-  constructor() { this.index = 0; this.done = 0; this.finished = false; }
+  /** start: the id of the first decade, the earliest when it is unknown. */
+  constructor(start) { this.index = Math.max(0, ERAS.findIndex((e) => e.id === start)); this.first = this.era; this.done = 0; this.finished = false; }
   get era() { return ERAS[this.index]; }
   /** What a dollar figure from today is worth in this era. v1's curve: fares, rent and bonuses all follow it. */
   get wage() { return this.era.cpi ** 0.55; }

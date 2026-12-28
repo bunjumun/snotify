@@ -5,7 +5,7 @@ import { city, freshCity, graph, map, VehiclePhysics } from './world.js';
 import { Autopilot } from '../src/autopilot.js';
 import { Stash } from '../src/baggies.js';
 import { Config } from '../src/config.js';
-import { ERAS, Run } from '../src/eras.js';
+import { ERAS, openEras, Run } from '../src/eras.js';
 import { Town } from '../src/gentrify.js';
 import { Hunt } from '../src/hunt.js';
 import { OrderBook } from '../src/orders.js';
@@ -32,3 +32,9 @@ test('real physics: a van that stops is caught, however hard it is rammed', () =
   const run = (s, drive) => { const w = freshCity(), h = new Hunt(graph, w, mulberry32(s)), v = new VehiclePhysics(), p = graph.pose(-250 + s * 60, 38 + s * 70, 0); v.reset(p.x, p.z, p.h); w.movers = (x, z) => h.solids(x, z); h.start(v); let moved = 0; for (let i = 0; i < 60 * 60; i++) { const inp = drive(i * DT, h, v); for (let k = 0; k < 2; k++) v.step(1 / 120, inp, w); moved = Math.max(moved, Math.hypot(v.x - p.x, v.z - p.z)); if (h.update(DT, v).some((e) => e.type === 'caught')) return i * DT; } return null; };
   const none = { throttle: 0, brake: 0, steer: 0, hand: false }, parked = Array.from({ length: 24 }, (_, i) => i + 1).map((s) => run(s, () => none)); console.log('stopped van caught after', parked.map((t) => t?.toFixed(0) ?? 'never').join(' '), 's'); assert.ok(parked.every((t) => t !== null && t < 40));
   assert.ok(H.hold > 2 * Config.order.hold, 'a stop at a door is shorter than a catch'); });
+
+test('the menu offers every decade, and a run can start in any of them', () => {
+  assert.deepEqual(openEras(), ERAS);
+  ERAS.forEach((e, i) => { const r = new Run(e.id); assert.equal(r.era, e); let left = 0; while (!r.finished) { r.advance(); left += 1; } assert.equal(left, ERAS.length - i); });
+  assert.equal(new Run('1870s').era, ERAS[0]); assert.equal(new Run().era, ERAS[0]);
+});

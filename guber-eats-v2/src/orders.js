@@ -18,6 +18,8 @@ export function crossStreet(graph, at) {
 }
 
 export class OrderBook {
+  /** One order in three, when something is going on at the door, says so. about(x, z): those lines, set by main.js. */
+  noteAt(x, z) { const now = this.about?.(x, z) || []; return this.words.deal(now.length && this.rng() < 0.34 ? now : notesFor(x, z, this.run?.era.decade)); }
   constructor({ food, graph, city, rng, town = null, run = null, ride = RIDES[0], home = null }) {
     this.words = new Dealer(rng); this.town = town; this.run = run; this.ride = ride; this.home = home; this.gig = null; this.graph = graph; this.city = city; this.rng = rng; this.order = null; this.board = []; this.hold = 0; this.wallet = 0; this.delivered = 0; this.missed = 0; this.target = null;
     this.places = food.map(([x, z, name], id) => ({ id, name, ...this.stop(x / 10, z / 10), used: 0 })).filter((p) => p.at && p.at.gap < O.maxWalk && this.inside(p)); this.homes = []; this.stages = VENUES.map((v) => ({ venue: v, ...this.stop(v.x, v.z) })).filter((p) => p.at && p.at.gap < O.maxWalk && this.inside(p)); this.closed = new Set(); this.extend(graph.edges.filter((e) => e.open && graph.main.has(e.a)));
@@ -50,7 +52,7 @@ export class OrderBook {
   makeOrder(from, car, keep = null) {
     const span = (h) => Math.hypot(h.x - from.x, h.z - from.z), f = this.graph.field(from.at), fits = (h) => span(h) > O.minDrop && span(h) < O.maxDrop && Number.isFinite(f.cost[h.at.e.a.id]), gigs = this.gigs().filter(fits), near = gigs.length && this.rng() < Config.venue.share ? gigs : this.homes.filter(fits), pool = near.length ? near : this.homes.filter((h) => h.at.e !== from.at.e), to = keep?.to || pool[Math.floor(this.rng() * pool.length)];
     const field = this.graph.field(to.at), dist = this.graph.route(field, from.x, from.z)?.dist ?? span(to), drive = Math.max(dist, this.graph.route(field, car.x, car.z, car.h ?? null)?.dist ?? 0) /* the way the arrow will send you: it avoids U-turns */, total = Math.max(O.minTime, drive / O.pace + O.slack) * this.ride.clock, cross = crossStreet(this.graph, to.at);
-    return { from, to, field, dist, venue: to.venue || null, who: keep?.who || pick(this.rng, to.venue ? WHO : NAMES), item: keep?.item || this.words.deal(itemsFor(this.run?.era.decade, !!to.venue)), note: keep?.note ?? (to.venue ? '' : this.words.deal(notesFor(to.x, to.z, this.run?.era.decade))), street: to.at.e.st.name, cross, base: (O.base + dist * O.perMetre) * this.wage * this.ride.fare * (this.home?.pay ?? 1), total, time: total, pot: 0, combo: 0, comboT: 0 };
+    return { from, to, field, dist, venue: to.venue || null, who: keep?.who || pick(this.rng, to.venue ? WHO : NAMES), item: keep?.item || this.words.deal(itemsFor(this.run?.era.decade, !!to.venue)), note: keep?.note ?? (to.venue ? '' : this.noteAt(to.x, to.z)), street: to.at.e.st.name, cross, base: (O.base + dist * O.perMetre) * this.wage * this.ride.fare * (this.home?.pay ?? 1), total, time: total, pot: 0, combo: 0, comboT: 0 };
   }
   /** Where you play tonight: a venue open this decade, a fair drive away. With none left standing or loaded, somebody's basement. */
   booking(car) {

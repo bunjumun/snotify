@@ -33,8 +33,9 @@ export const CARRYING = {
   'fixed gear, walking it': ['It has no brakes and neither do you', 'I am not riding it, it is hilly'], ukulele: ['It is a real instrument', 'Somewhere over the van'], typewriter: ['I was mid poem', 'It does not have an undo either'], growler: ['That was a triple', 'They only fill those on Thursdays'],
   'robot on a leash': ['He is training to replace you', 'He gets better tips'], 'ring light': ['Do that again, slower', 'I was live'], 'stanley cup': ['The ice survived', 'This was the limited color'],
 };
-/** One of them, and not the one before. w: who jumped. */
-export function shoutFor(rng, w, decade, last = '') {
+/** One of them, and not the one before. w: who jumped. now: lines that are only true at the moment. */
+export function shoutFor(rng, w, decade, last = '', now = []) {
+  if (now.length && rng() < 0.28) { const fit = now.filter((s) => s !== last); if (fit.length) return fit[Math.floor(rng() * fit.length)]; }
   const own = CARRYING[w.kind?.id] || [], here = LOCAL[areaOf(w.x, w.z)] || [], roll = rng(), pick = own.length && roll < 0.4 ? own : roll < 0.68 ? here : roll < 0.84 ? THEN[decade] || ANYWHERE : ANYWHERE;
   const list = (pick.length ? pick : ANYWHERE).filter((s) => s !== last); return list[Math.floor(rng() * list.length)];
 }

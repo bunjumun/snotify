@@ -225,7 +225,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L126. Another hundred finds in the areas the lawn batch skipped (Short North, Downtown, Italian Village, Weinland Park, SoHud, Old North, Olde Towne East, King-Lincoln, Arena, Scioto Mile, Brewery)
 - [x] L127. Processions: small groups walking the sidewalks together, by decade (a bar crawl, movers with a piano, a ghost tour, a brass band)
 - [x] L128. The road you feel: rumble and shake on brick, tracks and potholes
-- [ ] L129. More finds where corners are still empty (Linden, Clintonville, Campus, Franklinton, Milo-Grogan)
+- [x] L129. More finds where corners are still empty (Linden, Clintonville, Campus, Franklinton, Milo-Grogan)
 - [ ] L130. New radio, order and shout lines about the new things (snowmen, festivals, bus stops, walking groups, brick)
 - [ ] L131. Things on the riverbanks and paths: joggers, bikes, anglers, geese that will not move
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -283,3 +283,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L127: 23 kinds of groups walk the sidewalks near you, one at a time (piano movers, a ghost tour, nine dogs), and hop aside. All made up.
 - 2026-12-28: L128: brick streets hum and shake a little, potholes and railroad tracks thump. Sounds not listened to.
 - 2026-12-28: L123: 14 evening yard scenes with people (fire pit jam, movie on a bedsheet, hot tub) and moths at the street lamps. All made up.
+- 2026-12-28: L129: 109 finds on the emptiest corners of eight parts of town, 12 new shapes. 1,693 finds in all. All made up.

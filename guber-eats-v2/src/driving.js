@@ -71,6 +71,7 @@ export class VehiclePhysics {
   }
 }
 
+const HUM = 0.035; // metres, on brick
 export class ChaseCamera {
   constructor(camera) { this.cam = camera; this.yaw = 0; this.pos = new THREE.Vector3(); this.look = new THREE.Vector3(); this.fov = Config.cam.fov; this.init = false; this.shake = 0; this.setView(null); }
   /** Bigger rides want more room. */
@@ -93,7 +94,7 @@ export class ChaseCamera {
       for (let t = 0.9; t > 0.05; t -= 0.12) { const x = lerp(carP.x, this.pos.x, t), z = lerp(carP.z, this.pos.z, t); if (!wq.pointInBuilding(x, z, this.pos.y, 0.8)) { this.pos.x = x; this.pos.z = z; break; } }
     }
     const lt = new THREE.Vector3(car.x + Math.sin(this.yaw) * 5, car.y + 1.6, car.z + Math.cos(this.yaw) * 5); this.look.lerp(lt, 1 - Math.exp(-10 * dt));
-    this.cam.position.copy(this.pos); if (this.shake > 0) { this.cam.position.x += (Math.random() - .5) * this.shake; this.cam.position.y += (Math.random() - .5) * this.shake; this.shake = Math.max(0, this.shake - dt * 3); }
+    this.cam.position.copy(this.pos); if (this.hum > 0) this.cam.position.y += (Math.random() - .5) * HUM * this.hum; if (this.shake > 0) { this.cam.position.x += (Math.random() - .5) * this.shake; this.cam.position.y += (Math.random() - .5) * this.shake; this.shake = Math.max(0, this.shake - dt * 3); }
     this.cam.lookAt(this.look); this.cam.rotateZ(this.roll);
     const tf = k.fov + clamp(sp / 40, 0, 1.4) * 8 + (car.boostT > 0 ? 16 : 0); this.fov = damp(this.fov, tf, 6, dt);
     if (Math.abs(this.cam.fov - this.fov) > 0.01) { this.cam.fov = this.fov; this.cam.updateProjectionMatrix(); }

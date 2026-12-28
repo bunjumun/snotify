@@ -206,7 +206,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L107. Rooftops: water towers, billboards' ladders, rooftop bars (2010s on), someone practising trumpet up there
 - [x] L108. Stickers on poles, meters and mailboxes
 - [x] L109. Backs of buildings: loading docks, band load-outs, grease bins, smokers by the kitchen door
-- [ ] L110. Pumpkins, lights and flags by season on porches
+- [x] L110. Pumpkins, lights and flags by season on porches
 - [ ] L111. Freeway: billboards seen from below, on-ramp signs with jokes
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
@@ -242,3 +242,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L107: 18 more rooftop scenes (wooden water tanks, a trumpeter, a band, a gorilla, hot tubs, rooftop yoga, drone pads) by decade, and every second thing on a roof now stands at the edge where the street can see it.
 - 2026-12-28: L108: band stickers and tear-off sheets (lost cat, drummer wanted) on the lamp posts, 32 designs a decade.
 - 2026-12-28: L109: 19 scenes behind real shops, against the alley wall (stage doors, load-outs, kitchen breaks, kegs, raccoons, ghost kitchens), about 3,800 in all.
+- 2026-12-28: L110: 27 front yards that only stand in their own neighborhood (beer pong on campus, hens in Clintonville, schnauzers in German Village, a robot in Franklinton).

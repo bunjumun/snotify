@@ -1,5 +1,7 @@
 /* What is behind the houses, in front of them and on top of the flat roofs, by decade. The houses and roofs are real; who has a trampoline is made up, the same every time. No rendering. */
 import { ball, box, cyl, ring } from './local-shapes.js';
+import { LOCAL_FRONTS } from './front-kinds.js';
+import { areaOf as hoodOf } from './order-words.js';
 import { MORE_ROOFTOPS } from './rooftop-kinds.js';
 import { mulberry32, pointInRing } from './util.js';
 
@@ -52,7 +54,7 @@ export const ROOFTOPS = [
   { id: 'pigeons', r: 1.2, n: 3, to: 2009, make: () => [...legs(0.7, 0.4, 0.5, WOOD), box(0, 0.95, 0, 1.7, 0.9, 1, WOOD), box(0, 1.0, 0.51, 1.4, 0.6, 0.02, 0x4a4238), ...[-0.5, 0, 0.55].map((x) => ball(x, 1.5, 0, 0.11, 0.9, 0x8f96a3))] },
   ...MORE_ROOFTOPS,
 ];
-const PAINT = [0x7a4a3a, 0x4f6f5a, 0x8a8478, 0x5a6a7a, 0xb09a6a], SHARE = 0.62, FRONT_SHARE = 0.6, EVERY = 90 /* square metres of roof to a thing on it */, MOST = 7, EDGE = 1.2;
+const PAINT = [0x7a4a3a, 0x4f6f5a, 0x8a8478, 0x5a6a7a, 0xb09a6a], SHARE = 0.62, FRONT_SHARE = 0.6, OWN_SHARE = 0.5 /* of those, how many look like their neighborhood */, EVERY = 90 /* square metres of roof to a thing on it */, MOST = 7, EDGE = 1.2;
 const DECK = (list) => list.flatMap((k) => Array(k.n).fill(k)), YARD_DECK = DECK(YARDS), FRONT_DECK = DECK(FRONTS), ROOF_DECK = DECK(ROOFTOPS), pick = (rng, list) => list[Math.floor(rng() * list.length)];
 export const around = (kind, decade) => decade >= Math.floor((kind.from || 0) / 10) * 10 && decade <= (kind.to || 9999);
 /** A point just inside one of the walls: every second thing on a roof stands there, or nobody down on the street would ever see it. */
@@ -71,7 +73,7 @@ export function behind(b, { streetAt, free, busy = () => false }) {
     if (b.h > 12 || A < 45 || A > 260 || rng() > SHARE) return out; const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, s = streetAt(cx, cz); if (!s?.street.name || s.d > 40 || s.d < 3) return out;
     const dx = (cx - s.x) / s.d, dz = (cz - s.z) / s.d, deep = Math.max(b.x1 - b.x0, b.z1 - b.z0) / 2, kinds = [pick(rng, YARD_DECK), pick(rng, YARD_DECK)];
     for (const kind of kinds) for (let t = 0; t < 5; t += 1) { const d = deep + kind.r + 0.8 + t * 1.3, side = (rng() - 0.5) * 9, x = cx + dx * d - dz * side, z = cz + dz * d + dx * side; if (!free(x, z, kind.r, cx, cz) || out.some((o) => sameSort(o.kind, kind) || Math.hypot(o.x - x, o.z - z) < o.kind.r + kind.r)) continue; out.push({ b, up: false, kind, x, z, h: Math.atan2(dx, dz) + (rng() - 0.5) * 0.7, c: pick(rng, PAINT) }); break; }
-    if (rng() < FRONT_SHARE) { const kind = pick(rng, FRONT_DECK), gap = s.d - deep; for (let t = 0; t < 6; t += 1) { const d = deep + kind.r + 0.3 + rng() * Math.max(0, gap - 4), side = (rng() - 0.5) * deep * 1.6, x = cx - dx * d - dz * side, z = cz - dz * d + dx * side; if (!free(x, z, kind.r, cx, cz)) continue; out.push({ b, up: false, front: true, kind, x, z, h: Math.atan2(-dx, -dz) + (rng() - 0.5) * 0.5, c: pick(rng, PAINT) }); break; } }
+    if (rng() < FRONT_SHARE) { const own = LOCAL_FRONTS.filter((k) => k.where.test(hoodOf(cx, cz))), kind = own.length && rng() < OWN_SHARE ? pick(rng, own) : pick(rng, FRONT_DECK), gap = s.d - deep; for (let t = 0; t < 6; t += 1) { const d = deep + kind.r + 0.3 + rng() * Math.max(0, gap - 4), side = (rng() - 0.5) * deep * 1.6, x = cx - dx * d - dz * side, z = cz - dz * d + dx * side; if (!free(x, z, kind.r, cx, cz)) continue; out.push({ b, up: false, front: true, kind, x, z, h: Math.atan2(-dx, -dz) + (rng() - 0.5) * 0.5, c: pick(rng, PAINT) }); break; } }
     return out;
   }
   if (b.h < 4 || b.h > 90 || A < 70 || busy(b)) return out; const wall = b.pts.reduce((m, p, i) => { const q = b.pts[(i + 1) % b.pts.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return l > m.l ? { l, h: Math.atan2(q[0] - p[0], q[1] - p[1]) } : m; }, { l: 0, h: 0 });

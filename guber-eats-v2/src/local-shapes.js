@@ -1,6 +1,7 @@
 /* What each kind of local detail looks like, as a list of plain solids. Own simple shapes, never a copy of the real artwork. No rendering here:
    a solid is [form, x, y, z, a, b, c, colour, turn about x, y, z]. box: width, height, depth. cyl: bottom radius, top radius, height. ball: radius, stretch up. ring: radius, tube.
    +z is the front. size: how much ground it takes. solid: radius and height that stop the van, none = drive through. */
+import { parkShapes } from './park-shapes.js';
 import { townShapes } from './town-shapes.js';
 import { wallSigns } from './wall-signs.js';
 
@@ -60,6 +61,7 @@ export const SHAPES = {
   /* Things with words on them: text says where the board is. w, h: its size; y: its middle; z: how far its faces stand out. */
   sign: { size: () => 1.9, solid: () => null, text: (o) => ({ lines: o.t.split('/'), w: 3.5, h: 1.75, y: 2.35, z: 0.07, bg: o.bg }), make: (o) => [box(0, 2.35, 0, 3.7, 1.95, 0.1, 0xf0e8d6), ...[-1.5, 1.5].map((x) => box(x, 1.2, 0, 0.14, 2.4, 0.14, WOOD))] },
   ...wallSigns({ box, ball }),
+  ...parkShapes({ box, cyl, ball, ring }),
   ...townShapes({ box, cyl, ball, ring, person, plinth }),
   banner: { size: () => 4.4, solid: () => null, text: (o) => ({ lines: [o.t], w: 7.4, h: 1.3, y: 5, z: 0.05, bg: o.c }), make: (o) => [box(0, 5, 0, 7.5, 1.4, 0.06, o.c), ...[-3.9, 3.9].flatMap((x) => [cyl(x, 3, 0, 0.11, 0.08, 6, WHITE), ball(x, 6.1, 0, 0.17, 1, 0xd9b04a)])] },
   stage: { size: () => 5, solid: () => [4, 5], make: (o) => [box(0, 0.55, 0, 8, 1.1, 5.4, DARK), box(0, 3, -2.5, 8, 4.2, 0.12, o.c), box(0, 5.3, 0, 8.6, 0.25, 6, STEEL), ...[-3.9, 3.9].flatMap((x) => [box(x, 3.1, 2.5, 0.22, 4.4, 0.22, STEEL), box(x, 3.1, -2.5, 0.22, 4.4, 0.22, STEEL), box(x * 0.82, 2, 1.7, 1, 1.9, 0.9, 0x1c1c20), cyl(x * 0.82, 1.7, 2.17, 0.32, 0.32, 0.04, 0x6a6a70, Math.PI / 2)]), ...[-2.4, -1.2, 0, 1.2, 2.4].map((x, i) => cyl(x, 5, 2.5, 0.2, 0.14, 0.4, [0xff5a36, 0xffd23f, 0x5dffa0, 0x58c8ff, 0xff6fb5][i], 0.6)),

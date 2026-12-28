@@ -3,8 +3,10 @@
 Worked top to bottom without asking (the user's call, 2026-12-27). Take the recommended option, note it here, go on to the next item.
 An item is done when: tests pass, it was checked in real Chrome (`?mute`), it is on the radio box, committed and pushed to `guber-eats-v2`, and HANDOFF.md is updated.
 
-Stop and wait for the user only for: private home addresses, anything hard to undo, the user saying stop, or the limits below.
-Limits: at most 6 items per run, and stop when the 5-hour or weekly usage limit is 80% used. When stopping, say why in one line under "Log" and cancel the wake-up timer.
+No cap on items per run (the user, 2026-12-27: keep working). Never end a turn by asking whether to start the next item: start it.
+If one item needs the user (a private home address, anything hard to undo), note it under "Waiting for the user" and go on to the next item.
+At 80% of the 5-hour or weekly usage limit: pause, note it under "Log", and leave the wake-up timer running so work resumes after the reset.
+Cancel the timer only when the user says stop or every open item is waiting for the user.
 
 - [x] 1. Caffeine stops at the real coffee shops
 - [x] 2. Shop signs: real names over the doors of the mapped food places
@@ -12,7 +14,7 @@ Limits: at most 6 items per run, and stop when the 5-hour or weekly usage limit 
 - [x] 4. Vehicle choice: Lakehorse van, Bird scooter, pedal bar, COTA bus, horse
 - [x] 5. Pro Skater-style mini game in the Dude Locker
 - [x] 6. The same in Half Baked Brew
-- [ ] 7. "2020 protest" bonus level, Statehouse lawn to Kafe Kerouac
+- [x] 7. "2020 protest" bonus level, Statehouse lawn to Kafe Kerouac
 - [ ] 8. Facade variety, then freeway ramps
 
 Waiting for the user: house venues (private addresses, public repo); corrections to the venue years; the 70s, 80s or alternate reality bonus modes.
@@ -24,3 +26,7 @@ Waiting for the user: house venues (private addresses, public repo); corrections
 - 2026-12-27: item 4 done, five rides on the title screen.
 - 2026-12-27: items 5 and 6 done, one skating engine and two rooms.
 - 2026-12-27: stopped, the limit of 6 items per run is reached. Next: item 7.
+- 2026-12-27: the user lifted the 6 item limit. Carrying on with item 7.
+- 2026-12-27: item 7 design (Claude's pick): on foot, not in the van, so nobody drives through a crowd. You lead people from the lawn to Kafe Kerouac in four stretches with time cuts; a police line pushes from behind, kettles close ahead, water rinses eyes and douses canisters. The joke is on the Guber app, not the protesters.
+- 2026-12-27: the user wants everyone in the 2020 level in a face mask that covers most of the face, and some in goggles or gas masks (police all wear gas masks).
+- 2026-12-27: item 7 done.

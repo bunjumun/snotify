@@ -6,7 +6,8 @@ import { canPark } from './roads.js';
 import { bannerPart } from './signs.js';
 import { mulberry32, once, pairs } from './util.js';
 
-const CELL = 360, UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1), std = (o) => new THREE.MeshStandardMaterial(o);
+/** LEAF_FADE: metres from the camera at which leaves are gone, and at which they are all there: nothing may block the view of the road. */
+const CELL = 360, TREE_CELL = 150, LEAF_FADE = [6, 13], UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1), std = (o) => new THREE.MeshStandardMaterial(o);
 
 /** Join simple geometries (position, normal, uv) into one. */
 function join(list) {
@@ -17,8 +18,8 @@ function join(list) {
 const place = (g, x, y, z, rx = 0, ry = 0, rz = 0) => { g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1))); return g; };
 
 /** Split items [{x,z,...}] into cells and make one InstancedMesh per cell, so the camera can skip what is behind it. */
-function scatter(items, parts, matrixOf, colorOf) {
-  const cells = new Map(); for (const it of items) { const k = `${Math.floor(it.x / CELL)},${Math.floor(it.z / CELL)}`; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(it); }
+function scatter(items, parts, matrixOf, colorOf, cell = CELL) {
+  const cells = new Map(); for (const it of items) { const k = `${Math.floor(it.x / cell)},${Math.floor(it.z / cell)}`; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(it); }
   const out = [];
   for (const group of cells.values()) {
     const cx = group.reduce((s, i) => s + i.x, 0) / group.length, cz = group.reduce((s, i) => s + i.z, 0) / group.length;
@@ -49,8 +50,10 @@ function crown(rng, cards, size) {
 }
 function leafMaterial(tex) {
   const m = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.3, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.6 });
-  m.onBeforeCompile = (s) => { // both faces keep the outward normal, and leaves between you and the sun glow
+  m.onBeforeCompile = (s) => { // both faces keep the outward normal, leaves between you and the sun glow, and those in your face thin out
     s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+      float lfD = length(vViewPosition); if (lfD < ${LEAF_FADE[1].toFixed(1)} && fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) > smoothstep(${LEAF_FADE[0].toFixed(1)}, ${LEAF_FADE[1].toFixed(1)}, lfD)) discard;`)
       .replace('#include <emissivemap_fragment>', `vec3 lfV = (vec4(normalize(vViewPosition), 0.) * viewMatrix).xyz; totalEmissiveRadiance += diffuseColor.rgb * vec3(1.6, .85, .3) * (pow(max(dot(-lfV, vec3(${SUN.toArray().map((v) => v.toFixed(4))})), 0.), 3.) * 1.1 + .05);`);
   };
   return m;
@@ -59,13 +62,14 @@ function leafMaterial(tex) {
 const treeParts = once(() => {
   const leaf = leafMaterial(leafTexture(mulberry32(77))), near = Config.treeNear, far = Config.treeFar;
   const trunk = join([place(new THREE.CylinderGeometry(0.11, 0.21, 4.6, 7), 0, 2.3, 0), place(new THREE.CylinderGeometry(0.05, 0.1, 2.6, 5), 0.5, 4.6, 0.1, 0, 0, -0.5), place(new THREE.CylinderGeometry(0.05, 0.1, 2.6, 5), -0.45, 4.7, -0.2, 0.3, 0, 0.5)]);
-  return [{ geo: trunk, mat: std({ color: 0x3d3027, roughness: 1 }), shadow: true, far: near * 2 }, { geo: crown(mulberry32(5), 96, 1.75), mat: leaf, tint: true, shadow: true, far: near }, { geo: crown(mulberry32(5), 30, 2.9), mat: leaf, tint: true, near, far }];
+  return [{ geo: trunk, mat: std({ color: 0x3d3027, roughness: 1 }), shadow: true, far: near * 1.6 }, { geo: crown(mulberry32(5), 96, 1.75), mat: leaf, tint: true, shadow: true, far: near }, { geo: crown(mulberry32(5), 30, 2.9), mat: leaf, tint: true, near, far }];
 });
-export function buildTrees(flat, seed = 77) {
+/** spots: [x, z] in metres. */
+export function buildTrees(spots, seed = 77) {
   const rng = mulberry32(seed);
-  const items = pairs(flat).map(([x, z]) => ({ x, z, s: 0.75 + rng() * 0.65, a: rng() * 6.283, t: rng(), k: rng() }));
+  const items = spots.map(([x, z]) => ({ x, z, s: 0.75 + rng() * 0.65, a: rng() * 6.283, t: rng(), k: rng() }));
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
-  return scatter(items, treeParts(), (t) => M.compose(new THREE.Vector3(t.x, 0.1, t.z), q.setFromAxisAngle(UP, t.a), new THREE.Vector3(t.s, t.s * (0.9 + t.k * 0.3), t.s)), (t) => (t.t < 0.72 ? col.setHSL(0.21 + t.k * 0.06, 0.48, 0.17 + t.k * 0.06) : col.setHSL(0.075 + t.k * 0.055, 0.7, 0.25)));
+  return scatter(items, treeParts(), (t) => M.compose(new THREE.Vector3(t.x, 0.1, t.z), q.setFromAxisAngle(UP, t.a), new THREE.Vector3(t.s, t.s * (0.9 + t.k * 0.3), t.s)), (t) => (t.t < 0.72 ? col.setHSL(0.21 + t.k * 0.06, 0.48, 0.17 + t.k * 0.06) : col.setHSL(0.075 + t.k * 0.055, 0.7, 0.25)), TREE_CELL);
 }
 
 export function carParts(kind) {

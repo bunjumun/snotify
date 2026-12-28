@@ -18,6 +18,9 @@ const seedOf = (key) => { const [i, j] = key.split('_').map(Number); return i * 
 
 const BARE = new THREE.BufferGeometry(); // what a piece wears after it has been undressed
 
+/** Where a piece's trees stand, in metres: not in front of a mural, and not on the tracks. */
+export const standing = (flat) => pairs(flat).filter(([x, z]) => !hidesMural(x, z) && !onTrack(x, z, 3.5));
+
 export class CityBuilder {
   /** chunks: where the pieces lie. onTile(mesh) hears of every tile of buildings, onSigns(mesh) of the signs on them. onFurnished(buildings): a piece is complete, signs and all. onDressed(mesh): a tile got its shape back. venues: who hangs their own sign. shops: the names over the doors. extras: steeples, flyers and whatever else hangs on a building; each has build(key) and gives a mesh or null. */
   constructor({ scene, query, streets, chunks, tile, bounds, onTile, onSigns, onDressed, onFurnished, venues, shops, extras = [] }) {
@@ -37,7 +40,7 @@ export class CityBuilder {
     const blds = readBuildings(data.buildings, data.first), { query } = this; this.blds.set(key, blds); for (let i = 0; i < blds.length; i += 60) { query.add(blds.slice(i, i + 60)); yield; } query.add([], data.rails, data.banks); yield;
     const worn = []; this.dress.set(key, worn); for (const m of this.shapes(key, data, blds)) { if (m) { worn.push(m); this.add(m); if (m.userData.ranges) this.onTile(m); } yield; }
     if (data.banks.length || data.rails.length) { this.add(buildBanks(data.banks, data.rails, Config.waterY, Config.deck)); yield; } if (data.rails.length) this.add(buildRailings(data.rails)); this.river.add(data.tiles); yield;
-    const trees = pairs(data.trees).filter(([x, z]) => !hidesMural(x, z) && !onTrack(x, z, 3.5)).flat(); if (trees.length) this.addProps(buildTrees(trees, seedOf(key)));
+    const trees = standing(data.trees); if (trees.length) this.addProps(buildTrees(trees, seedOf(key)));
   }
   /** Ground, streets and buildings: nearly all of the city's memory, and always the same meshes in the same order for the same piece. */
   *shapes(key, data, blds) {

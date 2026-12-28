@@ -1,5 +1,6 @@
 /* What is behind the houses, in front of them and on top of the flat roofs, by decade. The houses and roofs are real; who has a trampoline is made up, the same every time. No rendering. */
 import { ball, box, cyl, ring } from './local-shapes.js';
+import { MORE_ROOFTOPS } from './rooftop-kinds.js';
 import { mulberry32, pointInRing } from './util.js';
 
 const WOOD = 0x8a6540, DARK = 0x2b2d31, STEEL = 0xb4bcc4, WHITE = 0xeeeae0, RED = 0xb3403a, GREEN = 0x4f7a45, WATER = 0x5fb4cf, Q = Math.PI / 2;
@@ -49,10 +50,13 @@ export const ROOFTOPS = [
   { id: 'bar', r: 2.4, n: 4, from: 2010, make: () => [box(-1.2, 0.55, -1, 1.9, 1.1, 0.5, WOOD), ...[[0.8, 0.7], [-0.9, 0.9]].flatMap(([x, z], i) => [cyl(x, 0.36, z, 0.4, 0.4, 0.05, WHITE), cyl(x, 0.2, z, 0.03, 0.03, 0.4, DARK), cyl(x, 1.3, z, 0.025, 0.025, 2.2, STEEL), cyl(x, 2.3, z, 1.15, 0.04, 0.4, i ? 0xe0662e : 0x35a8a0)]), ...Array.from({ length: 9 }, (_, i) => ball(-2 + i * 0.5, 2.6 - Math.sin(i / 8 * 3.14) * 0.35, 0, 0.06, 1.1, 0xffd27a)), ...[-2, 2].map((x) => cyl(x, 1.35, 0, 0.03, 0.03, 2.7, DARK))] },
   { id: 'beehive', r: 1, n: 2, from: 2010, make: () => [-0.45, 0.45].flatMap((x, i) => [box(x, 0.5, 0, 0.55, 0.9, 0.5, i ? WHITE : 0xf0d38a), box(x, 0.98, 0, 0.62, 0.07, 0.57, STEEL)]) },
   { id: 'pigeons', r: 1.2, n: 3, to: 2009, make: () => [...legs(0.7, 0.4, 0.5, WOOD), box(0, 0.95, 0, 1.7, 0.9, 1, WOOD), box(0, 1.0, 0.51, 1.4, 0.6, 0.02, 0x4a4238), ...[-0.5, 0, 0.55].map((x) => ball(x, 1.5, 0, 0.11, 0.9, 0x8f96a3))] },
+  ...MORE_ROOFTOPS,
 ];
 const PAINT = [0x7a4a3a, 0x4f6f5a, 0x8a8478, 0x5a6a7a, 0xb09a6a], SHARE = 0.62, FRONT_SHARE = 0.6, EVERY = 90 /* square metres of roof to a thing on it */, MOST = 7, EDGE = 1.2;
 const DECK = (list) => list.flatMap((k) => Array(k.n).fill(k)), YARD_DECK = DECK(YARDS), FRONT_DECK = DECK(FRONTS), ROOF_DECK = DECK(ROOFTOPS), pick = (rng, list) => list[Math.floor(rng() * list.length)];
 export const around = (kind, decade) => decade >= Math.floor((kind.from || 0) / 10) * 10 && decade <= (kind.to || 9999);
+/** A point just inside one of the walls: every second thing on a roof stands there, or nobody down on the street would ever see it. */
+const byTheEdge = (pts, rng, inside) => { const k = Math.floor(rng() * pts.length), a = pts[k], q = pts[(k + 1) % pts.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]) || 1, t = rng(); return [a[0] + (q[0] - a[0]) * t - ((q[1] - a[1]) / l) * inside, a[1] + (q[1] - a[1]) * t + ((q[0] - a[0]) / l) * inside]; };
 const bouncy = (k) => k.id === 'net' || k.id === 'trampoline', sameSort = (a, b) => a === b || (bouncy(a) && bouncy(b));
 const areaOf = (pts) => Math.abs(pts.reduce((s, p, i) => { const q = pts[(i + 1) % pts.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
 
@@ -71,7 +75,7 @@ export function behind(b, { streetAt, free, busy = () => false }) {
     return out;
   }
   if (b.h < 4 || b.h > 90 || A < 70 || busy(b)) return out; const wall = b.pts.reduce((m, p, i) => { const q = b.pts[(i + 1) % b.pts.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return l > m.l ? { l, h: Math.atan2(q[0] - p[0], q[1] - p[1]) } : m; }, { l: 0, h: 0 });
-  for (let i = 0, n = Math.min(MOST, 1 + Math.floor(A / EVERY)); i < n; i += 1) { const kind = pick(rng, ROOF_DECK), R = kind.r + EDGE; for (let t = 0; t < 8; t += 1) { const x = b.x0 + rng() * (b.x1 - b.x0), z = b.z0 + rng() * (b.z1 - b.z0); if (![[0, 0], [R, 0], [-R, 0], [0, R], [0, -R], [R * 0.7, R * 0.7], [-R * 0.7, R * 0.7], [R * 0.7, -R * 0.7], [-R * 0.7, -R * 0.7]].every(([p, q]) => pointInRing(x + p, z + q, b.pts)) || out.some((o) => Math.hypot(o.x - x, o.z - z) < o.kind.r + kind.r)) continue; out.push({ b, up: true, kind, x, z, h: wall.h + (rng() < 0.5 ? 0 : Q), c: PAINT[0] }); break; } }
+  for (let i = 0, n = Math.min(MOST, 1 + Math.floor(A / EVERY)); i < n; i += 1) { const kind = pick(rng, ROOF_DECK), R = kind.r + EDGE; for (let t = 0; t < 8; t += 1) { const [x, z] = i % 2 ? byTheEdge(b.pts, rng, R + 0.05) : [b.x0 + rng() * (b.x1 - b.x0), b.z0 + rng() * (b.z1 - b.z0)]; if (![[0, 0], [R, 0], [-R, 0], [0, R], [0, -R], [R * 0.7, R * 0.7], [-R * 0.7, R * 0.7], [R * 0.7, -R * 0.7], [-R * 0.7, -R * 0.7]].every(([p, q]) => pointInRing(x + p, z + q, b.pts)) || out.some((o) => Math.hypot(o.x - x, o.z - z) < o.kind.r + kind.r)) continue; out.push({ b, up: true, kind, x, z, h: wall.h + (rng() < 0.5 ? 0 : Q), c: PAINT[0] }); break; } }
   return out;
 }
 /** Its solids in the world, standing at height y: each part's own tilt, then the whole thing turned to its heading. */

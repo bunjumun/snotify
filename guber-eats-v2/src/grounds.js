@@ -35,7 +35,7 @@ export class Grounds {
   }
   doors(car, decade) {
     if (this.busy) { if (Math.hypot(car.x - this.busy.x, car.z - this.busy.z) > REARM) this.busy = null; return null; }
-    for (const d of DOORS) if (open(d, decade)) for (const [a, b] of [['out', 'in'], ['in', 'out']]) if (Math.hypot(car.x - d[a].x, car.z - d[a].z) < REACH) { const to = d[b]; this.busy = to; return { go: ahead(to), say: a === 'out' ? [d.name, d.line] : ['Back to work', 'Your order is getting cold'] }; }
+    for (const d of DOORS) if (open(d, decade)) for (const [a, b] of [['out', 'in'], ['in', 'out']]) if (Math.hypot(car.x - d[a].x, car.z - d[a].z) < REACH) { const to = d[b]; this.busy = to; this.ready = false; return { go: ahead(to), say: a === 'out' ? [d.name, d.line] : ['Back to work', 'Your order is getting cold'] }; }
     return null;
   }
   bases(car) {

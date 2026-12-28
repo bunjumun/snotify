@@ -6,13 +6,24 @@ import { paint } from './rides-view.js';
 import { mulberry32 } from './util.js';
 import { buildVan } from './van.js';
 import { Walkers } from './walkers.js';
+import { KINDS } from './walker-kinds.js';
+import { solidsToGeometry } from './locals-view.js';
 
-const MAX = Config.people.count, SHOW = 420, LOOK = { year: 2020, accent: '#35c96b', night: false, plate: '5 STARS', name: 'top rated' };
+const MAX = Config.people.count, SHOW_KIT = 130, SHOW = 420, LOOK = { year: 2020, accent: '#35c96b', night: false, plate: '5 STARS', name: 'top rated' };
 
 export class PeopleView {
   constructor(query) { this.query = query; this.group = new THREE.Group(); this.figures = new Figures(this.group, MAX, { legs: (i) => ['#2f3a52', '#4a4a4f', '#6a5a44', '#23252b'][i % 4], torso: (i) => SHIRTS[(i * 5 + 3) % 8], head: (i) => SKINS[(i * 7 + 2) % 6] }); this.hair = many(this.group, cap(1.72, 0.17, 0.46), paint('#ffffff', { roughness: 0.95 }), MAX); for (let i = 0; i < MAX; i += 1) this.hair.setColorAt(i, tint(HAIR[(i * 3 + 1) % 8])); }
+  /** The dogs, the strollers, the gear. */
+  carry(list, x, z) {
+    this.things ||= KINDS.map((k) => ({ k, mesh: many(this.group, solidsToGeometry(k.shape), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), 24), n: 0 })); for (const t of this.things) t.n = 0;
+    for (const w of list) {
+      const t = w.kind && this.things.find((o) => o.k === w.kind); if (!t || t.n >= 24 || Math.hypot(w.x - x, w.z - z) > SHOW_KIT) continue; const { flat, up } = Walkers.pose(w), [side, ahead] = w.kind.at, s = Math.sin(w.h), c = Math.cos(w.h), P = this.spot ||= new THREE.Object3D(), hop = w.kind.up ? up : Math.abs(Math.sin(w.step * 1.7)) * 0.03;
+      P.position.set(w.x + c * side + s * ahead, this.query.groundAt(w.x, w.z) + hop, w.z - s * side + c * ahead); P.rotation.set(w.kind.up ? flat * 1.5 : 0, w.h, 0, 'YXZ'); P.updateMatrix(); t.mesh.setMatrixAt(t.n, P.matrix); t.n += 1;
+    }
+    for (const t of this.things) { t.mesh.count = t.n; t.mesh.instanceMatrix.needsUpdate = true; }
+  }
   update(list, x, z) {
-    let n = 0; for (const w of list) { if (n >= MAX || Math.hypot(w.x - x, w.z - z) > Config.people.gone) continue; const { flat, up } = Walkers.pose(w), y = this.query.groundAt(w.x, w.z); this.figures.put(n, w.x, y + up + flat * 0.2, w.z, w.h, flat ? 0 : Math.sin(w.step), false, flat * 2.6, flat * 1.5); this.hair.setMatrixAt(n, this.figures.b); n += 1; }
+    this.carry(list, x, z); let n = 0; for (const w of list) { if (n >= MAX || Math.hypot(w.x - x, w.z - z) > Config.people.gone) continue; const { flat, up } = Walkers.pose(w), y = this.query.groundAt(w.x, w.z); this.figures.put(n, w.x, y + up + flat * 0.2, w.z, w.h, flat ? 0 : Math.sin(w.step), false, flat * 2.6, flat * 1.5); this.hair.setMatrixAt(n, this.figures.b); n += 1; }
     this.figures.done(n); this.hair.count = n; this.hair.instanceMatrix.needsUpdate = true;
   }
 }

@@ -11,7 +11,7 @@ test('fields fit between their walls, and doors are clear on both sides', () => 
   assert.ok(DOORS.every((d) => { const s = city.street(d.out.x, d.out.z); return s && s.d < 40; }));
 });
 test('a door takes you in once, and back out once you have moved off', () => {
-  const G = new Grounds(), d = DOORS[0], [a] = G.update(0.1, van(d.out.x, d.out.z), 1990); assert.deepEqual(a.go, ahead(d.in)); assert.equal(G.update(0.1, van(d.in.x, d.in.z), 1990).length, 0); G.update(0.1, van(d.in.x, d.in.z + 20), 1990); assert.deepEqual(G.update(0.1, van(d.in.x, d.in.z), 1990)[0].go, ahead(d.out)); assert.equal(new Grounds().update(0.1, van(DOORS[1].out.x, DOORS[1].out.z), 2010).length, 0);
+  const G = new Grounds(), d = DOORS[0], [a] = G.update(0.1, van(d.out.x, d.out.z), 1990); assert.deepEqual(a.go, ahead(d.in)); assert.equal(G.update(0.1, van(d.in.x, d.in.z), 1990).length, 0); G.update(0.1, van(d.in.x, d.in.z + 20), 1990); assert.deepEqual(G.update(0.1, van(d.in.x, d.in.z), 1990)[0].go, ahead(d.out)); const H = new Grounds(), p = ahead(d.in); H.update(0.1, van(d.out.x, d.out.z), 1990); assert.equal(H.update(0.1, van(p.x, p.z), 1990).length, 0, 'arriving is not a touchdown'); assert.equal(new Grounds().update(0.1, van(DOORS[1].out.x, DOORS[1].out.z), 2010).length, 0);
 });
 test('touchdown, home run and goal', () => {
   const G = new Grounds(), on = (f, u, v, vel = 0) => { const p = fromField(f, u, v); return van(p.x, p.z, Math.sin(f.h) * vel, Math.cos(f.h) * vel); }, g = field('gridiron'); assert.equal(G.update(0.1, on(g, 0, 0), 1990).length, 0); assert.ok(G.update(0.1, on(g, 0, 50), 1990)[0].score); assert.equal(G.update(0.1, on(g, 0, 51), 1990).length, 0); G.update(0.1, on(g, 0, 0), 1990); assert.ok(G.update(0.1, on(g, 0, -50), 1990)[0].score);

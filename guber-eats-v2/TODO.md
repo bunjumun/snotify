@@ -76,6 +76,8 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28 06:15: L14 done: the Horseshoe's field and stands, Huntington Park's diamond, the soccer stadium's pitch and ball, staff doors into the two sealed ones, touchdowns, home runs and goals; the library tower, the arena's curved roof, a planetarium dome.
 - [ ] L15. Historical plaques: true facts about real spots, readable from the van
 - [ ] L16. Lost campus and old High Street: the bars, record shops and diners that went, by decade
-- [ ] L17. Things that move on their own: joggers, dogs on leads, cyclists, a street sweeper, buses on real routes
+- [x] L17. People up to something: dogs on leads, joggers, strollers, guitar cases, amps, drums, boomboxes, by decade
+- [ ] L20. Vehicles with a job: buses on real routes, a street sweeper, cyclists
 - [ ] L18. Weather and hours by decade: a snow day, fog on the river, street lights going on
 - [ ] L19. Parks: Goodale, Schiller, Franklin, the Oval, with what really stands in them
+- 2026-12-28 06:30: L17 done (src/walker-kinds.js). Next: L15 plaques.

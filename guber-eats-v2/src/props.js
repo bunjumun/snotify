@@ -117,10 +117,14 @@ const lampParts = once(() => {
   const pole = join([place(new THREE.CylinderGeometry(0.06, 0.1, 6.4, 8), 0, 3.2, 0), place(new THREE.CylinderGeometry(0.17, 0.2, 0.7, 8), 0, 0.35, 0), place(new THREE.CylinderGeometry(0.035, 0.035, 1.5, 6), 0, 6.3, 0.7, Math.PI / 2 - 0.12)]), head = place(new THREE.SphereGeometry(0.24, 12, 8), 0, 6.16, 1.42), far = Config.propFar * 1.6;
   return [{ geo: pole, mat: std({ color: 0x1d2a27, roughness: 0.5, metalness: 0.5 }), shadow: true, far }, { geo: head, mat: new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 2.1, 1.05) }), glow: true, far }];
 });
-export function buildLamps(streets, blocked) {
+/** Where the lamp posts stand. */
+export function lampSpots(streets, blocked) {
   const items = [];
   for (const st of streets) { if (st.cls > 1 || st.length < 30) continue; let side = 1; for (let d = 13; d < st.length - 10; d += 30) { const p = st.at(d), off = side * (st.width / 2 + 0.7), x = p.x - Math.cos(p.h) * off, z = p.z + Math.sin(p.h) * off; side = -side; if (!blocked(x, z, 0.4)) items.push({ x, z, h: p.h + (off > 0 ? Math.PI / 2 : -Math.PI / 2) }); } }
-  const M = new THREE.Matrix4(), q = new THREE.Quaternion(); const at = (l) => M.compose(new THREE.Vector3(l.x, 0.12, l.z), q.setFromAxisAngle(UP, l.h), ONE); return [...scatter(items, lampParts(), at), ...scatter(items.filter((_, i) => i % 3 === 0), [bannerPart()], at)];
+  return items;
+}
+export function buildLamps(streets, blocked) {
+  const items = lampSpots(streets, blocked), M = new THREE.Matrix4(), q = new THREE.Quaternion(); const at = (l) => M.compose(new THREE.Vector3(l.x, 0.12, l.z), q.setFromAxisAngle(UP, l.h), ONE); return [...scatter(items, lampParts(), at), ...scatter(items.filter((_, i) => i % 3 === 0), [bannerPart()], at)];
 }
 
 /** The lit steel arches over High Street in the Short North. */

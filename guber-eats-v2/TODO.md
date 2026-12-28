@@ -204,7 +204,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L105. Graffiti and stickers low on alley walls and on poles, by decade
 - [x] L106. Construction downtown and in the Short North, by decade: cranes, plywood walls with posters
 - [x] L107. Rooftops: water towers, billboards' ladders, rooftop bars (2010s on), someone practising trumpet up there
-- [ ] L108. Stickers on poles, meters and mailboxes
+- [x] L108. Stickers on poles, meters and mailboxes
 - [ ] L109. Backs of buildings: loading docks, band load-outs, grease bins, smokers by the kitchen door
 - [ ] L110. Pumpkins, lights and flags by season on porches
 - [ ] L111. Freeway: billboards seen from below, on-ramp signs with jokes
@@ -240,3 +240,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L106: 230 building jobs on real sidewalks: plywood walls (124 panels in the 1990s, 287 in the 2020s), scaffolds, mixers, pipes, dumpsters and crews. All made up.
 - 2026-12-28: Memory: shapes keep only what can change (`src/slim.js`). Shape data in the browser 695 to 433 MB; box version while driving 1.0 GB to about 0.8 GB, 16.7 ms a frame, no frame over 25 ms in the 2020s Short North.
 - 2026-12-28: L107: 18 more rooftop scenes (wooden water tanks, a trumpeter, a band, a gorilla, hot tubs, rooftop yoga, drone pads) by decade, and every second thing on a roof now stands at the edge where the street can see it.
+- 2026-12-28: L108: band stickers and tear-off sheets (lost cat, drummer wanted) on the lamp posts, 32 designs a decade.

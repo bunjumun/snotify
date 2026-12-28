@@ -145,5 +145,9 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L56 done: 25 finds that only show in snow, rain, fog or a gale (`sky=` in tools/sky-src.mjs, `outNow` in src/finds.js, src/sky-shapes.js), 654 in all. Placing finds takes 11 s, was 141 (tests/world.js). Next: L55, then invent more.
 - [x] L58. The pause menu could hint at how many finds need weather
 - 2026-12-28: L55 done: 30 downtown finds (tools/downtown-src.mjs, src/downtown-shapes.js), 684 in all. Mistakes found and fixed on the way: wooden houses at Broad and High, shop awnings on the Statehouse and on about 850 churches, schools and campus halls (tools/civic.mjs writes src/civic-list.js), the Statehouse drum 21 m off centre. L58 done.
-- [ ] L59. Go round every part of town looking for buildings of the wrong sort, as at Broad and High
-- [ ] L60. Festivals 2: real ones by decade, looked up first
+- [x] L59. Go round every part of town looking for buildings of the wrong sort, as at Broad and High
+- [x] L60. Festivals 2: real ones by decade, looked up first
+- 2026-12-28: L59 done (six neighborhoods looked at from above; only the campus side of High needed fixing). L60 done: 13 finds for real events, only when they ran: Arnold, Origins, Ohayocon, Marathon, First Night, Food Truck Festival (tools/expo-src.mjs has the sources, src/expo-shapes.js), 697 in all.
+- [ ] L61. Famous building shapes beyond the Statehouse: LeVeque, Union Station arch, Ohio Theatre marquee, the Convention Center's tilted front, the Horseshoe, North Market
+- [ ] L62. Seasons: Halloween yards, Christmas lights, game day, by run
+- [ ] L63. Frames again on ten neighborhoods in the box version

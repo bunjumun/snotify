@@ -3,6 +3,7 @@
    +z is the front. size: how much ground it takes. solid: radius and height that stop the van, none = drive through. */
 import { actShapes } from './act-shapes.js';
 import { boardShapes } from './board-shapes.js';
+import { expoShapes } from './expo-shapes.js';
 import { downtownShapes } from './downtown-shapes.js';
 import { skyShapes } from './sky-shapes.js';
 import { waterShapes } from './water-shapes.js';
@@ -75,6 +76,7 @@ export const SHAPES = {
   ...campusShapes({ box, cyl, ball, ring, person }),
   ...loreShapes({ box, cyl, ball, ring, person }),
   ...boardShapes({ box, cyl, ball }),
+  ...expoShapes({ box, cyl, ball, ring, person }),
   ...downtownShapes({ box, cyl, ball, person }),
   ...skyShapes({ box, cyl, ball, ring, person }),
   ...waterShapes({ box, cyl, ball, ring, person }),

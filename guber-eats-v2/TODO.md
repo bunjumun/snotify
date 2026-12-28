@@ -232,7 +232,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L133. Railroad: things along the tracks (graffiti boxcars at rest, a signal man, trainspotters, flattened pennies)
 - [x] L134. Second pass on walkers: more kinds by decade
 - [x] L135. Dogs, cats and squirrels with places to be
-- [ ] L136. Second round of finds on the emptiest corners (Linden, Clintonville, Campus, Franklinton, Milo-Grogan)
+- [x] L136. Second round of finds on the emptiest corners (Linden, Clintonville, Campus, Franklinton, Milo-Grogan)
 - [ ] L137. Order notes and shouts about rivers, trains, animals, brick, snow
 - [ ] L138. Things parked at the curb: a couch on a roof, a boat, a parade float at rest
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -297,3 +297,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L133: 259 things along the real railroad, 12 kinds, each with a line. All made up; the tracks are OpenStreetMap's.
 - 2026-12-28: L134: 24 more things people carry down the sidewalk (mattress, accordion, demo tapes, sandwich board), each with its own two shouts; 44 kinds now, about one in five just walks.
 - 2026-12-28: L135: nine more animals (sparrows, cats, a loose dog, possums, a skunk, mallards, turkeys up north, a fox, groundhogs), each with a line the first time it runs from you.
+- 2026-12-28: L136: 119 more finds on the emptiest corners of eleven neighborhoods, 12 new shapes; 1,812 finds.

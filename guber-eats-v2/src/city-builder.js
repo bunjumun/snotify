@@ -1,4 +1,5 @@
 /* Turns one piece of the baked map into things to see and to hit. Each step ends in `yield`, so the work spreads over frames. */
+import { slim } from './slim.js';
 import * as THREE from 'three';
 import { buildBanks, buildBuildings, readBuildings } from './buildings.js';
 import { BILLBOARDS, legsOf } from './billboards.js';
@@ -32,7 +33,7 @@ export class CityBuilder {
   /** The piece a point belongs to; streets that stick out of the map count to its edge. */
   home(x, z) { const [x0, z0, x1, z1] = this.bounds; return this.chunks.key(Math.min(x1 - 1, Math.max(x0 + 1, x)), Math.min(z1 - 1, Math.max(z0 + 1, z))); }
   /** Nothing in the city moves, so its matrices are worked out once. */
-  add(o) { o.updateMatrixWorld(true); o.traverse((c) => { c.matrixAutoUpdate = c.matrixWorldAutoUpdate = false; }); this.scene.add(o); }
+  add(o) { o.updateMatrixWorld(true); o.traverse((c) => { c.matrixAutoUpdate = c.matrixWorldAutoUpdate = false; }); this.scene.add(slim(o)); }
   /** The Short North has its arches only from 2002 on. */
   setEra(decade) { if (decade !== this.parked) { this.parked = decade; setParkedEra(decade); } this.archesUp = decade + 9 >= Config.arches; for (const g of this.gates) g.visible = this.archesUp; }
   addProps(meshes) { meshes.forEach((m) => { m.visible = false; this.add(m); }); this.props.push(...meshes); }
@@ -53,7 +54,7 @@ export class CityBuilder {
   /** Build the shapes again and put them back on the same meshes. */
   *redress(key, data) {
     const worn = this.dress.get(key); let i = 0;
-    for (const m of this.shapes(key, data, readBuildings(data.buildings, data.first))) { if (m) { const old = worn[i++]; old.geometry = m.geometry; old.visible = true; if (old.userData.ranges) this.onDressed(old); } yield; }
+    for (const m of this.shapes(key, data, readBuildings(data.buildings, data.first))) { if (m) { const old = worn[i++]; old.geometry = slim(m).geometry; old.visible = true; if (old.userData.ranges) this.onDressed(old); } yield; }
   }
   /** Street furniture waits for the neighbours' buildings, so nothing is put inside one. */
   *furnish(key) {

@@ -8,6 +8,14 @@ import { towerSign } from './signs.js';
 const RISE = 1.7, FALL = 0.8, PUFFS = 260, DAZZLE = 9;
 const tower = (s, b, h) => { s.prism(b.pts, 0, h, DAZZLE, b.seed); s.flat(b.pts, h - 0.5, SKIN.ROOF, b.seed); const c = footprintCentre(b.pts), w = Math.min(7, Math.max(2, (b.x1 - b.x0) * 0.25)); s.box(c[0], h - 0.5, c[1], w, 3.2, w * 0.8, 0.14, SKIN.METAL, b.seed); };
 
+/** One building out of a tile, to fall on its own. Only the positions are copied: the rest is on the graphics card alone (slim.js), so the tile's own buffers are drawn from. */
+export function fallingShape(g, from, n) {
+  const old = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) old.setAttribute(k, k === 'position' ? new THREE.BufferAttribute(a.array.slice(), 3) : a);
+  old.setDrawRange(from, n); old.boundingSphere = (g.boundingSphere || (g.computeBoundingSphere(), g.boundingSphere)).clone(); return old;
+}
+/** Give the borrowed buffers back first: disposing of a shape also deletes every buffer it holds. */
+export function letGo(old) { for (const k of Object.keys(old.attributes)) if (k !== 'position') old.deleteAttribute(k); old.dispose(); }
+
 export class GentrifyView {
   constructor() {
     this.group = new THREE.Group(); this.mat = facadeMaterial(); this.home = new Map(); this.signs = new Map(); this.gone = new Set(); this.moving = []; this.tiles = new Map();
@@ -24,9 +32,9 @@ export class GentrifyView {
   replace(b, h) {
     this.gone.add(b.id);
     for (const sign of this.signs.get(b.id) || []) this.wipe(sign);
-    const { m, r: [from, n] } = this.home.get(b.id), g = m.geometry, old = new THREE.BufferGeometry(); for (const k of Object.keys(g.attributes)) { const a = g.attributes[k]; old.setAttribute(k, new THREE.BufferAttribute(a.array.slice(from * a.itemSize, (from + n) * a.itemSize), a.itemSize)); }
+    const { m, r: [from, n] } = this.home.get(b.id), g = m.geometry, old = fallingShape(g, from, n);
     this.wipe({ m, r: [from, n] });
-    const gone = new THREE.Mesh(old, this.mat), s = new Shell(); gone.castShadow = gone.receiveShadow = true; tower(s, b, h); const up = s.mesh(this.mat); up.scale.y = 0.001; this.group.add(gone, up); this.moving.push({ b, h, gone, up, tile: m, t: 0 }); this.burst(b);
+    const gone = new THREE.Mesh(old, this.mat), s = new Shell(); gone.castShadow = gone.receiveShadow = true; tower(s, b, h); const up = s.mesh(this.mat); up.scale.y = 0.001; this.group.add(gone, up); this.moving.push({ b, h, gone, up, tile: m, worn: g, t: 0 }); this.burst(b);
   }
   /** Towers of a saved run, already finished: [[building, height]]. No dust, and one new mesh per tile however many there are. */
   stand(list) {
@@ -37,11 +45,11 @@ export class GentrifyView {
   burst(b) { const D = this.dust; for (let i = 0; i < 46; i++) { const k = D.next = (D.next + 1) % PUFFS, a = b.pts[i % b.pts.length], c = b.pts[(i + 1) % b.pts.length], t = Math.random(), q = Math.random() * 6.283; D.p.set([a[0] + (c[0] - a[0]) * t, 0.5 + Math.random() * 5, a[1] + (c[1] - a[1]) * t], k * 3); D.v.set([Math.cos(q) * 3.4, 1.5 + Math.random() * 3.4, Math.sin(q) * 3.4], k * 3); D.life[k] = 1; } }
   update(dt, height) {
     const D = this.dust; this.puffs.material.uniforms.uH.value = height; if (D.life.some((l) => l > 0)) { for (let i = 0; i < PUFFS; i++) { if (D.life[i] <= 0) continue; D.life[i] = Math.max(0, D.life[i] - dt / 1.9); for (let k = 0; k < 3; k++) { D.p[i * 3 + k] += D.v[i * 3 + k] * dt; D.v[i * 3 + k] *= 1 - 1.3 * dt; } } this.puffs.geometry.attributes.position.needsUpdate = this.puffs.geometry.attributes.aLife.needsUpdate = true; this.puffs.visible = true; } else this.puffs.visible = false;
-    for (const o of this.moving) { o.t += dt; const f = Math.min(1, o.t / FALL), u = Math.min(1, Math.max(0, o.t - 0.25) / RISE), e = 1 - (1 - u) ** 3; o.gone.position.y = -(o.b.h + 6) * f * f; o.gone.visible = f < 1; o.up.scale.y = Math.max(0.001, e * (1 + 0.05 * Math.sin(u * 9) * (1 - u))); if (u >= 1) this.settle(o); }
+    for (const o of this.moving) { o.t += dt; const f = Math.min(1, o.t / FALL), u = Math.min(1, Math.max(0, o.t - 0.25) / RISE), e = 1 - (1 - u) ** 3; o.gone.position.y = -(o.b.h + 6) * f * f; o.gone.visible = f < 1 && o.tile.geometry === o.worn; o.up.scale.y = Math.max(0.001, e * (1 + 0.05 * Math.sin(u * 9) * (1 - u))); if (u >= 1) this.settle(o); }
     this.moving = this.moving.filter((o) => !o.settled);
   }
   /** A finished tower joins one mesh per tile, so a whole gentrified city stays cheap to draw. */
-  settle(o) { o.settled = true; this.group.remove(o.gone, o.up); o.gone.geometry.dispose(); o.up.geometry.dispose(); this.keep(o.tile, [[o.b, o.h]]); }
+  settle(o) { o.settled = true; this.group.remove(o.gone, o.up); letGo(o.gone.geometry); o.up.geometry.dispose(); this.keep(o.tile, [[o.b, o.h]]); }
 }
 
 function paperTexture() { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#ece6d6'; g.fillRect(0, 0, 64, 256); g.strokeStyle = 'rgba(120,100,70,.4)'; g.lineWidth = 3; for (let y = -64; y < 320; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(64, y + 26); g.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; }

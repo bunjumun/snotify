@@ -1,5 +1,6 @@
 /* Draws the sidewalk's small things: one mesh for every block of them, built when the van comes near, plus whatever is flying through the air and the water from broken hydrants. */
 import * as THREE from 'three';
+import { slim } from './slim.js';
 import { solidsToGeometry } from './locals-view.js';
 import { CELL, around } from './street-props.js';
 
@@ -21,7 +22,7 @@ export class StreetPropsView {
       for (let i = 0; i < P.length; i += 3) { pos[o + i] = it.x + P[i] * c + P[i + 2] * s; pos[o + i + 1] = y + P[i + 1]; pos[o + i + 2] = it.z - P[i] * s + P[i + 2] * c; nor[o + i] = N[i] * c + N[i + 2] * s; nor[o + i + 1] = N[i + 1]; nor[o + i + 2] = N[i + 2] * c - N[i] * s; } o += P.length;
     }
     const g = new THREE.BufferGeometry(); for (const [k, v] of [['position', pos], ['normal', nor], ['color', col]]) g.setAttribute(k, new THREE.BufferAttribute(v, 3)); g.computeBoundingSphere();
-    const mesh = new THREE.Mesh(g, this.mat); mesh.castShadow = mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; this.group.add(mesh); this.blocks.set(key, { mesh, from, gone: new Map() }); for (const it of here) if (it.down) this.take(it, key);
+    const mesh = new THREE.Mesh(g, this.mat); mesh.castShadow = mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; this.group.add(slim(mesh)); this.blocks.set(key, { mesh, from, gone: new Map() }); for (const it of here) if (it.down) this.take(it, key);
   }
   drop(key) { const b = this.blocks.get(key); if (b.mesh) { this.group.remove(b.mesh); b.mesh.geometry.dispose(); } this.blocks.delete(key); }
   /** Lift a piece out of its block, or put it back. */

@@ -238,3 +238,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L105: 1,819 painted alley walls and 1,051 spots along the freeway cuts, 32 designs a decade, some rolled over in city grey. All made up.
 - 2026-12-28: L103: 117 painted bedsheets on the freeway bridges (16 a decade) and 81 things under them: drummers, saxophones, a pigeon meeting, lost carts, album cover shoots. All made up.
 - 2026-12-28: L106: 230 building jobs on real sidewalks: plywood walls (124 panels in the 1990s, 287 in the 2020s), scaffolds, mixers, pipes, dumpsters and crews. All made up.
+- 2026-12-28: Memory: shapes keep only what can change (`src/slim.js`). Shape data in the browser 695 to 433 MB; box version while driving 1.0 GB to about 0.8 GB, 16.7 ms a frame, no frame over 25 ms in the 2020s Short North.

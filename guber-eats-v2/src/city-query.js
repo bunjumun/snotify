@@ -2,7 +2,7 @@
 import { UNDER } from './freeway.js';
 import { angDiff, pairs, pointInRing } from './util.js';
 
-const CELL = 32, PAVEMENT = 3.4;
+const CELL = 32, PAVEMENT = 3.4, BULKY = 0.5;
 const key = (x, z) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
 
 class Grid {
@@ -34,6 +34,8 @@ export class CityQuery {
   /** `low` walls hold up the sides of a cut: they stop who is down there, the rest only who is on the street. */
   wall(a, b, h, building, low = false) { this.walls.add({ a, b, h, building, low }, Math.min(a[0], b[0]) - 2, Math.min(a[1], b[1]) - 2, Math.max(a[0], b[0]) + 2, Math.max(a[1], b[1]) + 2); }
   /** up, when given, says whether it stands right now. */
+  /** Does something as wide as a phone booth stand here? Poles do not count: people walk round those. */
+  bulky(x, z, margin = 0.3) { return this.posts.at(x, z).some((o) => o.r >= BULKY && (!o.up || o.up()) && Math.hypot(o.x - x, o.z - z) < o.r + margin); }
   post(x, z, r, h, up = null) { this.posts.add({ x, z, r, h, up }, x - r - 2, z - r - 2, x + r + 2, z + r + 2); }
   /** Push a circle off every wall it overlaps. Returns contacts [{nx,nz,building}] and moves p. */
   collide(p, r, y, movers = true) {

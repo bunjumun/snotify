@@ -1,4 +1,5 @@
 /* Small groups that walk the sidewalks together. people: one list of solids each, the leader first, facing z, metres. All made up, all masked. No rendering. */
+import { MORE_CREWS } from './crew-more.js';
 import { ball, box, cyl, person, reaching, ring } from './local-shapes.js';
 
 const DARK = 0x17181b, WHITE = 0xf2f0ea, RED = 0xb3202c, GOLD = 0xd9b04a, STEEL = 0x9aa3aa, WOOD = 0x8a5a34, PALE = 0xc9a26b, BLUE = 0x27508f, GREEN = 0x3f7a4a, PINK = 0xe86fa8, TEAL = 0x3f9fa8, ORANGE = 0xe8742a, GHOST = 0xe9eef2, Q = Math.PI / 2, HUES = [RED, TEAL, GOLD, 0x5a4a8a, GREEN, PINK, BLUE, ORANGE];
@@ -31,4 +32,5 @@ export const CREWS = [
   { id: 'realtors', from: 2015, name: 'Open House Parade', line: 'Seven buyers, one bungalow. Offers are due before they arrive', said: 'All of them waived the inspection', gap: 1.1, people: () => [[...one(RED, 1.3), ...sign(WHITE, RED)], ...many(6, (i) => (i % 2 ? [...person(0, 0, 0, HUES[i]), box(0.4, 0.62, 0, 0.12, 0.3, 0.4, WOOD)] : [...one(HUES[i], 1.1), box(0.29, 1.2, 0.55, 0.24, 0.32, 0.02, WHITE, -0.6)]))] },
   { id: 'apart', from: 2020, name: 'Book Club, Six Feet Apart', line: 'They have been shouting about chapter four for a mile', said: 'Now they are twelve feet apart', gap: 2, people: () => many(5, (i) => [...two(HUES[i + 1], 1), box(0, 1.22, 0.5, 0.34, 0.24, 0.05, HUES[(i + 4) % 8], -0.6)]) },
   { id: 'robotline', from: 2020, name: 'Delivery Robots, Union Meeting', line: 'They have one demand and it is ramps', said: 'They have logged your plate, politely', gap: 1.15, people: () => many(6, (i) => [box(0, 0.36, 0, 0.5, 0.34, 0.7, WHITE), ...[-0.24, 0.24].flatMap((x) => [-0.22, 0.02, 0.26].map((z) => cyl(x, 0.12, z, 0.1, 0.1, 0.07, DARK, 0, 0, Q))), ...[-0.1, 0.1].map((x) => ball(x, 0.42, 0.35, 0.05, 1, 0x7fd8ff)), cyl(-0.2, 0.9, -0.28, 0.012, 0.012, 0.8, STEEL), ...(i ? [box(-0.08, 1.24, -0.28, 0.24, 0.15, 0.01, ORANGE)] : [box(-0.2, 1.4, -0.28, 0.7, 0.42, 0.02, WHITE), box(-0.2, 1.46, -0.265, 0.5, 0.07, 0.01, RED), box(-0.2, 1.34, -0.265, 0.36, 0.06, 0.01, DARK)])]) },
+  ...MORE_CREWS,
 ];

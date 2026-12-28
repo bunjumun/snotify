@@ -1,5 +1,7 @@
 /* Who is trying to reach you between orders: the pager in the 1990s, flip phone texts, group chats, and the app. Each decade deals its own in a shuffled deck, so none comes twice before all have. No rendering. */
-export const MESSAGES = {
+import { MORE_MESSAGES } from './more-messages.js';
+
+const FIRST_MESSAGES = {
   1990: [
     ['Pager: 911', 'It was your drummer. He is out of quarters'], ['Pager: 07734', 'Upside down it says hello. That is the whole message'], ['Note under the wiper', 'Nice van. Is it for sale? Is it a home?'], ['Your answering machine', 'You have one message. It is eleven minutes of the practice space'],
     ['Collect call from', 'HI MOM WE ARE IN DAYTON THE VAN IS FINE BYE'], ['Pager: 143', 'Somebody loves you. Or misdialed'], ['Your landlord, by letter', 'Rent goes up ten dollars. He is very sorry about it. Remember that'], ['Your mom, on the machine', 'Your cousin has a job with a dental plan. No reason'],
@@ -25,6 +27,7 @@ export const MESSAGES = {
     ['Grant application', 'Your project scored highly. There is no money. Congratulations'], ['Group chat: BAND', 'Singer: what if we just made candles'], ['Festival', 'We would love to have you! It pays in exposure and one wristband'], ['Guber Eats', 'Your robot replacement called in sick. Can you cover?'],
   ],
 };
+export const MESSAGES = Object.fromEntries(Object.entries(FIRST_MESSAGES).map(([d, l]) => [d, [...l, ...MORE_MESSAGES[d]]]));
 export const FIRST = 45, WAIT = 95; // seconds of driving before the first, and between two
 export class Messages {
   constructor(rng) { Object.assign(this, { rng, left: FIRST, deck: [], decade: null }); }

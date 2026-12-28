@@ -239,11 +239,11 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L140. Things in upstairs windows: people practicing, cats, neon, a landlord
 - [x] L141. Gutter and storm drain life: painted storm drains, lost things, a duck
 - [x] L142. Frame check of the box version after ships 123 to 130
-- [ ] L143. More walking groups by decade, and groups that react to weather
-- [ ] L144. Radio: 40 more neighborhood news lines about block parties, rivers, rails
+- [x] L143. More walking groups by decade, and groups that react to weather
+- [x] L144. Radio: 40 more neighborhood news lines about block parties, rivers, rails
 - [ ] L145. Things on porch roofs and in gutters (frisbees, a kid, a goat weather vane)
 - [ ] L146. Third round of finds on the emptiest corners
-- [ ] L147. More overheard messages on the phone from bandmates, by decade
+- [x] L147. More overheard messages on the phone from bandmates, by decade
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
 - 2026-12-28: L80: 86 more finds, 16 new shapes (`src/odd-shapes.js`, `tools/odd-src.mjs`). 1367 placed, 896 to find.
@@ -313,3 +313,6 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L139: 621 block parties beside the small streets, 9 kinds (porch band, nine potato salads, big wheel race, movie on a bedsheet); each is held in two of the four decades, so about 310 at a time.
 - 2026-12-28: L141: 16 more things painted, chalked or dropped on the road (painted drain, lost keys, FOR JEN tape, RAIN WON); 48 kinds; more potholes and manholes to keep their share.
 - 2026-12-28: L142: box version after ship 130: 60 frames a second in campus 2010s and Short North 2020s once loaded, p95 under 19 ms; while the rest of town still loads the Short North 2020s dropped 264 of 1,800 frames over 25 ms. Heap settles at 624 MB, up to 2,229 draw calls.
+- 2026-12-28: L144: 38 more neighborhood news lines (`src/fourth-words.js`).
+- 2026-12-28: L147: 48 more messages from bandmates, landlords and mom, 28 a decade (`src/more-messages.js`).
+- 2026-12-28: L143: 15 more walking groups; six come out only in snow, rain, fog or wind (`src/crew-more.js`). Groups no longer walk through phone booths and other bulky finds. Shovel Brigade seen in place.

@@ -60,7 +60,7 @@ function front(b, streetAt) {
   return best;
 }
 /** A house with no porch: a door and two steps. */
-function stoop(s, b, f) { const t = [(f.q[0] - f.a[0]) / f.L, (f.q[1] - f.a[1]) / f.L], u = f.L * ((b.seed * 17.3) % 1 < 0.5 ? 0.24 : 0.76), x = f.a[0] + t[0] * u, z = f.a[1] + t[1] * u, ang = Math.atan2(t[1], t[0]); frontDoor(s, [x, 0, z], t, f.n, 0.36, b.seed); for (const [o, h, d] of [[0.55, 0.36, 1.1], [1.25, 0.18, 0.4]]) if (f.room > o + d) s.box(x + f.n[0] * o, 0, z + f.n[1] * o, 1.7, h, d, ang, SKIN.STONE, 0.5); }
+function stoop(s, b, f) { const t = [(f.q[0] - f.a[0]) / f.L, (f.q[1] - f.a[1]) / f.L], u = f.L * ((b.seed * 17.3) % 1 < 0.5 ? 0.24 : 0.76), x = f.a[0] + t[0] * u, z = f.a[1] + t[1] * u, ang = Math.atan2(t[1], t[0]); frontDoor(s, [x, 0, z], t, f.n, 0.36, b.seed); b.door = { x, z, n: f.n, up: 0.36 }; for (const [o, h, d] of [[0.55, 0.36, 1.1], [1.25, 0.18, 0.4]]) if (f.room > o + d) s.box(x + f.n[0] * o, 0, z + f.n[1] * o, 1.7, h, d, ang, SKIN.STONE, 0.5); }
 /** Wall styles the shader gives shopfronts, and how far back from the curb one is still worth having. */
 const SHOPS = new Set([0, 3, 4, 5, 8]), SETBACK = 16, AHEAD = 5;
 /** Does this wall look at a street, and not at a yard or the back of the block? */
@@ -75,7 +75,7 @@ function porch(s, b, f, rng) {
   const quad = (p, st, sd) => s.face(p, st, sd); quad([P(u0, deep, 0), P(u0, deep, 0.5), P(u1, deep, 0.5), P(u1, deep, 0)], SKIN.STONE, 0.5); quad([P(u0, 0, 0.5), P(u1, 0, 0.5), P(u1, deep, 0.5), P(u0, deep, 0.5)].reverse(), SKIN.PLAIN, 0.6);
   quad([P(u0, deep + 0.2, rim), P(u0, 0, hi), P(u1, 0, hi), P(u1, deep + 0.2, rim)], SKIN.SHINGLE, b.seed); quad([P(u0, deep + 0.2, top), P(u0, deep + 0.2, rim), P(u1, deep + 0.2, rim), P(u1, deep + 0.2, top)], SKIN.PLAIN, tone); for (const u of [u0, u1]) quad([P(u, 0, top), P(u, 0, hi), P(u, deep + 0.2, rim), P(u, deep + 0.2, top)], SKIN.PLAIN, tone);
   for (const u of [u0 + 0.12, u1 - 0.12]) quad([P(u - 0.12, deep, 0.5), P(u - 0.12, deep, top), P(u + 0.12, deep, top), P(u + 0.12, deep, 0.5)], SKIN.PLAIN, tone);
-  if (w > 3) frontDoor(s, P(u1 - DOOR.in, 0, 0), t, f.n, 0.5, b.seed);
+  if (w > 3) { const at = P(u1 - DOOR.in, 0, 0); frontDoor(s, at, t, f.n, 0.5, b.seed); b.door = { x: at[0], z: at[2], n: f.n, up: 0.5 }; }
   if (rng() < 0.7) for (const k of porchThings(w, deep, rng, SKIN)) { const [x, , z] = P(u0 + k.u, k.o, 0); s.box(x, k.y, z, k.w, k.h, k.d, Math.atan2(t[1], t[0]), k.skin, k.tone); }
 }
 /** A cornice standing out from the top of the street front of an old commercial block. */

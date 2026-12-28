@@ -20,9 +20,9 @@ export class VenueView {
     lines.forEach((l, k) => writeSign(g, l, x + CW / 2, y + CH * (k + 0.5 + (lines.length > 1 ? (k ? -0.12 : 0.12) : 0)) / lines.length + 4, lines.length > 1 ? 98 : 150, ink, CW - 70));
   }
   /** Find the walls of the venues among buildings that have just been built. Returns the ids of the buildings that have one. */
-  add(buildings) { const out = new Set(); for (const v of VENUES) { if (this.spots.has(v.id)) continue; const w = wallAt(buildings, v.x, v.z); if (w) { this.spots.set(v.id, w); out.add(w.b.id); } } if (out.size) this.build(); return out; }
+  add(buildings) { const out = new Set(); for (const v of VENUES) { if (this.spots.has(v.id)) continue; const w = wallAt(buildings, v.x, v.z); if (w) { this.spots.set(v.id, w); out.add(w.b.id); } } if (out.size) { this.build(); this.onChange?.(); } return out; }
   /** The building is a tower now: its signs come down. Returns the venues that were in it. */
-  fall(id) { const gone = VENUES.filter((v) => this.spots.get(v.id)?.b.id === id && !this.spots.get(v.id).gone); for (const v of gone) this.spots.get(v.id).gone = true; if (gone.length) this.build(); return gone; }
+  fall(id) { const gone = VENUES.filter((v) => this.spots.get(v.id)?.b.id === id && !this.spots.get(v.id).gone); for (const v of gone) this.spots.get(v.id).gone = true; if (gone.length) { this.build(); this.onChange?.(true); } return gone; }
   setEra(era) { if (era === this.era) return; this.era = era; this.build(); }
   build() {
     const pos = [], nor = [], uv = [];

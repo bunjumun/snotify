@@ -1408,6 +1408,7 @@ export const LOCALS = [
   ["a-zoo-for-cornelia","plaque","A Zoo For Cornelia",1456,-340,-1.47,0,9999,0,"Elijah Pierce carved his wife a whole zoo of wooden animals. You brought gas station flowers",{}],
   ["first-ever-heritage-fellow","plaque","First Ever Heritage Fellow",1386.5,-270,-1.42,0,9999,0,"In 1982 the very first National Heritage Fellowship list had a Columbus barber on it",{}],
   ["too-sexy","plaque","Too Sexy",-560,40,0.16,0,9999,0,"Emerson Burkhart painted a 70 foot mural called Music at Central High in 1934. The principal had it painted over in 1938",{}],
+  ["six-years-of-scrubbing","plaque","Six Years Of Scrubbing",36.8,-1169.3,1.66,2000,9999,0,"About 1,000 Fort Hayes students cleaned the paint off that mural. Now conventions stand in front of it eating sandwiches",{"far":140}],
   ["ten-murals-1-209","plaque","Ten Murals, $1,209",-905,-4210,0,0,9999,0,"Emerson Burkhart’s pay for thirteen months of painting at Stillman Hall. In exposure, it was millions",{}],
   ["say-shill-ay","plaque","Say SHILL Ay",776,-50,0.15,0,9999,0,"Alice Schille, born here in 1869, painted dots before it was cool and won gold in 1915. Nobody could pronounce her at the opening",{}],
   ["turned-down-the-majors","plaque","Turned Down The Majors",-960,-4400,0,0,9999,0,"George Bellows played ball for Ohio State, said no to a scout from Indianapolis, and left to paint. Tell your parents",{}],

@@ -40,7 +40,7 @@ plaque|The Barber Who Carved|1410|-300||Elijah Pierce came to Columbus in 1923, 
 plaque|A Zoo For Cornelia|1450|-340||Elijah Pierce carved his wife a whole zoo of wooden animals. You brought gas station flowers|
 plaque|First Ever Heritage Fellow|1385|-270||In 1982 the very first National Heritage Fellowship list had a Columbus barber on it|
 plaque|Too Sexy|-560|40||Emerson Burkhart painted a 70 foot mural called Music at Central High in 1934. The principal had it painted over in 1938|
-plaque|Six Years Of Scrubbing|-20|-1150|2000 -|About 1,000 Fort Hayes students cleaned the paint off that mural. Now conventions stand in front of it eating sandwiches|
+plaque|Six Years Of Scrubbing|-20|-1150|2000 -|About 1,000 Fort Hayes students cleaned the paint off that mural. Now conventions stand in front of it eating sandwiches|far=140
 plaque|Ten Murals, $1,209|-905|-4210||Emerson Burkhart’s pay for thirteen months of painting at Stillman Hall. In exposure, it was millions|
 plaque|Say SHILL Ay|770|-50||Alice Schille, born here in 1869, painted dots before it was cool and won gold in 1915. Nobody could pronounce her at the opening|
 plaque|Turned Down The Majors|-960|-4400||George Bellows played ball for Ohio State, said no to a scout from Indianapolis, and left to paint. Tell your parents|

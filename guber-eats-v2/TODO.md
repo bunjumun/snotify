@@ -211,7 +211,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L112. Another hundred finds on the emptiest corners, with new shapes
 - [x] L113. More plaques from real history, sources checked
 - [x] L114. Things in the trees: kites, swings, yarn, toilet paper
-- [ ] L115. Crowds and lines outside real venues at dusk, by decade
+- [x] L115. Crowds and lines outside real venues at dusk, by decade
 - [ ] L116. What floats, flies or parks on the rivers
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
@@ -252,3 +252,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L114: about 2,300 of the 28,000 trees have something in them: 14 things, by decade.
 - 2026-12-28: L112: 98 corner finds, 14 new shapes (dinosaur on a skateboard, gnome band, skeleton waiting for royalties...). Finds: 1,289.
 - 2026-12-28: L113: 52 more plaques from Wikipedia articles, sources in tools/plaque-third-src.mjs. Finds: 1,341.
+- 2026-12-28: L115: a line and a door person outside every venue open that decade; six feet apart in the 2020s. A demolished venue loses its line.

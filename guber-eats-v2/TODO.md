@@ -214,7 +214,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L115. Crowds and lines outside real venues at dusk, by decade
 - [x] L116. What floats, flies or parks on the rivers
 - [x] L117. Mailboxes, hydrants and signal boxes painted by artists, by neighborhood
-- [ ] L118. Tiny things on the sidewalk: chalk, hopscotch, lost cat posters, gum, band stickers
+- [x] L118. Tiny things on the sidewalk: chalk, hopscotch, lost cat posters, gum, band stickers
 - [x] L119. Roof edges and walls: ghost signs of businesses long gone
 - [x] L120. More radio news, passenger shouts and order notes that name the new things
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -261,3 +261,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L119: 425 ghost signs, 24 made-up trades, paint wears off by the decade, kept off walls with shop signs.
 - 2026-12-28: L120: 57 more radio lines, 38 order notes, 24 orders, mostly about the new things.
 - 2026-12-28: L117: 272 signal boxes, 16 paintings from the 2010s on, plain green before; the van bumps into them.
+- 2026-12-28: L118: 24,417 tiny things on the sidewalks: gum, picks, a drum key, names in cement, chalk; 24 always there and 8 that change by decade.

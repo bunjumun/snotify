@@ -11,7 +11,7 @@ import { STREET } from '../src/street-list.js';
 import { KINDS } from '../src/street-kinds.js';
 import { mulberry32, pairs } from '../src/util.js';
 
-const HOUSES = 0.34, ALLEY_STEP = 34, CELL = 8, rng = mulberry32(1812), out = new Map(YARD_KINDS.map((k) => [k.id, []])), grid = new Map(), cell = (x, z) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
+const HOUSES = 0.52, ALLEY_STEP = 24, CELL = 8, rng = mulberry32(1812), out = new Map(YARD_KINDS.map((k) => [k.id, []])), grid = new Map(), cell = (x, z) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
 const claim = (x, z, r) => { const k = cell(x, z); if (!grid.has(k)) grid.set(k, []); grid.get(k).push([x, z, r]); };
 const near = (x, z, r) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, b, q] of grid.get(cell(x + i * CELL, z + j * CELL)) || []) if (Math.hypot(a - x, b - z) < q + r) return true; return false; };
 for (const [, , , x, z, , , , , , o] of LOCALS) if (!o.afloat) claim(x, z, 2); for (const i of new StreetProps(STREET, KINDS).items) claim(i.x, i.z, 1); for (const p of pieces.values()) for (const [x, z] of pairs(p.trees || [])) claim(x, z, 0.3);

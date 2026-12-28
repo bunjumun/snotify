@@ -168,7 +168,8 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L72. Porches: things on them, by decade
 - 2026-12-28: L72 done: front doors and steps on houses that face a street, things on 7 in 10 porches (`src/porch-things.js`; `frontDoor`, `stoop` in src/buildings.js; `SKIN.PAINT`). The same in every decade. Frames, full version, seven neighborhoods: median 16.7, worst 23.1 ms.
 - 2026-12-28: L70: 18 shapes looked at, all fine. L71: parked cars and traffic look like their decade (`src/car-shapes.js`, 16 shapes in 4 slots).
-- [ ] L73. Trash day: carts and piles at the curb, move-out heaps near campus
-- [ ] L74. Side street signs of life: basketball in the road, lemonade, garage doors, clotheslines over alleys, chalk
+- [x] L73. Trash day: carts and piles at the curb, move-out heaps near campus
+- [x] L74. Side street signs of life: basketball in the road, lemonade, garage doors, clotheslines over alleys, chalk
 - [x] L75. Interiors behind shop windows, by kind of shop
 - [ ] L76. More for the radio, the order notes and the news ticker by decade
+- 2026-12-28: L73 and L74: 24 more kinds in `src/yard-kinds-more.js`, 14,618 things in yards, alleys, curbs and patios (was 10,249).

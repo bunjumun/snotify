@@ -1,6 +1,7 @@
 /* What each kind of local detail looks like, as a list of plain solids. Own simple shapes, never a copy of the real artwork. No rendering here:
    a solid is [form, x, y, z, a, b, c, colour, turn about x, y, z]. box: width, height, depth. cyl: bottom radius, top radius, height. ball: radius, stretch up. ring: radius, tube.
    +z is the front. size: how much ground it takes. solid: radius and height that stop the van, none = drive through. */
+import { townShapes } from './town-shapes.js';
 import { wallSigns } from './wall-signs.js';
 
 const BRONZE = 0xb08350, GREEN = 0x86b39f, STONE = 0xcfc6b5, DARK = 0x3d4044, STEEL = 0xb4bcc4, WHITE = 0xeeeae0, WOOD = 0x6e4d32, BUTTER = 0xf3dc8a;
@@ -59,6 +60,7 @@ export const SHAPES = {
   /* Things with words on them: text says where the board is. w, h: its size; y: its middle; z: how far its faces stand out. */
   sign: { size: () => 1.9, solid: () => null, text: (o) => ({ lines: o.t.split('/'), w: 3.5, h: 1.75, y: 2.35, z: 0.07, bg: o.bg }), make: (o) => [box(0, 2.35, 0, 3.7, 1.95, 0.1, 0xf0e8d6), ...[-1.5, 1.5].map((x) => box(x, 1.2, 0, 0.14, 2.4, 0.14, WOOD))] },
   ...wallSigns({ box, ball }),
+  ...townShapes({ box, cyl, ball, ring, person, plinth }),
   banner: { size: () => 4.4, solid: () => null, text: (o) => ({ lines: [o.t], w: 7.4, h: 1.3, y: 5, z: 0.05, bg: o.c }), make: (o) => [box(0, 5, 0, 7.5, 1.4, 0.06, o.c), ...[-3.9, 3.9].flatMap((x) => [cyl(x, 3, 0, 0.11, 0.08, 6, WHITE), ball(x, 6.1, 0, 0.17, 1, 0xd9b04a)])] },
   stage: { size: () => 5, solid: () => [4, 5], make: (o) => [box(0, 0.55, 0, 8, 1.1, 5.4, DARK), box(0, 3, -2.5, 8, 4.2, 0.12, o.c), box(0, 5.3, 0, 8.6, 0.25, 6, STEEL), ...[-3.9, 3.9].flatMap((x) => [box(x, 3.1, 2.5, 0.22, 4.4, 0.22, STEEL), box(x, 3.1, -2.5, 0.22, 4.4, 0.22, STEEL), box(x * 0.82, 2, 1.7, 1, 1.9, 0.9, 0x1c1c20), cyl(x * 0.82, 1.7, 2.17, 0.32, 0.32, 0.04, 0x6a6a70, Math.PI / 2)]), ...[-2.4, -1.2, 0, 1.2, 2.4].map((x, i) => cyl(x, 5, 2.5, 0.2, 0.14, 0.4, [0xff5a36, 0xffd23f, 0x5dffa0, 0x58c8ff, 0xff6fb5][i], 0.6)),
     ...person(-1.5, 1.1, 0.9, 0x7a4b8f, { arms: [0.5, 1.1] }), ...person(1.4, 1.1, 0.8, 0x3d7a6a, { arms: [1.1, 0.5] }), box(-1.5, 2.15, 1.15, 1.1, 0.3, 0.1, 0xc4532e, 0, 0, 0.35), box(1.4, 2.15, 1.05, 1.2, 0.26, 0.1, 0x2f62b5, 0, 0, -0.35), ...person(0, 1.1, -1.4, 0xb0522f, { arms: [1.2, 1.2] }), cyl(0, 1.75, -0.7, 0.45, 0.45, 0.7, 0xc3202b, Math.PI / 2), cyl(-0.75, 1.9, -0.9, 0.3, 0.3, 0.35, 0xc3202b), cyl(0.8, 2.5, -0.9, 0.36, 0.36, 0.03, 0xe0b84a, 0.2)] },

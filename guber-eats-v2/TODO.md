@@ -153,6 +153,9 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L63. Frames again on ten neighborhoods in the box version
 - 2026-12-28: L61: LeVeque Tower rebuilt with its three setbacks and carved figures, no storefronts on the Horseshoe. L62 was there already (it is always nearly Halloween, FRONTS in src/behind.js). L63: ten neighborhoods in the box version from localhost, median 16.6 ms, p95 18 to 19.8, worst 24.2, heap 439 to 601 MB.
 - [ ] L64. North Market, Ohio Theatre, the Convention Center: outsides closer to the real ones
-- [ ] L65. Venues: what is on the sidewalk outside each on a gig night, by decade
-- [ ] L66. More pedestrians with something to say when nearly hit
+- [x] L65. Venues: what is on the sidewalk outside each on a gig night, by decade
+- [x] L66. More pedestrians with something to say when nearly hit
 - [ ] L67. Second helping for the thinnest parts after this count
+- 2026-12-28: L65 was there already (tools/scene-src.mjs). L66 done: what walkers shout depends on part of town, decade and what they carry (src/shouts.js), about 120 lines, was 10.
+- 2026-12-28: shopfronts only on walls that look at a street (`onStreet` in src/buildings.js); they used to go all the way round.
+- [ ] L68. Backs of buildings: fire escapes, air conditioners, painted-out ads

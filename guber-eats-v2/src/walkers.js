@@ -1,10 +1,9 @@
 /* People on the sidewalks. They walk up and down the block, and dive out of the way of anything that drives like you do. Nobody is ever hurt. No rendering. */
+import { shoutFor } from './shouts.js';
 import { Config } from './config.js';
 import { kindOf } from './walker-kinds.js';
 
 const P = Config.people, WEIGHT = [3, 1.6, 0.35];
-/** What they shout after you. */
-export const SHOUTS = ['The sidewalk is not a drive-through', 'I have a podcast and you are on it', 'My lease says no vans', 'That was my good tote bag', 'One star, and I did not order anything', 'I survived the 315 split for this', 'I used to see bands here', 'This is going on the neighborhood app', 'O-H, no', 'You drive like a developer'];
 
 export class Walkers {
   constructor(graph, city, rng, count = P.count) { Object.assign(this, { graph, city, rng, count, list: [], look: 0, next: 0, born: 0, quiet: 0, decade: 2020 }); }
@@ -23,7 +22,7 @@ export class Walkers {
     const ev = []; this.look -= dt; if (this.look <= 0) { this.look = 0.5; const first = !this.list.length; this.list = this.list.filter((w) => w.e.open && Math.hypot(w.x - view.x, w.z - view.z) < P.gone); this.fill(view, first); } if (dt <= 0) return ev; this.quiet -= dt; const curb = car.speed > P.scare && !this.city.onStreet(car.x, car.z, 0.5);
     for (const w of this.list) {
       if (w.dive > 0) { this.dive(w, dt); continue; }
-      const dx = w.x - car.x, dz = w.z - car.z, m = Math.hypot(dx, dz); if (car.speed > P.scare && car.grounded && m < (curb ? 13 : 4.5) + car.speed * 0.12 && this.coming(car, dx, dz)) { this.jump(w, car, dx, dz); if (curb && m < 9 && this.quiet <= 0) { this.quiet = P.quiet; ev.push({ type: 'shout', line: SHOUTS[Math.floor(this.rng() * SHOUTS.length)] }); } continue; }
+      const dx = w.x - car.x, dz = w.z - car.z, m = Math.hypot(dx, dz); if (car.speed > P.scare && car.grounded && m < (curb ? 13 : 4.5) + car.speed * 0.12 && this.coming(car, dx, dz)) { this.jump(w, car, dx, dz); if (curb && m < 9 && this.quiet <= 0) { this.quiet = P.quiet; this.said = shoutFor(this.rng, w, this.decade, this.said); ev.push({ type: 'shout', line: this.said }); } continue; }
       const was = Math.floor(w.d), d = w.d + w.dir * w.pace * dt; if (Math.floor(d) !== was && (d < 3 || d > w.e.len - 3 || !this.free(this.spot(w, d + w.dir)))) w.dir = -w.dir; else w.d = d; const p = this.spot(w, w.d), k = Math.exp(-2.5 * dt); w.ox *= k; w.oz *= k; Object.assign(w, { x: p.x + w.ox, z: p.z + w.oz, h: p.h, step: w.step + Math.min(w.pace, 2.6) * dt * 3.4 });
     }
     return ev;

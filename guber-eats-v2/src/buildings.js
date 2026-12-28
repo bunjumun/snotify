@@ -56,6 +56,10 @@ function front(b, streetAt) {
   let best = null; b.pts.forEach((a, i) => { const q = b.pts[(i + 1) % b.pts.length], L = Math.hypot(q[0] - a[0], q[1] - a[1]); if (L < 4) return; const m = [(a[0] + q[0]) / 2, (a[1] + q[1]) / 2], n = [(q[1] - a[1]) / L, -(q[0] - a[0]) / L], s = streetAt(m[0], m[1]); if (!s || !s.street.name) return; const face = ((s.x - m[0]) * n[0] + (s.z - m[1]) * n[1]) / (s.d || 1), room = s.d - s.street.width / 2; if (face > 0.8 && (!best || room < best.room)) best = { a, q, L, m, n, room }; });
   return best;
 }
+/** Wall styles the shader gives shopfronts, and how far back from the curb one is still worth having. */
+const SHOPS = new Set([0, 3, 4, 5, 8]), SETBACK = 16, AHEAD = 5;
+/** Does this wall look at a street, and not at a yard or the back of the block? */
+export function onStreet(a, q, streetAt) { const L = Math.hypot(q[0] - a[0], q[1] - a[1]) || 1, n = [(q[1] - a[1]) / L, -(q[0] - a[0]) / L], m = [(a[0] + q[0]) / 2, (a[1] + q[1]) / 2], s = streetAt(m[0] + n[0] * AHEAD, m[1] + n[1] * AHEAD); if (!s?.street.name) return false; const dx = s.x - m[0], dz = s.z - m[1], d = Math.hypot(dx, dz) || 1; return d - s.street.width / 2 < SETBACK && (dx * n[0] + dz * n[1]) / d > 0.6; }
 /** A front porch: a floor, two posts and a roof. Kept to a few faces, because there are thousands. */
 function porch(s, b, f, rng) {
   const deep = 1.9, w = f.L * (rng() < 0.6 ? 0.94 : 0.55), side = (f.L - w) / 2 * (rng() < 0.5 ? 1 : 0.1), t = [(f.q[0] - f.a[0]) / f.L, (f.q[1] - f.a[1]) / f.L], P = (u, o, y) => [f.a[0] + t[0] * u + f.n[0] * o, y, f.a[1] + t[1] * u + f.n[1] * o], u0 = side, u1 = side + w, tone = rng() < 0.5 ? 0.4 : b.seed, top = 2.75, rim = 3.05, hi = 3.55;
@@ -102,7 +106,7 @@ function raise(s, b, rng, streetAt) {
   const sd = b.seed, special = Object.keys(SPECIAL).find((k) => b.name.includes(k)); if (special) return SPECIAL[special](s, b, sd);
   if (b.roof) { s.prism(b.pts, 0, b.h, b.style, sd); s.flat(b.pts, b.h, SKIN.ROOF, sd); gable(s, b, sd, rng); if (streetAt && b.h > 3.6 && rng() < 0.62) { const f = front(b, streetAt); if (f && f.room > 4.2 && f.room < 22) porch(s, b, f, rng); } return; }
   const a = area(b.pts), setback = b.h > 70 && b.style !== 6 && a > 500, y1 = setback ? b.h * (0.78 + rng() * 0.12) : b.h;
-  const skin = b.style + (b.civic ? CIVIC_SKIN : 0); s.prism(b.pts, 0, y1, skin, sd); s.flat(b.pts, y1 - (HOUSE_STYLES.has(b.style) ? 0.1 : PARAPET), SKIN.ROOF, sd);
+  b.pts.forEach((p, i) => { const q = b.pts[(i + 1) % b.pts.length]; s.wallQuad(p, q, 0, y1, b.style + (b.civic || (streetAt && SHOPS.has(b.style) && !onStreet(p, q, streetAt)) ? CIVIC_SKIN : 0), sd); }); s.flat(b.pts, y1 - (HOUSE_STYLES.has(b.style) ? 0.1 : PARAPET), SKIN.ROOF, sd);
   if (streetAt && b.h < 26 && b.h > 5 && (b.style === 0 || b.style === 3) && rng() < 0.75) { const f = front(b, streetAt); if (f && f.room < 9) cornice(s, b, f); }
   const c = centre(b.pts);
   if (setback) { const t = shrink(b.pts, 0.8, c); s.prism(t, y1 - PARAPET, b.h, b.style, sd, y1 - 6); s.flat(t, b.h - PARAPET, SKIN.ROOF, sd); s.box(c[0], b.h - PARAPET, c[1], 9, 5, 7, 0.1, SKIN.METAL, sd); }

@@ -5,7 +5,10 @@ import { Config } from '../src/config.js';
 import { OrderBook } from '../src/orders.js';
 import { Rivals } from '../src/rivals.js';
 import { mulberry32 } from '../src/util.js';
-import { SHOUTS, Walkers } from '../src/walkers.js';
+import { Walkers } from '../src/walkers.js';
+import { ANYWHERE, CARRYING, LOCAL, THEN, shoutFor } from '../src/shouts.js';
+import { KINDS } from '../src/walker-kinds.js';
+import { AREAS } from '../src/config.js';
 import { city, graph, map } from './world.js';
 
 const DT = 1 / 60, R = Config.rival, HOME = { x: -343, z: -2300, h: 0.15 };
@@ -41,4 +44,8 @@ test('everybody gets out of the way, even of a van on the sidewalk at speed', ()
     } }
   assert.ok(dives); assert.ok(shouts); assert.ok(close <= 240 * 0.1, `${close} of 240 still under the van`); console.log(`dives: ${close} of 240 not clear`);
 });
-test('the shouts are short and clean', () => { assert.equal(new Set(SHOUTS).size, SHOUTS.length); for (const s of SHOUTS) { assert.ok(s.length < 60); assert.ok(!s.includes('\u2014')); } });
+test('the shouts are short and clean, and every place, decade and load has some', () => {
+  const all = [...ANYWHERE, ...[LOCAL, THEN, CARRYING].flatMap((o) => Object.values(o).flat())]; assert.equal(new Set(all).size, all.length); for (const s of all) { assert.ok(s.length < 60, s); assert.ok(!s.includes('\u2014'), s); }
+  for (const a of AREAS) assert.ok(LOCAL[a.name], a.name); for (const k of KINDS) assert.ok(CARRYING[k.id], k.id); for (const id of Object.keys(CARRYING)) assert.ok(KINDS.some((k) => k.id === id), id);
+  let last = '', n = 0; const heard = new Set(); for (let i = 0; i < 400; i += 1) { const s = shoutFor(() => (n = (n * 7 + 0.137) % 1), { x: 0, z: 0, kind: i % 2 ? KINDS[4] : null }, 1990, last); assert.ok(s && s !== last); last = s; heard.add(s); } assert.ok(heard.size > 5);
+});

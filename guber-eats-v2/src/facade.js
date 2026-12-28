@@ -44,6 +44,14 @@ float who(vec2 p, float k, float w) {
   if (k < .56) { vec2 q = p - vec2(side * .6, 0.); return max(max(disc(q - vec2(0., .3), .095, w), disc((q - vec2(.03, .1)) * vec2(1., .8), .14, w)), max(max(disc(q - vec2(-.06, .39), .035, w), disc(q - vec2(.06, .39), .035, w)), fBox(q.y, .0, .05, w) * fBox(q.x, .1, .34, w))); } // a cat
   if (k < .66) { vec2 q = p - vec2(side * .6, 0.); return max(fBox(q.x, -.11, .11, w) * fBox(q.y, 0., .2, w), max(disc(q - vec2(-.1, .42), .13, w), max(disc(q - vec2(.12, .46), .12, w), disc(q - vec2(.01, .6), .13, w)))); } // a plant
   if (k < .74) return max(body(p - vec2(-.26, -.05), w), body(p - vec2(.27, .06), w));
+  vec2 q = p - vec2(side * .3, 0.);
+  if (k < .78) return max(body(q - vec2(-.12, 0.), w), max(disc((q - vec2(.16, .3)) * vec2(1., .8), .2, w), max(disc((q - vec2(.16, .62)) * vec2(1., .9), .14, w), fBox(q.x, .14, .185, w) * fBox(q.y, .6, 1.3, w)))); // with an upright bass
+  if (k < .82) return max(body(q - vec2(0., -.1), w), max(fBox(q.x, -.45, .45, w) * fBox(q.y, .3, .4, w), fBox(abs(q.x), .3, .34, w) * fBox(q.y, 0., .3, w))); // at the keys
+  if (k < .86) return max(body(q - vec2(-.1, -.12), w), max(disc((q - vec2(.3, .72)) * vec2(.35, 3.), .07, w), max(disc((q - vec2(-.42, .66)) * vec2(.35, 3.), .06, w), disc(q - vec2(.08, .16), .22, w)))); // at the drums
+  if (k < .89) return max(body(q, w), max(fBox(q.y - .92 + q.x * .5, -.03, .03, w) * fBox(q.x, .05, .5, w), disc(q - vec2(.5, .67), .09, w))); // with a horn
+  if (k < .92) return max(fBox(q.x, -.015, .015, w) * fBox(q.y, 0., .62, w), fBox(abs(q.x), -.1, .09 + (.95 - q.y) * .3, w) * fBox(q.y, .6, .92, w)); // a lamp
+  if (k < .95) return max(max(disc((q - vec2(0., .12)) * vec2(1., .8), .17, w), disc(q - vec2(.02, .42), .12, w)), max(disc((q - vec2(-.12, .4)) * vec2(1.6, .8), .09, w), disc((q - vec2(.14, .36)) * vec2(1., 1.5), .07, w))); // a dog, waiting
+  if (k < .97) return max(fBox(q.x, -.008, .008, w) * fBox(q.y, 1.1, 2.4, w), disc(q - vec2(0., .98), .17, w)); // a mirror ball
   return 0.;
 }
 void facade() {
@@ -117,6 +125,7 @@ void facade() {
       float ac = fBox(x * bw, .5 * bw - .36, .5 * bw + .36, fu) * fBox(y * fh, y0 * fh + .02, y0 * fh + .5, fv) * (1. - far) * step(.5, glass + frame + step(ww, .99)); fCol = mix(fCol, vec3(.55, .54, .50) * (.72 + .28 * step(.5, fract(y * fh * 14.))), ac); glass *= 1. - ac; fMetal *= 1. - ac; fRough = mix(fRough, .7, ac); }
     float drape = mix(1., .45, smoothstep(.55, .5, abs(x - .5) / ww * 2. * .55)) * (.55 + .45 * smoothstep(y1, y0, y)); fGlow = mix(vec3(1., .34, .07), vec3(1., .52, .20), fH(id + 7.)) * lit * glass * (1. - frame) * mix(shade, 1., .4) * mix(drape, .7, far) * .5;
     if (lit > 0. && far < .5) { if (st > .5 && st < 2.5 && fH(id + 21.) > .8) fGlow = fGlow.bgr * vec3(.7, 1.1, 1.); // somebody is up late with the television
+      float mood = fH(id + 27.); if (st < 2.5 && mood > .93) fGlow = dot(fGlow, vec3(.5)) * (mood > .965 ? vec3(1.5, .25, 1.1) : vec3(.35, 1.4, .6)); // a party, or a lot of plants
       fGlow *= 1. - .9 * who(vec2((x - .5) * bw, (y - y0) * fh), fH(id + 17.), max(fu, fv)) * (1. - far); }
   } else if (v >= top) { float c = fBox(v, H - .32, H + 1., fv) + fBox(v, top, top + .16, fv); fCol = mix(fCol, fCol * 1.35 + .05, clamp(c, 0., 1.)); fCol *= 1. - .45 * fBox(v, H - .46, H - .32, fv); }
 }`;

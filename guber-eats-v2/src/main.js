@@ -60,6 +60,7 @@ import { NearSounds } from './near-sounds.js';
 import { BehindView } from './behind-view.js';
 import { OverheadView } from './overhead-view.js';
 import { LOTS } from './lot-list.js';
+import { lifeOf } from './van-load.js';
 import { WindowSignsView } from './window-signs-view.js';
 import { StopSignsView } from './stop-signs-view.js';
 import { LotView } from './lot-view.js';
@@ -222,7 +223,7 @@ class Game {
     if (this.march) { this.time += dt; if (this.state === 'march' && dt) this.march.update(dt, this.marchPilot ? this.marchPilot(this.march.m) : this.input.state); this.march.look(dt, this.camera, this.free); if (dt) this.gentry.update(dt, this.renderer.domElement.height); this.hud.message(dt); return; }
     if (this.state === 'play' && dt) { this.acc = Math.min(0.1, this.acc + dt); const inp = this.pilot ? this.pilot(c, dt) : this.input.state; this.gas = Math.max(inp.throttle, inp.brake * 0.5); while (this.acc >= STEP) { for (const e of c.step(STEP, inp, this.query)) this.react(e); this.acc -= STEP; } this.steer = inp.steer; this.play(dt); } else if (dt) this.traffic.update(dt, c, { x: c.x, z: c.z, h: this.chase.yaw });
     this.time += dt;
-    this.chase.update(dt || 1e-3, c, this.query); if (this.free) { this.camera.position.set(...this.free[0]); this.camera.up.set(0, 1, 0); this.camera.lookAt(...this.free[1]); } const v = this.van.group; v.position.set(c.x, c.y, c.z); v.rotation.set(c.pitch, c.h, c.roll, 'YXZ'); this.van.animate(c, this.steer || 0, this.time);
+    this.chase.update(dt || 1e-3, c, this.query); if (this.free) { this.camera.position.set(...this.free[0]); this.camera.up.set(0, 1, 0); this.camera.lookAt(...this.free[1]); } const v = this.van.group; v.position.set(c.x, c.y, c.z); v.rotation.set(c.pitch, c.h, c.roll, 'YXZ'); this.van.animate(c, this.steer || 0, this.time); if (this.van.load) for (const thing of this.van.load.update(lifeOf(this.run, Config.era.quota, this.finds.count))) this.hud.toast('Tied to the van', `Now you own ${thing}`);
     if (this.state === 'play') { const said = this.dog.update(dt, this.car); if (said) this.sounds.bark(); if (said === 'met') this.hud.later(...DOG_LINE); } this.dogView.update(this.dog, this.query.groundAt(this.dog.x, this.dog.z));
     for (const k of this.critters.update(dt, this.street, { x: c.x, z: c.z, h: this.chase.yaw })) if (this.state === 'play') this.hud.later(...k.line); this.critterView.update(this.critters.flocks, c.x, c.z); this.skyTraffic.update(dt, c.x, c.z); this.dusk.update(dt, c.x, c.z, this.weather.sky);
     this.groundsView.update(this.grounds, this.run.era.decade, this.camera.position.x, this.camera.position.z); if (this.state === 'play' && dt) for (const e of this.grounds.update(dt, this.street, this.run.era.decade)) { if (e.go) { this.car.reset(e.go.x, e.go.z, e.go.h); this.chase.snap(this.car); } this.hud.toast(...e.say); if (e.score) this.sounds.tune(true); }

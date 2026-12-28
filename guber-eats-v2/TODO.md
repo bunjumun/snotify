@@ -30,8 +30,8 @@ Rules: real places, dates and positions come from a source (OpenStreetMap or a p
 - [x] L1. Finds: a "Local Knowledge" counter. Drive past a detail and it is logged for good, by part of town, on the pause screen
 - [x] L2. Statues, fountains and plaques at their real spots (murals: with L8)
 - [ ] L3. Landmark shapes: the big buildings downtown, on campus and in the Short North that are still plain boxes
-- [ ] L4. By decade: no Short North arches in the 1990s (they came back in 2002), and buildings, signs and riverfront that changed
-- [ ] L5. Festivals by decade: ComFest, Doo Dah Parade, Gallery Hop, Red White & Boom, Jazz & Rib Fest, Arts Festival, Independents' Day and more, each only where and when it ran
+- [x] L4. By decade: no Short North arches in the 1990s (they came back in 2002), and buildings, signs and riverfront that changed
+- [x] L5. Festivals by decade: ComFest, Doo Dah Parade, Gallery Hop, Red White & Boom, Jazz & Rib Fest, Arts Festival, Independents' Day and more, each only where and when it ran
 - [ ] L6. Street furniture at real spots: bus stops, hydrants, mailboxes, benches, bike racks, traffic lights
 - [ ] L7. Names on real buildings: churches, theatres, schools, libraries, hotels
 - [ ] L8. Side street and alley details, off High Street, the hard ones to find
@@ -60,3 +60,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: item 11 done, two rivals and up to 70 people. v1's CEO pedestrian waits for item 12, he only matters with insurance. Next: item 12, plan first.
 - 2026-12-28: local details run started, hourly timer on, until 2026-12-29 12:00. Drawing order: finds first, because every later batch adds to its count.
 - 2026-12-28 04:25: L1 and L2 done, 90 finds. Next: L4 (the arches), then L5.
+- 2026-12-28 04:35: L4 (13 signs, arches from 2002 on) and L5 (16 festivals) done, 119 finds. Festival years marked ? are from memory. Next: L6, L7, L3, L8, L9.

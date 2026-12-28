@@ -15,6 +15,7 @@ export const Config = {
   gentrify: { rentStep: 5, tipStep: 0.25, orderStep: 1, blockPay: 25, minBlock: 3, hitSpeed: 3, slender: 3, minHeight: 26, maxHeight: 84 },
   doink: { time: 14, taper: 3, radius: 5.5, relight: 45, height: 15, minApart: 280, setback: 15, nag: 4 },
   baggie: { needed: 8, deck: [1, 1, 1, 2, 2, 4], radius: 3.2, respawn: 60, apart: 130 }, // worths in eighths, as in v1
+  arches: 2002, // the year the arches over High Street in the Short North came back
   finds: { radius: 15, every: 0.2 }, // metres from the edge of a local detail that count as found; seconds between looks
   coffee: { price: 4.5, time: 20, speed: 0.2, accel: 0.35, radius: 7, stopSpeed: 3, hold: 0.6, again: 90 }, // at today's prices; seconds of kick; extra top speed and pull; seconds until the same shop serves again
   era: { quota: 6, open: ['1990s', '2000s', '2010s', '2020s'] }, // quota: deliveries per decade, as in v1. open: the decades the menu offers; all of them for testing (the user, 2026-12-28), to be unlocked by playing later
@@ -49,7 +50,7 @@ export const STARTS = [
   { id: 'clintonville', name: 'Clintonville', note: 'High Street below North Broadway, heading for town', x: -1213, z: -7300, heading: 0.15 },
   { id: 'sohud', name: 'SoHud', note: 'South of Hudson: porches, students, bands in the basement', x: -879, z: -5650, heading: 0.15 },
   { id: 'campus', name: 'Campus', note: 'High Street south of Lane, across from Ohio State', x: -691, z: -4600, heading: 0.15 },
-  { id: 'shortnorth', name: 'Short North', note: 'Galleries, bars and the lit arches', x: -343, z: -2300, heading: 0.15 },
+  { id: 'shortnorth', name: 'Short North', note: 'Galleries, bars and High Street on a Saturday', x: -343, z: -2300, heading: 0.15 },
   { id: 'downtown', name: 'Downtown', note: 'Broad Street, over the Scioto into the sun', x: -250, z: 38, heading: -Math.PI / 2 },
   { id: 'franklinton', name: 'Franklinton', note: 'The Bottoms, looking back at the skyline', x: -1100, z: 184, heading: Math.PI / 2 },
   { id: 'german', name: 'German Village', note: 'Brick cottages and narrow streets', x: 458, z: 1500, heading: Math.PI },

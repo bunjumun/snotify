@@ -19,3 +19,11 @@ test('driving up logs a detail once, for good, and only in its own decades', () 
 test('a damaged or missing store never stops the game', () => { const w = console.warn; console.warn = () => {}; try { assert.equal(finds(shelf('{oops')).count, 0); assert.equal(finds(shelf('["nope", 3]')).count, 0); assert.equal(finds(shelf('7')).count, 0); const f = new Finds({ open: () => { throw new Error('off'); } }); assert.ok(f.update(1, at(f.list[0]), f.list[0].from || 2020).length); } finally { console.warn = w; } });
 test('there is more to find than one decade shows, and the counts add up', () => { const f = finds(); for (const e of ERAS) assert.ok(f.list.filter((p) => standing(p, e.decade)).length < f.list.length, e.id); assert.equal(f.areas().reduce((s, a) => s + a.all, 0), f.list.length); assert.equal(rankOf(0, 100), RANKS[0][1]); assert.equal(rankOf(99, 100), 'Local legend'); assert.equal(rankOf(100, 100), 'Founding member'); });
 test('the van stops at a statue, but not in a decade without it', () => { const p = PLACES.find((q) => q.from > 2009 && SHAPES[q.kind].solid(q.o)); let up = true; const [x, z, r, h] = localPosts([p])[0], n = city.collide({ x: x + 0.1, z }, Config.car.radius, 0, false).length; city.post(x, z, r, h, () => up); assert.ok(city.collide({ x: x + 0.1, z }, Config.car.radius, 0, false).length > n); up = false; assert.equal(city.collide({ x: x + 0.1, z }, Config.car.radius, 0, false).length, n); });
+
+test('the town changes with the decade: the mall gives way to the park, and the ship sails', () => {
+  const up = (name, decade) => PLACES.some((p) => p.name === name && standing(p, decade));
+  assert.deepEqual([1990, 2000, 2010, 2020].map((d) => up('City Center', d)), [true, true, false, false]);
+  assert.deepEqual([1990, 2000, 2010, 2020].map((d) => up('Columbus Commons', d)), [false, false, true, true]);
+  assert.deepEqual([1990, 2010, 2020].map((d) => up('Santa Maria', d)), [true, true, false]);
+  for (const d of [1990, 2000, 2010, 2020]) assert.ok(up('ComFest', d) && up('Doo Dah Parade', d), `${d}`);
+});

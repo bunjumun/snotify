@@ -103,4 +103,39 @@ ship|Santa Maria|-422|-44|1991 - 2014|A full size Santa Maria, moored on the Sci
 statue|Columbus at City Hall|-222|12|1955 - 2019|A gift from Genoa. The city took it down in 2020|plinth=2.8
 mast|WBNS Radio Tower|-573|-895||This tower has played everybody but you|h=60
 mast|WNCI Tower|-132|-698||The morning zoo lives up there|h=32
+sign|City Center|100|330|1989 - 2009|Three floors of mall, and your mom is still looking for the car. Closed in 2009, torn down after|t=CITY CENTER/Park free with/nothing you can afford,bg=7a2f45
+sign|Columbus Commons|100|330|2011 -|A park where the mall was. The carousel costs less than parking|t=COLUMBUS COMMONS/Formerly a mall/Formerly a neighborhood,bg=2f6b46
+sign|Nationwide Arena, Coming Soon|-462|-779|1990 - 1999|Hockey is on the way. So is a word for this part of town: District|t=COMING IN 2000/AN ARENA/You will not get the gig,bg=1f3a63,far=130
+sign|The Old Ohio Penitentiary|-640|-800|1990 - 1998|The Pen stood on Spring Street until the late nineties. Now it is parking and patios|t=OHIO PENITENTIARY/Closed 1984/Condos pending,bg=55504a,far=90
+sign|COSI, Coming Soon|-504|292|1990 - 1998|The old Central High School, about to fill with field trips|t=COSI/ARRIVING 1999/Ride the high wire bike,bg=b3541e,far=130
+sign|Veterans Memorial Hall|-628|34|1990 - 2014|The old Vets Memorial. Everybody saw one loud show here|t=VETS MEMORIAL/TONIGHT: LOUD BAND/Bring earplugs,bg=6a1f24,far=130
+sign|Huntington Park, Coming Soon|-880|-701|2000 - 2008|The Clippers are moving downtown in 2009. Dime a Dog Night is coming with them|t=BASEBALL/COMING 2009/Hot dogs already priced,bg=1f3a63,far=130
+sign|South Campus Bars|-480|-3518|1990 - 1999|A strip of bars, sticky to the ankle. The Gateway went up on top of it|t=SOUTH CAMPUS/LAST CALL/The floor is part of you now,bg=3b2a55,far=90
+sign|The Cap at Union Station|-190|-1180|2004 -|Shops on a bridge over I-670, so you can cross a freeway without noticing|t=YOU ARE ON/A FREEWAY/Rent includes traffic,bg=6b5a3a,far=60
+sign|Before the Cap|-190|-1180|1990 - 2003|A bare bridge over the freeway. Hold on to your hat and your flyers|t=NOTHING HERE YET/Walk faster,bg=6b5a3a,far=60
+sign|Arches, Coming Soon|-215|-1480|1990 - 2001|The Short North lost its arches early in the last century. They come back in 2002|t=ARCHES/BACK IN 2002/Lights not included,bg=2b3336
+sign|Lazarus|-10|420|1851 - 2004|The department store downtown grew up in. Closed in 2004, and people still miss the food|t=LAZARUS/MEET ME AT THE CLOCK/Everything must go,bg=7c1f2a,far=90
+sign|Scioto Mile, Coming Soon|-290|600|2000 - 2010|They are moving a whole road to make room for a park|t=SCIOTO MILE/OPENING 2011/Please enjoy this fence,bg=24607a
+`;
+/* Festivals. name | x | z | years | line | colours of the tents | extras (any of: chairs, wheel, float, easels, tubes, flags) | how many tents.
+   Sources, searched 2026-12-28: ComFest at Goodale Park since 1993 (WOSU); Doo Dah Parade since 1983 or 1984 (Short North Gazette, PBS); Gallery Hop since 1984 (Short North Alliance);
+   Boom since 1981; Arts Festival since the early 1960s on the riverfront; Jazz and Rib Fest at Bicentennial Park (city, 2025); Independents' Day on Gay Street, then East Franklinton (Lantern, Free Press);
+   Fashion Meets Music 2014 to about 2017 (Stereogum); Hot Times since 1977 at Main and Parsons (Free Press); Pride since 1981 (Stonewall Columbus). From memory, marked ?: Rock on the Range, HighBall, the Italian Festival, Festival Latino. */
+export const FESTIVALS = `
+ComFest|-590|-1470|1993 -|The party with a purpose. Everybody you owe money is here, volunteering|c2447a,e8b23a,4f8f5b|flags|7
+Doo Dah Parade|-560|-1600|1983 -|Liberty and lunacy for all. The lawn chair drill team has been practicing, sitting down|e8b23a,3d5a8a|chairs,float|2
+Gallery Hop|-262|-1720|1984 -|First Saturday. Free wine, and art you will describe as interesting|f0e6d0,2b2d30|easels|2
+Red, White and Boom|-300|560|1981 -|Four hundred thousand people and one way out of the garage|b3273a,f0e6d0,27406f|tubes,flags|4
+Columbus Arts Festival|-300|330|1961 -|Booth 214 has a wind chime that costs more than your amp|f0e6d0|easels|7
+Jazz and Rib Fest|-330|690|?1990 -|Six bones for your fare, and a saxophone solo you can taste|b8452e,f0e6d0|flags|6
+Independents' Day on Gay Street|140|-140|?2008 - 2012|The block shut for bands nobody had heard of, on purpose|3fa38f,e8683a|flags|4
+Independents' Day in Franklinton|-900|420|?2013 - 2017|Over the river, where artists could still afford a wall|3fa38f,e8683a|easels,flags|5
+Fashion Meets Music Festival|-560|-700|2014 - 2017|Fashion met music. They saw other people after four years|e04c8b,1c1c20|flags|4
+Hot Times Festival|1330|640|1977 -|Olde Towne East's own. Bring a chair, stay for the drums|d8622b,3d7a5a,e8b23a|chairs,flags|5
+Pride Festival|-520|-1380|1981 -|From a few hundred marchers in 1981 to all of High Street|d8282f,ef8a2c,f2d13a,3f9a51,2f62b5,7b3f98|flags|6
+Italian Festival|15|-1650|?1980 -|Cavatelli, bocce, and somebody's uncle on the accordion|3f8f4f,f0e6d0,b3273a|flags|4
+Ohio State Fair|760|-4250||The wheel, the sky ride, and something deep fried that should not be|b3273a,f0e6d0,e8b23a|wheel,flags|7
+Rock on the Range|860|-5180|?2007 - 2018|Three days of riffs next to the soccer stadium. Your ears are still there|1c1c20,b3273a|flags|5
+HighBall Halloween|-175|-1240|?2008 -|A costume party in the street. You came as a delivery driver|e8792b,4a2a63|flags|3
+Festival Latino|-420|430|?1996 -|A dance floor on the riverfront. Your drummer finally met the clave|e8b23a,3f8f4f,c4333b|flags|5
 `;

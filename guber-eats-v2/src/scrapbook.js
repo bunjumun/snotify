@@ -3,6 +3,7 @@ import { BIKE_CREWS } from './bike-crews.js';
 import { LOADS } from './car-loads.js';
 import { CREWS } from './crew-kinds.js';
 import { DJS } from './djs.js';
+import { GARAGE_KINDS } from './garages.js';
 import { MESSAGES } from './messages.js';
 import { PARTY_KINDS } from './party-kinds.js';
 import { PATIO_KINDS } from './patio-kinds.js';
@@ -24,6 +25,7 @@ export const PAGES = [
   { id: 'party', name: 'Block parties', full: 'You were invited to none and stopped at all', items: said(PARTY_KINDS) },
   { id: 'table', name: 'At the tables', full: 'You have overheard every table in town', items: said(PATIO_KINDS) },
   { id: 'stand', name: 'Trucks, yard sales and corner stores', full: 'You have watched everything in this town get unloaded', items: said(STAND_KINDS) },
+  { id: 'garage', name: 'Open garages', full: 'You have looked in every garage in town. They have all looked back', items: kinds(GARAGE_KINDS.filter((k) => k.open)) },
   { id: 'car', name: 'What people strap to cars', full: 'You have seen every bad idea and a rope to go with it', items: said(LOADS) },
 ];
 const WHERE = new Map(PAGES.flatMap((p) => p.items.flatMap((it) => it.lines.map((l) => [l, `${p.id}/${it.id}`]))));

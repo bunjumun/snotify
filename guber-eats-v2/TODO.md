@@ -246,7 +246,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L147. More overheard messages on the phone from bandmates, by decade
 - [ ] L148. Double-parked trucks being unloaded, by decade (jukeboxes out, kombucha in)
 - [ ] L149. Patio tables outside the food spots, with people and what they ordered, by decade
-- [ ] L150. Parking meters: covers, tickets, knitted hats, app stickers in the 2020s
+- [x] L150. Parking meters: covers, tickets, knitted hats, app stickers in the 2020s
 - [ ] L151. Radio DJs by decade: station names, dedications, traffic from somebody on a porch
 - [ ] L152. More sky: a runaway balloon bunch, kites, a couch with too many balloons
 - [ ] L153. New building banners on the highrises you caused (NOW LEASING, amenities, quotes)
@@ -325,3 +325,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L143: 15 more walking groups; six come out only in snow, rain, fog or wind (`src/crew-more.js`). Groups no longer walk through phone booths and other bulky finds. Shovel Brigade seen in place.
 - 2026-12-28: L145: things on top of 1 wide porch in 5 (1,576 loaded in one look at Clintonville): 18 kinds, some only in certain decades; they go when the house does. One seen in place.
 - 2026-12-28: L146: 113 more finds on the emptiest corners, 14 new shapes (a hedge maze, a cup ride, eight giant piano keys, an elevator with no building); 1,925 finds in the 2010s. Two older Franklinton lines that joked about floods were reworded.
+- 2026-12-28: L150: 1,457 parking meters downtown, in the Short North, on High by campus and on Third, 11 kinds you can knock over (hats, bags, tickets, bands' stickers; pay stations from 2016, codes from 2020). Which streets have them and the years are guesses.

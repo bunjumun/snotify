@@ -4,6 +4,7 @@ import { FOURTH_NEWS } from './fourth-words.js';
 import { THIRD_NEWS } from './third-words.js';
 import { areaOf, Dealer } from './order-words.js';
 import { adsFor } from './radio-ads.js';
+import { DjTalk } from './djs.js';
 
 const TIMELY = 0.3 /* how often a neighborhood's news gives way to a bulletin */, HOLD = 3, GAP = 50, AD = 80; // AD: a commercial after this long in one place without news. seconds inside a neighborhood before the radio notices, and between two lines
 export const NEWS = {
@@ -30,10 +31,10 @@ export const NEWS = {
 export const linesFor = (area, decade) => { const n = NEWS[area]; return n ? [...(n[decade] || []), ...n.any, ...(MORE_NEWS[area] || []), ...(THIRD_NEWS[area] || []), ...(FOURTH_NEWS[area] || [])] : []; };
 
 export class Radio {
-  constructor(rng) { this.dealer = new Dealer(rng); this.area = null; this.inside = 0; this.quiet = 12; this.said = false; }
-  /** bulletins(): what it could say about right now; those take turns with the commercials. Returns { area, line } when there is something to say, or null. */
+  constructor(rng) { this.dealer = new Dealer(rng); this.djs = new DjTalk(); this.area = null; this.inside = 0; this.quiet = 12; this.said = false; }
+  /** bulletins(): what it could say about right now; those take turns with the commercials and the DJs (djs.js). Returns { area, line } when there is something to say, or null. */
   update(dt, x, z, decade, bulletins = null) {
-    this.quiet -= dt; const area = areaOf(x, z); if (area !== this.area) { this.area = area; this.inside = 0; this.said = false; } this.inside += dt; if (this.said && this.inside > AD && this.quiet < GAP - AD) { this.quiet = GAP; const now = this.turn ? null : bulletins?.(); this.turn = !this.turn && !!now?.length; if (this.turn) return { area, line: this.dealer.deal(now) }; return { ad: true, area: null, line: this.dealer.deal(adsFor(decade)) }; }
+    this.quiet -= dt; const area = areaOf(x, z); if (area !== this.area) { this.area = area; this.inside = 0; this.said = false; } this.inside += dt; if (this.said && this.inside > AD && this.quiet < GAP - AD) { this.quiet = GAP; const now = this.turn ? null : bulletins?.(); this.turn = !this.turn && !!now?.length; if (this.turn) return { area, line: this.dealer.deal(now) }; this.breaks = (this.breaks ?? 0) + 1; const dj = this.breaks % 2 === 0 && this.djs.next(decade); if (dj) return { dj: dj.who, area: null, line: dj.line }; return { ad: true, area: null, line: this.dealer.deal(adsFor(decade)) }; }
     if (this.said || this.inside < HOLD || this.quiet > 0) return null;
     const lines = linesFor(area, decade); const now = (this.dealer.rng() < TIMELY && bulletins?.()) || []; this.said = true; if (!lines.length) return null; this.quiet = GAP; return { area, line: this.dealer.deal(now.length ? now : lines) };
   }

@@ -9,5 +9,5 @@ test('commercials fit the screen, never repeat, and every decade has its own', (
 });
 test('staying in one place gets you a commercial, but never two in a row without a rest', () => {
   const r = new Radio(Math.random), heard = []; for (let t = 0; t < 400; t++) { const s = r.update(1, 0, 0, 2000); if (s) heard.push([t, s]); }
-  assert.ok(heard.length >= 3 && heard.length <= 6, `${heard.length}`); assert.ok(!heard[0][1].ad); for (const [, s] of heard.slice(1)) assert.ok(s.ad && adsFor(2000).includes(s.line)); for (let i = 1; i < heard.length; i++) assert.ok(heard[i][0] - heard[i - 1][0] >= 60);
+  assert.ok(heard.length >= 3 && heard.length <= 6, `${heard.length}`); assert.ok(!heard[0][1].ad); for (const [, s] of heard.slice(1)) assert.ok((s.ad ? adsFor(2000).includes(s.line) : s.dj)); for (let i = 1; i < heard.length; i++) assert.ok(heard[i][0] - heard[i - 1][0] >= 60);
 });

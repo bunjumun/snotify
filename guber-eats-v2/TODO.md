@@ -227,7 +227,11 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L128. The road you feel: rumble and shake on brick, tracks and potholes
 - [x] L129. More finds where corners are still empty (Linden, Clintonville, Campus, Franklinton, Milo-Grogan)
 - [x] L130. New radio, order and shout lines about the new things (snowmen, festivals, bus stops, walking groups, brick)
-- [ ] L131. Things on the riverbanks and paths: joggers, bikes, anglers, geese that will not move
+- [x] L131. Things on the riverbanks and paths: joggers, bikes, anglers, geese that will not move
+- [ ] L132. Frame check of the box version after ships 112 to 122
+- [ ] L133. Railroad: things along the tracks (graffiti boxcars at rest, a signal man, trainspotters, flattened pennies)
+- [ ] L134. Second pass on walkers: more kinds by decade
+- [ ] L135. Dogs, cats and squirrels with places to be
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
 - 2026-12-28: L80: 86 more finds, 16 new shapes (`src/odd-shapes.js`, `tools/odd-src.mjs`). 1367 placed, 896 to find.
@@ -285,3 +289,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L123: 14 evening yard scenes with people (fire pit jam, movie on a bedsheet, hot tub) and moths at the street lamps. All made up.
 - 2026-12-28: L129: 109 finds on the emptiest corners of eight parts of town, 12 new shapes. 1,693 finds in all. All made up.
 - 2026-12-28: L130: 53 radio bulletins that answer to snow, rain, fog, wind, brick, tracks, a festival or a group nearby, and how much you have found.
+- 2026-12-28: L131: 870 people, geese and things along the riverbanks and ponds, 17 kinds, each with a line when you pull up. All made up; the water is OpenStreetMap's.

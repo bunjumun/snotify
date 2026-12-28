@@ -1,6 +1,7 @@
 /* Local Knowledge: real things around Columbus, logged for good the first time you drive up to one. Far more than anybody finds in one run,
    and some stand only in their own decades. The log is kept in this browser, apart from the run, so losing a run never loses it. No rendering. */
 import { AREAS, Config } from './config.js';
+import { pointInRing } from './util.js';
 import { LOCALS } from './local-list.js';
 import { SHAPES } from './local-shapes.js';
 
@@ -13,9 +14,14 @@ export const standing = (p, decade) => p.from <= decade + 9 && p.to >= decade;
 export const RANKS = [[0, 'Just moved here'], [0.04, 'Transplant'], [0.12, 'Has a parking spot'], [0.25, 'Regular'], [0.4, 'Townie'], [0.6, 'Knows a guy'], [0.8, 'Local legend'], [1, 'Founding member']];
 export const rankOf = (n, all) => RANKS.filter(([k]) => n >= k * all).at(-1)[1];
 
-const MURALS = PLACES.filter((p) => p.kind === 'mural');
+const MURALS = PLACES.filter((p) => SHAPES[p.kind].wall && p.kind !== 'roofsign');
 /** Would a tree here stand between a mural and whoever looks at it? */
-export const hidesMural = (x, z) => MURALS.some((p) => { const dx = x - p.x, dz = z - p.z, s = Math.sin(p.h), c = Math.cos(p.h), out = dx * s + dz * c; return out > -1 && out < 16 && Math.abs(dx * c - dz * s) < (p.o.w || 9) / 2 + 3; });
+export const hidesMural = (x, z) => MURALS.some((p) => { const dx = x - p.x, dz = z - p.z, s = Math.sin(p.h), c = Math.cos(p.h), out = dx * s + dz * c; return out > -1 && out < 18 && Math.abs(dx * c - dz * s) < SHAPES[p.kind].wall(p.o).w / 2 + (p.kind === 'mural' ? 3 : 6); });
+
+/** Buildings can overlap on the map; the tall one is the one you see. */
+export function tallestAt(query, x, z) { let best = null; for (const b of query.houses.near(x, z)) if (pointInRing(x, z, b.pts) && (!best || b.h > best.h)) best = b; return best; }
+/** The building a mural or sign hangs on, once that part of town is there. */
+export function wallOf(p, query) { if (!SHAPES[p.kind].wall) return null; const x = p.x - Math.sin(p.h) * 0.6, z = p.z - Math.cos(p.h) * 0.6; return tallestAt(query, x, z); }
 
 export class Finds {
   constructor({ places = PLACES, open = () => globalThis.localStorage } = {}) {
@@ -25,9 +31,9 @@ export class Finds {
   get count() { return this.found.size; }
   get rank() { return rankOf(this.count, this.list.length); }
   /** Looks around the van a few times a second. Returns what is new. */
-  update(dt, car, decade) {
+  update(dt, car, decade, there = () => true) {
     this.wait -= dt; if (this.wait > 0 || car.y < -2) return []; this.wait = F.every;
-    const now = this.list.filter((p) => !this.found.has(p.id) && standing(p, decade) && Math.hypot(p.x - car.x, p.z - car.z) < (p.o.near || F.radius + p.size)); if (!now.length) return now;
+    const now = this.list.filter((p) => !this.found.has(p.id) && standing(p, decade) && Math.hypot(p.x - car.x, p.z - car.z) < (p.o.near || F.radius + p.size) && there(p)); if (!now.length) return now;
     this.found = new Set([...this.found, ...now.map((p) => p.id)]); this.keep(); return now;
   }
   keep() { if (!this.store) return; try { this.store.setItem(KEY, JSON.stringify([...this.found])); } catch (e) { console.warn('The list of finds could not be saved', e); this.store = null; } }

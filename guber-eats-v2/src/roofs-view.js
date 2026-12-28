@@ -2,12 +2,16 @@
 import * as THREE from 'three';
 import { solidsToGeometry } from './locals-view.js';
 import { ball, box, cyl } from './local-shapes.js';
-import { pointInRing } from './util.js';
+import { tallestAt } from './finds.js';
 
 const WHITE = 0xf0e8d6, SLATE = 0x4a4f58, BRICK = 0x8c4a38, GOLD = 0xd9b04a, COPPER = 0x86b39f, DARK = 0x3d4044, STONE = 0xcfc6b5, Q = Math.PI / 4;
 const four = (y, r, h, c, top = 0.02) => cyl(0, y, 0, r, top, h, c, 0, Q), cross = (y, k = 1, c = GOLD) => [box(0, y + 0.8 * k, 0, 0.14 * k, 1.6 * k, 0.14 * k, c), box(0, y + 1.05 * k, 0, 0.85 * k, 0.14 * k, 0.14 * k, c)];
 const louvres = (y, w) => [0, 1, 2, 3].map((i) => box(Math.sin(i * Math.PI / 2) * (w / 2), y, Math.cos(i * Math.PI / 2) * (w / 2), i % 2 ? 0.12 : w * 0.5, w * 0.7, i % 2 ? w * 0.5 : 0.12, SLATE));
 export const ROOF = {
+  /** The Statehouse never got its dome: a round drum with a low cone, which people call the hatbox. */
+  drum: () => [box(0, 0.8, 0, 26, 3, 26, STONE), cyl(0, 6, 0, 10.6, 10.6, 9, 0xe0d8c6), ...Array.from({ length: 14 }, (_, i) => box(Math.cos(i * 0.4488) * 10.55, 6, Math.sin(i * 0.4488) * 10.55, 0.9, 6.6, 1.1, STONE, 0, -i * 0.4488)), ...Array.from({ length: 14 }, (_, i) => box(Math.cos((i + 0.5) * 0.4488) * 10.5, 6.2, Math.sin((i + 0.5) * 0.4488) * 10.5, 0.4, 4.2, 1.6, SLATE, 0, -(i + 0.5) * 0.4488)), cyl(0, 10.9, 0, 11.4, 11.4, 0.9, STONE), cyl(0, 12.6, 0, 10.8, 0.6, 2.6, SLATE)],
+  plant: () => [box(0, 2, 0, 17, 5, 13, SLATE), box(0, 4.7, 0, 17.6, 0.4, 13.6, DARK), ...[-5, 0, 5].map((x) => cyl(x, 5.4, 0, 1.7, 1.7, 1.3, STONE)), cyl(7, 9, 4, 0.12, 0.06, 9, WHITE)],
+  masts: () => [box(0, 2, 0, 20, 5, 15, SLATE), ...[-6, 6].flatMap((x) => [cyl(x, 12, 0, 0.35, 0.12, 17, WHITE), ...[8, 13, 18].map((y) => cyl(x, y, 0, 0.36, 0.3, 1.2, 0xc4333b)), ball(x, 20.6, 0, 0.45, 1, 0xff3b2a)]), cyl(0, 6, 4, 2.2, 0.6, 1.4, WHITE, 0.9)],
   steeple: () => [box(0, 1.6, 0, 3.4, 5.2, 3.4, BRICK), box(0, 4.3, 0, 3.8, 0.3, 3.8, STONE), box(0, 5.9, 0, 2.7, 3, 2.7, WHITE), ...louvres(5.9, 2.72), four(11.4, 2.1, 8, SLATE), ...cross(15.2)],
   belfry: () => [box(0, 0.9, 0, 2.2, 3.8, 2.2, WHITE), ...louvres(1.6, 2.22), four(4.5, 1.9, 3.4, SLATE), ...cross(6, 0.8)],
   spire: () => [box(0, 0.8, 0, 2, 3.6, 2, WHITE), cyl(0, 7, 0, 1.05, 0.02, 9, WHITE)],
@@ -28,7 +32,7 @@ export class RoofView {
     this.query = query; this.byPiece = new Map(); this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
     for (const [x, z, h, kind] of rows) { const k = homeOf(x / 10, z / 10); if (!this.byPiece.has(k)) this.byPiece.set(k, []); this.byPiece.get(k).push({ x: x / 10, z: z / 10, h, kind }); }
   }
-  under(x, z) { for (const b of this.query.houses.near(x, z)) if (pointInRing(x, z, b.pts)) return b; return null; }
+  under(x, z) { return tallestAt(this.query, x, z); }
   build(key) {
     const out = { position: [], normal: [], color: [] }, ranges = new Map(), spot = new THREE.Object3D(), here = (this.byPiece.get(key) || []).map((r) => ({ ...r, b: this.under(r.x, r.z) })).filter((r) => r.b).sort((a, b) => a.b.id - b.b.id); this.byPiece.delete(key); if (!here.length) return null;
     for (const r of here) {

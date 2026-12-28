@@ -29,13 +29,13 @@ Local details (the user, 2026-12-28 04:10: "keep adding local details to columbu
 Rules: real places, dates and positions come from a source (OpenStreetMap or a page, noted in the data file); unsure years are marked; invented jokes read as jokes. Never draw a real mural or statue as if it were a copy: own simple shapes. No private homes. Each batch is its own commit, so the user can take one back out. Watch frame rate (16.7 ms in Chrome) and download size.
 - [x] L1. Finds: a "Local Knowledge" counter. Drive past a detail and it is logged for good, by part of town, on the pause screen
 - [x] L2. Statues, fountains and plaques at their real spots (murals: with L8)
-- [ ] L3. Landmark shapes: the big buildings downtown, on campus and in the Short North that are still plain boxes
+- [x] L3. Landmark shapes: the big buildings downtown, on campus and in the Short North that are still plain boxes
 - [x] L4. By decade: no Short North arches in the 1990s (they came back in 2002), and buildings, signs and riverfront that changed
 - [x] L5. Festivals by decade: ComFest, Doo Dah Parade, Gallery Hop, Red White & Boom, Jazz & Rib Fest, Arts Festival, Independents' Day and more, each only where and when it ran
 - [x] L6. Street furniture at real spots: bus stops, hydrants, mailboxes, benches, bike racks, traffic lights
 - [x] L7. Names on real buildings: churches, theatres, schools, libraries, hotels
 - [x] L8. Side street and alley details, off High Street, the hard ones to find
-- [ ] L9. Flyers, stickers, yard signs and marquees by decade (jokes)
+- [x] L9. Flyers, stickers, yard signs and marquees by decade (jokes)
 
 Waiting for the user: house venues (private addresses, public repo); corrections to the venue years; the 70s, 80s or alternate reality bonus modes.
 
@@ -64,3 +64,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28 04:45: L6 done, 3,690 pieces of street furniture, light ones can be knocked over, hydrants spray. Next: L7, L3, L8, L9.
 - 2026-12-28 05:00: L7 done, about 1,170 more real names over doors, and 70 or so steeples, domes and towers on real roofs (part of L3). Next: rest of L3, L8, L9.
 - 2026-12-28 05:00: sound effects quieter with a dial (the user asked). L8 done: 13 murals on real walls, and 10,325 pieces of yard, curb, alley and cafe clutter of 39 kinds, by decade. Next: L9 flyers and marquees, rest of L3.
+- 2026-12-28 05:20: L3 (theatre blades, marquees that change by decade, roof signs, tower tops, the Statehouse drum) and L9 (7,926 flyers, 80 jokes by decade) done, 164 finds. All of L1 to L9 ticked. The run goes on until 2026-12-29 12:00: next L10 more finds, people and vehicles from local life.

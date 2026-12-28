@@ -3,7 +3,8 @@
    Positions are OpenStreetMap's (c) contributors, read 2026-12-28, unless a line says otherwise.
    By hand: the Santa Maria (Battelle Riverfront Park, 1991 to August 2014, 98 ft: Wikipedia, WOSU) and Columbus at City Hall (its south front; it came down in July 2020, so it stands through the 2010s).
    Murals: places are OpenStreetMap's where it has them. The Mona Lisa (1990, Pearl and Cedar Alleys) and Short North Gothic (2002) are matched to unnamed mural points by Claude; sources disagree on where the second one was. Arena District Wall, The Clintonville Cardinal and Budget Soup are made up. The pictures are our own.
-   Options: near = metres at which it counts as found, h0 = heading, afloat = stands in the river, y = height of its foot, the rest belongs to the shape. */
+   Theatres: the buildings are real, the words on the marquees are jokes. The Southern reopened in 1998 and the Lincoln in 2009; what the Garden was in each decade is from memory.
+   Options: st = the street a wall sign must look at, near = metres at which it counts as found, h0 = heading, afloat = stands in the river, y = height of its foot, the rest belongs to the shape. */
 export const ROWS = `
 flex|Arnold Schwarzenegger Statue|-136|-1089|2014 -|He has been flexing at the Convention Center since before your last raise|
 gavel|Hammer of Justice|-132|309|2008 -|A gavel the size of a bus. Your lease is still binding|
@@ -130,6 +131,39 @@ mural|Peach District|-1031|-3092|?2015 -|A district named for a color of house n
 mural|The Natures|466|0|?2018 -|Faces and flowers on Broad Street. The flowers got the grant|m=natures,w=9,t=4.6
 mural|The Clintonville Cardinal|-1020|-6900||The state bird, in state colors, on a wall somebody else owns|m=cardinal,w=6,t=3.6
 mural|Budget Soup|-900|330|2010 -|Franklinton pop art. Every flavor is a bill|m=soup,w=9,t=4.4
+blade|Ohio Theatre|149|245||Saved from the wrecking ball in 1969. You could use the same phone number|t=OHIO,h=9,bg=7a1f28,st=State
+marquee|Ohio Theatre, 1990s|149|245|1990 - 1999|The organ comes up out of the floor. So does the draft|n=OHIO,t=SUMMER MOVIES/WITH ORGAN/BRING A SWEATER,bg=7a1f28,st=State
+marquee|Ohio Theatre, 2000s|149|245|2000 - 2009|You can see everything from row ZZ except the orchestra|n=OHIO,t=SYMPHONY TONIGHT/CHEAP SEATS/HAVE A POLE,bg=7a1f28,st=State
+marquee|Ohio Theatre, 2010s|149|245|2010 - 2019|The letters are digital now, and one of them is still wrong|n=OHIO,t=BROADWAY TOUR/PARKING EXTRA/A LOT EXTRA,bg=7a1f28,st=State
+marquee|Ohio Theatre, 2020s|149|245|2020 - |They will honor your ticket in a future year, to be announced|n=OHIO,t=SHOW POSTPONED/AGAIN/KEEP THE TICKET,bg=7a1f28,st=State
+blade|Palace Theatre|-107|-10||Under the LeVeque since the twenties. It has seen better bands and paid them|t=PALACE,h=8,bg=8a2f22,st=Broad
+marquee|Palace Theatre, 1990s|-107|-10|1990 - 1999|He does eleven minutes on airline food. You drive a van|n=PALACE,t=COMEDIAN TONIGHT/FROM CABLE/BLAZER INCLUDED,bg=8a2f22,st=Broad
+marquee|Palace Theatre, 2000s|-107|-10|2000 - 2009|He owns the band name. He plays tambourine|n=PALACE,t=REUNION TOUR/ONE ORIGINAL/MEMBER,bg=8a2f22,st=Broad
+marquee|Palace Theatre, 2010s|-107|-10|2010 - 2019|They get paid to talk between songs, and there are no songs|n=PALACE,t=PODCAST LIVE/TWO MEN TALK/SOLD OUT,bg=8a2f22,st=Broad
+marquee|Palace Theatre, 2020s|-107|-10|2020 - |The fees have fees. One of them is named after you|n=PALACE,t=TRIBUTE ACT/TO A TRIBUTE ACT/$89 PLUS FEES,bg=8a2f22,st=Broad
+blade|Southern Theatre|160|735||The oldest one downtown. It slept through the eighties and most of the nineties|t=SOUTHERN,h=8,bg=2a4d63
+marquee|Southern Theatre, 1990s|160|735|1990 - 1999|Dark for almost twenty years. It reopened in 1998, so watch for the paint|n=SOUTHERN,t=CLOSED FOR REPAIRS/SINCE 1979/ALMOST DONE,bg=2a4d63
+marquee|Southern Theatre, 2000s|160|735|2000 - 2009|Built in 1896 so a whisper reaches the back row. So does your ringtone|n=SOUTHERN,t=WE ARE BACK/PERFECT SOUND/NO DRUMMERS,bg=2a4d63
+marquee|Southern Theatre, 2010s|160|735|2010 - 2019|Split eighteen ways, it covers parking for the bass|n=SOUTHERN,t=JAZZ ORCHESTRA/18 PLAYERS/ONE PAYCHECK,bg=2a4d63
+marquee|Southern Theatre, 2020s|160|735|2020 - |Two hundred candles, all of them batteries|n=SOUTHERN,t=STRING QUARTET/PLAYS POP HITS/CANDLES EXTRA,bg=2a4d63
+blade|Lincoln Theatre|1711|-522|2009 -|The heart of Long Street. Everybody who was anybody in jazz came through|t=LINCOLN,h=8,bg=2f3f7a,st=Long
+marquee|Lincoln Theatre, 2010s|1711|-522|2010 - 2019|Reopened in 2009 after years with the lights off. The street remembered it|n=LINCOLN,t=JAZZ IS HOME/KING LINCOLN/SINCE 1928,bg=2f3f7a,st=Long
+marquee|Lincoln Theatre, 2020s|1711|-522|2020 - |Pay the locals. It is right there on the sign|n=LINCOLN,t=LOCAL LEGENDS/PLAY TONIGHT/PAY THEM,bg=2f3f7a,st=Long
+blade|Studio 35|-96|-7084||Beer, pizza and a movie on Indianola, long before that was an app|t=STUDIO35,h=6,bg=8a2f22,st=Indianola
+marquee|Studio 35, 1990s|-96|-7084|1990 - 1999|The dog did his own stunts|n=STUDIO 35,t=DOUBLE FEATURE/BOTH HALVES/STARRING A DOG,bg=8a2f22,st=Indianola,w=5,fit=2.6
+marquee|Studio 35, 2000s|-96|-7084|2000 - 2009|Everybody shouts the lines. Nobody tips the projector|n=STUDIO 35,t=BAD MOVIE NIGHT/ON PURPOSE/THIS TIME,bg=8a2f22,st=Indianola,w=5,fit=2.6
+marquee|Studio 35, 2010s|-96|-7084|2010 - 2019|The third one is the good one. Nobody agrees which third one|n=STUDIO 35,t=CAPITAL CLASSIC/BEER AND SEQUELS/BRING NACHOS,bg=8a2f22,st=Indianola,w=5,fit=2.6
+marquee|Studio 35, 2020s|-96|-7084|2020 - |Hour nineteen is when you start to understand the plot|n=STUDIO 35,t=24 HOUR SCI FI/MARATHON/SHOWER FIRST,bg=8a2f22,st=Indianola,w=5,fit=2.6
+blade|Garden Theater|-416|-2699||A High Street movie house with a sign you can see from two gigs away|t=GARDEN,h=7,bg=2f6b46,st=High
+marquee|Garden Theater, 1990s|-416|-2699|?1990 - 1999|Whatever happened here, do not ask Ed|n=GARDEN,t=FOR LEASE/BRING A MOP/ASK FOR ED,bg=2f6b46,st=High
+marquee|Garden Theater, 2000s|-416|-2699|?2000 - 2009|Four other buildings on this block were condos by lunch|n=GARDEN,t=STILL FOR LEASE/BRING A BIGGER MOP/ED RETIRED,bg=2f6b46,st=High
+marquee|Garden Theater, 2010s|-416|-2699|?2010 - 2019|The seats are new. The ghosts are union|n=GARDEN,t=NOW A STAGE/MUSICALS/IN THE SHORT NORTH,bg=2f6b46,st=High
+marquee|Garden Theater, 2020s|-416|-2699|?2020 - |You know three people in the cast. You are on the list for none of them|n=GARDEN,t=ONE NIGHT ONLY/FOR SIX WEEKS/ACTORS SELL SNACKS,bg=2f6b46,st=High
+roofsign|Wonder Bread Sign|195|-1709||A bread factory, then lofts. The smell was free, and it was the best thing about the rent|t=WONDER/WHO CAN AFFORD THIS,st=4th,w=13,h=3,bg=b3202c,near=60
+roofsign|North Market Sign|-311|-1068|1995 -|Lunch from forty countries. You are allowed to smell all of it|t=NORTH MARKET/LUNCH IS RENT MONEY,st=Spruce,w=13,h=3,bg=2f5a3f,near=60
+roofsign|The Columbus Dispatch Sign|270|130|?1990 - 2015|It printed your band's name once. Wrong, but once|t=THE DISPATCH/YOUR BAND: PAGE D9,st=3rd,w=14,h=3.4,bg=1f2f4a,near=60
+roofsign|Gateway Film Center|-480|-3518|2009 -|Movies where the bars used to be. The floor is less sticky, barely|t=FILM CENTER/FLOORS NOW DRY,w=11,h=2.4,bg=5a2f6b,st=High,near=50
+roofsign|Budd Dairy Sign|198|-2558|?2021 -|A dairy, then nothing, then eleven dollar toast|t=BUDD DAIRY/MILK: MARKET PRICE,st=4th,w=11,h=2.6,bg=27508f,near=50
 `;
 /* Festivals. name | x | z | years | line | colours of the tents | extras (any of: chairs, wheel, float, easels, tubes, flags) | how many tents.
    Sources, searched 2026-12-28: ComFest at Goodale Park since 1993 (WOSU); Doo Dah Parade since 1983 or 1984 (Short North Gazette, PBS); Gallery Hop since 1984 (Short North Alliance);

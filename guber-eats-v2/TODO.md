@@ -160,4 +160,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: shopfronts only on walls that look at a street (`onStreet` in src/buildings.js); they used to go all the way round.
 - [x] L68. Backs of buildings: fire escapes, air conditioners, painted-out ads
 - 2026-12-28: L68 done in the wall shader (`back` in src/facade.js, BACK_SKIN in src/buildings.js): air conditioners, drainpipes, painted-over tags. No fire escapes yet, see L69.
-- [ ] L69. Fire escapes on the backs and alley sides of old brick buildings, three to six floors
+- [x] L69. Fire escapes on the backs and alley sides of old brick buildings, three to six floors
+- 2026-12-28: L69 done: 267 fire escapes (`src/fire-escape.js`, `escapeWall` in src/buildings.js).

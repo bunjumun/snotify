@@ -1,5 +1,6 @@
 /* Real footprints raised to real heights. One mesh per tile; each building keeps its vertex range, so a single one can be taken down later
    (the gentrification mechanic needs exactly that). */
+import { fireEscape, wants } from './fire-escape.js';
 import * as THREE from 'three';
 import { CIVIC } from './civic-list.js';
 import { SKIN, facadeMaterial } from './facade.js';
@@ -102,12 +103,19 @@ const SPECIAL = {
 };
 function area(p) { return Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2; }
 
-function raise(s, b, rng, streetAt) {
+/** The longest back wall of an old brick building with nothing right behind it, or null. */
+export function escapeWall(b, around, streetAt) {
+  if (b.style !== BRICK || b.roof || b.civic) return null; let best = null;
+  b.pts.forEach((a, i) => { const q = b.pts[(i + 1) % b.pts.length], L = Math.hypot(q[0] - a[0], q[1] - a[1]); if (!wants(b.h, L, b.seed) || (best && L <= best.L) || onStreet(a, q, streetAt)) return; const x = (a[0] + q[0]) / 2 + (q[1] - a[1]) / L * 1.6, z = (a[1] + q[1]) / 2 - (q[0] - a[0]) / L * 1.6; if (!around.some((o) => x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1 && inside(x, z, o.pts, 0))) best = { a, q, L }; });
+  return best;
+}
+function raise(s, b, rng, streetAt, around) {
   const sd = b.seed, special = Object.keys(SPECIAL).find((k) => b.name.includes(k)); if (special) return SPECIAL[special](s, b, sd);
   if (b.roof) { s.prism(b.pts, 0, b.h, b.style, sd); s.flat(b.pts, b.h, SKIN.ROOF, sd); gable(s, b, sd, rng); if (streetAt && b.h > 3.6 && rng() < 0.62) { const f = front(b, streetAt); if (f && f.room > 4.2 && f.room < 22) porch(s, b, f, rng); } return; }
   const a = area(b.pts), setback = b.h > 70 && b.style !== 6 && a > 500, y1 = setback ? b.h * (0.78 + rng() * 0.12) : b.h;
   b.pts.forEach((p, i) => { const q = b.pts[(i + 1) % b.pts.length]; s.wallQuad(p, q, 0, y1, b.style + (b.civic ? CIVIC_SKIN : streetAt && SHOPS.has(b.style) && !onStreet(p, q, streetAt) ? BACK_SKIN : 0), sd); }); s.flat(b.pts, y1 - (HOUSE_STYLES.has(b.style) ? 0.1 : PARAPET), SKIN.ROOF, sd);
   if (streetAt && b.h < 26 && b.h > 5 && (b.style === 0 || b.style === 3) && rng() < 0.75) { const f = front(b, streetAt); if (f && f.room < 9) cornice(s, b, f); }
+  const e = streetAt && escapeWall(b, around, streetAt); if (e) for (const f of fireEscape(e.a, e.q, b.h, b.seed)) s.face(f, SKIN.METAL, 0.1);
   const c = centre(b.pts);
   if (setback) { const t = shrink(b.pts, 0.8, c); s.prism(t, y1 - PARAPET, b.h, b.style, sd, y1 - 6); s.flat(t, b.h - PARAPET, SKIN.ROOF, sd); s.box(c[0], b.h - PARAPET, c[1], 9, 5, 7, 0.1, SKIN.METAL, sd); }
   else if (a > 160 && b.style !== 6) { const n = Math.min(7, 1 + Math.floor(a / 420)), w = Math.sqrt(a) * 0.28; for (let i = 0; i < n; i++) { const x = c[0] + (rng() - 0.5) * w * 2, z = c[1] + (rng() - 0.5) * w * 2; if (inside(x, z, b.pts, 2)) s.box(x, y1 - PARAPET, z, 1.4 + rng() * 2.6, 1.1 + rng() * 1.7, 1.3 + rng() * 2, 0.14, SKIN.METAL, rng()); } }
@@ -130,7 +138,7 @@ export function* buildBuildings(list, tileSize, [ox, oz] = [0, 0], streetAt = nu
   const mat = facadeMaterial(), tiles = new Map();
   for (const b of list) { const k = `${Math.floor(((b.x0 + b.x1) / 2 - ox) / tileSize)},${Math.floor(((b.z0 + b.z1) / 2 - oz) / tileSize)}`; if (!tiles.has(k)) tiles.set(k, []); tiles.get(k).push(b); }
   for (const group of tiles.values()) {
-    const s = new Shell(), ranges = new Map(); for (const [n, b] of group.entries()) { const from = s.count; raise(s, b, mulberry32(b.id + 99), streetAt); ranges.set(b.id, [from, s.count - from]); if (n % 12 === 11) yield null; }
+    const s = new Shell(), ranges = new Map(); for (const [n, b] of group.entries()) { const from = s.count; raise(s, b, mulberry32(b.id + 99), streetAt, group); ranges.set(b.id, [from, s.count - from]); if (n % 12 === 11) yield null; }
     const m = s.mesh(mat); m.userData.ranges = ranges; yield m;
   }
 }

@@ -259,9 +259,13 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L161. Fourth round of finds: longest gaps between finds along the streets people actually drive
 - [x] L162. More order notes, venue load-in lines and landlord texts
 - [ ] L163. Look at the finds and fronts nobody has checked in place yet, a dozen per neighborhood, fix what sits wrong
-- [ ] L164. Trophies on the pause screen for seeing whole sets (all the sky things, all the DJs' stories, every cyclist)
+- [x] L164. Trophies on the pause screen for seeing whole sets (all the sky things, all the DJs' stories, every cyclist)
 - [ ] L165. Alley murals and garage doors painted by decade
 - [ ] L166. Frame check of the box version on campus and downtown after ship 142
+- [ ] L167. Garage doors along the alleys, open and shut: bands practicing, a car on blocks, a whole living room
+- [ ] L168. Chalkboards and sandwich boards by decade outside food spots
+- [ ] L169. Holiday decorations left up too long, a few houses each
+- [ ] L170. Birds, cats and dogs in windows and on sills
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
@@ -351,3 +355,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L161: 97 more finds on the emptiest corners from the least used shapes.
 - 2026-12-28: L162: 48 more messages, 40 a decade; Kevin and the drum key now runs from 1994 to today.
 - 2026-12-28: One bad frame no longer freezes the game: it is logged and skipped; 180 bad ones in a row show the error screen. Sky oddities speak at most once in 50 seconds.
+- 2026-12-28: L164: scrapbook on the pause screen, 401 things in 11 pages, kept for good; a full page says so. The driving display is hidden while paused.

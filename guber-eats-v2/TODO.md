@@ -256,8 +256,12 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L158. Corner stores: ice freezers, propane cages, lottery signs, a cat
 - [x] L159. Cyclists riding along the side streets by decade: couriers, tall bikes, a cello on a bike, the pedal parade
 - [ ] L160. Church, school and bar league softball on open fields? (check what the courts already have first)
-- [ ] L161. Fourth round of finds: longest gaps between finds along the streets people actually drive
-- [ ] L162. More order notes, venue load-in lines and landlord texts
+- [x] L161. Fourth round of finds: longest gaps between finds along the streets people actually drive
+- [x] L162. More order notes, venue load-in lines and landlord texts
+- [ ] L163. Look at the finds and fronts nobody has checked in place yet, a dozen per neighborhood, fix what sits wrong
+- [ ] L164. Trophies on the pause screen for seeing whole sets (all the sky things, all the DJs' stories, every cyclist)
+- [ ] L165. Alley murals and garage doors painted by decade
+- [ ] L166. Frame check of the box version on campus and downtown after ship 142
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
@@ -343,5 +347,6 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L158: corner store clutter outside 444 food spots, 7 kinds (ice boxes, the lottery cat, a man in a bear suit).
 - 2026-12-28: L154: box version after ship 139, Short North 2010s, whole town loaded: 1,800 frames, median 16.7 ms, 95% under 16.8, slowest 18.5, none over 25; 1,319 draw calls, 2.8 M triangles, heap 989 MB before cleanup.
 - 2026-12-28: L156: 5,021 balconies on the street side of mid-sized buildings, 19 kinds by decade (laundry, drums, satellite dishes, home offices). Which buildings have them is made up.
-- 2026-12-28:
 - 2026-12-28: L159 (and L157): 14 kinds of cyclists on the sidewalks by decade (a cello by bike, tall bikes, a whole drum kit, an e-bike), who hop aside like the walking groups. Chatter now gives way when messages are waiting.
+- 2026-12-28: L161: 97 more finds on the emptiest corners from the least used shapes.
+- 2026-12-28: L162: 48 more messages, 40 a decade; Kevin and the drum key now runs from 1994 to today.

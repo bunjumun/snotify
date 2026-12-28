@@ -215,7 +215,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L116. What floats, flies or parks on the rivers
 - [ ] L117. Mailboxes, hydrants and signal boxes painted by artists, by neighborhood
 - [ ] L118. Tiny things on the sidewalk: chalk, hopscotch, lost cat posters, gum, band stickers
-- [ ] L119. Roof edges and walls: ghost signs of businesses long gone
+- [x] L119. Roof edges and walls: ghost signs of businesses long gone
 - [ ] L120. More radio news, passenger shouts and order notes that name the new things
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
@@ -258,3 +258,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L113: 52 more plaques from Wikipedia articles, sources in tools/plaque-third-src.mjs. Finds: 1,341.
 - 2026-12-28: L115: a line and a door person outside every venue open that decade; six feet apart in the 2020s. A demolished venue loses its line.
 - 2026-12-28: L116: 763 things drift on the rivers: geese, ducklings, swan boats, a kick drum, scooters from 2018.
+- 2026-12-28: L119: 425 ghost signs, 24 made-up trades, paint wears off by the decade, kept off walls with shop signs.

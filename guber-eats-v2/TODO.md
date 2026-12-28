@@ -180,7 +180,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L80. More finds: a second pass of every neighborhood, 100 or more
 - [x] L81. Billboards and bench ads, second helping
 - [x] L82. More walkers: who is out, by part of town
-- [ ] L83. Things in the sky and at night: more blimps, birds in lines, fireflies in June yards, bats at dusk
+- [x] L83. Things in the sky and at night: more blimps, birds in lines, fireflies in June yards, bats at dusk
 - [x] L84. Real history plaques, second helping (30 more, looked up)
 - [x] L85. Record shops, thrift stores and diners: their back rooms, sidewalk tables and sale bins on the walk
 - [x] L86. What dispatch texts you between orders, by decade
@@ -202,3 +202,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L85: 18 kinds of things shops put out on the walk (`src/shop-walk-kinds.js`), three to a named shop. Back rooms not done.
 - 2026-12-28: L88: 81 finds about the working musician's bad luck, 14 shapes (`src/luck-shapes.js`, `tools/luck-src.mjs`); living people in every find now have skin, hair, trousers and a mask (`folk` in src/local-shapes.js).
 - 2026-12-28: L92: 86 word boards outside real churches and schools (`tools/pulpit-src.mjs`); pale boards now get dark ink, they were unreadable.
+- 2026-12-28: L83: fireflies, bats, geese in a V, and 2020s delivery drones (`src/dusk-life.js`, `src/dusk-view.js`).

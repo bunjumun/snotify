@@ -102,9 +102,12 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28 10:05: L31 done: 76 finds for the emptiest parts of town (tools/more-src.mjs), 422 in all, no neighborhood under 14. A comma inside an option cuts it short. Next: L30, then L32.
 - [x] L32. More finds still for Arena District, Scioto Mile and SoHud, and herons on the river
 - 2026-12-28 10:25: L30 and L32 done: 17 street acts, two herons, two anglers and more finds (tools/acts-src.mjs, src/act-shapes.js), 459 finds. Next: L33.
-- [ ] L33. Campus traditions by decade: the marching band on the move, script practice, graduation gowns, move-in day
+- [x] L33. Campus traditions by decade: the marching band on the move, script practice, graduation gowns, move-in day
 - [x] L34. Backyards: pools, trampolines, sheds, clotheslines, treehouses, in the real gaps behind houses
 - [x] L35. Roof life downtown: water tanks, AC units, antennas, a rooftop bar from 2010 on
 - [ ] L36. What the marquees and venue signs say changes with every gig played
 - [ ] L37. A frame and memory check of everything since L20 on the box version, all four decades
 - 2026-12-28 11:00: L34 and L35 done: about 17,000 yard things (13 kinds) and 18,000 roof things (12 kinds), some only in certain decades (src/behind.js). Next: L33.
+- 2026-12-28 11:35: L33 done: 32 campus finds (tools/campus-src.mjs, src/campus-shapes.js), the band spelling its word among them; 491 finds. `open=13` on a row keeps trees that far away. Next: L36.
+- [ ] L38. Festival and holiday weeks by month of play: leaf piles, pumpkins, string lights, snowmen on the porches
+- [ ] L39. More animals: geese on the river, squirrels on the poles, a loose dog that follows the van a block

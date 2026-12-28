@@ -2,6 +2,7 @@
    a solid is [form, x, y, z, a, b, c, colour, turn about x, y, z]. box: width, height, depth. cyl: bottom radius, top radius, height. ball: radius, stretch up. ring: radius, tube.
    +z is the front. size: how much ground it takes. solid: radius and height that stop the van, none = drive through. */
 import { actShapes } from './act-shapes.js';
+import { campusShapes } from './campus-shapes.js';
 import { parkShapes } from './park-shapes.js';
 import { sceneShapes } from './scene-shapes.js';
 import { townShapes } from './town-shapes.js';
@@ -64,6 +65,7 @@ export const SHAPES = {
   sign: { size: () => 1.9, solid: () => null, text: (o) => ({ lines: o.t.split('/'), w: 3.5, h: 1.75, y: 2.35, z: 0.07, bg: o.bg }), make: (o) => [box(0, 2.35, 0, 3.7, 1.95, 0.1, 0xf0e8d6), ...[-1.5, 1.5].map((x) => box(x, 1.2, 0, 0.14, 2.4, 0.14, WOOD))] },
   ...wallSigns({ box, ball }),
   ...actShapes({ box, cyl, ball, ring, person }),
+  ...campusShapes({ box, cyl, ball, ring, person }),
   ...parkShapes({ box, cyl, ball, ring }),
   ...sceneShapes({ box, cyl, ball, ring, person }),
   ...townShapes({ box, cyl, ball, ring, person, plinth }),

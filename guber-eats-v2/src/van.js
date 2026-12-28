@@ -62,7 +62,7 @@ function vanFlankCanvas(T, id, dec, S, rng, frontLeft) {
   }
   for (const ax of [55 + 0.18 * 450, 55 + 0.82 * 450]) { g.fillStyle = '#050506'; g.beginPath(); g.arc(X(ax), Y(256), T.arch * sx, Math.PI, 0); g.fill(); } // arches
   if (id === 'struggle') { sprayText(g, 'lakehorse', X(350), Y(154), 56 * sx, rng, '#17171a'); label('GUBER EATS', 277, 232, 24, '#17171a', T.body, 5, 3, 900); }
-  else if (id === 'middle') { label('lakehorse', 410, 143, 29, '#f4f5f7', null, 0, 1.5, 800); rect(352, 151, 116, 2.5, dec.accent); label('GUBER EATS', 282, 230, 24, '#17171a', T.body, 5, 3, 900); }
+  else if (id === 'middle') { label(dec.name || 'lakehorse', 410, 143, 29, '#f4f5f7', null, 0, 1.5, 800); rect(352, 151, 116, 2.5, dec.accent); label('GUBER EATS', 282, 230, 24, '#17171a', T.body, 5, 3, 900); }
   else { label('lakehorse', 280, 218, 35, '#17171a', '#f4f5f7', 7, 1.5, 800); rect(198, 225, 164, 2.5, dec.accent); label('GUBER EATS', 280, 238, 14, '#17171a', '#f4f5f7', 4, 2, 900); }
   return c;
 }

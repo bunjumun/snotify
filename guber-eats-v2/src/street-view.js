@@ -7,7 +7,7 @@ import { mulberry32 } from './util.js';
 import { buildVan } from './van.js';
 import { Walkers } from './walkers.js';
 
-const MAX = Config.people.count, SHOW = 420, LOOK = { year: 2020, accent: '#35c96b', night: false, plate: '5 STARS' };
+const MAX = Config.people.count, SHOW = 420, LOOK = { year: 2020, accent: '#35c96b', night: false, plate: '5 STARS', name: 'top rated' };
 
 export class PeopleView {
   constructor(query) { this.query = query; this.group = new THREE.Group(); this.figures = new Figures(this.group, MAX, { legs: (i) => ['#2f3a52', '#4a4a4f', '#6a5a44', '#23252b'][i % 4], torso: (i) => SHIRTS[(i * 5 + 3) % 8], head: (i) => SKINS[(i * 7 + 2) % 6] }); this.hair = many(this.group, cap(1.72, 0.17, 0.46), paint('#ffffff', { roughness: 0.95 }), MAX); for (let i = 0; i < MAX; i += 1) this.hair.setColorAt(i, tint(HAIR[(i * 3 + 1) % 8])); }

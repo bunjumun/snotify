@@ -30,6 +30,8 @@ const folk = (x, y, z, c, o = {}) => {
   const hands = arms.map(([, ax, ay, az, , h, , , , , rz]) => box(ax + Math.sin(rz) * h * 0.5, ay - Math.cos(rz) * h * 0.5, az, 0.12 * k, 0.12 * k, 0.13 * k, skin, 0, 0, rz));
   return [dye(left, legs), dye(right, legs), chest, dye(head, skin), ...arms, ...hands, ball(x, y + 1.7 * k, z - 0.03 * k, 0.158 * k, 1, HAIR[(n >> 1) % 5]), box(x, y + 1.59 * k, z + 0.115 * k, 0.2 * k, 0.13 * k, 0.08 * k, MASKS[(n >> 2) % 5])];
 };
+/** Everybody outdoors, dressed and masked. */
+export { folk as person };
 const plinth = (h, w = 1.5, c = STONE) => [box(0, 0.15, 0, w + 0.5, 0.3, w + 0.5, c), box(0, 0.3 + h / 2, 0, w, h, w, c), box(0, 0.36 + h, 0, w + 0.24, 0.14, w + 0.24, c)];
 const top = (h) => h + 0.43;
 /* Which bars of a pocket calculator digit are on: top, top right, bottom right, bottom, bottom left, top left, middle. */

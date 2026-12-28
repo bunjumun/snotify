@@ -158,4 +158,6 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [ ] L67. Second helping for the thinnest parts after this count
 - 2026-12-28: L65 was there already (tools/scene-src.mjs). L66 done: what walkers shout depends on part of town, decade and what they carry (src/shouts.js), about 120 lines, was 10.
 - 2026-12-28: shopfronts only on walls that look at a street (`onStreet` in src/buildings.js); they used to go all the way round.
-- [ ] L68. Backs of buildings: fire escapes, air conditioners, painted-out ads
+- [x] L68. Backs of buildings: fire escapes, air conditioners, painted-out ads
+- 2026-12-28: L68 done in the wall shader (`back` in src/facade.js, BACK_SKIN in src/buildings.js): air conditioners, drainpipes, painted-over tags. No fire escapes yet, see L69.
+- [ ] L69. Fire escapes on the backs and alley sides of old brick buildings, three to six floors

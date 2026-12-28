@@ -7,7 +7,7 @@ import { mulberry32, pairs } from './util.js';
 
 const PARAPET = 0.5, EAVE = 0.45, HOUSE_STYLES = new Set([1, 2]);
 /** Added to a wall style: the same wall with no shopfront. The shader rounds the style and looks at what is left. */
-const CIVIC_SKIN = 0.2, BRICK = 0, OFFICE = 3;
+const CIVIC_SKIN = 0.2, BACK_SKIN = 0.4, BRICK = 0, OFFICE = 3;
 
 export class Shell {
   constructor() { this.pos = []; this.nor = []; this.wall = []; this.skin = []; }
@@ -106,7 +106,7 @@ function raise(s, b, rng, streetAt) {
   const sd = b.seed, special = Object.keys(SPECIAL).find((k) => b.name.includes(k)); if (special) return SPECIAL[special](s, b, sd);
   if (b.roof) { s.prism(b.pts, 0, b.h, b.style, sd); s.flat(b.pts, b.h, SKIN.ROOF, sd); gable(s, b, sd, rng); if (streetAt && b.h > 3.6 && rng() < 0.62) { const f = front(b, streetAt); if (f && f.room > 4.2 && f.room < 22) porch(s, b, f, rng); } return; }
   const a = area(b.pts), setback = b.h > 70 && b.style !== 6 && a > 500, y1 = setback ? b.h * (0.78 + rng() * 0.12) : b.h;
-  b.pts.forEach((p, i) => { const q = b.pts[(i + 1) % b.pts.length]; s.wallQuad(p, q, 0, y1, b.style + (b.civic || (streetAt && SHOPS.has(b.style) && !onStreet(p, q, streetAt)) ? CIVIC_SKIN : 0), sd); }); s.flat(b.pts, y1 - (HOUSE_STYLES.has(b.style) ? 0.1 : PARAPET), SKIN.ROOF, sd);
+  b.pts.forEach((p, i) => { const q = b.pts[(i + 1) % b.pts.length]; s.wallQuad(p, q, 0, y1, b.style + (b.civic ? CIVIC_SKIN : streetAt && SHOPS.has(b.style) && !onStreet(p, q, streetAt) ? BACK_SKIN : 0), sd); }); s.flat(b.pts, y1 - (HOUSE_STYLES.has(b.style) ? 0.1 : PARAPET), SKIN.ROOF, sd);
   if (streetAt && b.h < 26 && b.h > 5 && (b.style === 0 || b.style === 3) && rng() < 0.75) { const f = front(b, streetAt); if (f && f.room < 9) cornice(s, b, f); }
   const c = centre(b.pts);
   if (setback) { const t = shrink(b.pts, 0.8, c); s.prism(t, y1 - PARAPET, b.h, b.style, sd, y1 - 6); s.flat(t, b.h - PARAPET, SKIN.ROOF, sd); s.box(c[0], b.h - PARAPET, c[1], 9, 5, 7, 0.1, SKIN.METAL, sd); }

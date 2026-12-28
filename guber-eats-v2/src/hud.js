@@ -17,6 +17,8 @@ export class Hud {
   toast(big, small = '', kind = 'plain') { const t = this.el.toast, b = document.createElement('b'), s = document.createElement('span'); writeText(b, big); writeText(s, small); t.replaceChildren(b, s); t.dataset.kind = kind; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); this.busy = Math.max(1.9, 0.9 + small.length * 0.028); t.style.animationDuration = `${this.busy}s`; /* long ones stay up long enough to read */ }
   /** Shown once the message now on screen has gone. */
   later(...message) { this.queue.push(message); }
+  /** Chatter: said only if nothing much is waiting, so it never holds up the rent. */
+  aside(...message) { if (this.queue.length < 2) this.queue.push(message); }
   message(dt) { this.busy -= dt; if (this.busy <= 0 && this.queue.length) this.toast(...this.queue.shift()); }
   update(dt, G) {
     this.message(dt); const E = this.el, c = G.car, O = G.orders, T = O.target, look = this.route && this.route.dist > 14 ? RoadGraph.ahead(this.route, 26) : T;

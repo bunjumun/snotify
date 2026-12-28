@@ -91,5 +91,8 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L24. On the river: rowers, kayaks, herons, a barge of condos
 - [x] L25. Outside the clubs: a line at the door, load-in, smokers, a merch table
 - 2026-12-28 08:55: L21 to L25 done (tools/scene-src.mjs, src/scene-shapes.js): crossed out Ms, tailgates, garage bands, 16 building sites and 8 cranes, rowers, kayaks, a condo barge, and a line at the door of every open venue. The dressed set piece rows have no name, so they are not finds. No herons on the river yet. Next: L26.
-- [ ] L26. Orders with local detail: what was ordered, the note to the driver, by part of town and decade
-- [ ] L27. What the radio says as you cross into a neighborhood, by decade
+- [x] L26. Orders with local detail: what was ordered, the note to the driver, by part of town and decade
+- [x] L27. What the radio says as you cross into a neighborhood, by decade
+- 2026-12-28 09:10: L26 and L27 done: about 150 things to order and notes to the driver (src/order-words.js), 180 or so radio lines for 18 parts of town (src/radio.js), dealt so none repeats before the rest have been heard. Next: L28.
+- [ ] L28. The road itself: potholes, patches, manholes, chalk, painted crossings, by decade
+- [ ] L29. Overhead: utility poles and wires down the alleys, shoes on a wire, string lights

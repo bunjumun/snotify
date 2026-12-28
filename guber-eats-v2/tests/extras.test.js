@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BILLBOARDS, clear, legsOf } from '../src/billboards.js';
-import { GIG_ITEMS, ITEMS, OrderBook } from '../src/orders.js';
+import { OrderBook } from '../src/orders.js';
+import { itemsFor } from '../src/order-words.js';
 import { mulberry32 } from '../src/util.js';
 import { city, graph, map, overDrop } from './world.js';
 
@@ -12,5 +13,5 @@ test('every billboard stands on open ground, off the road, the freeway and the r
 });
 test('every order is for one silly thing, and bands ask for band things', () => {
   const O = new OrderBook({ food: map.food, graph, city, rng: mulberry32(4), run: { wage: 1, tips: 1, era: { decade: 2010 } } }), car = { x: -343, z: -2300, h: 0 }, from = O.places.find((p) => Math.hypot(p.x - car.x, p.z - car.z) < 400), seen = new Set();
-  for (let i = 0; i < 80; i += 1) { const o = O.makeOrder(from, car); assert.ok((o.venue ? GIG_ITEMS : ITEMS).includes(o.item), o.item); seen.add(o.item); } assert.ok(seen.size > 10);
+  for (let i = 0; i < 80; i += 1) { const o = O.makeOrder(from, car); assert.ok(itemsFor(O.run?.era.decade, !!o.venue).includes(o.item), o.item); seen.add(o.item); } assert.ok(seen.size > 10);
 });

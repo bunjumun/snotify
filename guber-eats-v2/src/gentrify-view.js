@@ -2,7 +2,9 @@
 import * as THREE from 'three';
 import { SKIN, facadeMaterial } from './facade.js';
 import { Shell, footprintCentre } from './buildings.js';
+import { amenityOf, edgeOf } from './amenities.js';
 import { Config } from './config.js';
+import { solidsToGeometry } from './locals-view.js';
 import { towerSign } from './signs.js';
 import { towerBanners } from './tower-banners.js';
 
@@ -19,7 +21,7 @@ export function letGo(old) { for (const k of Object.keys(old.attributes)) if (k 
 
 export class GentrifyView {
   constructor() {
-    this.group = new THREE.Group(); this.mat = facadeMaterial(); this.home = new Map(); this.signs = new Map(); this.gone = new Set(); this.moving = []; this.tiles = new Map();
+    this.group = new THREE.Group(); this.mat = facadeMaterial(); this.home = new Map(); this.signs = new Map(); this.gone = new Set(); this.moving = []; this.tiles = new Map(); this.shapes = new Map(); this.toys = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
     const g = new THREE.BufferGeometry(); this.dust = { p: new Float32Array(PUFFS * 3).fill(-999), v: new Float32Array(PUFFS * 3), life: new Float32Array(PUFFS), next: 0 }; g.setAttribute('position', new THREE.BufferAttribute(this.dust.p, 3)); g.setAttribute('aLife', new THREE.BufferAttribute(this.dust.life, 1));
     this.puffs = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uH: { value: 800 } }, vertexShader: 'attribute float aLife; uniform float uH; varying float vL; void main() { vL = aLife; vec4 m = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * m; gl_PointSize = min(uH * .55, uH * (3.2 + 5. * (1. - aLife)) / max(1., -m.z)); }', fragmentShader: 'varying float vL; void main() { float d = length(gl_PointCoord - .5) * 2.; float a = smoothstep(1., .1, d) * smoothstep(0., .5, vL) * .5; if (a < .01) discard; gl_FragColor = vec4(vec3(.42, .33, .31), a); }' })); this.puffs.frustumCulled = false; this.group.add(this.puffs);
   }
@@ -42,7 +44,9 @@ export class GentrifyView {
     const tiles = new Map(); for (const [b, h] of list) { this.gone.add(b.id); for (const sign of this.signs.get(b.id) || []) this.wipe(sign); const home = this.home.get(b.id); this.wipe(home); if (!tiles.has(home.m)) tiles.set(home.m, []); tiles.get(home.m).push([b, h]); }
     for (const [tile, towers] of tiles) this.keep(tile, towers);
   }
-  keep(tile, towers) { const t = this.tiles.get(tile) || { s: new Shell(), mesh: null }; for (const [b, h] of towers) { tower(t.s, b, h); this.group.add(towerSign(b, h)); const cloth = towerBanners(b, h, this.gap); if (cloth) this.group.add(cloth); } if (t.mesh) { this.group.remove(t.mesh); t.mesh.geometry.dispose(); } t.mesh = t.s.mesh(this.mat); this.group.add(t.mesh); this.tiles.set(tile, t); }
+  keep(tile, towers) { const t = this.tiles.get(tile) || { s: new Shell(), mesh: null }; for (const [b, h] of towers) { tower(t.s, b, h); this.group.add(towerSign(b, h)); const cloth = towerBanners(b, h, this.gap); if (cloth) this.group.add(cloth); this.amenity(b, h); } if (t.mesh) { this.group.remove(t.mesh); t.mesh.geometry.dispose(); } t.mesh = t.s.mesh(this.mat); this.group.add(t.mesh); this.tiles.set(tile, t); }
+  /** What the tenants pay extra for, on the roof where the street can see it. */
+  amenity(b, h) { const e = edgeOf(b, this.gap); if (!e) return; const k = amenityOf(b); if (!this.shapes.has(k.id)) this.shapes.set(k.id, solidsToGeometry(k.make())); const m = new THREE.Mesh(this.shapes.get(k.id), this.toys); m.position.set(e.x, h - 0.5, e.z); m.rotation.y = e.h; m.scale.setScalar(Math.max(1, Math.min(1.8, h / 30, e.L / 7))); m.castShadow = true; this.group.add(m); }
   burst(b) { const D = this.dust; for (let i = 0; i < 46; i++) { const k = D.next = (D.next + 1) % PUFFS, a = b.pts[i % b.pts.length], c = b.pts[(i + 1) % b.pts.length], t = Math.random(), q = Math.random() * 6.283; D.p.set([a[0] + (c[0] - a[0]) * t, 0.5 + Math.random() * 5, a[1] + (c[1] - a[1]) * t], k * 3); D.v.set([Math.cos(q) * 3.4, 1.5 + Math.random() * 3.4, Math.sin(q) * 3.4], k * 3); D.life[k] = 1; } }
   update(dt, height) {
     const D = this.dust; this.puffs.material.uniforms.uH.value = height; if (D.life.some((l) => l > 0)) { for (let i = 0; i < PUFFS; i++) { if (D.life[i] <= 0) continue; D.life[i] = Math.max(0, D.life[i] - dt / 1.9); for (let k = 0; k < 3; k++) { D.p[i * 3 + k] += D.v[i * 3 + k] * dt; D.v[i * 3 + k] *= 1 - 1.3 * dt; } } this.puffs.geometry.attributes.position.needsUpdate = this.puffs.geometry.attributes.aLife.needsUpdate = true; this.puffs.visible = true; } else this.puffs.visible = false;

@@ -6,6 +6,7 @@ import { FestivalView } from './festival-view.js';
 import { SCRAPS, Scrapbook } from './scrapbook.js';
 import { GarageView } from './garage-view.js';
 import { EavesView } from './eaves-view.js';
+import { amenityOf, edgeOf } from './amenities.js';
 import { steady } from './steady.js';
 import { BIKE_CREWS } from './bike-crews.js';
 import { Crews } from './crews.js';
@@ -340,7 +341,7 @@ class Game {
   /** A mural or a marquee goes when its building does. */
   hangs(p) { if (!outNow(p, this.weather)) return false; return !this.town?.taken.size || !this.town.taken.has(wallOf(p, this.query)?.id); }
   gentrify(b) {
-    const g = this.town.take(b); if (!g) return; this.gentry.replace(b, g.height); this.behind.clear(b); this.porchRoofs.clear(b); this.balconies.clear(b); this.garages.clear(b); this.eaves.clear(b); this.sounds.collapse(); b.h = g.height; this.chase.shake = 0.6; this.saveT = 0; const lost = this.venues.fall(b.id), shows = lost.find((v) => isOpen(v, this.run.era.decade)); this.demolish(lost); // the walls stay where they were, only taller
+    const g = this.town.take(b); if (!g) return; this.gentry.replace(b, g.height); this.behind.clear(b); this.porchRoofs.clear(b); this.balconies.clear(b); this.garages.clear(b); this.eaves.clear(b); this.sounds.collapse(); b.h = g.height; this.chase.shake = 0.6; this.saveT = 0; const lost = this.venues.fall(b.id), shows = lost.find((v) => isOpen(v, this.run.era.decade)); const extra = edgeOf(b) && amenityOf(b); if (extra) this.hud.aside(extra.name, extra.line); this.demolish(lost); // the walls stay where they were, only taller
     if (g.finished) { const bonus = g.bonus * this.orders.wage; this.orders.credit(bonus); this.hud.toast(`Block bonus +${money(bonus)}`, `Guber Eats thanks you. Tips +${Math.round(this.town.tipBoost * 100)}%, ${this.orders.open} orders open at once`, 'good'); } else this.hud.toast(shows ? `${shows.name} is condos now` : 'Gentrified', `${shows ? 'Last call was tonight. ' : ''}Rent now ${money(this.house.rent)} a month${g.counts ? `, ${g.got} of ${g.need} on this block` : ''}`, 'bad');
   }
   /** You ran into a rival van. */

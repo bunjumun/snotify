@@ -15,7 +15,7 @@ Cancel the timer only when the user says stop or every open item is waiting for 
 - [x] 5. Pro Skater-style mini game in the Dude Locker
 - [x] 6. The same in Half Baked Brew
 - [x] 7. "2020 protest" bonus level, Statehouse lawn to Kafe Kerouac
-- [ ] 8. Facade variety, then freeway ramps
+- [x] 8. Facade variety, then freeway ramps
 
 Waiting for the user: house venues (private addresses, public repo); corrections to the venue years; the 70s, 80s or alternate reality bonus modes.
 
@@ -31,3 +31,4 @@ Waiting for the user: house venues (private addresses, public repo); corrections
 - 2026-12-27: the user wants everyone in the 2020 level in a face mask that covers most of the face, and some in goggles or gas masks (police all wear gas masks).
 - 2026-12-27: item 7 done.
 - 2026-12-27: item 8, facade half shipped. Ramps next.
+- 2026-12-27: item 8 done. 41 real ramps, freeways drivable, no traffic on them.

@@ -31,7 +31,7 @@ test('300 reckless drives never end inside a building, off a bridge or as NaN', 
     let p; do { const s = roads[Math.floor(rng() * roads.length)]; p = s.at(rng() * s.length); } while (p.x < bounds[0] + 20 || p.x > bounds[2] - 20 || p.z < bounds[1] + 20 || p.z > bounds[3] - 20);
     const car = new VehiclePhysics(); car.reset(p.x, p.z, p.h); let steer = 0;
     for (let i = 0; i < 1200; i++) { if (i % 60 === 0) { steer = rng() < 0.45 ? 0 : (rng() - 0.5) * 1.6; if (rng() < 0.3) car.tryBoost(); } hits += car.step(1 / 120, { throttle: 1, brake: 0, steer, hand: rng() < 0.02 }, city).filter((e) => e.type === 'impact').length; metres += car.speed / 120; }
-    const why = !Number.isFinite(car.x + car.z + car.h) ? 'NaN' : city.pointInBuilding(car.x, car.z, 0.5) ? 'in building' : overDrop(car.x, car.z) ? 'over drop' : ''; if (why) failures.push([why, Math.round(car.x), Math.round(car.z), Math.round(p.x), Math.round(p.z)]);
+    const why = !Number.isFinite(car.x + car.z + car.h) ? 'NaN' : city.pointInBuilding(car.x, car.z, 0.5) ? 'in building' : car.y > -2 && overDrop(car.x, car.z) ? 'over drop' : ''; if (why) failures.push([why, Math.round(car.x), Math.round(car.z), Math.round(p.x), Math.round(p.z)]);
   }
   console.log(`drove ${(metres / 1000).toFixed(1)} km, ${hits} wall contacts, ${failures.length} failures`, failures.slice(0, 12)); assert.ok(metres > 20000 && hits > 100, 'the drives must actually go places and hit things'); assert.deepEqual(failures, []);
 });

@@ -1,5 +1,6 @@
 /* Van physics and chase camera, carried over from Guber Eats v1. Only the lane assist changed: it follows real streets. */
 import * as THREE from 'three';
+import { UNDER } from './freeway.js';
 import { Config, DRIVE } from './config.js';
 import { Traffic } from './traffic.js';
 import { angDiff, clamp, damp, dampAngle, lerp } from './util.js';
@@ -43,7 +44,7 @@ export class VehiclePhysics {
     } else { s.drifting = false; s.driftT = 0; s.driftPaid = 0; }
     // integrate + collide
     const px = s.x, pz = s.z; s.x += s.vx * dt; s.z += s.vz * dt;
-    const gyNew = wq.groundAt(s.x, s.z);
+    const gyNew = wq.groundAt(s.x, s.z, s.y);
     if (s.grounded && gyNew - s.y > 0.9) { s.x = px; s.z = pz; const sp = Math.hypot(s.vx, s.vz); if (sp > 3) ev.push({ type: 'impact', speed: sp * 0.5, nx: -s.vx / sp, nz: -s.vz / sp, soft: true }); s.vx *= -0.2; s.vz *= -0.2; }
     const hits = []; for (const o of c.ends) { const p = { x: s.x + fx * o, z: s.z + fz * o }, got = wq.collide(p, c.radius, s.y); if (got.length) { s.x = p.x - fx * o; s.z = p.z - fz * o; hits.push(...got); } }
     if (hits.length) {
@@ -53,7 +54,7 @@ export class VehiclePhysics {
       s.vx *= 0.985; s.vz *= 0.985;
       if (wn) ev.push({ type: 'impact', speed: worst, nx: wn.nx, nz: wn.nz, building: wn.building });
     }
-    const gy = wq.groundAt(s.x, s.z);
+    const gy = wq.groundAt(s.x, s.z, s.y);
     if (s.grounded) {
       const dy = gy - s.y;
       if (dy < -0.3) { s.grounded = false; s.vy = Math.max(0, s.vyPrev); s.airTime = 0; }
@@ -86,6 +87,7 @@ export class ChaseCamera {
     if (!this.init) { this.pos.copy(des); this.look.copy(carP); this.init = true; }
     this.roll = damp(this.roll || 0, clamp(car.yawRate * car.vf * 0.0035, -0.07, 0.07), 5, dt); // lean the view into the corner
     this.pos.x = damp(this.pos.x, des.x, k.lag, dt); this.pos.z = damp(this.pos.z, des.z, k.lag, dt); this.pos.y = damp(this.pos.y, des.y, k.lag * 0.8, dt);
+    if (car.y < UNDER) this.pos.y = Math.min(this.pos.y, wq?.onStreet(this.pos.x, this.pos.z, 4) ? -1.7 : 9); // under a bridge, not in it
     // never sit inside a building: walk the camera back toward the car until it is clear
     if (wq && wq.pointInBuilding(this.pos.x, this.pos.z, this.pos.y, 0.8)) {
       for (let t = 0.9; t > 0.05; t -= 0.12) { const x = lerp(carP.x, this.pos.x, t), z = lerp(carP.z, this.pos.z, t); if (!wq.pointInBuilding(x, z, this.pos.y, 0.8)) { this.pos.x = x; this.pos.z = z; break; } }

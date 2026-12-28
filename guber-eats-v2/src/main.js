@@ -15,6 +15,8 @@ import { Town } from './gentrify.js';
 import { ChaseCamera, VehiclePhysics } from './driving.js';
 import { Autopilot } from './autopilot.js';
 import { ERAS, Run } from './eras.js';
+import { Freeway, UNDER } from './freeway.js';
+import { buildFreeway } from './freeway-view.js';
 import { Hunt } from './hunt.js';
 import { HuntView } from './hunt-view.js';
 import { Hud, money } from './hud.js';
@@ -38,6 +40,7 @@ import { DoorView } from './skate-view.js';
 import { MarchMode } from './march-mode.js';
 import { labelTouch } from './touch.js';
 import { VenueView } from './venues-view.js';
+const AWAY = 1e5;
 
 const $ = (id) => document.getElementById(id), params = new URLSearchParams(location.search);
 const STEP = 1 / 120, SLOW_MS = 27, WINDOW_MS = 4000;
@@ -56,8 +59,8 @@ class Game {
   /** The whole street map, but no buildings yet: enough to choose where to start. */
   async load() {
     const core = this.core = await getJson('data/city.json'), bounds = core.bounds.map((v) => v / 10); this.credit = core.credit; $('credit').textContent = core.credit; const streets = readStreets(core.streets, core.names);
-    this.query = new CityQuery({ streets, bounds, curb: Config.curb }); this.graph = new RoadGraph(streets); const chunks = new ChunkMap(bounds, core.piece, core.pieces), pieces = new Map(this.graph.edges.map((e) => [e, chunks.touched(e.st.pts)])); this.gentry = new GentrifyView(); this.venues = new VenueView(); this.scene.add(this.venues.group);
-    this.builder = new CityBuilder({ scene: this.scene, query: this.query, streets, chunks, tile: core.tile, bounds, onTile: (m) => this.gentry.add(m), onSigns: (m) => this.gentry.addSigns(m), venues: this.venues, shops: this.shops = new ShopView({ food: core.food, graph: this.graph, query: this.query, homeOf: (x, z) => chunks.key(x, z) }) }); this.props = this.builder.props; this.river = this.builder.river;
+    this.query = new CityQuery({ streets, bounds, curb: Config.curb, freeway: new Freeway(core.freeway) }); this.graph = new RoadGraph(streets); const chunks = new ChunkMap(bounds, core.piece, core.pieces), pieces = new Map(this.graph.edges.map((e) => [e, chunks.touched(e.st.pts)])); this.gentry = new GentrifyView(); this.venues = new VenueView(); this.scene.add(this.venues.group);
+    this.builder = new CityBuilder({ scene: this.scene, query: this.query, streets, chunks, tile: core.tile, bounds, onTile: (m) => this.gentry.add(m), onSigns: (m) => this.gentry.addSigns(m), venues: this.venues, shops: this.shops = new ShopView({ food: core.food, graph: this.graph, query: this.query, homeOf: (x, z) => chunks.key(x, z) }) }); this.props = this.builder.props; this.river = this.builder.river; this.builder.add(buildFreeway(this.query.freeway, this.builder.ground));
     this.stream = new CityStream({ map: chunks, fetchPiece: (key) => getJson(`data/c/${key}.json`), make: { solid: (key, data) => this.builder.solid(key, data), open: (key) => this.builder.furnish(key), opened: () => { this.fresh = true; } } });
     this.query.gate = (x, z, room) => this.stream.gate(x, z, room); this.openStreets = (root) => this.graph.grow((e) => this.stream.drivable(pieces.get(e)), root);
     this.picker = new Picker({ starts: STARTS, rides: RIDES, ride: params.get('ride'), streets, bounds, onPick: (s) => this.begin(s) }); document.body.dataset.state = this.state = 'title'; const wish = STARTS.find((s) => s.id === params.get('at')); this.wantMarch = params.has('march'); if (wish || params.has('go') || params.has('demo')) this.begin(wish || this.picker.choice);
@@ -117,9 +120,11 @@ class Game {
     this.chase.update(dt || 1e-3, c, this.query); if (this.free) { this.camera.position.set(...this.free[0]); this.camera.up.set(0, 1, 0); this.camera.lookAt(...this.free[1]); } const v = this.van.group; v.position.set(c.x, c.y, c.z); v.rotation.set(c.pitch, c.h, c.roll, 'YXZ'); this.van.animate(c, this.steer || 0, this.time);
     this.trafficView.update(this.traffic.cars, this.camera.position.x, this.camera.position.z); if (this.state === 'play') this.beacons.update(this.orders, this.time); this.doinkView.update(this.time, this.doinks.lit); this.baggies.update(this.time, this.car.x, this.car.z, !this.doinks.lit && this.doinks.trip <= 0); this.coffeeView.update(this.time, c.x, c.z); this.doorView.update(this.time, c.x, c.z); this.huntView.update(this.time, c, this.hunt, !this.hunt.whistle && this.doinks.trip <= 0); if (dt) this.gentry.update(dt, this.renderer.domElement.height); if (dt) this.hud.update(dt, this);
   }
+  /** The van, as far as anything at street level can tell: on the freeway it is out of reach of all of it, whatever the map says. */
+  get street() { const c = this.car; return c.y < UNDER ? Object.create(c, { x: { value: AWAY }, z: { value: AWAY } }) : c; }
   /** Orders, traffic and what they do to the van. */
   play(dt) {
-    const c = this.car, O = this.orders; this.traffic.update(dt, c, { x: c.x, z: c.z, h: this.chase.yaw }, { nearMiss: () => this.stunt('Near miss', Config.order.nearMiss) });
+    const c = this.street, O = this.orders; this.traffic.update(dt, c, { x: this.car.x, z: this.car.z, h: this.chase.yaw }, { nearMiss: () => this.stunt('Near miss', Config.order.nearMiss) });
     for (const e of this.doinks.update(dt, c)) {
       if (e.type === 'doink') { this.hud.toast('DOINK', `Hit a building. Any building.${this.hunt.on ? ' The army lost you.' : ''}`, 'good'); this.hunt.end(); this.chase.shake = 0.3; }
       else if (e.type === 'unlit') this.hud.toast('Not lit yet', `Fill your stash with green baggies first. You have ${eighths(e.amount)}.`);
@@ -135,7 +140,7 @@ class Game {
   }
   /** Bernstain folders, the trucks they bring and the whistle that ends it. */
   secrets(dt) {
-    const c = this.car, live = this.doinks.trip <= 0;
+    const c = this.street, live = this.doinks.trip <= 0;
     for (const e of this.files.update(dt, c, live && !this.hunt.whistle && !!this.hunt.goal(c))) {
       if (!e.full) this.hud.toast(`Bernstain file ${e.amount}/${this.files.rules.needed}`, 'Somebody wants this kept quiet', 'good');
       else { this.files.spend(); this.hunt.start(c); this.hud.toast('You know too much', `The army is after you. Blow the whistle at ${this.hunt.whistle.name}, or hit a DOINK.`, 'bad'); }

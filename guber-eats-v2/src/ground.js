@@ -33,11 +33,11 @@ class Sheet {
   constructor() { this.pos = []; this.nor = []; this.kind = []; }
   tri(a, b, c, y, kind) { for (const p of [a, b, c]) { this.pos.push(p[0], y, p[1]); this.nor.push(0, 1, 0); this.kind.push(kind); } }
   /** Triangulate [outer, ...holes]; winding is fixed per triangle so every face looks up. */
-  poly(rings, y, kind) {
+  poly(rings, y, kind, down = false) {
     const R = rings.map((r) => pairs(r).map(([x, z]) => new THREE.Vector2(x, z))), all = R.flat();
     for (const f of THREE.ShapeUtils.triangulateShape(R[0], R.slice(1))) {
       const [a, b, c] = f.map((i) => [all[i].x, all[i].y]), up = (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) > 0;
-      if (up) this.tri(a, b, c, y, kind); else this.tri(a, c, b, y, kind);
+      if (up !== down) this.tri(a, b, c, y, kind); else this.tri(a, c, b, y, kind);
     }
   }
   quad(a, b, c, d, y, kind) { this.tri(a, b, c, y, kind); this.tri(a, c, d, y, kind); }
@@ -58,10 +58,11 @@ class Sheet {
 export function buildGroundTile(tile, mat) {
   const s = new Sheet();
   for (const [key, [kind, y]] of Object.entries(KINDS)) for (const rings of tile[key] || []) { s.poly(rings, y, kind); if (key === 'walk') rings.forEach((r, i) => s.kerb(r, 0, y, kind, i > 0)); }
+  for (const rings of tile.under || []) { const n = s.nor.length; s.poly(rings, -Config.deck, 1, true); for (let i = n + 1; i < s.nor.length; i += 3) s.nor[i] = -1; } // bridges, seen from the freeway
   return s.pos.length ? s.mesh(mat) : null;
 }
 
-const ribbon = (sheet, pts, off, w, y, kind, from, to, dash, gap) => {
+export const ribbon = (sheet, pts, off, w, y, kind, from, to, dash, gap) => {
   let run = 0;
   for (let i = 1; i < pts.length; i++) {
     const [ax, az] = pts[i - 1], [bx, bz] = pts[i], l = Math.hypot(bx - ax, bz - az); if (l < 0.01) continue; const dx = (bx - ax) / l, dz = (bz - az) / l, nx = -dz, nz = dx;

@@ -25,7 +25,7 @@ export class CityBuilder {
   add(o) { o.updateMatrixWorld(true); o.traverse((c) => { c.matrixAutoUpdate = c.matrixWorldAutoUpdate = false; }); this.scene.add(o); }
   addProps(meshes) { meshes.forEach((m) => { m.visible = false; this.add(m); }); this.props.push(...meshes); }
   *solid(key, data) {
-    const blds = readBuildings(data.buildings, data.first), { query } = this; this.blds.set(key, blds); for (let i = 0; i < blds.length; i += 60) { query.add(blds.slice(i, i + 60)); yield; } query.add([], data.rails); yield;
+    const blds = readBuildings(data.buildings, data.first), { query } = this; this.blds.set(key, blds); for (let i = 0; i < blds.length; i += 60) { query.add(blds.slice(i, i + 60)); yield; } query.add([], data.rails, data.banks); yield;
     for (const t of data.tiles) { const m = buildGroundTile(t, this.ground); if (m) this.add(m); yield; }
     const sheet = newSheet(); for (const [i, s] of (this.streets.get(key) || []).entries()) { paintStreet(sheet, s); if (i % 40 === 39) yield; } if (sheet.pos.length) this.add(sheet.mesh(this.ground)); yield;
     for (const m of buildBuildings(blds, this.tile, this.bounds, (x, z) => query.street(x, z))) { if (m) { this.add(m); this.onTile(m); } yield; }
@@ -34,7 +34,7 @@ export class CityBuilder {
   }
   /** Street furniture waits for the neighbours' buildings, so nothing is put inside one. */
   *furnish(key) {
-    const streets = this.streets.get(key) || [], { query } = this, blocked = (x, z, r) => query.pointInBuilding(x, z, 1, r);
+    const streets = this.streets.get(key) || [], { query } = this, blocked = (x, z, r) => query.pointInBuilding(x, z, 1, r) || !!query.freeway?.ramp(x, z);
     const cars = buildParkedCars(streets, blocked, seedOf(key)); this.addProps(cars.meshes); for (const c of cars.solids) for (const o of [-1.25, 0, 1.25]) query.post(c.x + Math.sin(c.h) * o, c.z + Math.cos(c.h) * o, 0.9, 1.4); yield;
     this.addProps(buildLamps(streets, blocked)); yield;
     const blds = this.blds.get(key), spots = []; this.blds.delete(key); const taken = this.venues.add(blds), names = this.shops.build(key); if (names) { this.add(names); this.onSigns(names); } yield; for (let i = 0; i < blds.length; i += 30) { spots.push(...signSpots(blds.slice(i, i + 30).filter((b) => !taken.has(b.id)), query)); yield; } const signs = buildSigns(clearOfShops(spots, blds, this.shops.hung)); if (signs) { this.add(signs); this.onSigns(signs); } yield;

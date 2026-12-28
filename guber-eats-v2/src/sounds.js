@@ -3,7 +3,10 @@
 import { Config } from './config.js';
 import { clamp } from './util.js';
 
-const S = Config.sound;
+const S = Config.sound, LEVEL = 'guber-eats-v2.fx';
+/** Where the player left the dial, 0 to 1. Anything odd in the store counts as never touched. */
+export function savedLevel(open = () => globalThis.localStorage) { try { const t = open()?.getItem(LEVEL), v = Number(t); return t && Number.isFinite(v) && v >= 0 && v <= 1 ? v : S.level; } catch { return S.level; } }
+export function saveLevel(v, open = () => globalThis.localStorage) { try { open()?.setItem(LEVEL, String(v)); } catch { /* no storage: it lasts until the page closes */ } }
 /** How each ride sounds. wave, base and climb: pitch in Hz at rest and per m/s. dull: where the filter sits at rest. idle and pull: loudness at rest and added by the gas. beat: one-shots the faster it goes. horn: notes in Hz. */
 export const VOICES = {
   van: { wave: 'sawtooth', base: 48, climb: 3.4, dull: 320, open: 22, idle: 0.04, pull: 0.045, horn: [392, 494] },
@@ -16,7 +19,7 @@ const NOTE = (m) => 440 * 2 ** ((m - 69) / 12);
 
 export class Sounds {
   /** Ctx: the browser's AudioContext, or a stand-in. now: seconds, for the cooldowns. */
-  constructor({ muted = false, Ctx = globalThis.AudioContext || globalThis.webkitAudioContext, now = () => performance.now() / 1000 } = {}) { Object.assign(this, { Ctx: muted ? null : Ctx, now, on: true, ctx: null, voice: VOICES.van, last: new Map(), sent: new Map(), run: 0 }); }
+  constructor({ muted = false, level = S.level, Ctx = globalThis.AudioContext || globalThis.webkitAudioContext, now = () => performance.now() / 1000 } = {}) { Object.assign(this, { Ctx: muted ? null : Ctx, now, level, on: true, ctx: null, voice: VOICES.van, last: new Map(), sent: new Map(), run: 0 }); }
   /** Call from a tap or key: browsers only start sound inside one. */
   begin() {
     if (!this.Ctx) return; if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume?.()?.catch?.(() => { /* blocked until the next tap */ }); return; }
@@ -25,13 +28,16 @@ export class Sounds {
   }
   build(c) {
     const gain = (v, to) => { const g = c.createGain(); g.gain.value = v; g.connect(to); return g; }, filter = (type, f, to) => { const n = c.createBiquadFilter(); n.type = type; n.frequency.value = f; n.connect(to); return n; };
-    const top = c.createDynamicsCompressor(); top.threshold.value = -14; top.ratio.value = 8; top.connect(c.destination); this.master = gain(this.on ? S.volume : 0, top);
+    const top = c.createDynamicsCompressor(); top.threshold.value = -14; top.ratio.value = 8; top.connect(c.destination); this.master = gain(this.gain, top);
     this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i += 1) d[i] = Math.random() * 2 - 1;
     this.engG = gain(0, this.master); this.engF = filter('lowpass', 320, this.engG); this.eng = c.createOscillator(); this.eng.type = this.voice.wave; this.eng.connect(this.engF); this.eng.start();
     this.skidG = gain(0, this.master); const skid = c.createBufferSource(); skid.buffer = this.noise; skid.loop = true; skid.connect(filter('bandpass', 1400, this.skidG)); skid.start(); this.ctx = c;
   }
   ride(id) { this.voice = VOICES[id] || VOICES.van; if (this.eng) this.eng.type = this.voice.wave; }
-  toggle(on = !this.on) { this.on = on; if (this.ctx) this.glide(this.master.gain, on ? S.volume : 0, 0.02); return on; }
+  toggle(on = !this.on) { this.on = on; if (this.ctx) this.glide(this.master.gain, this.gain, 0.02); return on; }
+  /** Squared, because ears hear it that way: half the dial sounds about half as loud. */
+  get gain() { return this.on ? S.volume * this.level ** 2 : 0; }
+  setLevel(v) { this.level = clamp(Number(v) || 0, 0, 1); if (this.ctx) this.glide(this.master.gain, this.gain, 0.02); }
   /** A page nobody looks at makes no noise. */
   rest(away) { if (!this.ctx) return; const p = away ? this.ctx.suspend?.() : this.ctx.resume?.(); p?.catch?.(() => { /* comes back with the next tap */ }); }
 

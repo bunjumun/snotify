@@ -31,7 +31,7 @@ import { Hud, money } from './hud.js';
 import { Input } from './input.js';
 import { getJson } from './get-json.js';
 import { Music } from './music.js';
-import { Sounds } from './sounds.js';
+import { Sounds, saveLevel, savedLevel } from './sounds.js';
 import { SaveSlot, pack, summary, worthKeeping } from './save.js';
 import { ATTEMPT_SECONDS, BoxSaves, MARCH_LEVEL, ON_BOX, levelOf, report, reportLeaving } from './box.js';
 import { BoxPanel } from './box-panel.js';
@@ -70,7 +70,7 @@ class Game {
     this.state = 'load'; this.time = 0; this.acc = 0; this.quality = Number(params.get('q')) || 0; this.perf = { ms: 0, sum: 0, n: 0, since: 0 };
     const r = this.renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false;
     this.scene = new THREE.Scene(); this.scene.fog = new THREE.FogExp2(0x9a7a72, 0.001); this.camera = new THREE.PerspectiveCamera(58, 1, 0.3, Config.view);
-    this.sky = buildSky(); this.scene.add(this.sky); this.sun = buildLights(this.scene, r); this.post = new PostFX(r); this.sounds = new Sounds({ muted: params.has('mute') }); this.songs = true; this.car = new VehiclePhysics(); this.chase = new ChaseCamera(this.camera); this.hud = new Hud(); this.music = new Music({ muted: params.has('mute'), after: new Promise((r) => { this.cityIn = r; }) /* two big downloads at once made the box drop one */ }); this.input = new Input((a) => this.act(a));
+    this.sky = buildSky(); this.scene.add(this.sky); this.sun = buildLights(this.scene, r); this.post = new PostFX(r); this.sounds = new Sounds({ muted: params.has('mute'), level: savedLevel() }); this.wireLevel(); this.songs = true; this.car = new VehiclePhysics(); this.chase = new ChaseCamera(this.camera); this.hud = new Hud(); this.music = new Music({ muted: params.has('mute'), after: new Promise((r) => { this.cityIn = r; }) /* two big downloads at once made the box drop one */ }); this.input = new Input((a) => this.act(a));
     addEventListener('resize', () => this.resize()); document.addEventListener('visibilitychange', () => { this.last = 0; });
   }
   /** The whole street map, but no buildings yet: enough to choose where to start. */
@@ -158,6 +158,11 @@ class Game {
   settle() { const pay = this.doors.finish(this.skate.door, this.skate.card) * this.orders.wage; if (pay > 0.004) this.orders.credit(pay); this.skate.summary(pay, money); this.setState('skated'); this.settled = performance.now(); }
   leave() { const s = this.skate; if (!s) return; this.skate = null; s.view.dispose(); labelTouch(false); this.setState('play'); this.last = 0; this.car.reset(this.car.x, this.car.z, this.car.h); this.hud.toast('Back to work', 'Your van is where you left it'.replace('van', this.ride.id === 'van' ? 'van' : this.ride.name.toLowerCase())); }
   /** Songs and effects start inside a tap or key, and only what M has left on. */
+  /** The effects dial is in the menu and on the pause screen; both show the same. Letting go plays a sample. */
+  wireLevel() {
+    const dials = [...document.querySelectorAll('.fxLevel')], show = () => dials.forEach((d) => { d.value = Math.round(this.sounds.level * 100); d.nextElementSibling.textContent = this.sounds.level ? `${d.value}%` : 'Off'; }); show();
+    for (const d of dials) { d.addEventListener('input', () => { this.sounds.setLevel(d.value / 100); show(); }); d.addEventListener('change', () => { saveLevel(this.sounds.level); this.sounds.begin(); if (!this.sounds.on) this.sounds.toggle(true); this.sounds.crash(0.5); this.sounds.ding(); }); d.addEventListener('keydown', (e) => { if (/^Arrow/.test(e.code)) e.stopPropagation(); }); }
+  }
   sound() { this.sounds.begin(); if (this.songs) this.music.play(); }
   /** M goes round: everything, songs only, nothing. */
   volume() {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Config } from '../src/config.js';
 import { RIDES } from '../src/rides.js';
-import { Sounds, VOICES } from '../src/sounds.js';
+import { Sounds, VOICES, saveLevel, savedLevel } from '../src/sounds.js';
 import { Traffic } from '../src/traffic.js';
 
 /** Throws on what a real browser throws on: ramps to zero, and values that are not numbers. */
@@ -34,4 +34,12 @@ test('a car far off is not heard', () => { const { s, log } = fake(); s.begin();
 test('a driver stuck behind you honks after a moment, then only now and again', () => {
   const T = Object.create(Traffic.prototype), c = { x: 0, z: 0, h: 0, v: 0, dazed: 0, pace: 1 }; let n = 0; const hooks = { honk: () => { n += 1; } }, go = (p, secs) => { for (let i = 0; i < secs * 60; i += 1) T.impatient(c, 1 / 60, p, hooks); };
   go({ x: 0, z: 6 }, 1); assert.equal(n, 0); go({ x: 0, z: 6 }, 1); assert.equal(n, 1); go({ x: 0, z: 6 }, 20); assert.ok(n >= 3 && n <= 4, `${n}`); const was = n; go({ x: 0, z: -6 }, 20); go({ x: 5, z: 6 }, 20); assert.equal(n, was);
+});
+test('effects start well below full, the dial moves them, and zero is silence', () => {
+  const { s } = fake(); s.begin(); assert.ok(s.master.gain.value <= Config.sound.volume * 0.3); s.setLevel(1); assert.equal(s.master.gain.value, Config.sound.volume); s.setLevel(0); assert.equal(s.master.gain.value, 0); s.setLevel('junk'); assert.equal(s.level, 0); s.setLevel(9); assert.equal(s.level, 1);
+  s.toggle(false); s.setLevel(0.7); assert.equal(s.master.gain.value, 0, 'the M key still wins');
+});
+test('the dial is remembered, and a broken store means the default', () => {
+  const m = new Map(), open = () => ({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }); assert.equal(savedLevel(open), Config.sound.level); saveLevel(0, open); assert.equal(savedLevel(open), 0); saveLevel(0.35, open); assert.equal(savedLevel(open), 0.35);
+  for (const bad of ['', 'loud', '-1', '7', 'NaN']) { m.set([...m.keys()][0], bad); assert.equal(savedLevel(open), Config.sound.level, bad); } assert.equal(savedLevel(() => { throw new Error('blocked'); }), Config.sound.level);
 });

@@ -37,9 +37,9 @@ Rules: real places, dates and positions come from a source (OpenStreetMap or a p
 - [x] L8. Side street and alley details, off High Street, the hard ones to find
 - [x] L9. Flyers, stickers, yard signs and marquees by decade (jokes)
 - [x] L10. Neighbourhood finds: 107 more, 32 new shapes, so every part of town has some.
-- [ ] L11. Animals: geese, pigeons and squirrels that scatter when the van comes.
+- [x] L11. Animals: geese, pigeons and squirrels that scatter when the van comes.
 - [x] L12. A freight train on the real tracks, with crossing lights.
-- [ ] L13. The sky: a blimp, banner planes, balloons, by decade.
+- [x] L13. The sky: a blimp, banner planes, balloons, by decade.
 - [ ] L14. More landmark building shapes (arena, COSI, City Hall, the stadium).
 
 Waiting for the user: house venues (private addresses, public repo); corrections to the venue years; the 70s, 80s or alternate reality bonus modes.
@@ -72,3 +72,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28 05:20: L3 (theatre blades, marquees that change by decade, roof signs, tower tops, the Statehouse drum) and L9 (7,926 flyers, 80 jokes by decade) done, 164 finds. All of L1 to L9 ticked. The run goes on until 2026-12-29 12:00: next L10 more finds, people and vehicles from local life.
 - 2026-12-28 05:45: L10 done, 271 finds, German Village, Brewery District and SoHud had none before. Next: L11, L12, L13, L14.
 - 2026-12-28 06:05: L12 done, freight trains on the two real main lines (13 km of track, 30 crossings with gates, bells and a horn, traffic waits). Next: L11, L13, L14.
+- 2026-12-28 05:55: fixed a bug from the murals batch (04:56, commit 9110aed): every tree on the map stood downtown. Then L11 and L13 done: pigeons, geese, squirrels, banner plane, blimp, balloons, jet, starlings. Next: L14.

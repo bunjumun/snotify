@@ -97,7 +97,13 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L28. The road itself: potholes, patches, manholes, chalk, painted crossings, by decade
 - [x] L29. Overhead: utility poles and wires down the alleys, shoes on a wire, string lights
 - 2026-12-28 09:35: L28 and L29 done: about 30,000 marks on the road, 16 pictures with four of them different each decade (src/road-marks.js), and 6,200 utility poles with sagging wires, crows, shoes and, from 2010, bulbs over the alleys (src/overhead.js). Downtown and German Village have none, by guess, not checked. Next: L30.
-- [ ] L30. More people doing things on High Street: buskers, sign spinners, a street preacher, a petition
+- [x] L30. More people doing things on High Street: buskers, sign spinners, a street preacher, a petition
 - [x] L31. A second hundred finds in the parts of town that have fewest
 - 2026-12-28 10:05: L31 done: 76 finds for the emptiest parts of town (tools/more-src.mjs), 422 in all, no neighborhood under 14. A comma inside an option cuts it short. Next: L30, then L32.
-- [ ] L32. More finds still for Arena District, Scioto Mile and SoHud, and herons on the river
+- [x] L32. More finds still for Arena District, Scioto Mile and SoHud, and herons on the river
+- 2026-12-28 10:25: L30 and L32 done: 17 street acts, two herons, two anglers and more finds (tools/acts-src.mjs, src/act-shapes.js), 459 finds. Next: L33.
+- [ ] L33. Campus traditions by decade: the marching band on the move, script practice, graduation gowns, move-in day
+- [ ] L34. Backyards: pools, trampolines, sheds, clotheslines, treehouses, in the real gaps behind houses
+- [ ] L35. Roof life downtown: water tanks, AC units, antennas, a rooftop bar from 2010 on
+- [ ] L36. What the marquees and venue signs say changes with every gig played
+- [ ] L37. A frame and memory check of everything since L20 on the box version, all four decades

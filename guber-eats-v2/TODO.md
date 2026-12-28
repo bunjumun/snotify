@@ -251,10 +251,14 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L152. More sky: a runaway balloon bunch, kites, a couch with too many balloons
 - [x] L153. New building banners on the highrises you caused (NOW LEASING, amenities, quotes)
 - [x] L155. A flea market and yard sales with their own little stories, tables of band gear
-- [ ] L156. Third-floor fire escapes and balconies on newer apartments, by decade
+- [x] L156. Third-floor fire escapes and balconies on newer apartments, by decade
 - [ ] L157. Things people carry on the bus and on bikes; bike lanes with things in them
 - [x] L158. Corner stores: ice freezers, propane cages, lottery signs, a cat
-- [ ] L154. Frame check of the box version after ships 131 to 140
+- [ ] L159. Cyclists riding along the side streets by decade: couriers, tall bikes, a cello on a bike, the pedal parade
+- [ ] L160. Church, school and bar league softball on open fields? (check what the courts already have first)
+- [ ] L161. Fourth round of finds: longest gaps between finds along the streets people actually drive
+- [ ] L162. More order notes, venue load-in lines and landlord texts
+- [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
 - 2026-12-28: L80: 86 more finds, 16 new shapes (`src/odd-shapes.js`, `tools/odd-src.mjs`). 1367 placed, 896 to find.
@@ -337,3 +341,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L148: 145 trucks being unloaded by the shops, 9 kinds by decade (a jukebox leaving, kombucha arriving, a band).
 - 2026-12-28: L155: 758 yard sales, 7 kinds by decade.
 - 2026-12-28: L158: corner store clutter outside 444 food spots, 7 kinds (ice boxes, the lottery cat, a man in a bear suit).
+- 2026-12-28: L154: box version after ship 139, Short North 2010s, whole town loaded: 1,800 frames, median 16.7 ms, 95% under 16.8, slowest 18.5, none over 25; 1,319 draw calls, 2.8 M triangles, heap 989 MB before cleanup.
+- 2026-12-28: L156: 5,021 balconies on the street side of mid-sized buildings, 19 kinds by decade (laundry, drums, satellite dishes, home offices). Which buildings have them is made up.

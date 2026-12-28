@@ -208,7 +208,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L109. Backs of buildings: loading docks, band load-outs, grease bins, smokers by the kitchen door
 - [x] L110. Pumpkins, lights and flags by season on porches
 - [x] L111. Freeway: billboards seen from below, on-ramp signs with jokes
-- [ ] L112. Another hundred finds on the emptiest corners, with new shapes
+- [x] L112. Another hundred finds on the emptiest corners, with new shapes
 - [ ] L113. More plaques from real history, sources checked
 - [x] L114. Things in the trees: kites, swings, yarn, toilet paper
 - [ ] L115. Crowds and lines outside real venues at dusk, by decade
@@ -250,3 +250,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L110: 27 front yards that only stand in their own neighborhood (beer pong on campus, hens in Clintonville, schnauzers in German Village, a robot in Franklinton).
 - 2026-12-28: L111: 24 more joke signs over the freeways, now 12 a decade.
 - 2026-12-28: L114: about 2,300 of the 28,000 trees have something in them: 14 things, by decade.
+- 2026-12-28: L112: 98 corner finds, 14 new shapes (dinosaur on a skateboard, gnome band, skeleton waiting for royalties...). Finds: 1,289.

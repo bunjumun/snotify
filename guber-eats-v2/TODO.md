@@ -222,7 +222,9 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [ ] L123. Night only: lit windows with somebody practicing, porch lights, fireflies, moths at the lamps
 - [x] L124. Weather leftovers: snowmen, puddles with boats, salt lines, leaf piles
 - [x] L125. Collections: a list on the pause screen of what is still unfound, by neighborhood
-- [ ] L126. Another hundred finds in the areas the lawn batch skipped (Short North, Downtown, Italian Village, Weinland Park, SoHud, Old North, Olde Towne East, King-Lincoln, Arena, Scioto Mile, Brewery)
+- [x] L126. Another hundred finds in the areas the lawn batch skipped (Short North, Downtown, Italian Village, Weinland Park, SoHud, Old North, Olde Towne East, King-Lincoln, Arena, Scioto Mile, Brewery)
+- [ ] L127. Processions: small groups walking the sidewalks together, by decade (a bar crawl, movers with a piano, a ghost tour, a brass band)
+- [ ] L128. The road you feel: rumble and shake on brick, tracks and potholes
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
 - 2026-12-28: L80: 86 more finds, 16 new shapes (`src/odd-shapes.js`, `tools/odd-src.mjs`). 1367 placed, 896 to find.
@@ -274,3 +276,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L125: pause screen says what people say about the three nearest unfound things, how far and which way, never what.
 - 2026-12-28: L121: 26 festivals each got their own things, 144 pieces of 49 kinds (smokers, bocce, a chair drill team, a tuba), during the festival rather than the day after. All made up.
 - 2026-12-28: L124: 24 kinds of snowmen and snow things on 4,763 lawns while snow lies, 17 kinds of puddle at 3,362 curbs after rain, 17 kinds of leaf pile the rest of the time. All made up.
+- 2026-12-28: L126: 131 finds in the 11 areas the lawn batch skipped, 14 new shapes. 1,584 finds in all. All made up.

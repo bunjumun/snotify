@@ -1,0 +1,16 @@
+/* What stood there first: a factory hall with a saw-tooth roof, its coal cutter, an auditorium's marquee; and the model unit that came after. No rendering. */
+const BRICK = 0x8a4a38, GLASS = 0x9fc4d0, DARK = 0x26282c, STEEL = 0x8d949b, RUST = 0x8a5a34, CREAM = 0xf0e8d6, GOLD = 0xd9b04a, WOOD = 0x8a6540, Q = Math.PI / 2;
+const tint = (o, or) => (o.k ? parseInt(o.k, 16) : or);
+export function rebuiltShapes({ box, cyl, ball, person }) {
+  const W = 12, D = 6, H = 4.2, bays = [-4.5, -1.5, 1.5, 4.5];
+  const tooth = (x) => [box(x - 1.35, H + 0.85, 0, 0.12, 1.7, D, GLASS), box(x + 0.1, H + 0.85, 0, 3.3, 0.14, D + 0.2, DARK, 0, 0, -0.52)];
+  const pane = (x) => [box(x, 2.3, D / 2 + 0.03, 2.1, 2.2, 0.06, GLASS), ...[-0.5, 0.5].map((d) => box(x + d, 2.3, D / 2 + 0.07, 0.07, 2.2, 0.05, DARK)), box(x, 2.3, D / 2 + 0.07, 2.1, 0.07, 0.05, DARK)];
+  const pick = (i) => box(1.55 + (i % 2) * 0.1, 0.34, -1.1 + i * 0.31, 0.3, 0.1, 0.12, GOLD, 0, i % 2 ? 0.3 : -0.3);
+  const balcony = (x, y) => [box(x, y, 2.85, 2.2, 0.1, 0.9, DARK), box(x, y + 0.5, 3.27, 2.2, 0.06, 0.05, STEEL), ...[-1, -0.5, 0, 0.5, 1].map((d) => box(x + d, y + 0.25, 3.27, 0.04, 0.5, 0.04, STEEL)), box(x, y + 0.95, 2.43, 1.7, 1.7, 0.06, GLASS)];
+  return {
+    sawtooth: { size: () => 6.6, solid: () => [5.2, 5], text: () => ({ lines: ['JEFFREY'], w: 5, h: 0.7, y: 3.8, z: D / 2 + 0.1, bg: 0x3a2f2a }), make: () => [box(0, H / 2, 0, W, H, D, BRICK), ...bays.flatMap(tooth), ...bays.filter((x) => x !== -1.5).flatMap(pane), box(-1.5, 1.5, D / 2 + 0.04, 2.2, 3, 0.08, DARK), cyl(5.2, 5.6, -2, 0.45, 0.6, 5, BRICK), ...person(-2, 0, 4, 0x3f5a7a, { arms: [0.2, 1.2] }), ...person(-0.9, 0, 4.2, 0x5a4a34, { turn: -1, arms: [0.3, 0.2] }), box(-0.3, 0.2, 4.3, 0.3, 0.24, 0.18, 0x2f5a4a)] },
+    coalcutter: { size: () => 2.2, solid: () => [1.7, 1.4], make: () => [box(-0.3, 0.12, 0, 3.6, 0.1, 2.4, WOOD), box(-0.6, 0.6, 0, 2.2, 0.7, 1.1, RUST), cyl(-0.9, 1.1, 0, 0.36, 0.36, 1, STEEL, Q), box(0.9, 0.34, 0, 1.2, 0.16, 2.2, STEEL), ...[0, 1, 2, 3, 4, 5, 6, 7].map(pick), ...[-1.4, 0.2].flatMap((x) => [-0.62, 0.62].map((z) => cyl(x, 0.36, z, 0.24, 0.24, 0.1, DARK, Q))), box(-1.9, 0.95, 0, 0.08, 0.7, 0.08, DARK, 0, 0, 0.4), ball(-2.03, 1.3, 0, 0.09, 1, 0xb3202c)] },
+    modelunit: { size: () => 5, solid: () => [4, 8], text: (o) => ({ lines: o.t.split('/'), w: 3.4, h: 1.5, y: 1.95, z: 2.62, bg: 0x33404a }), make: () => [box(0, 1.7, 0, 7.6, 3.4, 4.8, BRICK), box(0, 5.4, 0, 7.8, 4, 4.8, 0x4a5058), box(-2.4, 7.6, 0, 3, 0.5, 5, 0xc9854a), box(2.2, 5.4, 2.42, 0.5, 4, 0.1, 0xc9854a), ...[-2.4, 0.2].flatMap((x) => [3.6, 5.6].flatMap((y) => balcony(x, y))), box(2.9, 1.2, 2.44, 1.1, 2.3, 0.06, GLASS), ...person(3.2, 0, 3.5, 0xf0eee8, { arms: [1.4, 0.3] }), ball(-3.2, 0.3, 3.4, 0.34, 1, 0x3f7a4a)] },
+    oldmarquee: { size: () => 2.8, solid: () => [1.8, 4], text: (o) => ({ lines: o.t.split('/'), w: 4.2, h: 1.7, y: 2.7, z: 0.24, bg: tint(o, 0x7a2f2f) }), make: (o) => [...[-1.7, 1.7].map((x) => box(x, 0.95, 0, 0.3, 1.9, 0.3, STEEL)), box(0, 2.7, 0, 4.6, 2.1, 0.4, tint(o, 0x7a2f2f)), box(0, 3.85, 0, 4.9, 0.2, 0.6, CREAM), box(0, 1.6, 0, 4.9, 0.14, 0.6, CREAM), ...Array.from({ length: 11 }, (_, i) => ball(-2.2 + i * 0.44, 3.85, 0.33, 0.06, 1, 0xfff1b8)), ...person(-2.4, 0, 1, 0x3a4a6a, { arms: [0.2, 1.3] })] },
+  };
+}

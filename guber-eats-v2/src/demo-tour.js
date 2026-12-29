@@ -3,7 +3,7 @@ import { Finds, standing } from './finds.js';
 
 export const TOUR = { near: 45, far: 950, seek: 1000 /* m to a lit DOINK worth the drive */, onTheWay: 170 /* the same with somebody's food in the van */, direct: 32 /* m: leave the lane and aim */, close: 7, look: 3.8 /* s to stand and look */, giveUp: 75, off: 26 /* m from the curb and still worth stopping for */, ram: 75 };
 /** Finds worth a stop, and how much: 1 is worth a 250 m detour. The rest is seen in passing. */
-export const COOL = { stage: 3, float: 3, arch: 2, script: 2, gavel: 2, artsign: 2, wave: 2, truckrow: 1.5, archcrew: 2, lastcall: 1.5, comingsoon: 1, clubnight: 2, recordboard: 2, mallhall: 3, commonscarousel: 3, washpit: 3, strongman: 2, trolleytour: 1.5, hotair: 2, soccer: 2, crane: 1, tapestack: 1, buttercow: 2, fieldtrip: 1, marathon: 1.5, drumcircle: 1.5, onemanband: 1.5, garageband: 2, minirail: 1.5 };
+export const COOL = { stage: 3, float: 3, arch: 2, script: 2, gavel: 2, artsign: 2, wave: 2, truckrow: 1.5, archcrew: 2, lastcall: 1.5, comingsoon: 1, clubnight: 2, recordboard: 2, mallhall: 3, commonscarousel: 3, washpit: 3, sawtooth: 3, strongman: 2, trolleytour: 1.5, hotair: 2, soccer: 2, crane: 1, tapestack: 1, buttercow: 2, fieldtrip: 1, marathon: 1.5, drumcircle: 1.5, onemanband: 1.5, garageband: 2, minirail: 1.5 };
 /** Metres of luck: how far out of its way a sight may be and still win, so no two demos go the same round. */
 export const LUCK = 420;
 /** One round: a sight, a delivery, two more sights, then baggies until the stash is full. A lit DOINK goes before all of it. */

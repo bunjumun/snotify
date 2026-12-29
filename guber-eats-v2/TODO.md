@@ -461,3 +461,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L215 The sound person: a line at every load-in, by how many came last time you played that room. Also: open mics do not start while your own gig is due.
 - 2026-12-28: L216 Box frame check after ship 184 (demo from the Short North, 2010s, after 90 s): 1,799 frames, median 16.7 ms, p95 16.8, max 18.5, none over 25 ms, 1,147 calls, 2.8 M triangles, heap 931 MB. The demo drives, so the view differs from the last check.
 - 2026-12-28: 2026-12-29: demo mode follows its own tour (src/demo-tour.js): lit DOINKs first, rams buildings during the trip, then hidden sights, one delivery, baggies. Effects start at 5%, first song starts 4 s in (the user's numbers).
+- 2026-12-28: 2026-12-29: big orders (src/haul.js, 15 items, one order in 4): roof with straps on the van and pedal bar, trailer behind the scooter and the horse, inside the bus unless it is long.

@@ -3,6 +3,7 @@ import { nameIn } from './then-names.js';
 import { RIDES, feeFor } from './rides.js';
 import { Config } from './config.js';
 import { clamp } from './util.js';
+import { BigDeal, bigFor, bigOf } from './haul.js';
 import { Dealer, itemsFor, notesFor } from './order-words.js';
 import { VENUES, WHO, isOpen } from './venues.js';
 
@@ -53,7 +54,8 @@ export class OrderBook {
   makeOrder(from, car, keep = null) {
     const span = (h) => Math.hypot(h.x - from.x, h.z - from.z), f = this.graph.field(from.at), fits = (h) => span(h) > O.minDrop && span(h) < O.maxDrop && Number.isFinite(f.cost[h.at.e.a.id]), gigs = this.gigs().filter(fits), near = gigs.length && this.rng() < Config.venue.share ? gigs : this.homes.filter(fits), pool = near.length ? near : this.homes.filter((h) => h.at.e !== from.at.e), to = keep?.to || pool[Math.floor(this.rng() * pool.length)];
     const field = this.graph.field(to.at), dist = this.graph.route(field, from.x, from.z)?.dist ?? span(to), drive = Math.max(dist, this.graph.route(field, car.x, car.z, car.h ?? null)?.dist ?? 0) /* the way the arrow will send you: it avoids U-turns */, total = Math.max(O.minTime, drive / O.pace + O.slack) * this.ride.clock, cross = crossStreet(this.graph, to.at);
-    return { from, to, field, dist, venue: to.venue || null, who: keep?.who || pick(this.rng, to.venue ? WHO : NAMES), item: keep?.item || this.words.deal(itemsFor(this.run?.era.decade, !!to.venue)), note: keep?.note ?? (to.venue ? '' : this.noteAt(to.x, to.z)), street: to.at.e.st.name, cross, base: (O.base + dist * O.perMetre) * this.wage * this.ride.fare * (this.home?.pay ?? 1), total, time: total, pot: 0, combo: 0, comboT: 0 };
+    const big = !keep && (this.bigDeal ||= new BigDeal(this.rng)).next(), item = keep?.item || this.words.deal(big ? bigFor(this.run?.era.decade ?? 2020, !!to.venue).map((b) => b.item) : itemsFor(this.run?.era.decade, !!to.venue));
+    return { from, to, field, dist, venue: to.venue || null, who: keep?.who || pick(this.rng, to.venue ? WHO : NAMES), item, note: keep?.note ?? bigOf(item)?.note ?? (to.venue ? '' : this.noteAt(to.x, to.z)), street: to.at.e.st.name, cross, base: (O.base + dist * O.perMetre) * this.wage * this.ride.fare * (this.home?.pay ?? 1), total, time: total, pot: 0, combo: 0, comboT: 0 };
   }
   /** Where you play tonight: a venue open this decade, a fair drive away. With none left standing or loaded, somebody's basement. */
   booking(car) {

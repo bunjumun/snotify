@@ -17,7 +17,7 @@ export class VanLoadView {
   /** Returns the names of what was just tied on. */
   update(life) {
     const { load, stickers } = carried(life), count = load.length * 100 + stickers.length; if (count === this.count) return []; const had = Math.max(0, Math.floor(this.count / 100)), fresh = this.count < 0 ? [] : load.slice(had).map((l) => l.name); this.count = count; this.clear(); const back = -this.van.userData.S.len / 2;
-    for (const on of ['roof', 'tail']) { const solids = load.filter((l) => l.on === on).flatMap((l) => l.make()); if (!solids.length) continue; const m = new THREE.Mesh(solidsToGeometry(solids), this.mat); m.castShadow = true; m.position.set(0, on === 'roof' ? this.rack.y : 0, on === 'roof' ? this.rack.z : back - 0.16); this.group.add(m); }
+    for (const on of ['roof', 'tail']) { const solids = load.filter((l) => l.on === on).flatMap((l) => l.make()); if (!solids.length) continue; const m = new THREE.Mesh(solidsToGeometry(solids), this.mat); m.castShadow = true; m.userData.roof = on === 'roof'; m.visible = !(this.big && m.userData.roof); m.position.set(0, on === 'roof' ? this.rack.y : 0, on === 'roof' ? this.rack.z : back - 0.16); this.group.add(m); }
     if (stickers.length) {
       this.paper.map = sheet(stickers); this.paper.needsUpdate = true; const pos = [], uv = [], nor = [];
       stickers.forEach((_, i) => { const [x, y] = SPOTS[i], a = Math.sin(i * 7.3) * 0.16, c = Math.cos(a), s = Math.sin(a); for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { const u = p * WIDE / 2, v = q * TALL / 2; pos.push(-(x + u * c - v * s), y + u * s + v * c, back - 0.014 - i * 0.0008); nor.push(0, 0, -1); uv.push((i % COLS + (p + 1) / 2) / COLS, 1 - (Math.floor(i / COLS) + (1 - q) / 2) / ROWS); } });
@@ -25,5 +25,7 @@ export class VanLoadView {
     }
     return fresh;
   }
+  /** Room for something big: what was on the roof, speakers too, goes inside for now. */
+  clearRoof(on) { this.big = on; if (this.van.userData.pa) this.van.userData.pa.visible = !on; for (const m of this.group.children) if (m.userData.roof) m.visible = !on; }
   clear() { for (const m of [...this.group.children]) { m.geometry.dispose(); this.group.remove(m); } this.paper.map?.dispose(); this.paper.map = null; }
 }

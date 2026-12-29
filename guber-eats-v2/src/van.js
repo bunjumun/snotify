@@ -159,9 +159,9 @@ export function buildVan(dec, rng, tierId) {
   const rack = new THREE.Mesh(geom(new THREE.BoxGeometry(1.7, 0.08, 2.3)), rackM); rack.position.set(0, roofY + 0.08, T.rackZ); g.add(rack);
   const sc = document.createElement('canvas'); sc.width = 256; sc.height = 96; const sg = sc.getContext('2d'); sg.fillStyle = '#08080a'; sg.fillRect(0, 0, 256, 96); sg.fillStyle = dec.accent; sg.fillRect(0, 0, 256, 10); sg.fillRect(0, 86, 256, 10); sg.fillStyle = '#fff'; sg.font = '800 44px -apple-system,Helvetica,Arial,sans-serif'; sg.textAlign = 'center'; sg.fillText('GUBER', 128, 62);
   const sm = new THREE.MeshBasicMaterial({ map: tex(sc) }); own.push(sm); const sign = new THREE.Mesh(geom(new THREE.BoxGeometry(1.3, 0.45, 0.5)), sm); sign.position.set(0, roofY + 0.38, S.len * (0.5 - T.flat) - 0.4); g.add(sign);
-  const speakers = buildVanSpeakers(T, id, dec, roofY, T.rackZ, own, g);
+  const pa = new THREE.Group(), speakers = buildVanSpeakers(T, id, dec, roofY, T.rackZ, own, pa); g.add(pa); // one group, so it can be put away
   const flames = new THREE.Group(), fm = new THREE.MeshBasicMaterial({ color: 0xffa530, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }), fg = new THREE.ConeGeometry(0.28, 2.2, 8); fg.rotateX(-Math.PI / 2); own.push(fm, fg);
   for (const sx of [-1, 1]) { const f = new THREE.Mesh(fg, fm); f.position.set(sx * 0.5, S.wr + 0.3, -S.len / 2 - 1.1); flames.add(f); } flames.visible = false; g.add(flames);
   g.traverse(o => { if (o.isMesh && o.material.blending !== THREE.AdditiveBlending) o.castShadow = true; });
-  g.userData = { wheels, flames, own, S, tail, tier: id, speakers }; return g;
+  g.userData = { wheels, flames, own, S, tail, tier: id, speakers, pa }; return g;
 }

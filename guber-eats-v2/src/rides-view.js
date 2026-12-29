@@ -1,6 +1,7 @@
 /* What the rides look like. The van is v1's (van.js); the others are built here from plain shapes. Every model faces +z and answers `animate(car, steer, seconds)`. */
 import * as THREE from 'three';
 import { mulberry32 } from './util.js';
+import { HaulView } from './haul-view.js';
 import { VanLoadView } from './van-load-view.js';
 import { VanWearView } from './van-wear-view.js';
 import { buildVan } from './van.js';
@@ -69,6 +70,6 @@ function horse() {
 const BUILD = { scooter, pedal: pedalBar, bus, horse };
 /** The model of a ride: {group, animate}. */
 export function buildRide(id) {
-  if (BUILD[id]) { const { g, animate } = BUILD[id](); return { group: g, animate }; }
-  const v = buildVan({ year: 2020, accent: ORANGE, night: false }, mulberry32(9), 'struggle'), U = v.userData, load = new VanLoadView(v, { y: 0.38 + U.S.hgt + 0.12, z: -0.5 }); return { group: v, load, wear: new VanWearView(v), animate(car, steer, t) { U.wheels.forEach((w, i) => { w.rotation.set(car.wheelSpin, i < 2 ? steer * 0.42 : 0, 0); }); U.flames.visible = car.boostT > 0; U.speakers.update(0.12, t); } };
+  if (BUILD[id]) { const { g, animate } = BUILD[id](); return { group: g, haul: new HaulView(id, g), animate }; }
+  const v = buildVan({ year: 2020, accent: ORANGE, night: false }, mulberry32(9), 'struggle'), U = v.userData, top = 0.38 + U.S.hgt + 0.12, load = new VanLoadView(v, { y: top, z: -0.5 }); return { group: v, load, haul: new HaulView('van', v, top), wear: new VanWearView(v), animate(car, steer, t) { U.wheels.forEach((w, i) => { w.rotation.set(car.wheelSpin, i < 2 ? steer * 0.42 : 0, 0); }); U.flames.visible = car.boostT > 0; U.speakers.update(0.12, t); } };
 }

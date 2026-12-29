@@ -13,7 +13,7 @@ export const POSTCARDS = [["Downtown","Greetings from the Statehouse",167.7,201.
 ["Vic Village","Porch country",-492.4,-1967.3,-489.3,-1958.9,"Nobody up here owns fewer than two turrets"],
 ["Harrison West","Science",-1878,-3080.5,-1875.4,-3089.1,"They worked on the photocopier. We worked on the flyers"],
 ["Weinland Park","Golden hour",-233.4,-3444.3,-224.8,-3441.8,"The dome is gold. The van is tan"],
-["Milo-Grogan","A school full of artists",1206.5,-2145.8,1210,-2130,"Class of whenever the rent went up"],
+["Milo-Grogan","A school full of artists",1206.9,-2145.9,1210,-2137.5,"Class of whenever the rent went up"],
 ["Linden","The fair",810.4,-4250,799,-4250,"We opened for a cow made of butter. The cow went long"],
 ["Linden","Hudson Street",1649.1,-5806.5,1665.6,-5812.1,"Three gas stations, two churches, one good sandwich"],
 ["Campus","The lake",-1085.1,-3884,-1090,-3960,"Do not jump in it. That is all anybody remembers"],

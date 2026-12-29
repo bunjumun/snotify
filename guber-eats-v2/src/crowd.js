@@ -8,7 +8,7 @@ export const SOURCES = {
   mic: { n: 3, line: 'Three people from the open mic want to know what time doors are' },
   regular: { n: 2, line: 'They said maybe. They are bringing somebody' },
 };
-export const HEAD = 2.5; /* what one person brings you, in today's money, after the split, the sound guy and the bar */
+export const HEAD = 2.5; /* what one person brings you, in today's money, on a fair night; settling.js takes the promoter's share */
 /** The room, by how many came: the biggest one you reached. */
 export const ROOMS = [
   [0, 'Nobody came. The bartender turned around twice'], [1, 'You outnumbered the crowd. You introduced yourselves'], [6, 'Enough people to feel bad about the quiet song'],

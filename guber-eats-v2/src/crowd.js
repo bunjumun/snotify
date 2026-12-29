@@ -5,6 +5,7 @@ export const SOURCES = {
   coffee: { n: 3, line: 'Flyer up on the corkboard, over three other bands' },
   record: { n: 5, line: 'The clerk is telling everybody who buys something else' },
   busker: { n: 2, line: 'They will come if they make enough for the cover' },
+  mic: { n: 3, line: 'Three people from the open mic want to know what time doors are' },
   regular: { n: 2, line: 'They said maybe. They are bringing somebody' },
 };
 export const HEAD = 2.5; /* what one person brings you, in today's money, after the split, the sound guy and the bar */

@@ -305,7 +305,12 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L206. Shop signs use today's names in every decade (a kratom shop in the 1990s). Obviously modern ones should show an older kind of shop in earlier decades
 - [x] L207. The marks a lost business leaves when its decade ends: when you come back to a corner where the old sign hung, somebody says what it was
 - [x] L208. Real local bands and the record label on flyers and on the radio (New Bomb Turks, Scrawl, Howlin' Maggie, Times New Viking, Columbus Discount Records first single 2004): facts only, no jokes on real people
-- [ ] L193. Look over unseen work from earlier batches with contact sheets, decade by decade
+- [x] L193. Look over unseen work from earlier batches with contact sheets, decade by decade
+- [x] L209. Open mic: pull up at a coffee house or small club on its night, play two songs, a few dollars and a few people for the gig (Common Grounds, Luna, Kafe Kerouac)
+- [x] L210. The real arches over High Street: first ones 1888 with gas lights, gone by 1912 to 1916 (sources differ), new ones 2002 (en.wikipedia.org/wiki/Columbus_streetcar_arches, hmdb.org/m.asp?m=205439): workers putting them up in the 2000s
+- [ ] L212. Weekly nights at real venues by decade, as a line on the venue's sign or a radio notice (Writers' Block poetry 1998 on, the Poetry Forum on Mondays), facts first
+- [ ] L213. The band packs up: after the gig, a line for who left what at the venue, and that piece of gear is the first to find next decade
+- (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
@@ -442,3 +447,6 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L206 Shops that were not here yet have an older sign: 96 names with the decade they first show (general knowledge, unchecked), made up generic signs before that; orders use the same name as the board.
 - 2026-12-28: L207 Stop near a shop whose sign changed since the last decade and somebody says what it used to be (at most every 75 seconds). Seen in play.
 - 2026-12-28: L208 Eight record boards for real Columbus bands, facts only. Same commit as L207.
+- 2026-12-28: L193 Looked at 2010s-only (45) and most new 2020s scenes in Chrome (32 of 44 kinds): all stand right, no errors.
+- 2026-12-28: L209 Open mics: six real rooms, two songs (7 s), what is in the jar and 3 people for the gig; once a decade each.
+- 2026-12-28: L210 The arches: crews in the 2000s for 2002 and the 2007 bulbs, and a plaque for 1888. Same commit as L209.

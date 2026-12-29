@@ -32,6 +32,7 @@ import { RULE as TRAIL, Trails } from './trails.js';
 import { TRAIL_LIST } from './trail-list.js';
 import { TrailsView } from './trails-view.js';
 import { keepsake } from './keepsakes.js';
+import { MEETINGS, countMet, mysteryRows, regularRows } from './people-page.js';
 import { steady } from './steady.js';
 import { BIKE_CREWS } from './bike-crews.js';
 import { Crews } from './crews.js';
@@ -278,6 +279,7 @@ class Game {
   showFinds() {
     const rack = $('cards'); rack.hidden = !this.cards || !!this.skate || !!this.march; if (!rack.hidden) { $('cardsHead').textContent = `Postcards: ${this.cards.count} of ${this.cards.list.length}`; const got = this.cards.list.filter((c) => this.cards.has(c)), row = (head, text) => { const li = document.createElement('li'), b = document.createElement('b'), t = document.createElement('span'); writeText(b, head); writeText(t, text); li.append(b, t); return li; }, left = [...new Set(this.cards.list.filter((c) => !this.cards.has(c)).map((c) => c.area))];
       $('cardsList').replaceChildren(...(left.length ? [row('Look for the big camera, and stop', `Still to find in ${left.join(', ')}`)] : []), ...got.map((c) => { const pic = this.cards.pictures[c.title]; if (!pic) return row(c.title, 'The picture did not fit on this device'); const li = document.createElement('li'), im = document.createElement('img'); im.src = pic; im.alt = c.title; li.append(im); return li; })); }
+    const folk = $('people'); folk.hidden = !this.regulars || !!this.skate || !!this.march; if (!folk.hidden) { $('peopleHead').textContent = `People: ${countMet(this.regulars.met)} of ${MEETINGS} meetings`; $('peopleList').replaceChildren(...[...mysteryRows(this.trails.at, this.run.era.decade), ...regularRows(this.regulars.met)].map(([head, text]) => { const li = document.createElement('li'), b = document.createElement('b'), t = document.createElement('span'); writeText(b, head); writeText(t, text); li.append(b, t); return li; })); }
     const page = $('scraps'); page.hidden = !this.scraps || !!this.skate || !!this.march; if (!page.hidden) { $('scrapsHead').textContent = `Scrapbook: ${this.scraps.count} of ${SCRAPS}`; $('scrapsList').replaceChildren(...this.scraps.pages().map((p) => { const li = document.createElement('li'), b = document.createElement('b'), t = document.createElement('span'); writeText(b, `${p.name} ${p.have}/${p.all}`); writeText(t, p.last.join(' / ') || 'Nothing yet. Drive slower'); li.append(b, t); return li; })); }
     const box = $('finds'), F = this.finds; box.hidden = !F || !!this.skate || !!this.march; if (box.hidden) return; $('findsHead').textContent = `Local Knowledge: ${F.count} of ${F.list.length}. ${F.rank}. ${F.shy} only come out in bad weather`;
     const heard = F.rumors(this.car, this.run.era.decade).map((r) => { const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'); writeText(b, 'Word is'); writeText(s, `“${r.line}.” ${metres(r.far)} ${r.way} of here`); li.append(b, s); return li; }); $('findsList').replaceChildren(...heard, ...F.areas().map((a) => { const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'); writeText(b, `${a.name} ${a.found.length}/${a.all}`); writeText(s, a.found.map((p) => p.name).join(', ') || 'Nothing yet. Drive around'); li.append(b, s); return li; }));
@@ -360,8 +362,8 @@ class Game {
   }
   /** What bulletins.js wants to know. */
   /** What is going on at a door: weather, brick, a festival, the river, the railroad. */
-  at(x, z) { const by = (view) => view.stops.some((s) => Math.hypot(s.x - x, s.z - z) < 45); return [...happening({ ...this.now(), x, z, brick: this.feel.bricked(x, z), tracks: false, crew: false, found: 0 }), ...(by(this.riverside) ? ['river'] : []), ...(by(this.trackside) ? ['rail'] : [])]; }
-  now() { const { x, z } = this.car, d = this.run.era.decade; return { x, z, weather: this.weather, brick: this.chase.hum > 0, tracks: this.feel.rail, stages: STAGES.filter((s) => s[6] <= d + 9 && s[7] >= d).map((s) => [s[3], s[4]]), crew: !!this.crews.crew, found: this.finds.found.size }; }
+  at(x, z) { const by = (view) => view.stops.some((s) => Math.hypot(s.x - x, s.z - z) < 45); return [...happening({ ...this.now(), x, z, brick: this.feel.bricked(x, z), tracks: false, crew: false, found: 0, enormous: false, mystery: false, met: 0 }), ...(by(this.riverside) ? ['river'] : []), ...(by(this.trackside) ? ['rail'] : [])]; }
+  now() { const { x, z } = this.car, d = this.run.era.decade; return { x, z, weather: this.weather, brick: this.chase.hum > 0, tracks: this.feel.rail, stages: STAGES.filter((s) => s[6] <= d + 9 && s[7] >= d).map((s) => [s[3], s[4]]), crew: !!this.crews.crew, found: this.finds.found.size, enormous: this.legends.all.some((l) => !l.found && Math.hypot(l.x - x, l.z - z) < 450), mystery: !!this.trails.goal(d), met: this.regulars.met.size }; }
   /** The last delivery is made: tonight you play. */
   gigCall(e) { if (e) this.hud.later('You have a gig tonight', 'Follow the arrow and load in. The decade is not over until you play', 'good'); }
   /** Bernstain folders, the trucks they bring and the whistle that ends it. */

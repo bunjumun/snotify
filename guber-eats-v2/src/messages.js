@@ -1,4 +1,5 @@
 /* Who is trying to reach you between orders: the pager in the 1990s, flip phone texts, group chats, and the app. Each decade deals its own in a shuffled deck, so none comes twice before all have. No rendering. */
+import { FOURTH_MESSAGES } from './fourth-messages.js';
 import { MORE_MESSAGES } from './more-messages.js';
 import { THIRD_MESSAGES } from './third-messages.js';
 
@@ -28,7 +29,7 @@ const FIRST_MESSAGES = {
     ['Grant application', 'Your project scored highly. There is no money. Congratulations'], ['Group chat: BAND', 'Singer: what if we just made candles'], ['Festival', 'We would love to have you! It pays in exposure and one wristband'], ['Guber Eats', 'Your robot replacement called in sick. Can you cover?'],
   ],
 };
-export const MESSAGES = Object.fromEntries(Object.entries(FIRST_MESSAGES).map(([d, l]) => [d, [...l, ...MORE_MESSAGES[d], ...THIRD_MESSAGES[d]]]));
+export const MESSAGES = Object.fromEntries(Object.entries(FIRST_MESSAGES).map(([d, l]) => [d, [...l, ...MORE_MESSAGES[d], ...THIRD_MESSAGES[d], ...FOURTH_MESSAGES[d]]]));
 export const FIRST = 45, WAIT = 95; // seconds of driving before the first, and between two
 export class Messages {
   constructor(rng) { Object.assign(this, { rng, left: FIRST, deck: [], decade: null }); }

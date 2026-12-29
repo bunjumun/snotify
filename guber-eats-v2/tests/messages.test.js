@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { FIRST, MESSAGES, Messages } from '../src/messages.js';
 import { mulberry32 } from '../src/util.js';
 
-test('every decade has forty messages, all different and short enough to read while driving', () => {
-  const all = Object.values(MESSAGES).flat(); for (const d of [1990, 2000, 2010, 2020]) assert.equal(MESSAGES[d].length, 40); assert.equal(new Set(all.map(([, t]) => t)).size, all.length);
+test('every decade has fifty two messages, all different and short enough to read while driving', () => {
+  const all = Object.values(MESSAGES).flat(); for (const d of [1990, 2000, 2010, 2020]) assert.equal(MESSAGES[d].length, 52); assert.equal(new Set(all.map(([, t]) => t)).size, all.length);
   for (const [who, text] of all) assert.ok(who.length <= 28 && text.length <= 96 && !/—/.test(who + text), text);
 });
 test('each comes once before any comes again, never early, and waits while it is loud', () => {

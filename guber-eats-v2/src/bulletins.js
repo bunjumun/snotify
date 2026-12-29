@@ -9,12 +9,15 @@ export const BULLETINS = {
   tracks: ['That bump was the railroad. It was here first and it will be here after', 'Crossing the tracks at that speed counts as a drum fill'],
   festival: ['There is a festival up ahead. Parking is a rumor', 'Festival traffic. The band is great, the line for the johns is better', 'Somebody booked eleven bands and one outlet. Follow the extension cord', 'There is a stage nearby and you are not on it. We checked', 'Smell that? That is a corn dog. That is a career'],
   crew: ['Watch for groups on the sidewalk. They are together and they are not in a hurry', 'If you see people carrying a piano, do not honk. It startles the piano', 'Yellow light on foot traffic. Somebody has nine dogs and one arm'],
+  enormous: ['Something enormous has been reported nearby. Traffic is stopping to look', 'Callers say it is big. We asked how big. They said come and look', 'The city would like to know who left that there. It is a little jealous', 'There is a very large thing near you. It has no permit. It has a following'],
+  mystery: ['A van is going around asking questions. Just tell them what you know', 'Somebody in this town knows something. Everybody in this town knows a sixth of it', 'If you have lost something, ask six people. That is how it works here', 'The case of the week remains open. The police have not been told there is a case'],
+  regulars: ['You know a lot of people in this town. They have all helped you move an amp', 'That face on the corner? You know that face. Go say hello', 'Some people leave Columbus. Some people are standing right where you left them'],
   finds: ['Somebody has been driving around looking at everything. We see you. We like it', 'A van has been spotted reading plaques. Officials are touched', 'There are things in this town nobody has seen. You are making a dent'],
 };
-const SNOWY = 0.35, WETTISH = 0.4, NEAR = 160, KEEN = 40;
-/** Which lists are true. now: { weather, brick, tracks, stages: [[x, z]], x, z, crew, found }. */
-export function happening({ weather, brick, tracks, stages, x, z, crew, found }) {
-  const is = { snow: weather.snow > SNOWY, rain: weather.rain > 0.2 || (weather.wet > WETTISH && weather.snow < SNOWY), fog: weather.sky === 'fog', windstorm: weather.sky === 'windstorm', brick, tracks, festival: stages.some(([a, b]) => Math.hypot(a - x, b - z) < NEAR), crew, finds: found >= KEEN };
+const SNOWY = 0.35, WETTISH = 0.4, NEAR = 160, KEEN = 40, KNOWN = 5;
+/** Which lists are true. now: { weather, brick, tracks, stages: [[x, z]], x, z, crew, found }, and when known enormous, mystery, met. */
+export function happening({ weather, brick, tracks, stages, x, z, crew, found, enormous = false, mystery = false, met = 0 }) {
+  const is = { snow: weather.snow > SNOWY, rain: weather.rain > 0.2 || (weather.wet > WETTISH && weather.snow < SNOWY), fog: weather.sky === 'fog', windstorm: weather.sky === 'windstorm', brick, tracks, festival: stages.some(([a, b]) => Math.hypot(a - x, b - z) < NEAR), crew, finds: found >= KEEN, enormous, mystery, regulars: met >= KNOWN };
   return [...Object.keys(is).filter((k) => is[k]), ...(is.snow || is.rain || is.fog || is.windstorm ? [] : ['dry'])];
 }
 /** Everything it could say now. */

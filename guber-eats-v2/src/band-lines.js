@@ -35,4 +35,9 @@ export const AFTER = {
   venue: ['S|We played there. We played there nine times', 'B|My amp was in there', 'D|That is where I met everybody I know', 'M|We never got paid for the last one. I guess now we will not'],
   paid: ['M|That is almost a string', 'D|Dinner. Split four ways, that is a smell of dinner', 'B|They tipped. Somebody check if they were okay', 'S|Tell them we are a band next time', 'M|I wrote it down. We are up eleven dollars since 1994', 'D|You smelled the food the whole way. I heard you smelling it'],
   hit: ['D|Easy! The cymbals are loose back here', 'B|That was my foot. That was my other foot', 'S|I was singing. Now I am a different key', 'M|All the shirts are on the floor. All of them. It is a lot of shirts'],
+  shop: ['B|I am going to look for one thing. Give me an hour', 'M|Did they put us near the front? They put us near the front of the back', 'D|Somebody drew a mustache on our cover. It is an improvement', 'S|I moved us in front of a better band. It is called marketing'],
+  sold: ['M|Money! For music! Nobody touch it, I want to look at it', 'D|Somebody has us in their house right now', 'S|Who bought it? What were they wearing? Were they crying?', 'B|That is one more than last time'],
+  crowd: ['S|They knew the words. I did not know the words', 'D|A stranger bought me a sandwich. I have made it', 'M|We ran out of mediums. We have never run out of anything', 'B|Did you see how many? I had to play the right notes'],
+  empty: ['D|The bartender liked it. She said it was almost over', 'S|There were people there. There were people near there', 'B|I have played to fewer. It was a rehearsal', 'M|I sold a shirt to the sound guy. He is using it to clean the sound'],
+  lastcall: ['D|I had my birthday in there. All of them', 'S|Nobody honk. Just let it be quiet a second', 'B|They always say something is coming soon. It is never a place to play', 'M|I took a coaster. I am not sorry'],
 };

@@ -362,7 +362,7 @@ class Game {
       else if (e.type === 'unlit') this.hud.toast('Not lit yet', `Fill your stash with green baggies first. You have ${eighths(e.amount)}.`);
       else if (e.type === 'baggie') { this.sounds.ding(e.full); if (e.full) this.hud.toast('Stash full', 'The DOINKs are lit. Go find one.', 'good'); else this.hud.toast(`+${eighths(e.worth)}`, `Stash ${eighths(e.amount)}`); }
     }
-    for (const p of this.finds.update(dt, c, this.run.era.decade, (p) => this.hangs(p))) { this.sounds.ding(true); this.hud.later(p.name, `${p.line}. Local Knowledge ${this.finds.count} of ${this.finds.list.length}`, 'good'); }
+    for (const p of this.finds.update(dt, c, this.run.era.decade, (p) => this.hangs(p))) { this.sounds.ding(true); if (p.kind === 'lastcall' && !p.o.t.includes('open again')) this.band?.after('lastcall'); this.hud.later(p.name, `${p.line}. Local Knowledge ${this.finds.count} of ${this.finds.list.length}`, 'good'); }
     for (const { item, first } of this.streetProps.update(c, this.run.era.decade)) { this.streetPropsView.fling(item, c); this.sounds.knock(item.kind.id === 'hydrant'); if (first) this.hud.later(item.kind.name, item.kind.line); }
     for (const e of this.coffee.update(dt, c)) { if (e.type === 'coffeeEnd') { this.hud.later('The coffee wore off', 'Back to regular tired'); continue; } this.coffees += 1; this.tellOf('coffee', e.shop.name); const price = e.price * O.wage; O.credit(-price); this.sounds.ding(true); this.hud.toast('Caffeinated', `${money(price)} at ${e.shop.name}. ${e.line}.`, 'good'); }
     const near = this.doors.nearest(c), door = this.pilot || this.hunt.on || this.doinks.trip > 0 ? null : this.doors.update(dt, c); if (near && near.m < 90 && !near.d.told && !this.pilot) { near.d.told = true; this.hud.later(`You can skate ${near.d.name}`, 'Stop in the ring under the giant skateboard'); } if (door) { this.enter(door); return; }
@@ -413,13 +413,13 @@ class Game {
   /** Your record at the real record stores. */
   consign(e) {
     if (!e) return; const n = e.store.name; if (e.type === 'early') { this.hud.toast(n, 'Nothing has sold yet. You left them a minute ago'); return; }
-    if (e.type === 'leave') { this.tellOf('record', e.store.id); this.sounds.ding(); this.hud.toast(`${n} took ${e.copies} of your ${e.what}`, e.line, 'good'); this.hud.later('On consignment', 'Come back later in the decade for the money'); return; }
-    this.orders.credit(e.money); this.sounds.ding(!!e.sold); this.hud.toast(e.money ? `${n} +${money(e.money)}` : n, e.line, e.money ? 'good' : undefined); this.saveT = 0;
+    if (e.type === 'leave') { this.band?.after('shop'); this.tellOf('record', e.store.id); this.sounds.ding(); this.hud.toast(`${n} took ${e.copies} of your ${e.what}`, e.line, 'good'); this.hud.later('On consignment', 'Come back later in the decade for the money'); return; }
+    this.orders.credit(e.money); if (e.sold) this.band?.after('sold'); this.sounds.ding(!!e.sold); this.hud.toast(e.money ? `${n} +${money(e.money)}` : n, e.line, e.money ? 'good' : undefined); this.saveT = 0;
   }
   /** At the venue: rent what is missing, or be glad of a whole kit. */
   /** Word gets around about tonight. Only the first of each kind is said out loud. */
   tellOf(kind, who) { const t = this.pilot ? null : this.crowd.tell(kind, who); if (t?.first) this.hud.later(`+${t.n} coming to the gig`, t.line, 'good'); }
-  settleUp(venue) { const room = this.crowd.play(this.run.wage); this.orders.credit(room.money); this.hud.later(room.n ? `${room.n} people came, +${money(room.money)}` : 'Nobody came', room.line, room.n ? 'good' : undefined); const night = nightAt(venue); if (night) this.hud.later(`Tonight at ${venue ? venue.name : 'a house show'}`, night); const s = this.loadIn.settle(this.run.wage); this.orders.credit(s.money); if (s.missing.length) this.hud.later(`Rented gear ${money(s.money)}`, `You had no ${listOf(s.missing)}. The opener did`, 'bad'); else this.hud.later(`Your own gear +${money(s.money)}`, 'Everything worked. Nobody knows why', 'good'); }
+  settleUp(venue) { const room = this.crowd.play(this.run.wage); this.band?.after(room.n >= 12 ? 'crowd' : 'empty'); this.orders.credit(room.money); this.hud.later(room.n ? `${room.n} people came, +${money(room.money)}` : 'Nobody came', room.line, room.n ? 'good' : undefined); const night = nightAt(venue); if (night) this.hud.later(`Tonight at ${venue ? venue.name : 'a house show'}`, night); const s = this.loadIn.settle(this.run.wage); this.orders.credit(s.money); if (s.missing.length) this.hud.later(`Rented gear ${money(s.money)}`, `You had no ${listOf(s.missing)}. The opener did`, 'bad'); else this.hud.later(`Your own gear +${money(s.money)}`, 'Everything worked. Nobody knows why', 'good'); }
   /** Bernstain folders, the trucks they bring and the whistle that ends it. */
   secrets(dt) {
     const c = this.street, live = this.doinks.trip <= 0;

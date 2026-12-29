@@ -297,6 +297,10 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L198. A crowd for tonight's gig: deliveries, coffee shops, record stores, buskers and regulars all bring people, and each one pays at the door
 - [x] L199. The crowd you got together stands outside tonight's venue, one person per head
 - [x] L200. Last nights: eleven real places that closed and what went up after, at their spots, in the decade it happened
+- [x] L201. The band talks about the record stores, a sale, the turnout and the places that closed
+- [ ] L202. Real musical instrument shops by decade as another place to get strings and cables before the gig (needs research: names, addresses, years)
+- [ ] L203. A short load-in scene when the gig starts: the band carrying your gear from the van to the door
+- [ ] L204. The radio: talk about the real alternative station's moves (101.1 from 1990, 102.5 from 2010, later 92.9, gone in 2024 or so; check dates first)
 - [ ] L193. Look over unseen work from earlier batches with contact sheets, decade by decade
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -427,3 +431,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L198 The crowd: everything you do before the gig brings people (flyer in the bag, corkboard, clerk, busker, regular), shown under the money as so many coming, paid per head at the gig, saved with the run.
 - 2026-12-28: L199 The crowd is visible: up to 30 people outside the venue (or on the sidewalk by a basement show) when the gig is on, some waving, some with cardboard.
 - 2026-12-28: L200 Last nights: Bier Stube, The Little Bar, Blue Danube (closed 2018, back 2025), Ugly Tuna Saloona, Too's, Haiku, Grandview Mercantile, Main Bar, Spaghetti Warehouse, Johnny Go's, Patrick J's. Spots for Bier Stube, Ugly Tuna, Too's and the Mercantile are approximate; Patrick J's closing year not known.
+- 2026-12-28: L201 Band reactions: record store, a sale, good and bad turnout, last nights. Box frame check after 176 (Short North 2010s demo): 1,799 frames, median 16.7 ms, p95 16.8, max 33.4, 6 over 25 ms; about 2,000 calls and 4 M triangles on side streets, memory 567 to 915 MB; the new pieces add 0 to 2 calls.

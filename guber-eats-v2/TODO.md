@@ -303,8 +303,8 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L204. The radio: talk about the real alternative station's moves (101.1 from 1990, 102.5 from 2010, later 92.9, gone in 2024 or so; check dates first)
 - [x] L205. The small 1990s clubs that are gone, from a real 1995 Columbus music magazine, and the 2000s closings
 - [x] L206. Shop signs use today's names in every decade (a kratom shop in the 1990s). Obviously modern ones should show an older kind of shop in earlier decades
-- [ ] L207. The marks a lost business leaves when its decade ends: when you come back to a corner where the old sign hung, somebody says what it was
-- [ ] L208. Real local bands and the record label on flyers and on the radio (New Bomb Turks, Scrawl, Howlin' Maggie, Times New Viking, Columbus Discount Records first single 2004): facts only, no jokes on real people
+- [x] L207. The marks a lost business leaves when its decade ends: when you come back to a corner where the old sign hung, somebody says what it was
+- [x] L208. Real local bands and the record label on flyers and on the radio (New Bomb Turks, Scrawl, Howlin' Maggie, Times New Viking, Columbus Discount Records first single 2004): facts only, no jokes on real people
 - [ ] L193. Look over unseen work from earlier batches with contact sheets, decade by decade
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -440,3 +440,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L204 Down the Dial: a third voice on the radio in every decade tells the true story of CD101 (1990 at 101.1; both frequencies July to December 2010; 102.5; lease out and 92.9 in 2020; online only January 2024, stopped April 28, 2024). L202 waits for the user: only one shop had a confirmed address.
 - 2026-12-28: L205 Lost clubs: Cafe Ashtray, Freak'n Pizza, Luna, Common Grounds, Stache's door price, the next Seattle; closings of the South Campus bars (2002) and Little Brother's (2007). 2,797 rows. In 1995 the magazine put Acme Art at 737 N High; our venue list has it at 1129: both kept, the user may know when it moved.
 - 2026-12-28: L206 Shops that were not here yet have an older sign: 96 names with the decade they first show (general knowledge, unchecked), made up generic signs before that; orders use the same name as the board.
+- 2026-12-28: L207 Stop near a shop whose sign changed since the last decade and somebody says what it used to be (at most every 75 seconds). Seen in play.
+- 2026-12-28: L208 Eight record boards for real Columbus bands, facts only. Same commit as L207.

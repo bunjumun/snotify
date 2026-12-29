@@ -33,7 +33,7 @@ export function shopSpots(places, query, hung = new Map()) {
       const key = `${f.b.id}/${f.i}`, used = hung.get(key) || painted(f.a, f.b.pts[(f.i + 1) % f.b.pts.length]), full = Math.min(SHOP.tall, SHOP.longest / boardRatio(p.name));
       for (const h of [full, full * 0.75, SHOP.low]) {
         if (h < SHOP.low - 1e-6) continue; const w = h * boardRatio(p.name), t = slot(f.t, w, f.L, used); if (t === null || !open(f, t, w, query)) continue;
-        hung.set(key, [...used, [t - w / 2, t + w / 2]]); return [{ id: f.b.id, name: p.name, boards: p.boards, x: f.a[0] + f.u[0] * t + f.n[0] * SHOP.off, y: f.b.h < SHOP.y ? f.b.h + h / 2 : Math.min(SHOP.y, f.b.h - h / 2 - 0.1) /* low roofs carry it on top */, z: f.a[1] + f.u[1] * t + f.n[1] * SHOP.off, u: f.u, n: f.n, w, h }];
+        hung.set(key, [...used, [t - w / 2, t + w / 2]]); return [{ id: f.b.id, name: p.name, boards: p.boards, salt: p.salt, x: f.a[0] + f.u[0] * t + f.n[0] * SHOP.off, y: f.b.h < SHOP.y ? f.b.h + h / 2 : Math.min(SHOP.y, f.b.h - h / 2 - 0.1) /* low roofs carry it on top */, z: f.a[1] + f.u[1] * t + f.n[1] * SHOP.off, u: f.u, n: f.n, w, h }];
       }
     }
     return [];

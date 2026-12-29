@@ -1,0 +1,11 @@
+/* Real bands from Columbus. Every fact about them is from their Wikipedia page (links in HANDOFF.md) or the Columbus Alive timeline; keep it that way: no invented gigs, quotes or stories about real people. The joke, where there is one, is on the player. Spots are near record stores and clubs, not places that belong to the bands. Same row format as locals-src.mjs. */
+export const BANDS = `
+recordboard|New Bomb Turks, 1993|-655|-4395|1990 - 1999|Formed at Ohio State in 1990. Destroy-Oh-Boy!! came out in 1993. You were in the same dining hall. That is your whole story|t=NEW BOMB TURKS/Destroy-Oh-Boy!!/1993,k=6a2f2a
+recordboard|Scrawl, Since 1985|-795|-5225|1990 - 1999|Columbus, 1985. First they were called Skull, and picked a new name before a show in August 1985. Travel On, Rider is from 1996|t=SCRAWL/Travel On Rider/1996,k=2f3f5a
+recordboard|Gaunt, Five Albums|-625|-4150|1990 - 1999|Formed here in 1991, five albums, done in 1998. Sob Story is from 1994. Your band has been working on its first since then|t=GAUNT/Sob Story/1994,k=3a4a3a
+recordboard|Howlin' Maggie, 1996|-375|-2500|1990 - 1999|Founded in Columbus in 1994. Honeysuckle Strange came out on a major label in 1996. You held it up at a party like it was yours|t=HOWLIN' MAGGIE/Honeysuckle/Strange 1996,k=6a4a2a
+recordboard|Watershed, Still Going|-560|-3745|2000 - 2009|Playing since 1987. The More It Hurts, The More It Works is from 2002. It is also what you tell the van|t=WATERSHED/The More It Hurts/2002,k=2a4a5a
+recordboard|Columbus Discount, First Single|-840|-5480|2000 - 2009|Columbus Discount Records put out its first single in 2004, Sexy World by Terribly Empty Pockets. You know the feeling, not the song|t=COLUMBUS/DISCOUNT RECORDS/no. 1 in 2004,k=5a4a1f
+recordboard|Times New Viking, Named For A Font|-720|-4790|2000 - 2019|Columbus, 2005. The name is a play on Times New Roman. Your band is named for a font too, but by accident, on the flyer|t=TIMES NEW VIKING/Rip It Off/2008,k=4a2f5a
+recordboard|Twenty One Pilots, One Night Here|-570|-3860|2010 - 2019|In November 2011 they sold out the Newport, and the next record was on a real label. You were loading in next door|t=TWENTY ONE PILOTS/the Newport/2011,k=5a2a2a
+`.trim();

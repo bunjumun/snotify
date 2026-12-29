@@ -34,7 +34,7 @@ export class ShopView {
   /** food: the map's rows [x, z, name] in decimetres. homeOf(x, z): the piece of town a door belongs to. */
   constructor({ food, graph, query, homeOf }) {
     this.query = query; this.hung = new Map(); this.byPiece = new Map(); this.spots = new Map(); this.count = 0;
-    for (const [x, z, name] of food) { const at = graph.locate(x / 10, z / 10, null, true); if (!at) continue; const k = homeOf(x / 10, z / 10); if (!this.byPiece.has(k)) this.byPiece.set(k, []); this.byPiece.get(k).push({ name, boards: boardsOf(name, Math.abs(x)), x0: x / 10, z0: z / 10, at }); }
+    for (const [x, z, name] of food) { const at = graph.locate(x / 10, z / 10, null, true); if (!at) continue; const k = homeOf(x / 10, z / 10); if (!this.byPiece.has(k)) this.byPiece.set(k, []); this.byPiece.get(k).push({ name, boards: boardsOf(name, Math.abs(x)), salt: Math.abs(x), x0: x / 10, z0: z / 10, at }); }
   }
   /** The boards of one piece as a mesh that knows which vertices hang on which building, or null. */
   build(key) {

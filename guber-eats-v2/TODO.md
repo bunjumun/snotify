@@ -329,7 +329,9 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L230. The long wide messages run over the list on the left in a narrow window; keep them apart
 - [x] L231. Gig life: what happens at the merch table (what sells by decade: tapes, CDs, shirts, QR code)
 - [x] L232. More real music rooms still missing as places on the street (Ace of Cups, Dick's Den, Rumba, Cafe Bourbon Street, Natalie's, Used Kids' old upstairs): check which the map lacks, one real scene each, years researched
-- [ ] L233. Gig life: the drive there. Parking: what the ticket says by decade, and the real meters (coins, cards, app)
+- [x] L233. Gig life: the drive there. Parking: what the ticket says by decade, and the real meters (coins, cards, app)
+- [ ] L234. Gig life: practice spaces and day jobs by decade (where a Columbus band rehearsed, what paid the rent), tied to real districts
+- [ ] L235. Gentrification: real big rebuilds by decade that the map lacks (Arena District, Gateway at campus, Jeffrey Park, the Peninsula): what stood there first, then the change, as City Center does
 - (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -489,3 +491,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L230: messages now sit below the list on the left in narrow windows.
 - 2026-12-28: L231: the merch table: if you found the merch box, some of the crowd buys something from that decade. Dirty Dungarees (2584 N High) added: laundromat bar, then bands in front of the dryers from 2015.
 - 2026-12-28: L232: Kobo/Spacebar, Double Happiness and Brothers Drake added at their addresses (opening and closing years not certain). Valley Dale and Big Room Bar are off the map.
+- 2026-12-28: L233: parking on gig night: a ticket, a paid lot or a lucky spot, by decade; The First Meter plaque on Chestnut Street.

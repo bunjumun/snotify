@@ -38,6 +38,7 @@ import { BOARD, TownBoard, curbAt, curbNear } from './town-board.js';
 import { TownBoardView } from './town-board-view.js';
 import { nightAt } from './gig-words.js';
 import { merch } from './merch.js';
+import { Parking } from './parking.js';
 import { RecordStores } from './record-stores.js';
 import { RecordView } from './record-view.js';
 import { Crowd } from './crowd.js';
@@ -475,6 +476,7 @@ class Game {
     const price = LATE.price * this.orders.wage; this.orders.credit(-price); this.coffee.left = Math.max(this.coffee.left, LATE.kick); this.sounds.ding(true); this.tellOf('coffee', e.spot.name); this.hud.toast(e.spot.name, `${money(price)}, and the band says it will pay you back. ${e.spot.line}`, 'good');
   }
   settleUp(venue) { const room = this.crowd.play(this.run.wage); this.soundCheck.played(venue, room.n); this.band?.after(room.n >= 12 ? 'crowd' : 'empty'); this.orders.credit(room.money); this.hud.later(room.n ? `${room.n} people came, +${money(room.money)}` : 'Nobody came', room.line, room.n ? 'good' : undefined); const night = nightAt(venue); if (night) this.hud.later(`Tonight at ${venue ? venue.name : 'a house show'}`, night); const sold = merch(this.run.era.decade, room.n, this.run.wage, this.loadIn.gear.some((g) => g.id === 'merch' && g.got)); if (sold) { this.orders.credit(sold.money); this.hud.later(sold.n ? `${sold.title} +${money(sold.money)}` : sold.title, sold.line, sold.n ? 'good' : undefined); } const s = this.loadIn.settle(this.run.wage); this.orders.credit(s.money); if (s.missing.length) this.hud.later(`Rented gear ${money(s.money)}`, `You had no ${listOf(s.missing)}. The opener did`, 'bad'); else this.hud.later(`Your own gear +${money(s.money)}`, 'Everything worked. Nobody knows why', 'good');
+    this.parking ||= new Parking(); const spot = this.parking.night(this.run.era.decade, this.run.wage); if (spot) { this.orders.credit(spot.money); this.hud.later(spot.money ? `${spot.title} ${money(spot.money)}` : spot.title, spot.line, spot.money ? 'bad' : 'good'); }
     const gone = this.loadIn.forget(); if (gone) this.hud.later(`Left behind: ${gone.name}`, FORGOT[Math.floor(Math.random() * FORGOT.length)].replace('{gear}', gone.name.toLowerCase()), 'bad');
   }
   /** Bernstain folders, the trucks they bring and the whistle that ends it. */

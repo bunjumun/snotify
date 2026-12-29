@@ -16,7 +16,7 @@ export const MIDDLE = HOMES[1];
 export const homeOf = (id) => HOMES.find((h) => h.id === id) || MIDDLE;
 /** What you start a decade's run with, in that decade's money. */
 export const startCash = (home, era) => Math.round(home.start * wageOf(era) / 10) * 10;
-const FRESH = { clock: 0, months: 0, accrued: 0, surcharge: 0, claims: 0, waived: 0, rent: 0, repairs: 0, covered: 0, premiums: 0, tickets: 0 };
+const FRESH = { clock: 0, months: 0, accrued: 0, surcharge: 0, claims: 0, waived: 0, rent: 0, repairs: 0, covered: 0, premiums: 0, tickets: 0, forgiven: 0 };
 /** Books from a save, with anything missing or damaged set to a fresh start. */
 export const readBooks = (o) => Object.fromEntries(Object.entries(FRESH).map(([k, v]) => [k, Number.isFinite(o?.[k]) && (k === 'tickets' || o[k] >= 0) ? o[k] : v]));
 
@@ -41,6 +41,8 @@ export class Household {
     if (covered > 0) { B.claims += 1; B.surcharge = Math.min(M.surchargeCap, cents(B.surcharge + M.surcharge)); } B.repairs += paid; B.covered += covered; this.spend(paid); return { bill, covered, paid };
   }
   /** Premiums stop counting for a while. */
+  /** A Digital DOINK: every repair bill since the last one comes back, and the insurance forgets. Returns the dollars. */
+  forgive() { const B = this.books, back = cents(B.repairs - B.forgiven); B.forgiven = B.repairs; B.claims = 0; B.surcharge = 0; this.orders.credit(back); return back; }
   waive() { this.books.waived = M.waive; }
   /** A scratch-off. rnd is 0 to 1. Returns {kind, v, change}. */
   scratch(rnd) {

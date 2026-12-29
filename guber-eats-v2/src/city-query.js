@@ -60,7 +60,8 @@ export class CityQuery {
     pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz; if (l2 < 1e-6) return; const t = Math.min(1, Math.max(0, ((p.x - a[0]) * dx + (p.z - a[1]) * dz) / l2)), ox = a[0] + dx * t - p.x, oz = a[1] + dz * t - p.z, d = Math.hypot(ox, oz); if (d < best.d) best = { d, nx: d > 1e-4 ? ox / d : 1, nz: d > 1e-4 ? oz / d : 0 }; });
     return best;
   }
-  pointInBuilding(x, z, y, margin = 0) { for (const b of this.houses.near(x, z)) if (y < b.h + 1 && x > b.x0 - margin && x < b.x1 + margin && z > b.z0 - margin && z < b.z1 + margin && (pointInRing(x, z, b.pts) || (margin && this.exit({ x, z }, b.pts).d < margin))) return true; return false; }
+  pointInBuilding(x, z, y, margin = 0) { return !!this.buildingAt(x, z, y, margin); }
+  buildingAt(x, z, y, margin = 0) { for (const b of this.houses.near(x, z)) if (y < b.h + 1 && x > b.x0 - margin && x < b.x1 + margin && z > b.z0 - margin && z < b.z1 + margin && (pointInRing(x, z, b.pts) || (margin && this.exit({ x, z }, b.pts).d < margin))) return b; return null; }
   /** Nearest street centre-line: {street, d, x, z, h} or null. Named streets win over alleys when both are close. */
   street(x, z) {
     let best = null;

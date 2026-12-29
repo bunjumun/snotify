@@ -14,6 +14,9 @@ export const Config = {
   venue: { share: 0.3 }, // of the orders with an open music venue in range, this many go to the band
   gentrify: { rentStep: 5, tipStep: 0.25, orderStep: 1, blockPay: 25, minBlock: 3, hitSpeed: 3, slender: 3, minHeight: 26, maxHeight: 84 },
   doink: { time: 14, taper: 3, radius: 5.5, relight: 45, height: 15, minApart: 280, setback: 15, nag: 4 },
+  // the flight is v1's: seconds, metres, m/s. low/high: how high it may cruise; glide: how steeply it comes down; clips: roofs it may take off in one flight, `gap` seconds apart, none within `spare` metres of a stop; bank/cash: v1's reward for landing
+  flight: { pull: 0.6, rise: 1.5, pop: 14, time: 14, minLeg: 4, wait: 0.7, speed: 85, pull2: 70, climb: 60, glide: 1.6, cruiseFrac: 0.95, low: 9, high: 62, maxLeg: 1100, clips: 5, gap: 1.4, spare: 70, rest: 1.4, trick: 5, bank: 1, bankMax: 3, cash: 70 },
+  digital: { every: 3, cash: 10000, near: 110, far: 800, radius: 6 }, // v1's Digital DOINK: one after every third DOINK, at today's prices
   baggie: { needed: 8, deck: [1, 1, 1, 2, 2, 4], radius: 3.2, respawn: 60, apart: 130 }, // worths in eighths, as in v1
   arches: 2002, // the year the arches over High Street in the Short North came back
   finds: { radius: 15, every: 0.2 }, // metres from the edge of a local detail that count as found; seconds between looks

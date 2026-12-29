@@ -23,7 +23,7 @@ From v1 (the user, 2026-12-28, in this order; sound first at their word):
 - [x] 11. Rival Guber vans that steal orders, and pedestrians
 - [x] 12. Family backgrounds (Nepo, Middle Class, Struggle Mode) with monthly rent, repairs, insurance, scratch-offs, the CEO and the estate screen. Done 2026-12-28
 - [x] 13. A decade ends only when you play your gig (the user, 2026-12-28)
-Not planned: police fines, the army hunt covers being chased. Also in v1 and not in v2, no order yet: the flying DOINK trip, the Digital DOINK, van damage, buses, trucks and motorbikes, smashable props, ramps, songs filtered by decade, sparks and smoke, night decades, cars by decade, a demo button, the DOINK tutorial, best net worth.
+Not planned: police fines, the army hunt covers being chased. Also in v1 and not in v2, no order yet: van damage, buses, trucks and motorbikes, smashable props, ramps, songs filtered by decade, sparks and smoke, night decades, cars by decade, a demo button, the DOINK tutorial, best net worth.
 
 Local details (the user, 2026-12-28 04:10: "keep adding local details to columbus map and keep it up until noon tommorow", taken as Tuesday 2026-12-29 12:00; then "get really super detailed", "include so many local details that someone could not find them all in one play", "look into local festivals that coincide with eras", "awesome, overdo it, i'll reel it in tomorrow when i see the results").
 Rules: real places, dates and positions come from a source (OpenStreetMap or a page, noted in the data file); unsure years are marked; invented jokes read as jokes. Never draw a real mural or statue as if it were a copy: own simple shapes. No private homes. Each batch is its own commit, so the user can take one back out. Watch frame rate (16.7 ms in Chrome) and download size.
@@ -321,6 +321,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L222. Big items with a story: when a big order is delivered, one line from whoever gets it (src/haul.js has the notes for picking up, none for dropping off)
 - [ ] L223. What stood here: when a real old venue has become something else, a small brass plate on the wall in later decades with its real years (check every one against src/venues.js; no made-up history)
 - [ ] L224. Watch the demo in the 1990s, 2000s and 2020s, and the horse with a trailer (the scooter with one was looked at 2026-12-29 and is fine)
+- [x] L225. DOINK flights, the Digital DOINK and the trip effect on the songs, from v1; a faster, better demo driver with its own camera crew.
 - (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -471,3 +472,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: 2026-12-29 ~05:00: L217 rent cards (16, real medians) and L218 tonight's posters. Next: L219 to L221.
 - 2026-12-28: 2026-12-29 ~05:05: L219 load-in signs at 16 venues. L220 and L221 dropped as repeats. Next: L222 to L224.
 - 2026-12-28: 2026-12-29 ~05:15: L222 drop-off lines for big items; scooter trailer looked at in a tight turn, fine. Next: L223, L224.
+- 2026-12-28: DOINK flight, Digital DOINK and song effect ported from v1; new demo driver ace.js: 6 runs of 3 minutes average 52 mph with 2 car and 4 wall knocks (old: 34 mph).

@@ -77,7 +77,7 @@ export class RoadGraph {
       if (!turn && n.edges.length > 2 && i > 0 && points[i + 1]) { const [p, q, r] = [points[i - 1], points[i], points[i + 1]], a = angDiff(Math.atan2(q[0] - p[0], q[1] - p[1]), Math.atan2(r[0] - q[0], r[1] - q[1])); if (Math.abs(a) > STRAIGHT && edge !== prev) turn = { side: Math.abs(a) > 2.6 ? 'back' : a > 0 ? 'left' : 'right', street: edge.st.name, dist }; }
       if (!out) break; prev = edge; n = fwd ? edge.b : edge.a;
     }
-    return { dist: points[points.length - 1][2], points, turn };
+    return { dist: points[points.length - 1][2], points, turn, st: e.st, dir };
   }
   /** The point `m` metres down a route. */
   static ahead(route, m) { const p = route.points; let i = 1; while (i < p.length - 1 && p[i][2] < m) i++; if (p.length < 2) return { x: p[0][0], z: p[0][1], h: null }; const [a, b] = [p[i - 1], p[i]], t = Math.min(1, Math.max(0, (m - a[2]) / (b[2] - a[2] || 1))); return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, h: Math.atan2(b[0] - a[0], b[1] - a[1]) }; }

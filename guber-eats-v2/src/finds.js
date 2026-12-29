@@ -17,6 +17,11 @@ export const outNow = (p, w) => !p.o.sky || (!!w && OUT[p.o.sky](w));
 export const RANKS = [[0, 'Just moved here'], [0.04, 'Transplant'], [0.12, 'Has a parking spot'], [0.25, 'Regular'], [0.4, 'Townie'], [0.6, 'Knows a guy'], [0.8, 'Local legend'], [1, 'Founding member']];
 export const rankOf = (n, all) => RANKS.filter(([k]) => n >= k * all).at(-1)[1];
 
+/** Is this ground clear of everything on the list that stands on the ground? */
+const CELL = 16, onGround = new Map(), cellOf = (x, z) => `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
+for (const p of PLACES) if (!SHAPES[p.kind].wall && !p.o.h0 && !p.o.afloat) { const k = cellOf(p.x, p.z); if (!onGround.has(k)) onGround.set(k, []); onGround.get(k).push(p); }
+export const clearOfFinds = (x, z, r) => { for (let i = -1; i <= 1; i += 1) for (let j = -1; j <= 1; j += 1) for (const p of onGround.get(cellOf(x + i * CELL, z + j * CELL)) || []) if (Math.hypot(p.x - x, p.z - z) < r + Math.min(p.size, 6)) return false; return true; };
+
 const MURALS = PLACES.filter((p) => SHAPES[p.kind].wall && p.kind !== 'roofsign');
 /** Would a tree here stand between a mural and whoever looks at it? */
 export const hidesMural = (x, z) => MURALS.some((p) => { const dx = x - p.x, dz = z - p.z, s = Math.sin(p.h), c = Math.cos(p.h), out = dx * s + dz * c; return out > -1 && out < 18 && Math.abs(dx * c - dz * s) < SHAPES[p.kind].wall(p.o).w / 2 + (p.kind === 'mural' ? 3 : 6); });

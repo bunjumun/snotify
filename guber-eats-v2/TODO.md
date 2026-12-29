@@ -283,11 +283,11 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L185. Legends: two rare sights a run out of a long list, so no run shows them all
 - [x] L186. The stolen amp: a trail of witnesses across town, a different thief each decade
 - [x] L187. A seventh helping of finds in the emptiest corners, by decade
-- [ ] L188. Frame check of the box version after ship 165
+- [x] L188. Frame check of the box version after ship 165
 - [x] L189. Messages, news and radio that mention the regulars, the enormous things and the mysteries
 - [x] L190. Pause screen: which mystery you are on, and which regulars you have met in how many decades
 - [x] L191. Things customers hand you with the tip: a drawer of keepsakes by neighborhood and decade
-- [ ] L192. Rival bands: posters, vans and members of four made-up bands who turn up again across the decades
+- [x] L192. Rival bands: posters, vans and members of four made-up bands who turn up again across the decades
 - [ ] L193. Look over unseen work from earlier batches with contact sheets, decade by decade
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -407,3 +407,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L187: 128 more finds in the emptiest corners, with 14 new shapes (tube man, fork in the road, van snail, vinyl tree, giant mousetrap).
 - 2026-12-28: The user: choosing a place on the menu only selects it now; Start driving and Demo are their own buttons, always in view. The box lets browsers keep files for an hour, so the script carries a version number (ship.sh sets it) and an old script is never paired with a new page.
 - 2026-12-28: The user: Bernie's had a side entrance on the right with a patio, leading down to the basement. Built on E 16th (lovelettertocolumbus.com puts a patio along 16th), with the show line at that door. Furniture and exact spot are guesses; the building itself is today's, taller one.
+- 2026-12-28: Box frame check after ship 166, Short North 2010s demo: 1,800 frames, median 16.7 ms, max 17.7, none over 25 ms, 1,256 draw calls, 3.0 M triangles, heap 628 MB.
+- 2026-12-28: Rival bands: Dad Error, Mega Toledo, Tall Gary and The Soft Launch, 31 sightings across the decades (all made up). Also found and fixed: 56 back yard scenes stood on top of finds, since behind.js never checked for them.

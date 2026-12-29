@@ -6,10 +6,15 @@ import { pointInRing } from '../src/util.js';
 import { city, map, overDrop } from './world.js';
 
 const { readBuildings } = await import('../src/buildings.js'), { FRONTS, ROOFTOPS, YARDS, around, behind, openGround, placed } = await import('../src/behind.js'), THREE = await import('../../vendor/three.module.min.js');
-const houses = readBuildings(map.buildings), near = { streetAt: (x, z) => city.street(x, z), free: (...at) => openGround(city, ...at) }, all = houses.flatMap((b) => behind(b, near));
+const { PLACES, clearOfFinds } = await import('../src/finds.js'), { SHAPES } = await import('../src/local-shapes.js');
+const houses = readBuildings(map.buildings), near = { streetAt: (x, z) => city.street(x, z), free: (...at) => clearOfFinds(...at) && openGround(city, ...at) }, all = houses.flatMap((b) => behind(b, near));
 test('yards fill up behind the houses, on open ground, and roofs on the roofs', () => {
   const yards = all.filter((t) => !t.up), roofs = all.filter((t) => t.up); assert.ok(yards.filter((t) => t.front).length > 3000 && yards.length > 9000 && roofs.length > 3000); assert.ok(yards.every((t) => !city.pointInBuilding(t.x, t.z, 1, t.kind.r) && !city.onStreet(t.x, t.z, 1.5))); const wet = yards.filter((t) => overDrop(t.x, t.z)); assert.equal(wet.length, 0, `${wet.length} in the river`);
   assert.ok(roofs.every((t) => pointInRing(t.x, t.z, t.b.pts) && !t.b.roof)); for (const k of [...YARDS, ...FRONTS, ...ROOFTOPS]) assert.ok(all.some((t) => t.kind === k), k.id); assert.deepEqual(behind(houses[900], near).map((t) => [t.kind.id, t.x]), behind(houses[900], near).map((t) => [t.kind.id, t.x]));
+});
+test('no yard stands on a find', () => {
+  const finds = PLACES.filter((p) => !SHAPES[p.kind].wall && !p.o.h0 && !p.o.afloat), loose = houses.flatMap((b) => behind(b, { ...near, free: (...at) => openGround(city, ...at) })), over = (list) => list.filter((t) => !t.up && finds.some((p) => Math.hypot(p.x - t.x, p.z - t.z) < t.kind.r + Math.min(p.size, 6))).length;
+  assert.ok(finds.length > 1000 && over(loose) > 0, 'the check sees the clashes when nothing prevents them'); console.log('clashes without the rule:', over(loose)); assert.equal(over(all), 0);
 });
 test('two yards never share the same ground', () => {
   const yards = all.filter((t) => !t.up), grid = new Map(); let hits = 0; for (const t of yards) { const k = `${Math.floor(t.x / 8)},${Math.floor(t.z / 8)}`; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(t); }

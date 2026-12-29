@@ -134,7 +134,7 @@ import { BRIDGE_BANNERS } from './bridge-banner-list.js';
 import { BridgeBannersView } from './bridge-banners-view.js';
 import { CourtsView } from './courts-view.js';
 import { HighwaySignsView } from './highway-signs-view.js';
-import { HAULED } from './haul.js';
+import { HAULED, bigOf } from './haul.js';
 import { lifeOf } from './van-load.js';
 import { WindowSignsView } from './window-signs-view.js';
 import { BLADES, CORNER_NAMES } from './corner-list.js';
@@ -398,7 +398,7 @@ class Game {
       if (e.type === 'gig') { this.sounds.ding(true); if (!this.pilot) this.settleUp(e.venue); this.hud.toast(`You made the gig +${money(e.share)}`, `${e.venue ? e.venue.name : 'The basement'} paid ${money(e.door)}, split four ways`, 'good'); this.decade(this.run.advance()); continue; }
       const at = e.order.venue?.name; if (e.type === 'deliver') this.sounds.ding(true); else this.sounds.tune(e.type === 'pickup'); if (e.type === 'pickup') this.hud.toast(e.order.item, `Take it to ${e.order.who}${at ? ` at ${at}` : ''}${e.order.note ? `. "${e.order.note}"` : ''}`); else if (e.type === 'late') this.hud.toast('Too late', at ? `${at}: the set started without dinner` : `${e.order.who} cancelled`, 'bad');
       else this.hud.toast(`${e.total < 0 ? '' : '+'}${money(e.total)}`, [`${money(e.order.base)} fare`, `${money(e.bonus)} for speed`, e.tips > 0.005 ? `${money(e.tips)} tip` : '', e.fee ? `${money(e.fee)} scooter rental` : '', at ? 'plus two drink tickets' : ''].filter(Boolean).join(', '), e.total < 0 ? 'bad' : 'good');
-      if (e.type === 'deliver') { const gift = keepsake(this.car.x, this.car.z, this.run.era.decade, (l) => this.scraps.has(l), this.gifts, Math.random); if (gift) { this.gifts.add(gift.line); this.hud.later(`They gave you: ${gift.name}`, gift.line); } this.band?.after('paid'); this.tellOf('delivery', this.orders.delivered); this.gigCall(this.run.deliver()); this.saveT = 0; }
+      if (e.type === 'deliver') { const big = bigOf(e.order.item); if (big) this.hud.later(big.item, big.done, 'good'); const gift = keepsake(this.car.x, this.car.z, this.run.era.decade, (l) => this.scraps.has(l), this.gifts, Math.random); if (gift) { this.gifts.add(gift.line); this.hud.later(`They gave you: ${gift.name}`, gift.line); } this.band?.after('paid'); this.tellOf('delivery', this.orders.delivered); this.gigCall(this.run.deliver()); this.saveT = 0; }
     }
     this.bills(dt, c);
   }

@@ -301,6 +301,8 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - (waiting for the user) L202. Real musical instrument shops by decade. Only one with a confirmed address inside the map: German Village Music Haus, 350 S Grant, since 1950, now closed. The String Shoppe near campus closed around 2010, address not found. The user may know more.
 - [x] L203. A short load-in scene when the gig starts: the band carrying your gear from the van to the door
 - [x] L204. The radio: talk about the real alternative station's moves (101.1 from 1990, 102.5 from 2010, later 92.9, gone in 2024 or so; check dates first)
+- [x] L205. The small 1990s clubs that are gone, from a real 1995 Columbus music magazine, and the 2000s closings
+- [ ] L206. Shop signs use today's names in every decade (a kratom shop in the 1990s). Obviously modern ones should show an older kind of shop in earlier decades
 - [ ] L193. Look over unseen work from earlier batches with contact sheets, decade by decade
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -434,3 +436,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L201 Band reactions: record store, a sale, good and bad turnout, last nights. Box frame check after 176 (Short North 2010s demo): 1,799 frames, median 16.7 ms, p95 16.8, max 33.4, 6 over 25 ms; about 2,000 calls and 4 M triangles on side streets, memory 567 to 915 MB; the new pieces add 0 to 2 calls.
 - 2026-12-28: L203 Load-in: for 4.5 seconds in the ring the band walks from the van to the door with the gear you found; the crowd leaves them a lane; driving off starts it over.
 - 2026-12-28: L204 Down the Dial: a third voice on the radio in every decade tells the true story of CD101 (1990 at 101.1; both frequencies July to December 2010; 102.5; lease out and 92.9 in 2020; online only January 2024, stopped April 28, 2024). L202 waits for the user: only one shop had a confirmed address.
+- 2026-12-28: L205 Lost clubs: Cafe Ashtray, Freak'n Pizza, Luna, Common Grounds, Stache's door price, the next Seattle; closings of the South Campus bars (2002) and Little Brother's (2007). 2,797 rows. In 1995 the magazine put Acme Art at 737 N High; our venue list has it at 1129: both kept, the user may know when it moved.

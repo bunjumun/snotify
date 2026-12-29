@@ -323,7 +323,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L224. Watch the demo in the 1990s, 2000s and 2020s, and the horse with a trailer (the scooter with one was looked at 2026-12-29 and is fine)
 - [x] L225. DOINK flights, the Digital DOINK and the trip effect on the songs, from v1; a faster, better demo driver with its own camera crew.
 - [x] L226. Real places that came down, one per decade, with their real year (research each: City Center mall, Cooper Stadium, Crew's old home, the Ohio Center, University City); a scene where they stood while they stood, a plate or a crane after
-- [ ] L227. Gig life: the drive home after the gig (who is asleep in the van, what is open at 2 a.m., real late-night places by decade; check each one's years)
+- [x] L227. Gig life: the drive home after the gig (who is asleep in the van, what is open at 2 a.m., real late-night places by decade; check each one's years)
 - [ ] L228. Demo: a quick look at each decade's rarest sights, so watching it shows different things every time
 - (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
 - [x] L154. Frame check of the box version after ships 131 to 140
@@ -478,3 +478,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: DOINK flight, Digital DOINK and song effect ported from v1; new demo driver ace.js: 6 runs of 3 minutes average 52 mph with 2 car and 4 wall knocks (old: 34 mph).
 - 2026-12-28: L223: 23 brass plates where closed venues stood (FOR LEASE now hangs one decade only). L224: demo watched in all four decades and on the horse with a couch on its trailer; it leaned on finished towers during a trip, now backs off and picks fresh ones (7 in one trip).
 - 2026-12-28: L226: City Center mall (1990s), the hole (2000s), Columbus Commons with its carousel (2010s on), on the real block between Town and Rich. The old City Center and Commons signs and the escalator stood a block too far north, moved.
+- 2026-12-28: L227: after a gig the band is hungry: optional food run within 5 minutes to a real place open that decade (Buckeye Donuts, Blue Danube to 2018, Mikey's Late Night Slice from 2009). Small bill, 25 s kick.

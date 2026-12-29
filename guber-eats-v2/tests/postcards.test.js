@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { city } from './world.js';
+import { AREAS } from '../src/config.js';
+import { areaOf } from '../src/order-words.js';
+import { CARDS, Postcards, SNAP, framing } from '../src/postcards.js';
+
+const shelf = (m = new Map(), full = false) => ({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { if (full && v.length > 200) throw new Error('full'); m.set(k, v); } }), JPG = 'data:image/jpeg;base64,AAAA';
+test('a postcard for every part of town, taken from the curb, within sight of the street', () => { for (const a of AREAS) assert.ok(CARDS.some((c) => c.area === a.name), a.name); assert.equal(new Set(CARDS.map((c) => c.title)).size, CARDS.length); for (const c of CARDS) { assert.equal(areaOf(c.x, c.z), c.area, c.title); assert.ok(!city.onStreet(c.x, c.z, 0.2) && !city.pointInBuilding(c.x, c.z, 1, 0.3), c.title); const s = city.street(c.x, c.z); assert.ok(s.d - s.street.width / 2 < SNAP.near - 3, `${c.title}: ${s.d}`); assert.ok(c.line.length < 80 && c.title.length < 40 && !/[—–]/.test(c.line + c.title), c.title); } });
+test('stop beside it and it takes one picture, not one a second', () => { const p = new Postcards({ open: () => shelf() }), c = CARDS[3], car = { x: c.x + 2, z: c.z, y: 0, speed: 9, grounded: true }; assert.equal(p.update(1, car), null); car.speed = 0; assert.equal(p.update(0.5, car), null); assert.equal(p.update(0.5, car), c); assert.equal(p.update(5, car), null); assert.equal(p.update(1, { ...car, x: car.x + 60 }), null); assert.equal(p.update(1, car), c); });
+test('pictures come back next time, and nothing but a picture does', () => { const m = new Map(), p = new Postcards({ open: () => shelf(m) }); p.keep(CARDS[0], JPG); assert.equal(new Postcards({ open: () => shelf(m) }).count, 1); m.set('guber-eats-v2.postcards', JSON.stringify({ [CARDS[0].title]: 'javascript:1', nowhere: JPG, [CARDS[1].title]: JPG })); assert.equal(new Postcards({ open: () => shelf(m) }).count, 1); m.set('guber-eats-v2.postcards', '{bad'); assert.equal(new Postcards({ open: () => shelf(m) }).count, 0); });
+test('when the shelf is full the card still counts', () => { const m = new Map(), p = new Postcards({ open: () => shelf(m, true) }); p.keep(CARDS[0], JPG + 'A'.repeat(400)); assert.equal(p.count, 1); assert.equal(new Postcards({ open: () => shelf(m) }).count, 1); });
+test('the camera stands on the far side of the van from the landmark, out of the walls', () => { for (const c of CARDS) { const s = city.street(c.x, c.z), car = { x: s.x, z: s.z, y: 0 }, [from] = framing(c, car, (x, z) => city.pointInBuilding(x, z, 3, 0.6)); assert.ok(Math.hypot(from[0] - c.tx, from[2] - c.tz) > Math.hypot(car.x - c.tx, car.z - c.tz), c.title); } });

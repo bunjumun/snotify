@@ -276,7 +276,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [ ] L178. Things that only happen once a run: a runaway parade balloon, a couch on the freeway, a loose horse
 - [ ] L179. What is written in the dust and frost of parked cars' back windows
 - [ ] L180. Billboard, shelter and church words that notice what you did (highrises caused, shows played)
-- [ ] L181. Photo spots: a place in each neighborhood where stopping takes a postcard with a joke caption
+- [x] L181. Photo spots: a place in each neighborhood where stopping takes a postcard with a joke caption
 - [ ] L182. A sixth helping of finds in the emptiest corners, by decade
 - [ ] L183. Frame check of the box version after ship 155
 - [x] L154. Frame check of the box version after ships 131 to 140
@@ -380,3 +380,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L175: 57 more shouts by neighborhood and 16 by decade, 57 more order notes, 24 more things to order. L170 was already there (cats, dogs in lit windows).
 - 2026-12-28: L163: 76 finds from north to south looked at in place with a contact sheet, all standing right. Fixed on the way: neon TACOS signs in the windows of churches, schools and campus halls, tire swings hanging into finds.
 - 2026-12-28: L176: the van's repairs pile up with hard hits this run, 13 of them (tape, a red door off another van, googly eyes, a record for a hubcap); highrises count for two, so a saved run keeps some. Scrapbook page.
+- 2026-12-28: L181: 32 postcard spots, at least one in every part of town. Stop beside a big camera and the game photographs the van with the landmark behind it; the pictures are kept on the device and shown on the pause screen.

@@ -59,10 +59,12 @@ export class OrderBook {
     const far = (p) => Math.hypot(p.x - car.x, p.z - car.z), pool = this.gigs(), fit = pool.filter((p) => far(p) > G.near && far(p) < G.far), fresh = fit.filter((p) => !this.played?.(p.venue)) /* rooms you have never played come first */; if (fit.length) return pick(this.rng, fresh.length ? fresh : fit); if (pool.length) return pool.sort((a, b) => far(b) - far(a))[0];
     const homes = this.homes.filter((h) => far(h) > G.near && far(h) < G.far); return pick(this.rng, homes.length ? homes : this.homes);
   }
+  /** How much of the load-in at the gig is done, 0 to 1. loadTime(): how long it takes, set by the game. */
+  get loading() { return this.loadTime && this.target?.kind === 'gig' ? Math.min(1, this.hold / this.loadTime()) : 0; }
   /** On the way to the gig. The place can be torn down, or replaced, before you get there. */
   loadIn(dt, car) {
     this.board = []; if (!this.gig || (this.gig.venue && !this.gigs().includes(this.gig))) this.gig = this.booking(car); const first = this.first?.(car); if (first) { this.aim(first, 'mate'); this.hold = 0; return []; } /* no band, no gig: load-in.js */ this.aim(this.gig, 'gig'); const t = this.target, here = Math.hypot(t.x - car.x, t.z - car.z) < O.radius && car.speed < O.stopSpeed && car.grounded; this.hold = here ? this.hold + dt : 0;
-    if (this.hold < O.hold) return []; const g = this.gig, door = G.pay * this.wage; this.gig = null; this.clear(); this.wallet += door / G.split; return [{ type: 'gig', venue: g.venue || null, door, share: door / G.split }];
+    if (this.hold < (this.loadTime?.() ?? O.hold)) return []; const g = this.gig, door = G.pay * this.wage; this.gig = null; this.clear(); this.wallet += door / G.split; return [{ type: 'gig', venue: g.venue || null, door, share: door / G.split }];
   }
   /** Returns what happened: pickup, deliver, late, gig. */
   update(dt, car) {

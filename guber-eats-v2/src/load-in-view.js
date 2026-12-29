@@ -5,7 +5,7 @@ import { solidsToGeometry } from './locals-view.js';
 
 const DARK = 0x26282c, WOOD = 0x9a6a3c, STEEL = 0xb4bcc4, GOLD = 0xd9b04a, RED = 0xb3202c, CARD = 0xb98f5a, Q = Math.PI / 2, SEE = 230;
 const axe = (x, y, z, c, lean = 0, k = 1) => [box(x, y, z, 0.46 * k, 0.5 * k, 0.1, c, 0, 0, lean), box(x - Math.sin(lean) * 0.75 * k, y + Math.cos(lean) * 0.75 * k, z, 0.09 * k, 1.1 * k, 0.06, WOOD, 0, 0, lean), box(x - Math.sin(lean) * 1.36 * k, y + Math.cos(lean) * 1.36 * k, z, 0.16 * k, 0.22 * k, 0.06, DARK, 0, 0, lean)];
-const SHAPES = {
+export const SHAPES = {
   singer: () => [...reaching(person(0, 0, 0, 0x7a4a8a), 2.5, 0.9), cyl(0.7, 0.75, 0.2, 0.025, 0.025, 1.5, STEEL), ball(0.7, 1.55, 0.2, 0.09, 1, DARK), cyl(0.7, 0.03, 0.2, 0.25, 0.25, 0.05, DARK)],
   bassist: () => [...reaching(person(0, 0, 0, 0x3f6fa8), 0.3, 2.5), ...axe(0.62, 0.36, 0.2, GOLD, -0.1, 1.1)],
   drummer: () => [...reaching(person(0, 0, 0, 0xe0662e), 2.5, 2.5), cyl(0.85, 0.4, 0, 0.42, 0.42, 0.36, RED, Q), cyl(0.85, 0.4, 0.19, 0.38, 0.38, 0.02, 0xeeeae0, Q), cyl(-0.75, 0.24, 0.1, 0.22, 0.22, 0.4, RED)],

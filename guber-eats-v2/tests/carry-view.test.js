@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { city, graph } from './world.js';
+const { CARRY, along, loads, CarryView } = await import('../src/carry-view.js'), { OrderBook } = await import('../src/orders.js'), { GEAR, BAND } = await import('../src/band-list.js');
+const mates = BAND.map((b) => b.id), gear = GEAR.map((g) => g.id);
+test('all the gear is carried, once, by somebody', () => { const l = loads(mates, gear); assert.deepEqual(l.flatMap((p) => p.what).sort(), [...gear].sort()); assert.ok(l.every((p) => p.what.length === 2)); });
+test('they set off one after another and all get there', () => { assert.equal(along(0, 0), 0); assert.ok(along(0.3, 0) > along(0.3, 1)); for (const i of [0, 1, 2]) assert.equal(along(1, i), 1); });
+test('they walk to the door and are gone when it is over or you drive off', () => { const v = new CarryView(() => 0), car = { x: 0, z: 0 }, door = { x: 10, z: 0 }; v.update(0.3, car, door, mates, gear); assert.equal(v.group.children.length, 3); const x = v.made[0].position.x; v.update(0.5, car, door, mates, gear); assert.ok(v.made[0].position.x > x && v.made[0].position.x < 10); v.update(0, car, door, mates, gear); assert.equal(v.group.children.length, 0); });
+test('the gig waits for the load-in, and driving off starts it over', () => { const run = { gigDue: true, wage: 1, era: { decade: 2010 } }, b = new OrderBook({ food: [], graph, city, rng: () => 0.4, run }); b.loadTime = () => CARRY.time; const c = { x: -343, z: -2300, h: 0, speed: 0, grounded: true }; b.update(0.1, c); const t = b.target, at = { x: t.x, z: t.z, h: 0, speed: 0, grounded: true }; assert.deepEqual(b.update(2, at), []); assert.ok(b.loading > 0.4 && b.loading < 0.5); b.update(0.1, { ...at, speed: 20 }); assert.equal(b.loading, 0); b.update(4, at); assert.equal(b.update(1, at)[0].type, 'gig'); assert.equal(b.loading, 0); });

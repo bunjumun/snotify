@@ -11,6 +11,8 @@ export function spotsAt(s, n, clear) {
   const out = []; for (let i = 1; i * FANS.step < FANS.reach; i += 1) for (const side of [1, -1]) for (const [r, d] of FANS.rows.entries()) { const a = side * (i * FANS.step + (r % 2) * 0.4 + 0.5), x = s.x + s.nx * d + s.nz * a, z = s.z + s.nz * d - s.nx * a; if (out.length < n && clear(x, z)) out.push({ x, z }); }
   return out;
 }
+/** In the way of the band, who walk from the van to the door? */
+export function inLane(x, z, a, b, wide = 1.1) { const dx = b.x - a.x, dz = b.z - a.z, t = Math.min(1, Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < wide; }
 /** One person: most just stand there, some wave, one in seven holds up a piece of cardboard. */
 export const fan = (i) => { const c = SHIRTS[i % SHIRTS.length]; if (i % 7 === 2) return [...reaching(person(0, 0, 0, c), 2.7, 2.7), box(0, 2.15, 0.27, 0.75, 0.45, 0.03, CARD)]; return i % 3 === 1 ? person(0, 0, 0, c, { arms: [0.15, 2.7] }) : person(0, 0, 0, c, { arms: [0.2, 0.2], k: 0.94 + (i % 4) * 0.03 }); };
 export class FansView {
@@ -19,7 +21,7 @@ export class FansView {
   update(target, n, front, x, z) {
     const on = target?.kind === 'gig' && n > 0 && Math.hypot(target.x - x, target.z - z) < FANS.see, s = on ? front(target.place.venue) || this.curb(target) : null, key = s ? `${Math.round(s.x)},${Math.round(s.z)},${n}` : ''; if (key === this.key) return; this.key = key;
     if (this.mesh) { this.group.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh = null; } if (!s) return;
-    const solids = spotsAt(s, Math.min(n, FANS.most), this.clear).flatMap((p, i) => placed({ ...p, h: Math.atan2(target.x - p.x, target.z - p.z), kind: { make: () => fan(i) } }, this.query.groundAt(p.x, p.z) || 0.12)); if (!solids.length) return; this.mesh = new THREE.Mesh(solidsToGeometry(solids), this.mat); this.mesh.castShadow = true; this.group.add(this.mesh);
+    const solids = spotsAt(s, Math.min(n, FANS.most), (X, Z) => this.clear(X, Z) && !inLane(X, Z, s, target)).flatMap((p, i) => placed({ ...p, h: Math.atan2(target.x - p.x, target.z - p.z), kind: { make: () => fan(i) } }, this.query.groundAt(p.x, p.z) || 0.12)); if (!solids.length) return; this.mesh = new THREE.Mesh(solidsToGeometry(solids), this.mat); this.mesh.castShadow = true; this.group.add(this.mesh);
   }
   /** A basement show: they stand on the sidewalk, on whichever side has room. */
   curb(t) { const s = this.query.street(t.x, t.z); if (!s) return null; const side = Math.sign((t.x - s.x) * Math.cos(s.h) - (t.z - s.z) * Math.sin(s.h)) || 1, nx = -Math.cos(s.h) * side, nz = Math.sin(s.h) * side, out = s.street.width / 2 + 4; return { x: s.x - nx * out, z: s.z - nz * out, nx, nz }; }

@@ -295,6 +295,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L196. A story for the gig at every real venue, kept in the scrapbook; rooms you have not played are booked first
 - [x] L197. Eight real record stores at their real addresses by decade; leave five copies on consignment, come back for the money
 - [x] L198. A crowd for tonight's gig: deliveries, coffee shops, record stores, buskers and regulars all bring people, and each one pays at the door
+- [x] L199. The crowd you got together stands outside tonight's venue, one person per head
 - [ ] L193. Look over unseen work from earlier batches with contact sheets, decade by decade
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -423,3 +424,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L196 One line for the night at each of the 44 real venues (jokes on the band, never the venue), a scrapbook page Gigs played, and venues you have not played yet get booked first. 1990s and 2000s contact sheets of the newest finds looked at, all fine.
 - 2026-12-28: L197 Record stores: Used Kids (three addresses over the decades), Magnolia Thunderpussy (two), Johnny Go's, Roots, Lost Weekend, Records Per Minute, Elizabeth's, Spoonful (two). Real shops, made-up lines. Years for Johnny Go's, Roots and Elizabeth's not certain.
 - 2026-12-28: L198 The crowd: everything you do before the gig brings people (flyer in the bag, corkboard, clerk, busker, regular), shown under the money as so many coming, paid per head at the gig, saved with the run.
+- 2026-12-28: L199 The crowd is visible: up to 30 people outside the venue (or on the sidewalk by a basement show) when the gig is on, some waving, some with cardboard.

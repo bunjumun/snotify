@@ -296,6 +296,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L197. Eight real record stores at their real addresses by decade; leave five copies on consignment, come back for the money
 - [x] L198. A crowd for tonight's gig: deliveries, coffee shops, record stores, buskers and regulars all bring people, and each one pays at the door
 - [x] L199. The crowd you got together stands outside tonight's venue, one person per head
+- [x] L200. Last nights: eleven real places that closed and what went up after, at their spots, in the decade it happened
 - [ ] L193. Look over unseen work from earlier batches with contact sheets, decade by decade
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -425,3 +426,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L197 Record stores: Used Kids (three addresses over the decades), Magnolia Thunderpussy (two), Johnny Go's, Roots, Lost Weekend, Records Per Minute, Elizabeth's, Spoonful (two). Real shops, made-up lines. Years for Johnny Go's, Roots and Elizabeth's not certain.
 - 2026-12-28: L198 The crowd: everything you do before the gig brings people (flyer in the bag, corkboard, clerk, busker, regular), shown under the money as so many coming, paid per head at the gig, saved with the run.
 - 2026-12-28: L199 The crowd is visible: up to 30 people outside the venue (or on the sidewalk by a basement show) when the gig is on, some waving, some with cardboard.
+- 2026-12-28: L200 Last nights: Bier Stube, The Little Bar, Blue Danube (closed 2018, back 2025), Ugly Tuna Saloona, Too's, Haiku, Grandview Mercantile, Main Bar, Spaghetti Warehouse, Johnny Go's, Patrick J's. Spots for Bier Stube, Ugly Tuna, Too's and the Mercantile are approximate; Patrick J's closing year not known.

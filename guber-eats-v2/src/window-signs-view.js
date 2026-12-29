@@ -1,7 +1,7 @@
 /* Draws window-words.js in the windows under the shop boards: one sheet for each decade, one mesh for each piece of town. A change of decade changes the sheet, not the signs. */
 import * as THREE from 'three';
 import { SHOP } from './shop-spots.js';
-import { HUNG, NEON, PAPER, TUBES, hungAt } from './window-words.js';
+import { HUNG, NEON, PAPER, TUBES, hungAt, isShop } from './window-words.js';
 
 const W = 256, H = 192, COLS = 4, ROWS = 4, SEEN = 170, LIT = 1.5, DIM = 0.42, SHEETS = [['#f6ead2', '#b3202c'], ['#ffffff', '#17181b'], ['#f6d94c', '#17181b'], ['#c9e07a', '#1c2742'], ['#f3a6c2', '#2a1030'], ['#e8dcc0', '#143d33'], ['#ffffff', '#b3202c'], ['#8fd0c4', '#17181b']];
 const fit = (g, t, y, size, face, wide) => { let s = size; do { g.font = face.replace('{}', s); s -= 2; } while (g.measureText(t).width > wide && s > 10); return [t, y]; };
@@ -23,7 +23,7 @@ export class WindowSignsView {
   constructor(spotsOf) { this.spotsOf = spotsOf; this.meshes = []; this.decade = null; this.count = 0; this.mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2 }); }
   setEra(decade) { if (decade === this.decade) return; this.mat.map?.dispose(); this.decade = decade; this.mat.map = sheet(decade); this.mat.needsUpdate = true; }
   build(key) {
-    const spots = this.spotsOf(key); if (!spots.length) return null; const pos = [], uv = [], col = [], ranges = new Map(), back = SHOP.off - HUNG.off;
+    const spots = this.spotsOf(key).filter((s) => isShop(s.name)); if (!spots.length) return null; const pos = [], uv = [], col = [], ranges = new Map(), back = SHOP.off - HUNG.off;
     for (const s of spots) {
       const from = ranges.get(s.id)?.[0] ?? pos.length / 3;
       for (const p of hungAt(s, this.count++)) { const n = p.neon ? p.tile : p.tile + 8, c = p.neon ? LIT : DIM, u0 = n % COLS, v0 = Math.floor(n / COLS); for (const [i, j] of [[-1, -1], [-1, 1], [1, 1], [-1, -1], [1, 1], [1, -1]]) { pos.push(p.x - s.n[0] * back + s.u[0] * i * HUNG.w / 2, HUNG.y + j * HUNG.h / 2, p.z - s.n[1] * back + s.u[1] * i * HUNG.w / 2); uv.push((u0 + (1 - i) / 2) / COLS, 1 - (v0 + (1 - j) / 2) / ROWS); col.push(c, c, c); } }

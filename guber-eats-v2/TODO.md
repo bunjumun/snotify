@@ -255,10 +255,10 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L157. Things people carry on the bus and on bikes; bike lanes with things in them
 - [x] L158. Corner stores: ice freezers, propane cages, lottery signs, a cat
 - [x] L159. Cyclists riding along the side streets by decade: couriers, tall bikes, a cello on a bike, the pedal parade
-- [ ] L160. Church, school and bar league softball on open fields? (check what the courts already have first)
+- [x] L160. Church, school and bar league softball on open fields? (check what the courts already have first) (the mapped ball fields already have players)
 - [x] L161. Fourth round of finds: longest gaps between finds along the streets people actually drive
 - [x] L162. More order notes, venue load-in lines and landlord texts
-- [ ] L163. Look at the finds and fronts nobody has checked in place yet, a dozen per neighborhood, fix what sits wrong
+- [x] L163. Look at the finds and fronts nobody has checked in place yet, a dozen per neighborhood, fix what sits wrong
 - [x] L164. Trophies on the pause screen for seeing whole sets (all the sky things, all the DJs' stories, every cyclist)
 - [x] L165. Alley murals and garage doors painted by decade (done with L167)
 - [x] L166. Frame check of the box version on campus and downtown after ship 142
@@ -271,6 +271,14 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L173. Things in the river that change by decade? (check what drifts already)
 - [x] L174. Venue back doors: load-in scenes at the real venues, by decade
 - [x] L175. More shouts and more order notes for the newest things (garages, cyclists, porches)
+- [ ] L176. The van changes as the run goes on: roof load, stickers, dents and tape by deliveries and crashes
+- [ ] L177. Street musicians you can tip by stopping: each plays one line of a song in words
+- [ ] L178. Things that only happen once a run: a runaway parade balloon, a couch on the freeway, a loose horse
+- [ ] L179. What is written in the dust and frost of parked cars' back windows
+- [ ] L180. Billboard, shelter and church words that notice what you did (highrises caused, shows played)
+- [ ] L181. Photo spots: a place in each neighborhood where stopping takes a postcard with a joke caption
+- [ ] L182. A sixth helping of finds in the emptiest corners, by decade
+- [ ] L183. Frame check of the box version after ship 155
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
@@ -370,3 +378,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L172: 810 hand painted signs nailed to trees on the side streets, 48 a decade (LOST CAT, HE IS NOT LOST, HE LEFT).
 - 2026-12-28: L173: twelve more things on the rivers by decade (TV raft, waterbed, a jazz trio on a pontoon, a Guber bag, a smart fridge); 740 afloat.
 - 2026-12-28: L175: 57 more shouts by neighborhood and 16 by decade, 57 more order notes, 24 more things to order. L170 was already there (cats, dogs in lit windows).
+- 2026-12-28: L163: 76 finds from north to south looked at in place with a contact sheet, all standing right. Fixed on the way: neon TACOS signs in the windows of churches, schools and campus halls, tire swings hanging into finds.

@@ -168,6 +168,8 @@ Run: the `guber-eats` launch.json entry (port 8778), open `/guber-eats-v2/`. `?g
 - Dirty windows: `src/dust.js` (words, which car), `src/dust-view.js` (panes are laid again when the decade changes, since cars change shape).
 - Noticing ads: `src/noticing.js` (rows and when), `repaint()` in billboards-view.js, `notice()` in shelter-ads-view.js. A swapped board keeps its new words until the page is reloaded.
 - Sixth helping of finds: tools/sixth-src.mjs, shapes in src/junk-shapes.js. postcards and buskers now run last in the placing order.
+- 
+- Regulars: `src/regulars.js` (people and lines), `src/regulars-view.js`, spots from `node tools/regulars.mjs` (last of all placers, after buskers). `tools/curbside.mjs` finds free sidewalk spots for both.
 - Order to run after a rebake: `rail`, `locals`, `names`, `street`, `yards`, `flyers`.
 - Rides (2026-12-27, `src/rides.js`, `rides-view.js`; the user's list, Claude's numbers): Lakehorse van (as before), Bird scooter (nimble, thin, 1.5x tips, spills 60%, rental $1 + $0.39 a minute per delivery), pedal bar (slow, 2.2x tips), COTA bus (long, shoves cars, 1.25x fares, 0.6x tips), horse (the dash jumps over cars, 1.4x tips). Picked on the title screen or with `?ride=scooter|pedal|bus|horse`; no switching mid-run. Slow rides get more time per order and slower army trucks. Bodies are invented, no real logos; "COTA" and "2 N HIGH" are plain lettering. Long rides collide at several points along the body (`ends`).
 - Orders: 578 of the 606 mapped places are used (28 are over 60 m from a road or by the map edge). Four pickups are open near the van, least-used places first. Drop-offs are real streets with their real cross street; customer first names are invented.

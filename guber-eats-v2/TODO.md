@@ -278,7 +278,12 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L180. Billboard, shelter and church words that notice what you did (highrises caused, shows played)
 - [x] L181. Photo spots: a place in each neighborhood where stopping takes a postcard with a joke caption
 - [x] L182. A sixth helping of finds in the emptiest corners, by decade
-- [ ] L183. Frame check of the box version after ship 155
+- [x] L183. Frame check of the box version after ship 155
+- [x] L184. The regulars: people you meet again in every decade
+- [ ] L185. Legends: two rare sights a run out of a long list, so no run shows them all
+- [ ] L186. The stolen amp: a trail of witnesses across town, a different thief each decade
+- [ ] L187. A seventh helping of finds in the emptiest corners, by decade
+- [ ] L188. Frame check of the box version after ship 165
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
@@ -386,3 +391,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L179: about one parked car in four has something written in the dirt on its back window, 32 for each decade.
 - 2026-12-28: L180: ads notice you. 26 things about your run (first delivery, dents, tipping, missed orders, savings) change one bus shelter panel and the nearest billboard you are not looking at; so does which ride you took.
 - 2026-12-28: L182: 124 more finds in the emptiest corners, 20 new shapes, most from one decade.
+- 2026-12-28: L183: box version after ship 159, Short North 2010s, demo drive: 1,800 frames, median 16.7 ms, p95 18.6, max 18.8, none over 25 ms, 790 draw calls, 3.1 M triangles, 646 MB.
+- 2026-12-28: L184: 20 made-up regulars, each somewhere else in all four decades, 80 meetings and 80 lines; meet one in all four and the game says so. Kept on the device.

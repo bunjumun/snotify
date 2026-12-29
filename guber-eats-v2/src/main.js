@@ -34,7 +34,7 @@ import { TrailsView } from './trails-view.js';
 import { keepsake } from './keepsakes.js';
 import { MEETINGS, countMet, mysteryRows, regularRows } from './people-page.js';
 import { BerniesView } from './bernies.js';
-import { BOARD, TownBoard, curbNear } from './town-board.js';
+import { BOARD, TownBoard, curbAt, curbNear } from './town-board.js';
 import { TownBoardView } from './town-board-view.js';
 import { steady } from './steady.js';
 import { BIKE_CREWS } from './bike-crews.js';
@@ -276,9 +276,9 @@ class Game {
   /** Out of the skate room with the board under you. Your ride waits at the curb until you come back to it. */
   boardOut() {
     if (!this.quitRoom()) return; labelTouch(true); if (this.board) { this.hud.toast('Still rolling', `Your ${this.rideName} is where you left it`); return; }
-    const c = this.car, spec = c.spec, p = curbNear((x, z) => this.query.street(x, z), (x, z, r) => !this.query.collide({ x, z }, r, 0).length, c.x, c.z, spec), y = this.query.groundAt(p.x, p.z), v = this.van.group, b = new TownBoard(p); v.position.set(p.x, y, p.z); v.rotation.set(0, p.h, 0, 'YXZ');
+    const c = this.car, spec = c.spec, p = curbNear((x, z) => this.query.street(x, z), (x, z, r) => !this.query.collide({ x, z }, r, 0).length, c.x, c.z, spec), y = this.query.groundAt(p.x, p.z), v = this.van.group, b = new TownBoard(p, Math.random, (x, z, way, reach) => curbAt((X, Z) => this.query.street(X, Z), x, z, way, reach)); v.position.set(p.x, y, p.z); v.rotation.set(0, p.h, 0, 'YXZ');
     for (const e of spec.ends) this.query.post(p.x + Math.sin(p.h) * e, p.z + Math.cos(p.h) * e, spec.radius, 2.4, () => this.board === b); this.board = b; this.boardView = new TownBoardView(p, y); this.scene.add(this.boardView.group);
-    c.setRide(BOARD.drive); c.reset(c.x, c.z, c.h); this.sounds.ride('scooter'); this.chase.setView(BOARD.cam); this.chase.snap(c); this.hud.toast('On the board', `Your ${this.rideName} is parked under the green arrow. Stop beside it to get back in`); this.hud.later('Hold jump, let go to ollie', 'In the air: flip with the dash button, spin by steering. Land straight', 'good');
+    c.setRide(BOARD.drive); c.reset(c.x, c.z, c.h); this.sounds.ride('scooter'); this.chase.setView(BOARD.cam); this.chase.snap(c); this.hud.toast('On the board', `Your ${this.rideName} is parked under the green arrow. Stop beside it to get back in`); this.hud.later('Hold jump, let go to ollie', 'In the air, dash flips and steering spins. Land along a curb to grind', 'good');
   }
   /** Back in your ride, wherever you left it. */
   boardBack() {
@@ -286,7 +286,9 @@ class Game {
   }
   /** What the board makes of a landing or a wall. Nothing breaks but you. */
   boardFelt(e) {
-    if (this.doinks.trip > 0) this.react(e); const r = this.board.event(e, this.car); if (!r) return; if (r.bail) { this.sounds.crash(0.15); this.chase.shake = 0.2; this.hud.toast('Bail', r.bail, 'bad'); return; }
+    if (this.doinks.trip > 0) this.react(e); this.boardSaid(this.board.event(e, this.car)); }
+  boardSaid(r) {
+    if (!r) return; if (r.bail) { this.sounds.crash(0.15); this.chase.shake = 0.2; this.hud.toast('Bail', r.bail, 'bad'); return; }
     const got = this.orders.tip(r.tip); this.sounds.ding(); this.hud.toast(got ? `${r.trick} +${money(got)}` : r.trick, '', 'good');
   }
   /** Songs and effects start inside a tap or key, and only what M has left on. */
@@ -330,7 +332,7 @@ class Game {
   update(dt) {
     const c = this.car; this.input.poll(); if (this.skate) { this.time += dt; if (this.state === 'skate' && dt) { this.skate.update(dt, this.skatePilot ? this.skatePilot(this.skate.k) : this.input.state); if (this.skate.over) this.settle(); } this.hud.message(dt); return; }
     if (this.march) { this.time += dt; if (this.state === 'march' && dt) this.march.update(dt, this.marchPilot ? this.marchPilot(this.march.m) : this.input.state); this.march.look(dt, this.camera, this.free); if (dt) this.gentry.update(dt, this.renderer.domElement.height); this.hud.message(dt); return; }
-    if (this.state === 'play' && dt) { this.acc = Math.min(0.1, this.acc + dt); const inp = this.pilot ? this.pilot(c, dt) : this.input.state; this.gas = Math.max(inp.throttle, inp.brake * 0.5); while (this.acc >= STEP) { const how = this.board ? this.board.steer(STEP, inp, c) : inp; for (const e of c.step(STEP, how, this.query)) if (this.board) this.boardFelt(e); else this.react(e); this.acc -= STEP; } if (this.board?.back(dt, c)) this.boardBack(); this.steer = inp.steer; this.play(dt); } else if (dt) this.traffic.update(dt, c, { x: c.x, z: c.z, h: this.chase.yaw });
+    if (this.state === 'play' && dt) { this.acc = Math.min(0.1, this.acc + dt); const inp = this.pilot ? this.pilot(c, dt) : this.input.state; this.gas = Math.max(inp.throttle, inp.brake * 0.5); while (this.acc >= STEP) { const how = this.board ? this.board.steer(STEP, inp, c) : inp; for (const e of c.step(STEP, how, this.query)) if (this.board) this.boardFelt(e); else this.react(e); this.acc -= STEP; } if (this.board) { this.boardSaid(this.board.take()); if (this.board.back(dt, c)) this.boardBack(); } this.steer = inp.steer; this.play(dt); } else if (dt) this.traffic.update(dt, c, { x: c.x, z: c.z, h: this.chase.yaw });
     this.time += dt;
     const road = dt > 0 && this.state === 'play' ? this.feel.update(dt, c) : { hum: 0, bump: 0 }; this.chase.hum = road.hum; if (road.hum) this.sounds.brick(road.hum); if (road.bump) { this.sounds.thump(road.bump); this.chase.shake = Math.max(this.chase.shake, road.bump * 0.16); } this.chase.update(dt || 1e-3, c, this.query); const pose = this.free || (this.snap && framing(this.snap, c, (x, z) => this.query.pointInBuilding(x, z, 2.5, 0.6))); if (pose) { this.camera.position.set(...pose[0]); this.camera.up.set(0, 1, 0); this.camera.lookAt(...pose[1]); } if (this.board) this.boardView.update(c, this.board, this.steer || 0, this.time); else { const v = this.van.group; v.position.set(c.x, c.y, c.z); v.rotation.set(c.pitch, c.h, c.roll, 'YXZ'); this.van.animate(c, this.steer || 0, this.time); } if (this.van.wear) { const w = this.van.wear.update(this.knocks || 0, this.town?.taken.size || 0); if (w) this.hud.aside(w.name, w.line); } if (this.van.load) for (const thing of this.van.load.update(lifeOf(this.run, Config.era.quota, this.finds.count))) this.hud.toast('Tied to the van', `Now you own ${thing}`);
     if (this.state === 'play') { const said = this.dog.update(dt, this.car); if (said) this.sounds.bark(); if (said === 'met') this.hud.later(...DOG_LINE); } this.dogView.update(this.dog, this.query.groundAt(this.dog.x, this.dog.z));

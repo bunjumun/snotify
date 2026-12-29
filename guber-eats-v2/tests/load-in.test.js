@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { city, graph } from './world.js';
-const { LoadIn, RULE, listOf } = await import('../src/load-in.js'), { BAND, GEAR } = await import('../src/band-list.js'), { landmarks } = await import('../src/finds.js'), { mulberry32 } = await import('../src/util.js'), { OrderBook } = await import('../src/orders.js');
+const { FORGOT, LoadIn, RULE, listOf } = await import('../src/load-in.js'), { BAND, GEAR } = await import('../src/band-list.js'), { landmarks } = await import('../src/finds.js'), { mulberry32 } = await import('../src/util.js'), { OrderBook } = await import('../src/orders.js');
 const homes = graph.edges.filter((e) => e.st.name && e.len > 24).map((e) => ({ ...e.st.at(e.len / 2), at: { e, d: e.len / 2 } })), room = (x, z) => !city.onStreet(x, z, 0) && !city.pointInBuilding(x, z, 1, 0.6), make = (seed = 1) => new LoadIn({ homes: () => homes, marks: landmarks, room, rng: mulberry32(seed) });
 const HERE = { x: -100, z: -1700 }, stopped = (p) => ({ x: p.x, z: p.z, speed: 0 }), wait = (l, car, seats) => { const out = []; for (let i = 0; i < 60; i += 1) out.push(...l.update(1 / 60, car, seats)); return out; };
 
@@ -11,3 +11,9 @@ test('gear is picked up driving by; what is missing is rented and a whole kit pa
 test('a save keeps who and what is in the van', () => { const l = make(); l.deal(2000, HERE, ['bassist', 'amp']); assert.deepEqual(l.inVan.sort(), ['amp', 'bassist']); assert.equal(l.waiting.length, 2); assert.equal(l.missing.length, 5); });
 test('with the gig due, the arrow goes to the band first, then the venue', () => { const run = { gigDue: true, wage: 1, era: { decade: 2010 } }, O = new OrderBook({ food: [], graph, city, rng: mulberry32(3), run }); let left = homes.slice(0, 2); O.first = () => left[0] || null; const car = { ...HERE, speed: 5, grounded: true }; O.loadIn(0.1, car); assert.equal(O.target.kind, 'mate'); assert.equal(O.target.place, left[0]); left = []; O.loadIn(0.1, car); assert.equal(O.target.kind, 'gig'); });
 test('the words are complete', () => { assert.equal(BAND.length, 3); for (const b of BAND) for (const d of [1990, 2000, 2010, 2020]) assert.ok(b.says[d].length > 8 && b.says[d].length < 90); assert.equal(new Set([...BAND, ...GEAR].map((i) => i.id)).size, 9); });
+
+test('one thing stays at the venue and is the closest to find in the next decade', () => {
+  const l = make(7); l.deal(2000, HERE); assert.equal(l.forget(), null, 'nothing in the van, nothing to forget');
+  for (const s of [1, 2, 3, 4, 5]) { const k = make(s); k.deal(2000, HERE, GEAR.map((g) => g.id)); const gone = k.forget(); assert.ok(gone); k.deal(2010, HERE); const d = (g) => Math.hypot(g.x - HERE.x, g.z - HERE.z), near = [...k.gear].sort((a, b) => d(a) - d(b))[0]; assert.equal(near.id, gone.id); assert.equal(k.behind, null); assert.equal(new Set(k.gear.map((g) => `${g.x},${g.z}`)).size, GEAR.length); }
+  for (const f of FORGOT) for (const g of GEAR) { const t = f.replace('{gear}', g.name.toLowerCase()); assert.ok(t.length < 92 && !t.includes('{') && !/[—–]/.test(t), t); }
+});

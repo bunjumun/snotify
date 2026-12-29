@@ -45,7 +45,7 @@ import { Remember } from './remember.js';
 import { OpenMics } from './open-mic.js';
 import { MicView } from './mic-view.js';
 import { FansView } from './fans-view.js';
-import { LoadIn, listOf } from './load-in.js';
+import { FORGOT, LoadIn, listOf } from './load-in.js';
 import { LoadInView } from './load-in-view.js';
 import { steady } from './steady.js';
 import { BIKE_CREWS } from './bike-crews.js';
@@ -433,7 +433,9 @@ class Game {
   }
   /** Word gets around about tonight. Only the first of each kind is said out loud. */
   tellOf(kind, who) { const t = this.pilot ? null : this.crowd.tell(kind, who); if (t?.first) this.hud.later(`+${t.n} coming to the gig`, t.line, 'good'); }
-  settleUp(venue) { const room = this.crowd.play(this.run.wage); this.band?.after(room.n >= 12 ? 'crowd' : 'empty'); this.orders.credit(room.money); this.hud.later(room.n ? `${room.n} people came, +${money(room.money)}` : 'Nobody came', room.line, room.n ? 'good' : undefined); const night = nightAt(venue); if (night) this.hud.later(`Tonight at ${venue ? venue.name : 'a house show'}`, night); const s = this.loadIn.settle(this.run.wage); this.orders.credit(s.money); if (s.missing.length) this.hud.later(`Rented gear ${money(s.money)}`, `You had no ${listOf(s.missing)}. The opener did`, 'bad'); else this.hud.later(`Your own gear +${money(s.money)}`, 'Everything worked. Nobody knows why', 'good'); }
+  settleUp(venue) { const room = this.crowd.play(this.run.wage); this.band?.after(room.n >= 12 ? 'crowd' : 'empty'); this.orders.credit(room.money); this.hud.later(room.n ? `${room.n} people came, +${money(room.money)}` : 'Nobody came', room.line, room.n ? 'good' : undefined); const night = nightAt(venue); if (night) this.hud.later(`Tonight at ${venue ? venue.name : 'a house show'}`, night); const s = this.loadIn.settle(this.run.wage); this.orders.credit(s.money); if (s.missing.length) this.hud.later(`Rented gear ${money(s.money)}`, `You had no ${listOf(s.missing)}. The opener did`, 'bad'); else this.hud.later(`Your own gear +${money(s.money)}`, 'Everything worked. Nobody knows why', 'good');
+    const gone = this.loadIn.forget(); if (gone) this.hud.later(`Left behind: ${gone.name}`, FORGOT[Math.floor(Math.random() * FORGOT.length)].replace('{gear}', gone.name.toLowerCase()), 'bad');
+  }
   /** Bernstain folders, the trucks they bring and the whistle that ends it. */
   secrets(dt) {
     const c = this.street, live = this.doinks.trip <= 0;

@@ -308,8 +308,11 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L193. Look over unseen work from earlier batches with contact sheets, decade by decade
 - [x] L209. Open mic: pull up at a coffee house or small club on its night, play two songs, a few dollars and a few people for the gig (Common Grounds, Luna, Kafe Kerouac)
 - [x] L210. The real arches over High Street: first ones 1888 with gas lights, gone by 1912 to 1916 (sources differ), new ones 2002 (en.wikipedia.org/wiki/Columbus_streetcar_arches, hmdb.org/m.asp?m=205439): workers putting them up in the 2000s
-- [ ] L212. Weekly nights at real venues by decade, as a line on the venue's sign or a radio notice (Writers' Block poetry 1998 on, the Poetry Forum on Mondays), facts first
-- [ ] L213. The band packs up: after the gig, a line for who left what at the venue, and that piece of gear is the first to find next decade
+- [x] L212. Weekly nights at real venues by decade, as a line on the venue's sign or a radio notice (Writers' Block poetry 1998 on, the Poetry Forum on Mondays), facts first
+- [x] L213. The band packs up: after the gig, a line for who left what at the venue, and that piece of gear is the first to find next decade
+- [ ] L214. More real closings on High Street and what stands there now, as boards at the real address, 2010s and 2020s, sources first
+- [ ] L215. Sound check: at a venue you played before, the sound person remembers you (a line by how the last gig went)
+- [ ] L216. Frame rate check from the box after ships 177 to 183
 - (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -450,3 +453,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L193 Looked at 2010s-only (45) and most new 2020s scenes in Chrome (32 of 44 kinds): all stand right, no errors.
 - 2026-12-28: L209 Open mics: six real rooms, two songs (7 s), what is in the jar and 3 people for the gig; once a decade each.
 - 2026-12-28: L210 The arches: crews in the 2000s for 2002 and the 2007 bulbs, and a plaque for 1888. Same commit as L209.
+- 2026-12-28: L212 Real weekly nights: Bernie's hip hop (Sunday, 2000s), Ladies '80s at Skully's (Thursday, 2010s), Writers' Block at Kafe Kerouac (Wednesday, 2010s), Poetry Forum at Bossy Grrls (Monday, 2020s).
+- 2026-12-28: L213 After each gig one piece of gear stays behind, and it is the closest one to find in the next decade. Same commit as L212.

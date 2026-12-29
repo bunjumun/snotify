@@ -1,4 +1,4 @@
-/* Small clubs and coffee houses that are gone. Places, corners and the plain facts come from reviews printed in Cringe, a Columbus music magazine, Winter 1995 (cringe.com/issues/5.1/clubs.htm), and the closings from a Columbus Alive timeline (downtohighstreet.blogspot.com, May 2018). The jokes are PLACEHOLDERS for the user to change. Same row format as locals-src.mjs. */
+/* Small clubs and coffee houses that are gone, and real weekly nights (sources for those in HANDOFF.md under L212). Places, corners and the plain facts come from reviews printed in Cringe, a Columbus music magazine, Winter 1995 (cringe.com/issues/5.1/clubs.htm), and the closings from a Columbus Alive timeline (downtohighstreet.blogspot.com, May 2018). The jokes are PLACEHOLDERS for the user to change. Same row format as locals-src.mjs. */
 export const CLUBS = `
 clubnight|Cafe Ashtray, Friday|-272|-1701|1990 - 1999|In the basement of Acme Art, 737 North High. Holds about fifty, bring your own beer. One band reads tarot cards. Yours came up The Van|t=CAFE ASHTRAY/Friday/downstairs,k=3a2f2a
 clubnight|Freak'n Pizza, All Ages|-566|-3738|1990 - 1994|High and Chittenden until the summer of 1994. Punk shows in the side room, on the old PA from Stache's. It still hums in B flat|t=FREAK'N PIZZA/punk show/side room,k=6a2f2a
@@ -9,4 +9,8 @@ clubnight|The Next Seattle|-590|-3930|1990 - 1994|A magazine wondered if Columbu
 lastcall|South Campus, Last Round|-548|-3640|2000 - 2009|The bars between Chittenden and Ninth came down in 2002 for the Gateway. Your shoes are still a little stuck to it|t=SOUTH CAMPUS/last round/2002,k=5a2f2a
 comingsoon|A Gateway To Shopping|-540|-3590|2000 - 2009|Where the South Campus bars were. The picture shows one happy couple and forty places to put a sweater|t=GATEWAY/where the/bars were,k=5f6a5a
 lastcall|Little Brother's, Last Load Out|-359|-2498|2000 - 2009|1100 North High. Stache's moved here in 1997, and it closed in 2007. Nobody wanted to carry the last amp out|t=LITTLE/BROTHER'S/1997 to 2007,k=2f3f5a
+clubnight|Hip Hop Night At Bernie's|-622|-4300|2000 - 2009|Every Sunday for six years, down the stairs, on a plywood stage. You came to watch once and somebody handed you a cable|t=BERNIE'S/hip hop night/Sunday,k=2a2f4a
+clubnight|Ladies '80s, Thursday|-398|-2650|2010 - 2019|Skully's, every Thursday, for years and years. Your band covers no songs from the 1980s and this is why nobody dances|t=SKULLY'S/Ladies '80s/Thursday,k=5a2a4a
+clubnight|Writers' Block, Wednesday|-752|-5050|2010 - 2019|Poetry at Kafe Kerouac, a host, a list, and a room that listens. Your drummer read a grocery list and got snaps|t=WRITERS' BLOCK/poetry/Wednesday,k=2f4a3a
+clubnight|The Poetry Forum, Monday|-930|-5905|2020 -|At Bossy Grrls on Mondays: one featured poet, then anybody. You are anybody. Bring two poems or one long excuse|t=POETRY FORUM/open mic after/Monday,k=4a3a5a
 `.trim();

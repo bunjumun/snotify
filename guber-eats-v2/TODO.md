@@ -284,6 +284,11 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L186. The stolen amp: a trail of witnesses across town, a different thief each decade
 - [ ] L187. A seventh helping of finds in the emptiest corners, by decade
 - [ ] L188. Frame check of the box version after ship 165
+- [ ] L189. Messages, news and radio that mention the regulars, the enormous things and the mysteries
+- [ ] L190. Pause screen: which mystery you are on, and which regulars you have met in how many decades
+- [x] L191. Things customers hand you with the tip: a drawer of keepsakes by neighborhood and decade
+- [ ] L192. Rival bands: posters, vans and members of four made-up bands who turn up again across the decades
+- [ ] L193. Look over unseen work from earlier batches with contact sheets, decade by decade
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
@@ -395,3 +400,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L184: 20 made-up regulars, each somewhere else in all four decades, 80 meetings and 80 lines; meet one in all four and the game says so. Kept on the device.
 - 2026-12-28: L185: 24 enormous things (a beached whale, amps stacked like Stonehenge, a dragon asleep on security deposits, a piano tower); three stand somewhere in any one run, ones you have not found first, $50 each and a scrapbook page. 168 open spots in 19 parts of town.
 - 2026-12-28: L186: a mystery for each decade (the stolen amp, the missing drummer, the lost master tape, the band password): six witnesses in six parts of town who send you to the next, $120 to $250 at the end. A fourth pointer line shows where to go; progress is saved with the run.
+- 2026-12-28: L191: 89 keepsakes handed over with the tip (three per neighborhood, eight per decade), new ones first, with a scrapbook page.

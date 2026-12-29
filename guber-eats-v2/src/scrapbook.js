@@ -12,6 +12,7 @@ import { LOADS } from './car-loads.js';
 import { CREWS } from './crew-kinds.js';
 import { DJS } from './djs.js';
 import { GARAGE_KINDS } from './garages.js';
+import { KEEPSAKES } from './keepsakes.js';
 import { LEGENDS } from './legend-kinds.js';
 import { MESSAGES } from './messages.js';
 import { PARTY_KINDS } from './party-kinds.js';
@@ -43,6 +44,7 @@ export const PAGES = [
   { id: 'regular', name: 'Regulars, by decade', full: 'You have known them all for forty years. You look great', items: REGULARS.flatMap((r) => r.seen.map(([, line], n) => ({ id: `${r.id}.${DECADES[n]}`, name: `${r.name}, ${DECADES[n]}s`, lines: [line] }))) },
   { id: 'loose', name: 'Things that got loose', full: 'All of it is back where it goes. For now', items: RUNAWAYS.map((k) => ({ id: k.id, name: k.name, lines: [k.got] })) },
   { id: 'clue', name: 'Witnesses', full: 'Four mysteries, solved by a delivery driver. The police sent nothing', items: Object.entries(TRAILS).flatMap(([d, t]) => t.stops.map(([, who, line], n) => ({ id: `${d}.${n}`, name: who, lines: [line] }))) },
+  { id: 'keep', name: 'Keepsakes', full: 'The glove box will not close. It never will again', items: KEEPSAKES.map((k) => ({ id: k.id, name: k.name, lines: [k.line] })) },
   { id: 'legend', name: 'Enormous things', full: 'You have seen every enormous thing. The regular sized ones are next', items: said(LEGENDS.map((k) => ({ id: k.id, said: k.line }))) },
   { id: 'car', name: 'What people strap to cars', full: 'You have seen every bad idea and a rope to go with it', items: said(LOADS) },
 ];
@@ -60,6 +62,7 @@ export class Scrapbook {
     const key = WHERE.get(line); if (!key || this.got.has(key)) return null; this.got = new Set([...this.got, key]); this.keep();
     const p = PAGES.find((x) => key.startsWith(`${x.id}/`)); return this.page(p).length === p.items.length ? p : null;
   }
+  has(line) { return this.got.has(WHERE.get(line)); }
   keep() { if (!this.store) return; try { this.store.setItem(KEY, JSON.stringify([...this.got])); } catch (e) { console.warn('The scrapbook could not be saved', e); this.store = null; } }
   /** For the pause screen: each page, how full, and the last few things on it. */
   pages(last = 4) { return PAGES.map((p) => { const have = this.page(p); return { name: p.name, have: have.length, all: p.items.length, last: have.slice(-last).map((it) => it.name ?? it.lines[0]) }; }); }

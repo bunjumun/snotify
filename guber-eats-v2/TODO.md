@@ -265,12 +265,12 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L167. Garage doors along the alleys, open and shut: bands practicing, a car on blocks, a whole living room
 - [x] L168. (already there since the shop walk batch) Chalkboards and sandwich boards by decade outside food spots
 - [x] L169. Holiday decorations left up too long, a few houses each
-- [ ] L170. Birds, cats and dogs in windows and on sills
+- [x] L170. Birds, cats and dogs in windows and on sills
 - [x] L171. Rooftop bars and rooftop yoga on 2010s highrises that you caused; what the block says after you gentrify it
 - [x] L172. Hand painted signs nailed to trees and poles on side streets: firewood, guitar lessons, lost drummer
-- [ ] L173. Things in the river that change by decade? (check what drifts already)
+- [x] L173. Things in the river that change by decade? (check what drifts already)
 - [x] L174. Venue back doors: load-in scenes at the real venues, by decade
-- [ ] L175. More shouts and more order notes for the newest things (garages, cyclists, porches)
+- [x] L175. More shouts and more order notes for the newest things (garages, cyclists, porches)
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
 - 2026-12-28: L79: 18 made-up murals (`src/murals-more.js`, `tools/wall-src.mjs`), and shop names keep off every mural (`painted` in `src/shop-spots.js`); one had hung across the Sideways Lisa.
@@ -368,3 +368,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L174: a back door scene behind about 39 real venues, 19 kinds: load-in while they are open, what got left after they close. The scenes are made up.
 - 2026-12-28: Added: the band rides in the van and the bus. A line for each neighborhood (19, four each), one long conversation per decade in order, and reactions to highrises, lost venues, tips and crashes. Scrapbook page for them.
 - 2026-12-28: L172: 810 hand painted signs nailed to trees on the side streets, 48 a decade (LOST CAT, HE IS NOT LOST, HE LEFT).
+- 2026-12-28: L173: twelve more things on the rivers by decade (TV raft, waterbed, a jazz trio on a pontoon, a Guber bag, a smart fridge); 740 afloat.
+- 2026-12-28: L175: 57 more shouts by neighborhood and 16 by decade, 57 more order notes, 24 more things to order. L170 was already there (cats, dogs in lit windows).

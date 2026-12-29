@@ -1,4 +1,5 @@
 /* What people shout after you when you take the sidewalk: by part of town, by decade, by what they were carrying. All jokes. Under 60 letters each. */
+import { FIFTH_LOCAL, FIFTH_THEN } from './fifth-words.js';
 import { areaOf } from './order-words.js';
 
 export const ANYWHERE = ['The sidewalk is not a drive-through', 'I have a podcast and you are on it', 'My lease says no vans', 'That was my good tote bag', 'One star, and I did not order anything', 'I survived the 315 split for this', 'I used to see bands here', 'This is going on the neighborhood app', 'O-H, no', 'You drive like a developer', 'Your band is worse than your driving', 'I am walking here, it is the Midwest, sorry', 'Ope', 'Tell your drummer I said hi', 'There is a road. It is right there'];
@@ -36,6 +37,6 @@ export const CARRYING = {
 /** One of them, and not the one before. w: who jumped. now: lines that are only true at the moment. */
 export function shoutFor(rng, w, decade, last = '', now = []) {
   if (now.length && rng() < 0.28) { const fit = now.filter((s) => s !== last); if (fit.length) return fit[Math.floor(rng() * fit.length)]; }
-  const own = CARRYING[w.kind?.id] || [], here = LOCAL[areaOf(w.x, w.z)] || [], roll = rng(), pick = own.length && roll < 0.4 ? own : roll < 0.68 ? here : roll < 0.84 ? THEN[decade] || ANYWHERE : ANYWHERE;
+  const own = CARRYING[w.kind?.id] || [], area = areaOf(w.x, w.z), here = [...(LOCAL[area] || []), ...(FIFTH_LOCAL[area] || [])], roll = rng(), pick = own.length && roll < 0.4 ? own : roll < 0.68 ? here : roll < 0.84 ? [...(THEN[decade] || ANYWHERE), ...(FIFTH_THEN[decade] || [])] : ANYWHERE;
   const list = (pick.length ? pick : ANYWHERE).filter((s) => s !== last); return list[Math.floor(rng() * list.length)];
 }

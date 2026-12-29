@@ -315,9 +315,12 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L216. Frame rate check from the box after ships 177 to 183
 - [x] L217. What the rent was: a card in the window at a few real corners with a typical Columbus rent by decade (census or housing data, sources first), next to what your gig pays
 - [x] L218. The poster wall: gig posters for your own band outside the venue you play tonight, one more name on it every decade
-- [ ] L219. Load-in rules at real venues: a hand-lettered sign by the door of a few rooms (park here, no you cannot, load in through the kitchen), tied to the venue list
-- [ ] L220. Practice spaces by decade: a basement, a storage unit, a shared room by the hour, each with its sign and what it costs you a month (made up, on real streets, no real homes)
-- [ ] L221. The day job: the places the band works between gigs, by decade (record store, copy shop, call center, delivery app), a quick line when you pass
+- [x] L219. Load-in rules at real venues: a hand-lettered sign by the door of a few rooms (park here, no you cannot, load in through the kitchen), tied to the venue list
+- (dropped, earlier batches already have practice spaces) L220. Practice spaces by decade: a basement, a storage unit, a shared room by the hour, each with its sign and what it costs you a month (made up, on real streets, no real homes)
+- (dropped, earlier batches already have day jobs) L221. The day job: the places the band works between gigs, by decade (record store, copy shop, call center, delivery app), a quick line when you pass
+- [ ] L222. Big items with a story: when a big order is delivered, one line from whoever gets it (src/haul.js has the notes for picking up, none for dropping off)
+- [ ] L223. What stood here: when a real old venue has become something else, a small brass plate on the wall in later decades with its real years (check every one against src/venues.js; no made-up history)
+- [ ] L224. Look at a trailer in a sharp corner in the game, scooter and horse, and the demo in all four decades
 - (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -466,3 +469,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: 2026-12-29: demo mode follows its own tour (src/demo-tour.js): lit DOINKs first, rams buildings during the trip, then hidden sights, one delivery, baggies. Effects start at 5%, first song starts 4 s in (the user's numbers).
 - 2026-12-28: 2026-12-29: big orders (src/haul.js, 15 items, one order in 4): roof with straps on the van and pedal bar, trailer behind the scooter and the horse, inside the bus unless it is long.
 - 2026-12-28: 2026-12-29 ~05:00: L217 rent cards (16, real medians) and L218 tonight's posters. Next: L219 to L221.
+- 2026-12-28: 2026-12-29 ~05:05: L219 load-in signs at 16 venues. L220 and L221 dropped as repeats. Next: L222 to L224.

@@ -355,6 +355,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L256. Finds that a driver would never see: list the ones far from every street and move those that belong at the curb
 - (dropped) L257. What replaced the bars on the Bernie's block: one search found no source, so nothing was added.
 - [x] L258. A final look in Chrome per decade for errors, then the closing notes in HANDOFF
+- [x] L259. The downtown bus station by decade, 1969 to 2022
 - (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -536,3 +537,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L255: eight finds, tools/rebuild-src.mjs: 400 West Rich before and after the rent rise, Gravity, Used Kids' three homes, Ace of Cups.
 - 2026-12-28: L256: 88 boards and street scenes moved from courtyards to the curb. tools/locals.mjs tries within 12 m of a street edge first (CURB) for lettered kinds and for the kinds in CURBSIDE.
 - 2026-12-28: L258: 2026-12-29 10:15, demo mode loaded in Chrome in all four decades at four start areas, no console errors, 2,500 finds.
+- 2026-12-28: L259: three coach scenes and a closed sign at 111 East Town, tools/coach-src.mjs. The parked coach is made up; the dates are not.

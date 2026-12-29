@@ -60,6 +60,8 @@ export class Sounds {
 
   /** Something off the sidewalk meets the bumper. wet: and it was a hydrant. */
   knock(wet = false) { if (!this.may('knock', 0.06)) return; this.burst(0.12, 0.7, 700, 'bandpass'); this.tone(180, 0.12, 'square', 0.14, { slide: 70 }); this.tone(900, 0.18, 'triangle', 0.08, { at: 0.02, slide: 420 }); if (wet) this.burst(2.4, 0.22, 2600, 'highpass', 0.05); }
+  /** Someone on the corner is playing. notes: buskers.js. */
+  play(notes) { if (this.ctx && this.on) for (const n of notes) this.tone(n.f, n.dur, n.wave, n.vol, n.slide ? { slide: n.slide } : {}); }
   /** Tires on brick. k: 0 to 1. */
   brick(k) { if (this.may('brick', 0.13 - k * 0.07)) this.burst(0.06, 0.05 + 0.07 * k, 170, 'lowpass'); }
   /** A pothole, or the tracks. k: 0 to 1. */

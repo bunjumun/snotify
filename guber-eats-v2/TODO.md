@@ -272,7 +272,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L174. Venue back doors: load-in scenes at the real venues, by decade
 - [x] L175. More shouts and more order notes for the newest things (garages, cyclists, porches)
 - [x] L176. The van changes as the run goes on: roof load, stickers, dents and tape by deliveries and crashes
-- [ ] L177. Street musicians you can tip by stopping: each plays one line of a song in words
+- [x] L177. Street musicians you can tip by stopping: each plays one line of a song in words
 - [ ] L178. Things that only happen once a run: a runaway parade balloon, a couch on the freeway, a loose horse
 - [ ] L179. What is written in the dust and frost of parked cars' back windows
 - [ ] L180. Billboard, shelter and church words that notice what you did (highrises caused, shows played)
@@ -381,3 +381,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L163: 76 finds from north to south looked at in place with a contact sheet, all standing right. Fixed on the way: neon TACOS signs in the windows of churches, schools and campus halls, tire swings hanging into finds.
 - 2026-12-28: L176: the van's repairs pile up with hard hits this run, 13 of them (tape, a red door off another van, googly eyes, a record for a hubcap); highrises count for two, so a saved run keeps some. Scrapbook page.
 - 2026-12-28: L181: 32 postcard spots, at least one in every part of town. Stop beside a big camera and the game photographs the van with the landmark behind it; the pictures are kept on the device and shown on the pause screen.
+- 2026-12-28: L177: 240 street musicians, 60 a decade, 16 kinds, each with a made-up tune that fades with distance. Stop beside one and a dollar goes in the case; every sixth passes a hat back for $25. Scrapbook page.

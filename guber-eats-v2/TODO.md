@@ -328,7 +328,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L229. Placement check: every row that names a real place or street stands near that place (City Center was a block off, Dude Locker 3 km off). Test it against the map's own named buildings, food places and streets, and fix what is wrong
 - [x] L230. The long wide messages run over the list on the left in a narrow window; keep them apart
 - [x] L231. Gig life: what happens at the merch table (what sells by decade: tapes, CDs, shirts, QR code)
-- [ ] L232. More real music rooms still missing as places on the street (Ace of Cups, Dick's Den, Rumba, Cafe Bourbon Street, Natalie's, Used Kids' old upstairs): check which the map lacks, one real scene each, years researched
+- [x] L232. More real music rooms still missing as places on the street (Ace of Cups, Dick's Den, Rumba, Cafe Bourbon Street, Natalie's, Used Kids' old upstairs): check which the map lacks, one real scene each, years researched
 - [ ] L233. Gig life: the drive there. Parking: what the ticket says by decade, and the real meters (coins, cards, app)
 - (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
 - [x] L154. Frame check of the box version after ships 131 to 140
@@ -488,3 +488,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L229: 17 rows named after a street stood somewhere else (some 100 m to 2 km off), moved onto it. tests/placement.test.js now holds names to streets and N High house numbers to their place.
 - 2026-12-28: L230: messages now sit below the list on the left in narrow windows.
 - 2026-12-28: L231: the merch table: if you found the merch box, some of the crowd buys something from that decade. Dirty Dungarees (2584 N High) added: laundromat bar, then bands in front of the dryers from 2015.
+- 2026-12-28: L232: Kobo/Spacebar, Double Happiness and Brothers Drake added at their addresses (opening and closing years not certain). Valley Dale and Big Room Bar are off the map.

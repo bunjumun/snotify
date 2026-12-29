@@ -288,6 +288,8 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L190. Pause screen: which mystery you are on, and which regulars you have met in how many decades
 - [x] L191. Things customers hand you with the tip: a drawer of keepsakes by neighborhood and decade
 - [x] L192. Rival bands: posters, vans and members of four made-up bands who turn up again across the decades
+- [ ] When the user asks for it (saved for later, 2026-12-28): a rundown of everything added during the local details stretch, to check the direction. Group it by type, put the file that holds the words next to each type (the user mostly wants to customize content), say what is real and what is made up, and which batches come out easily. Batch list: git log refs/heads/guber-eats-v2 since 2026-12-28 04:00. Finds and their jokes: tools/*-src.mjs (2,300 named, 146 plaques, 31 murals).
+- [ ] L194. Grinding in town: benches, curbs, bike racks and rails, with the board out of a skate room
 - [ ] L193. Look over unseen work from earlier batches with contact sheets, decade by decade
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -409,3 +411,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: The user: Bernie's had a side entrance on the right with a patio, leading down to the basement. Built on E 16th (lovelettertocolumbus.com puts a patio along 16th), with the show line at that door. Furniture and exact spot are guesses; the building itself is today's, taller one.
 - 2026-12-28: Box frame check after ship 166, Short North 2010s demo: 1,800 frames, median 16.7 ms, max 17.7, none over 25 ms, 1,256 draw calls, 3.0 M triangles, heap 628 MB.
 - 2026-12-28: Rival bands: Dad Error, Mega Toledo, Tall Gary and The Soft Launch, 31 sightings across the decades (all made up). Also found and fixed: 56 back yard scenes stood on top of finds, since behind.js never checked for them.
+- 2026-12-28: The user: leave a skate room on the board and skate around town. Your ride parks at the curb under a green arrow; stop beside it (or pause menu) to get back in. Ollies, flips, spins, bails; tricks add to the tip, orders run at 55% speed, nothing breaks. Fixed on the way: unless you started near SoHud, the Dude Locker's ring stood 3 km south of its door.

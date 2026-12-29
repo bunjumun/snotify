@@ -24,6 +24,13 @@ const PROPS = {
   pinball(g, b) { const n = 4, w = b.w / n, art = ['#e0427a', '#2fa8a0', '#f2a93b', '#6a55c8']; for (let i = 0; i < n; i++) { const x = -b.w / 2 + w * (i + 0.5); put(g, box(w - 0.12, 0.34, b.d), paint(art[i]), x, b.h - 0.17, 0); put(g, box(w - 0.24, 0.02, b.d - 0.2), glow(art[i], 1.3), x, b.h + 0.005, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(g, box(0.06, b.h - 0.34, 0.06), paint('#1a1a1c'), x + sx * (w / 2 - 0.14), (b.h - 0.34) / 2, sz * (b.d / 2 - 0.1)); } },
 };
 
+/** The one on the board, bag and all: {body, board, rider, stance}. */
+export function buildSkater(s) {
+  const g = pivot(s, 0, 0, 0), b = pivot(g, 0, 0.13, 0); g.rotation.order = 'YXZ'; put(b, box(0.24, 0.03, 0.62), paint('#17181b')); for (const e of [-1, 1]) { put(b, box(0.24, 0.03, 0.2), paint('#17181b'), 0, 0.03, e * 0.39, -e * 0.32); for (const x of [-0.09, 0.09]) put(b, rod(0.045, 0.05, 10), paint('#f4efe4'), x, -0.07, e * 0.26, 0, 0, Math.PI / 2); } put(b, box(0.2, 0.01, 0.56), paint('#ff5a36'), 0, -0.02, 0);
+  const p = person(g, 0, 0.86, 0, Math.PI / 2, '#c68a5e', '#2f3b2f', 0.92); put(p, ball(0.17), paint('#c8452f'), 0, 0.93, 0); put(p, box(0.2, 0.03, 0.16), paint('#c8452f'), 0, 0.92, 0.2); put(p, box(0.42, 0.4, 0.2), paint('#ff5a36'), 0, 0.4, -0.22); // still on the clock: the delivery bag stays on
+  return { body: g, board: b, rider: p, stance: p.legs };
+}
+
 export class SkateView {
   constructor(park, shadows) {
     this.park = park; const s = this.scene = new THREE.Scene(), { w, d, high, look } = park, rng = mulberry32(park.word.length * 97 + w); s.background = new THREE.Color('#0d0a0b'); this.camera = new THREE.PerspectiveCamera(CAM.fov, 1, 0.1, 120);
@@ -31,7 +38,7 @@ export class SkateView {
     const flat = (m) => { m.castShadow = false; m.receiveShadow = true; return m; }, wall = paint(look.wall, { roughness: 0.9 }); flat(put(s, new THREE.PlaneGeometry(w, d), planks(look.floor, w, d, rng), 0, 0, 0, -Math.PI / 2)); flat(put(s, new THREE.PlaneGeometry(w, d), paint('#241f20'), 0, high, 0, Math.PI / 2));
     for (const [W, x, z, ry] of [[w, 0, -d / 2, 0], [w, 0, d / 2, Math.PI], [d, -w / 2, 0, Math.PI / 2], [d, w / 2, 0, -Math.PI / 2]]) { const g = pivot(s, x, 0, z); g.rotation.y = ry; flat(put(g, new THREE.PlaneGeometry(W, high), wall, 0, high / 2, 0)); flat(put(g, box(W, 0.35, 0.05), paint(look.trim), 0, high - 0.8, 0.03)); for (let i = 0; i < W / 3.4 - 1; i++) { if (rng() < 0.35) continue; const text = BANDS[Math.floor(rng() * BANDS.length)], hue = ['#f3e7c8', '#f2c14e', '#e88fb0', '#9fd8cf'][Math.floor(rng() * 4)]; flat(put(g, new THREE.PlaneGeometry(1.5, 0.95), lettering(text, 384, 240, hue, '#17120f', 40), -W / 2 + 2.6 + i * 3.4 + rng(), 2.9 + rng() * 0.8, 0.04, 0, 0, (rng() - 0.5) * 0.16)); } }
     const sign = lettering(park.name.toUpperCase(), 1024, 192, '#17120f', '#ffb35c', 120); sign.emissiveMap = sign.map; sign.emissive = new THREE.Color('#ffffff'); sign.emissiveIntensity = 1.3; const south = park.quarters.some((q) => q.side === 'n' && q.from < 0) ? 0 : -6; flat(put(s, new THREE.PlaneGeometry(9, 1.69), sign, south, high - 2, -d / 2 + 0.08));
-    for (let x = -w / 2 + 5; x < w / 2; x += 7.5) for (const z of [-d / 4, d / 4]) flat(put(s, box(3.4, 0.08, 0.3), glow(look.light, 2.6), x, high - 0.1, z)); this.solids(s, park, look); this.collect(s, park); this.skater(s); this.people(s, park); this.yaw = park.start[2]; this.look = new THREE.Vector3(park.start[0], 1, park.start[1]); this.pitch = 0;
+    for (let x = -w / 2 + 5; x < w / 2; x += 7.5) for (const z of [-d / 4, d / 4]) flat(put(s, box(3.4, 0.08, 0.3), glow(look.light, 2.6), x, high - 0.1, z)); this.solids(s, park, look); this.collect(s, park); Object.assign(this, buildSkater(s)); this.people(s, park); this.yaw = park.start[2]; this.look = new THREE.Vector3(park.start[0], 1, park.start[1]); this.pitch = 0;
   }
   solids(s, park, look) {
     const ply = paint('#b98d5a', { roughness: 0.55 }), steel = paint('#c3c8ce', { metalness: 0.85, roughness: 0.28 }), solid = (m) => { m.receiveShadow = true; return m; }, bar = (x0, z0, x1, z1, y, r) => put(s, rod(r, Math.hypot(x1 - x0, z1 - z0)), steel, (x0 + x1) / 2, y, (z0 + z1) / 2, x0 === x1 ? Math.PI / 2 : 0, 0, x0 === x1 ? 0 : Math.PI / 2);
@@ -43,10 +50,6 @@ export class SkateView {
   collect(s, park) {
     this.letters = park.letters.map(([x, y, z], i) => { const g = pivot(s, x, y, z), m = lettering(park.word[i], 128, 128, '#ffb35c', '#17120f', 108); m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = 0.8; put(g, box(0.72, 0.72, 0.1), m); return g; });
     const t = this.tape = pivot(s, ...park.tape); put(t, box(0.8, 0.5, 0.12), paint('#f4efe4', { emissive: '#f4efe4', emissiveIntensity: 0.5 })); put(t, box(0.56, 0.2, 0.14), paint('#17120f')); for (const x of [-0.17, 0.17]) put(t, rod(0.075, 0.16, 12), paint('#ffffff'), x, 0, 0, Math.PI / 2);
-  }
-  skater(s) {
-    const g = this.body = pivot(s, 0, 0, 0), b = this.board = pivot(g, 0, 0.13, 0); g.rotation.order = 'YXZ'; put(b, box(0.24, 0.03, 0.62), paint('#17181b')); for (const e of [-1, 1]) { put(b, box(0.24, 0.03, 0.2), paint('#17181b'), 0, 0.03, e * 0.39, -e * 0.32); for (const x of [-0.09, 0.09]) put(b, rod(0.045, 0.05, 10), paint('#f4efe4'), x, -0.07, e * 0.26, 0, 0, Math.PI / 2); } put(b, box(0.2, 0.01, 0.56), paint('#ff5a36'), 0, -0.02, 0);
-    const p = this.rider = person(g, 0, 0.86, 0, Math.PI / 2, '#c68a5e', '#2f3b2f', 0.92); this.stance = p.legs; put(p, ball(0.17), paint('#c8452f'), 0, 0.93, 0); put(p, box(0.2, 0.03, 0.16), paint('#c8452f'), 0, 0.92, 0.2); put(p, box(0.42, 0.4, 0.2), paint('#ff5a36'), 0, 0.4, -0.22); // still on the clock: the delivery bag stays on
   }
   people(s, park) { const X = park.w / 2 - 0.7, Z = park.d / 2 - 0.7; this.crowd = [[-X, -Z, 0.8], [-X + 1, -Z, 0.3], [X, Z, 3.9], [X - 1, Z, 3.4], [-X, Z, 2.3]].map(([x, z, h], i) => person(s, x, 0.78, z, h, ['#8d5a3b', '#e0ac86', '#5b3a29', '#f0c8a4', '#c68a5e'][i], ['#17181b', '#7a2f3a', '#e8dfc8', '#17181b', '#39506d'][i], 1)); }
   update(dt, k, time) {

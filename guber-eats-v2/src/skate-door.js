@@ -4,7 +4,7 @@ import { PARKS } from './skate-parks.js';
 
 const S = Config.skate;
 export class SkateDoors {
-  constructor(graph) { this.graph = graph; this.list = PARKS.map((park) => { const at = graph.locate(...park.at, null, true), p = graph.pose(...park.at, 0); return { park, name: park.name, at, x: p.x, z: p.z, done: new Set(), record: 0, armed: true }; }); this.hold = 0; }
+  constructor(graph) { this.graph = graph; this.list = PARKS.map((park) => { const at = graph.locate(...park.at, null, true), p = graph.pose(...park.at, 0, true); return { park, name: park.name, at, x: p.x, z: p.z, done: new Set(), record: 0, armed: true }; }); this.hold = 0; }
   open(d) { return !d.shut && d.at.e.open && this.graph.main.has(d.at.e.a); }
   nearest(car) { let best = null; for (const d of this.list) { if (!this.open(d)) continue; const m = Math.hypot(d.x - car.x, d.z - car.z); if (!best || m < best.m) best = { d, m }; } return best; }
   /** The door you have been stopped at long enough, or null. You have to drive off before the same one lets you in again. */

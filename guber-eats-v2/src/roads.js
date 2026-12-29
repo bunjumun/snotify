@@ -54,7 +54,8 @@ export class RoadGraph {
   /** Can it be driven to right now? */
   reachable(e) { return e.open && this.main.has(e.a); }
   /** Where R puts the van: in the right lane of the nearest road, however far that is, facing the way it was going (one-way streets decide for themselves). */
-  pose(x, z, h) { const s = this.locate(x, z); if (!s) return { x, z, h }; const st = s.e.st, along = st.at(s.d).h, dir = st.oneway || Math.cos(h - along) >= 0 ? 1 : -1, l = { e: s.e, dir }, lanes = laneOffsets(st, dir); return this.point(l, dir > 0 ? s.d : s.e.len - s.d, lanes[lanes.length - 1]); }
+  /** all: also streets that have not opened yet. */
+  pose(x, z, h, all = false) { const s = this.locate(x, z, null, all); if (!s) return { x, z, h }; const st = s.e.st, along = st.at(s.d).h, dir = st.oneway || Math.cos(h - along) >= 0 ? 1 : -1, l = { e: s.e, dir }, lanes = laneOffsets(st, dir); return this.point(l, dir > 0 ? s.d : s.e.len - s.d, lanes[lanes.length - 1]); }
   /** Cost from every junction to one place: {at, cost[], via[]}. Built once per target, then any position can be guided cheaply. */
   field(at) {
     const cost = new Float64Array(this.nodes.length).fill(Infinity), via = new Array(this.nodes.length).fill(null), heap = new Heap(), way = (e, dir) => (e.st.oneway && dir < 0 ? WRONG_WAY : 1);

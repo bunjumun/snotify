@@ -161,7 +161,7 @@ marquee|Garden Theater, 2010s|-416|-2699|?2010 - 2019|The seats are new. The gho
 marquee|Garden Theater, 2020s|-416|-2699|?2020 - |You know three people in the cast. You are on the list for none of them|n=GARDEN,t=ONE NIGHT ONLY/FOR SIX WEEKS/ACTORS SELL SNACKS,bg=2f6b46,st=High
 roofsign|Wonder Bread Sign|195|-1709||A bread factory, then lofts. The smell was free, and it was the best thing about the rent|t=WONDER/WHO CAN AFFORD THIS,st=4th,w=13,h=3,bg=b3202c,near=60
 roofsign|North Market Sign|-311|-1068|1995 -|Lunch from forty countries. You are allowed to smell all of it|t=NORTH MARKET/LUNCH IS RENT MONEY,st=Spruce,w=13,h=3,bg=2f5a3f,near=60
-roofsign|The Columbus Dispatch Sign|270|130|?1990 - 2015|It printed your band's name once. Wrong, but once|t=THE DISPATCH/YOUR BAND: PAGE D9,w=11,h=2.8,bg=1f2f4a,near=60
+roofsign|The Columbus Dispatch Sign|270|130|1990 -|It printed your band's name once. Wrong, but once|t=THE DISPATCH/YOUR BAND: PAGE D9,w=11,h=2.8,bg=1f2f4a,near=60
 roofsign|Gateway Film Center|-480|-3518|2009 -|Movies where the bars used to be. The floor is less sticky, barely|t=FILM CENTER/FLOORS NOW DRY,w=11,h=2.4,bg=5a2f6b,st=High,near=50
 roofsign|Budd Dairy Sign|198|-2558|?2021 -|A dairy, then nothing, then eleven dollar toast|t=BUDD DAIRY/MILK: MARKET PRICE,st=4th,w=11,h=2.6,bg=27508f,near=50
 `;

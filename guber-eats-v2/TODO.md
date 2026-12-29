@@ -273,7 +273,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L175. More shouts and more order notes for the newest things (garages, cyclists, porches)
 - [x] L176. The van changes as the run goes on: roof load, stickers, dents and tape by deliveries and crashes
 - [x] L177. Street musicians you can tip by stopping: each plays one line of a song in words
-- [ ] L178. Things that only happen once a run: a runaway parade balloon, a couch on the freeway, a loose horse
+- [x] L178. Things that only happen once a run: a runaway parade balloon, a couch on the freeway, a loose horse
 - [ ] L179. What is written in the dust and frost of parked cars' back windows
 - [ ] L180. Billboard, shelter and church words that notice what you did (highrises caused, shows played)
 - [x] L181. Photo spots: a place in each neighborhood where stopping takes a postcard with a joke caption
@@ -382,3 +382,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L176: the van's repairs pile up with hard hits this run, 13 of them (tape, a red door off another van, googly eyes, a record for a hubcap); highrises count for two, so a saved run keeps some. Scrapbook page.
 - 2026-12-28: L181: 32 postcard spots, at least one in every part of town. Stop beside a big camera and the game photographs the van with the landmark behind it; the pictures are kept on the device and shown on the pause screen.
 - 2026-12-28: L177: 240 street musicians, 60 a decade, 16 kinds, each with a made-up tune that fades with distance. Stop beside one and a dollar goes in the case; every sixth passes a hat back for $25. Scrapbook page.
+- 2026-12-28: L178: 19 things that get loose and come down your street, each at most once a run (a horse, a parade pickle, a couch, a wedding, nine scooters); pull up beside one to catch it. First after 75 s of driving, then every 2.5 minutes.

@@ -4,6 +4,7 @@ import { BACK_KINDS } from './back-doors.js';
 import { AFTER, PLACE } from './band-lines.js';
 import { WEAR } from './van-wear.js';
 import { PLAYERS } from './buskers.js';
+import { RUNAWAYS } from './runaways.js';
 import { BIKE_CREWS } from './bike-crews.js';
 import { LOADS } from './car-loads.js';
 import { CREWS } from './crew-kinds.js';
@@ -36,6 +37,7 @@ export const PAGES = [
   { id: 'band', name: 'What the band said', full: 'You have heard them out. They will start over', items: Object.entries({ ...PLACE, 'About the highrises': AFTER.tower, 'About a lost venue': AFTER.venue, 'About the money': AFTER.paid, 'About your driving': AFTER.hit }).map(([name, list]) => ({ id: name, name, lines: list.map((l) => l.split('|')[1]) })) },
   { id: 'wear', name: 'Repairs', full: 'Every repair there is. None of them are repairs', items: WEAR.map((w) => ({ id: w.name, name: w.name, lines: [w.line] })) },
   { id: 'busk', name: 'Street musicians', full: 'You have tipped everyone who ever had a hat', items: PLAYERS.map((p) => ({ id: p.id, name: p.name, lines: p.lines })) },
+  { id: 'loose', name: 'Things that got loose', full: 'All of it is back where it goes. For now', items: RUNAWAYS.map((k) => ({ id: k.id, name: k.name, lines: [k.got] })) },
   { id: 'car', name: 'What people strap to cars', full: 'You have seen every bad idea and a rope to go with it', items: said(LOADS) },
 ];
 const WHERE = new Map(PAGES.flatMap((p) => p.items.flatMap((it) => it.lines.map((l) => [l, `${p.id}/${it.id}`]))));

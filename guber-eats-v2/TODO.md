@@ -349,7 +349,9 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L250. Real bridges and their openings: Rich Street, Main Street, Lane Avenue, the Third Avenue rebuild, the Hilliard-Rome jokes stay out (off the map)
 - [x] L251. More gig life in play, not objects: what the promoter says on settling up, by decade
 - [x] L252. Other full-size landmarks still missing or plain: check the Main Street Bridge's leaning arch, the Rich Street arches, the stadium, the LeVeque Tower's lights, the old Battelle and Jeffrey stacks
-- [ ] L253. Look in Chrome at what was not looked at in 206 to 213: the plaques, University Square, the streetcar board, the bus lane sign, both Kroger signs, Betty's
+- [x] L253. Look in Chrome at what was not looked at in 206 to 213: the plaques, University Square, the streetcar board, the bus lane sign, both Kroger signs, Betty's
+- [x] L254. Bike share docks (CoGo, 2013 to 2025) and the summer the scooters landed
+- [ ] L255. More from the old list, with sources: what became of Ace of Cups, the Franklinton rebuild (Gravity, 400 West Rich), Used Kids moving upstairs and away
 - (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -526,3 +528,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L251: settling up with the promoter, 6 nights per decade, about 6 gigs in 10, takes up to a quarter of the door or adds up to a fifth.
 - 2026-12-28: L250: the Lane Avenue Bridge at full size (2003 on), and plaques for the bridges at Broad, Town, Rich and the old Lane.
 - 2026-12-28: L252: the Main Street Bridge's leaning arch at full size (2010s on; its height is an estimate). LeVeque and the stadium were already there; Rich Street's arches are under the road, where nobody can see them.
+- 2026-12-28: L253: looked at in Chrome: bus lane board, University Square, Rich and Broad plaques, streetcar, Betty's, Kroger, Lazarus. Two boards stood 25 m off the road and moved to the sidewalk.
+- 2026-12-28: L254: six finds, tools/dock-src.mjs. Dock positions are made up.

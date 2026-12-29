@@ -334,7 +334,9 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L235. Gentrification: real big rebuilds by decade that the map lacks (Arena District, Gateway at campus, Jeffrey Park, the Peninsula): what stood there first, then the change, as City Center does
 - [x] L236. Real local press by decade: where a band got a write-up (the weeklies, the campus paper, zines, the radio), with boxes on the street and what the review said
 - [x] L237. More real rebuilds, before and after: Crew stadiums (the old one, then the Arena District), North Market tower. The Main Street dam is in (203); the cap over I-670 already has its sign
-- [ ] L238. Neighborhood names on the street signs: the North Market says Vic Village and the downtown stadium says Franklinton. Check every area's edges against real ones (Arena District, Vic Village, Short North, Italian Village, Franklinton)
+- [x] L238. Neighborhood names on the street signs: the North Market says Vic Village and the downtown stadium says Franklinton. Check every area's edges against real ones (Arena District, Vic Village, Short North, Italian Village, Franklinton)
+- [ ] L239. Other neighborhood edges worth a check against the city's map: Harrison West west of the Olentangy (Grandview side), Milo-Grogan and Linden, Franklinton west of Souder
+- [ ] L240. Real musicians' errands by decade: where a band got strings, drums fixed and posters copied (needs sources; no invented shops at real addresses)
 - (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -499,3 +501,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L234: the band practices in the van once all three are aboard: three songs a decade, a hard knock starts the song over, each song pays at the gig. No real practice rooms found in a search, so none were invented at real addresses.
 - 2026-12-28: L236: a write-up some time after each gig, by decade and crowd (unnamed outlets), and newspaper boxes with the last days of The Other Paper and Alive.
 - 2026-12-28: L237: Save the Crew (2017 to 2018), the downtown stadium's groundbreaking and first game, and the North Market lot turning into a tower.
+- 2026-12-28: L238: the Arena District now runs from I-670 to the Scioto and west to the Olentangy, so the North Market, the arena, the stage on Neil and the new stadium say Arena District, not Vic Village or Franklinton.

@@ -27,7 +27,7 @@ export const POSTCARDS = [["Downtown","Greetings from the Statehouse",167.7,201.
 ["Olde Towne East","The haunted one",1397.4,176.6,1394,167,"The ghost waved. We waved. It is a friendly block"],
 ["King-Lincoln","The Avenue",1684.5,-518.6,1690.7,-525.1,"Everybody good played here. Then us, in the lot"],
 ["Franklinton","The Bottoms",-993.1,440.5,-984.9,444.3,"We had an idea. It was tacos"],
-["Franklinton","Outdoor stage",-770.4,-826.7,-775.3,-819.2,"We heard the whole show from this exact spot, for free"],
+["Arena District","Outdoor stage",-770.4,-826.7,-775.3,-819.2,"We heard the whole show from this exact spot, for free"],
 ["German Village","Thirty two rooms of books",440.1,1427.1,433.7,1420.8,"The drummer went in in October"],
 ["German Village","Sausage and fudge",796.3,1785.2,787.4,1783.8,"In that order. We learned the hard way"],
 ["Brewery District","The old breweries",-53.3,1222.7,-44.3,1222.4,"It smelled like beer for a hundred years. Then like money"]];

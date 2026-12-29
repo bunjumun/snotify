@@ -31,7 +31,7 @@ Clintonville|Clintonville Books|Quiet, please|The van was asked to use its indoo
 Olde Towne East|Kelton House Museum|The haunted one|The ghost waved. We waved. It is a friendly block
 King-Lincoln|Lincoln Theater King Arts Complex|The Avenue|Everybody good played here. Then us, in the lot
 Franklinton|Columbus Idea Foundry|The Bottoms|We had an idea. It was tacos
-Franklinton|KEMBA Live!|Outdoor stage|We heard the whole show from this exact spot, for free
+Arena District|KEMBA Live!|Outdoor stage|We heard the whole show from this exact spot, for free
 German Village|The Bookloft|Thirty two rooms of books|The drummer went in in October
 German Village|Schmidt's Fudge Haus|Sausage and fudge|In that order. We learned the hard way
 Brewery District|Shadowbox Live|The old breweries|It smelled like beer for a hundred years. Then like money

@@ -59,9 +59,12 @@ export const STARTS = [
   { id: 'german', name: 'German Village', note: 'Brick cottages and narrow streets', x: 458, z: 1500, heading: Math.PI },
 ];
 const HIGH = (z) => 15 + z * 0.16; // how High Street leans west as it runs north
+const SHORT_NORTH = (x, z) => z < -980 && z > -2790 && Math.abs(x - HIGH(z)) < 130;
 export const AREAS = [ // first match wins; metres from Broad and High (x east, z south), borders taken from the streets named
   { name: 'German Village', test: (x, z) => z > 1050 && x > 150 },
   { name: 'Brewery District', test: (x, z) => z > 1050 && x > -500 },
+  { name: 'Short North', test: SHORT_NORTH },
+  { name: 'Arena District', test: (x, z) => x < -80 && z > -1230 && (x > -600 ? z < -420 : x > -1300 ? z < -225 : x > -1480 && z < -400) }, // I-670, the Scioto, the Olentangy
   { name: 'Franklinton', test: (x, z) => x < -620 && z > -900 },
   { name: 'Clintonville', test: (x, z) => z < -6180 && x < 480 }, // Arcadia
   { name: 'Old North', test: (x, z) => z < -5800 && x < 480 }, // Hudson
@@ -70,14 +73,12 @@ export const AREAS = [ // first match wins; metres from Broad and High (x east, 
   { name: 'Linden', test: (x, z) => z < -3710 },
   { name: 'Campus', test: (x, z) => z < -3100 && x < HIGH(z) }, // King
   { name: 'Weinland Park', test: (x, z) => z < -2758 && x > HIGH(z) && x < 480 }, // Fifth
-  { name: 'Short North', test: (x, z) => z < -980 && z > -2790 && Math.abs(x - HIGH(z)) < 130 },
   { name: 'Harrison West', test: (x, z) => z < -980 && x < -1200 },
   { name: 'Vic Village', test: (x, z) => z < -980 && x < HIGH(z) },
   { name: 'Olde Towne East', test: (x, z) => x > 1330 && z > 0 && z <= 1050 }, // past I-71, south of Broad
   { name: 'King-Lincoln', test: (x, z) => x > 1330 && z > -980 && z <= 0 }, // north of Broad: the Long Street jazz blocks
   { name: 'Milo-Grogan', test: (x, z) => z < -980 && x > 520 },
   { name: 'Italian Village', test: (x, z) => z < -980 },
-  { name: 'Arena District', test: (x, z) => z < -420 && x < -80 },
   { name: 'Scioto Mile', test: (x) => x < -270 },
   { name: 'Downtown', test: () => true },
 ];

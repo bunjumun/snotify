@@ -333,7 +333,8 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L234. Gig life: practice spaces and day jobs by decade (where a Columbus band rehearsed, what paid the rent), tied to real districts
 - [x] L235. Gentrification: real big rebuilds by decade that the map lacks (Arena District, Gateway at campus, Jeffrey Park, the Peninsula): what stood there first, then the change, as City Center does
 - [x] L236. Real local press by decade: where a band got a write-up (the weeklies, the campus paper, zines, the radio), with boxes on the street and what the review said
-- [ ] L237. More real rebuilds, before and after: Crew stadiums (the old one, then the Arena District), North Market tower. The Main Street dam is in (203); the cap over I-670 already has its sign
+- [x] L237. More real rebuilds, before and after: Crew stadiums (the old one, then the Arena District), North Market tower. The Main Street dam is in (203); the cap over I-670 already has its sign
+- [ ] L238. Neighborhood names on the street signs: the North Market says Vic Village and the downtown stadium says Franklinton. Check every area's edges against real ones (Arena District, Vic Village, Short North, Italian Village, Franklinton)
 - (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -497,3 +498,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L235: Jeffrey factory (1990s) to dirt lot (2000s) to model unit (2010s on), and the Vets Memorial marquee, its demolition and the museum sign. Gateway and the Arena District already had theirs.
 - 2026-12-28: L234: the band practices in the van once all three are aboard: three songs a decade, a hard knock starts the song over, each song pays at the gig. No real practice rooms found in a search, so none were invented at real addresses.
 - 2026-12-28: L236: a write-up some time after each gig, by decade and crowd (unnamed outlets), and newspaper boxes with the last days of The Other Paper and Alive.
+- 2026-12-28: L237: Save the Crew (2017 to 2018), the downtown stadium's groundbreaking and first game, and the North Market lot turning into a tower.

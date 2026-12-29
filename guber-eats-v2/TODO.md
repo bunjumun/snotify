@@ -292,6 +292,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L194. Grinding in town: benches, curbs, bike racks and rails, with the board out of a skate room
 - Direction from the user (2026-12-28 21:45): "these items are looking very random, but as long as i can customize later i don't mind you putting placeholders in". So: no more batches of oddball objects on empty corners. New batches are tied to a real place, a real event, the gig life or gentrification. All existing ones count as placeholders the user will customize: keep the words in plain lists.
 - [x] L195. Gear for the gig (the user, 2026-12-28: "hidden objects could be things you need for the gig later, like guitar, amp, strings etc"): each run, pieces of your gear are hidden round town and you need them for the gig that ends the level
+- [x] L196. A story for the gig at every real venue, kept in the scrapbook; rooms you have not played are booked first
 - [ ] L193. Look over unseen work from earlier batches with contact sheets, decade by decade
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -417,3 +418,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L194 Curb grinding in town: land an ollie along any curb of a named street, steer to balance, hold and let go of jump to carry the combo on. Benches and bike racks are not grindable (they still get run over).
 - 2026-12-28: Found while looking over earlier batches: 608 of 21,900 parked cars stood right in front of a find and hid it. Nothing parks there now.
 - 2026-12-28: L195 The user's idea: before the gig that ends a decade you pick up your three bandmates (no band, no gig: the arrow goes to them first) and find six pieces of gear (guitar, amp, strings, cables, drumsticks, merch box), each next to one of the finds. Missing gear is rented from the opener, a whole kit adds $60 in today's money. All words are placeholders in src/band-list.js.
+- 2026-12-28: L196 One line for the night at each of the 44 real venues (jokes on the band, never the venue), a scrapbook page Gigs played, and venues you have not played yet get booked first. 1990s and 2000s contact sheets of the newest finds looked at, all fine.

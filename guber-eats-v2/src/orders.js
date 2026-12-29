@@ -56,7 +56,7 @@ export class OrderBook {
   }
   /** Where you play tonight: a venue open this decade, a fair drive away. With none left standing or loaded, somebody's basement. */
   booking(car) {
-    const far = (p) => Math.hypot(p.x - car.x, p.z - car.z), pool = this.gigs(), fit = pool.filter((p) => far(p) > G.near && far(p) < G.far); if (fit.length) return pick(this.rng, fit); if (pool.length) return pool.sort((a, b) => far(b) - far(a))[0];
+    const far = (p) => Math.hypot(p.x - car.x, p.z - car.z), pool = this.gigs(), fit = pool.filter((p) => far(p) > G.near && far(p) < G.far), fresh = fit.filter((p) => !this.played?.(p.venue)) /* rooms you have never played come first */; if (fit.length) return pick(this.rng, fresh.length ? fresh : fit); if (pool.length) return pool.sort((a, b) => far(b) - far(a))[0];
     const homes = this.homes.filter((h) => far(h) > G.near && far(h) < G.far); return pick(this.rng, homes.length ? homes : this.homes);
   }
   /** On the way to the gig. The place can be torn down, or replaced, before you get there. */

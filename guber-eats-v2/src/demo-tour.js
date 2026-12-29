@@ -3,13 +3,15 @@ import { Finds, standing } from './finds.js';
 
 export const TOUR = { near: 45, far: 950, seek: 1000 /* m to a lit DOINK worth the drive */, onTheWay: 170 /* the same with somebody's food in the van */, direct: 32 /* m: leave the lane and aim */, close: 7, look: 3.8 /* s to stand and look */, giveUp: 75, off: 26 /* m from the curb and still worth stopping for */, ram: 75 };
 /** Finds worth a stop, and how much: 1 is worth a 250 m detour. The rest is seen in passing. */
-export const COOL = { stage: 3, float: 3, arch: 2, script: 2, gavel: 2, artsign: 2, wave: 2, truckrow: 1.5, archcrew: 2, lastcall: 1.5, comingsoon: 1, clubnight: 2, recordboard: 2 };
+export const COOL = { stage: 3, float: 3, arch: 2, script: 2, gavel: 2, artsign: 2, wave: 2, truckrow: 1.5, archcrew: 2, lastcall: 1.5, comingsoon: 1, clubnight: 2, recordboard: 2, mallhall: 3, commonscarousel: 3, strongman: 2, trolleytour: 1.5, hotair: 2, soccer: 2, crane: 1, tapestack: 1, buttercow: 2, fieldtrip: 1, marathon: 1.5, drumcircle: 1.5, onemanband: 1.5, garageband: 2, minirail: 1.5 };
+/** Metres of luck: how far out of its way a sight may be and still win, so no two demos go the same round. */
+export const LUCK = 420;
 /** One round: a sight, a delivery, two more sights, then baggies until the stash is full. A lit DOINK goes before all of it. */
 const ROUND = ['sight', 'order', 'sight', 'sight', 'bags'];
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export class DemoTour {
   /** stop(x, z): the curb in front of a spot. open(at): is that street loaded? more(): other sights now, [{name, x, z, h, size, worth, stay}]. inside(x, z): is that in a building? fresh(x, z): in one that is still itself? */
-  constructor({ graph, orders, doinks, stop, open = () => true, more = () => [], decade = () => 2020, inside = () => false, fresh = inside }) { Object.assign(this, { graph, orders, doinks, stop, open, more, decade, inside, fresh }); this.list = new Finds({ open: () => null }).list.filter((p) => COOL[p.kind] && !p.o.sky && !p.o.afloat); this.seen = new Set(); this.step = 0; this.goal = null; this.t = 0; this.shot = null; this.wall = undefined; this.rest = 0; }
+  constructor({ graph, orders, doinks, stop, open = () => true, more = () => [], decade = () => 2020, inside = () => false, fresh = inside, rng = Math.random }) { Object.assign(this, { graph, orders, doinks, stop, open, more, decade, inside, fresh, rng, luck: new Map() }); this.list = new Finds({ open: () => null }).list.filter((p) => COOL[p.kind] && !p.o.sky && !p.o.afloat); this.seen = new Set(); this.step = 0; this.goal = null; this.t = 0; this.shot = null; this.wall = undefined; this.rest = 0; }
   /** What the driver heads for: {x, z, place, field, through, direct}, or null to follow the orders. */
   next(car, dt) {
     if (this.doinks.trip > 0) return this.ram(car, dt); if (this.wall !== undefined) { this.wall = undefined; this.goal = null; }
@@ -31,8 +33,10 @@ export class DemoTour {
     if (now === 'bags') { const n = this.doinks.lit ? null : this.doinks.stash.nearest(car), g = n && this.target(n.d, 'A baggie', 'bag', { through: true, spot: n.d }); if (g) this.set(g); else this.step += 1; return; }
     const s = this.sight(car); if (s) this.set(s); else this.step += 1;
   }
+  /** The same all through one demo, different in the next. */
+  chance(name) { if (!this.luck.has(name)) this.luck.set(name, this.rng()); return this.luck.get(name); }
   sight(car) {
-    const D = this.decade(), all = [...this.list.filter((p) => standing(p, D)).map((p) => ({ name: p.name, x: p.x, z: p.z, h: p.h, size: p.size, worth: COOL[p.kind] })), ...this.more()], score = (p) => far(p, car) - p.worth * 250;
+    const D = this.decade(), all = [...this.list.filter((p) => standing(p, D)).map((p) => ({ name: p.name, x: p.x, z: p.z, h: p.h, size: p.size, worth: COOL[p.kind] })), ...this.more()], score = (p) => far(p, car) - p.worth * 250 + this.chance(p.name) * LUCK;
     for (const p of all.filter((q) => !this.seen.has(q.name) && far(q, car) > TOUR.near && far(q, car) < TOUR.far).sort((a, b) => score(a) - score(b)).slice(0, 12)) { const s = this.stop(p.x, p.z); this.seen.add(p.name); if (!s.at || far(s, p) > TOUR.off + p.size) continue; const g = this.target(s, p.name, 'sight', { sight: p }); if (g) return g; }
     return null;
   }

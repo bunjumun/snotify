@@ -277,7 +277,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L179. What is written in the dust and frost of parked cars' back windows
 - [x] L180. Billboard, shelter and church words that notice what you did (highrises caused, shows played)
 - [x] L181. Photo spots: a place in each neighborhood where stopping takes a postcard with a joke caption
-- [ ] L182. A sixth helping of finds in the emptiest corners, by decade
+- [x] L182. A sixth helping of finds in the emptiest corners, by decade
 - [ ] L183. Frame check of the box version after ship 155
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -385,3 +385,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L178: 19 things that get loose and come down your street, each at most once a run (a horse, a parade pickle, a couch, a wedding, nine scooters); pull up beside one to catch it. First after 75 s of driving, then every 2.5 minutes.
 - 2026-12-28: L179: about one parked car in four has something written in the dirt on its back window, 32 for each decade.
 - 2026-12-28: L180: ads notice you. 26 things about your run (first delivery, dents, tipping, missed orders, savings) change one bus shelter panel and the nearest billboard you are not looking at; so does which ride you took.
+- 2026-12-28: L182: 124 more finds in the emptiest corners, 20 new shapes, most from one decade.

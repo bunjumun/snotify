@@ -10,6 +10,7 @@ import { luckShapes } from './luck-shapes.js';
 import { strayShapes } from './stray-shapes.js';
 import { lawnShapes } from './lawn-shapes.js';
 import { nookShapes } from './nook-shapes.js';
+import { junkShapes } from './junk-shapes.js';
 import { edgeShapes } from './edge-shapes.js';
 import { faroutShapes } from './farout-shapes.js';
 import { walkupShapes } from './walkup-shapes.js';
@@ -100,7 +101,7 @@ export const SHAPES = {
   ...expoShapes({ box, cyl, ball, ring, person: folk }),
   ...downtownShapes({ box, cyl, ball, person: folk }),
   ...gigShapes({ box, cyl, ball, ring, person: folk }),
-  ...luckShapes({ box, cyl, ball, ring, person: folk }), ...oddShapes({ box, cyl, ball, ring, person: folk }), ...strayShapes({ box, cyl, ball, ring, person: folk }), ...cornerShapes({ box, cyl, ball, ring, person: folk }), ...lawnShapes({ box, cyl, ball, ring, person: folk }), ...walkupShapes({ box, cyl, ball, ring, person: folk }), ...faroutShapes({ box, cyl, ball, ring, person: folk }), ...edgeShapes({ box, cyl, ball, ring, person: folk }), ...nookShapes({ box, cyl, ball, ring, person: folk }),
+  ...luckShapes({ box, cyl, ball, ring, person: folk }), ...oddShapes({ box, cyl, ball, ring, person: folk }), ...strayShapes({ box, cyl, ball, ring, person: folk }), ...cornerShapes({ box, cyl, ball, ring, person: folk }), ...lawnShapes({ box, cyl, ball, ring, person: folk }), ...walkupShapes({ box, cyl, ball, ring, person: folk }), ...faroutShapes({ box, cyl, ball, ring, person: folk }), ...edgeShapes({ box, cyl, ball, ring, person: folk }), ...nookShapes({ box, cyl, ball, ring, person: folk }), ...junkShapes({ box, cyl, ball, ring, person: folk }),
   ...skyShapes({ box, cyl, ball, ring, person: folk }),
   ...waterShapes({ box, cyl, ball, ring, person: folk }),
   ...parkShapes({ box, cyl, ball, ring }),

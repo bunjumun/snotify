@@ -27,7 +27,7 @@ plaque|Druid's Hall|440|345||The American Federation of Labor began in a hall on
 plaque|Eighteen Years|140|208||The Statehouse opened on January 7, 1857, eighteen years after they started. Contractors have not changed
 plaque|Built by Prisoners|75|130||Prisoners laid the Statehouse foundations. The story is that good masons got arrested more than most
 sign|The Clock|-84|-378|1990 - 1994|161 North High, 1925 to 1994. The 45 foot mahogany bar never left, only the name did|t=THE CLOCK/Always five here/The bar is 45 feet long,bg=5a2f1f
-sign|Betty's and Surly Girl|-373|-2564|2001 - 2015|1126 North High. Betty's from 2001, Surly Girl a couple of years after. Gone by 2015|t=SURLY GIRL/Cheap drinks/Expensive opinions,bg=7a1f3d
+sign|Surly Girl Saloon|-373|-2564|?2003 - 2015|1126 North High, until 2015. Everybody in here is in a band with somebody else in here|t=SURLY GIRL/Cheap drinks/Expensive opinions,bg=7a1f3d
 sign|Michael's Goody Boy|-372|-2601|1947 - 2023|1144 North High from 1947. The sign outlived the grease|t=GOODY BOY/Eggs since 1947/The sign is staying,bg=b3202c
 sign|Philips Coney Island|-256|-1712|?1990 - 2009|747 North High, before it was the Philco|t=CONEY ISLAND/No ocean/No apology,bg=c9862a
 sign|Philco Diner|-256|-1712|?2010 - 2020|747 North High. It closed quietly in 2020, like everything|t=PHILCO/Same stools/New prices,bg=2f6f8f

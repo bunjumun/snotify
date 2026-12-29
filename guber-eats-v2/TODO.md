@@ -342,7 +342,10 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L243. More real rebuilds: the State Library/old Fort Hayes edge, Poindexter Village (respectfully, facts only), Union Station itself (the arch, torn down in the 1970s), the old Lazarus building
 - [x] L244. More real recording studios and radio by decade, with sources (Musicol is in, in tools/station-src.mjs)
 - (dropped) L245. Poindexter Village is east of the map's edge; Fort Hayes already has its plaque
-- [ ] L246. Read all dates in the finds against each other: two finds about the same place must not disagree (the Bier Stube nearly did)
+- [x] L246. Read all dates in the finds against each other: two finds about the same place must not disagree (the Bier Stube nearly did)
+- [x] L247. Getting around by decade: streetcar vote (2000s), two-seat rental cars (2010s), Linden shuttle and bus lanes (2020s); the 2008 windstorm
+- [ ] L248. Grocery and corner store history on High (Big Bear, Kroger, the campus stores), with sources
+- [ ] L249. More gig life: the late shift after the gig, the day job, the van repair, all placed by real streets
 - (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -513,3 +516,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L242: paper boxes, Save the Crew, the Vets Memorial crane and the dam removal sign looked at in Chrome, all fine.
 - 2026-12-28: L243: Union Station arch in its first park in the 1990s and at McFerson from the 2000s, the arcade plaque, Lazarus between store and offices. Poindexter Village and Fort Hayes not done.
 - 2026-12-28: L244: CD101's number by decade as a giant van radio on W Spring (101.1, 101.1, 102.5, 92.9), the South Campus line in the 1990s, University Square in the 2020s. No source found for where the station's early studio was.
+- 2026-12-28: L246: finds about the same place compared by hand for 40 names and by street address. Betty's had Surly Girl's address; it now has its own sign (corner from memory), and Surly Girl stands alone at 1126.

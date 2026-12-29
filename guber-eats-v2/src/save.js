@@ -10,10 +10,10 @@ const KEY = 'guber-eats-v2.run', VERSION = 1;
 const num = (v, or = 0) => (Number.isFinite(v) ? v : or), count = (v) => Math.max(0, Math.floor(num(v)));
 
 /** Everything worth keeping. buildings: how many the map has, because towers are remembered by building number. */
-export function pack({ run, ride, house, orders, town, stash, files, hunt, doors, car, trails = null, loadIn = null }, buildings) {
+export function pack({ run, ride, house, orders, town, stash, files, hunt, doors, car, trails = null, loadIn = null, crowd = null }, buildings) {
   const cents = (v) => Math.round(v * 100) / 100, tenth = (v) => Math.round(v * 10) / 10;
   return { v: VERSION, buildings, ride: ride.id, home: house.home.id, books: { ...house.books }, era: run.era.id, first: run.first.id, done: run.done, finished: run.finished, wallet: cents(orders.wallet), delivered: orders.delivered, missed: orders.missed, taken: [...town.log],
-    stash: stash.amount, files: hunt.whistle ? files.rules.needed - 1 : files.amount /* a chase cut short: find the last folder again */, skate: doors.list.filter((d) => d.record || d.done.size).map((d) => [d.park.id, d.record, [...d.done]]), trails: { ...trails?.at }, van: loadIn?.inVan ?? [], x: tenth(car.x), z: tenth(car.z), h: Math.round(car.h * 100) / 100 };
+    stash: stash.amount, files: hunt.whistle ? files.rules.needed - 1 : files.amount /* a chase cut short: find the last folder again */, skate: doors.list.filter((d) => d.record || d.done.size).map((d) => [d.park.id, d.record, [...d.done]]), trails: { ...trails?.at }, van: loadIn?.inVan ?? [], crowd: [...(crowd?.got ?? [])], x: tenth(car.x), z: tenth(car.z), h: Math.round(car.h * 100) / 100 };
 }
 /** Has anything happened yet? A run that only just started must not wipe out the one before it. */
 export const worthKeeping = (s) => s.delivered > 0 || s.taken.length > 0 || touched(s.wallet, homeOf(s.home), s.first) || s.era !== s.first || s.finished;
@@ -23,7 +23,7 @@ export function unpack(text, buildings) {
   let s; try { s = JSON.parse(text); } catch { return null; }
   const known = (id) => ERAS.some((e) => e.id === id); if (!s || s.v !== VERSION || !known(s.era) || !known(s.first) || ![s.x, s.z, s.h].every(Number.isFinite)) return null;
   const list = (v) => (Array.isArray(v) ? v : []), taken = s.buildings === buildings ? list(s.taken).filter((t) => Array.isArray(t) && t.every(Number.isInteger) && t[0] >= 0 && t[0] < buildings) : [];
-  return { ...s, ride: String(s.ride), home: homeOf(s.home).id, older: !s.home /* from before there was rent: see Game.restore */, books: readBooks(s.books), done: count(s.done), finished: !!s.finished, wallet: num(s.wallet), delivered: count(s.delivered), missed: count(s.missed), taken, stash: count(s.stash), files: count(s.files), trails: Object.fromEntries(Object.entries(s.trails && typeof s.trails === 'object' ? s.trails : {}).filter(([d, n]) => TRAILS[d] && Number.isInteger(n) && n >= 0 && n <= TRAILS[d].stops.length)), van: list(s.van).filter((id) => [...BAND, ...GEAR].some((i) => i.id === id)), skate: list(s.skate).filter((d) => Array.isArray(d) && Array.isArray(d[2])) };
+  return { ...s, ride: String(s.ride), home: homeOf(s.home).id, older: !s.home /* from before there was rent: see Game.restore */, books: readBooks(s.books), done: count(s.done), finished: !!s.finished, wallet: num(s.wallet), delivered: count(s.delivered), missed: count(s.missed), taken, stash: count(s.stash), files: count(s.files), trails: Object.fromEntries(Object.entries(s.trails && typeof s.trails === 'object' ? s.trails : {}).filter(([d, n]) => TRAILS[d] && Number.isInteger(n) && n >= 0 && n <= TRAILS[d].stops.length)), crowd: list(s.crowd).filter((k) => typeof k === 'string'), van: list(s.van).filter((id) => [...BAND, ...GEAR].some((i) => i.id === id)), skate: list(s.skate).filter((d) => Array.isArray(d) && Array.isArray(d[2])) };
 }
 
 /** One line for a menu. */

@@ -1,5 +1,5 @@
 /* The practice space is gone, so the band runs its songs in the van. Everybody aboard and the wheels turning: a song gets learned. A hard knock and they start that song over. No rendering.
-   Song names, jokes and money are PLACEHOLDERS for the user to change. each is what one learned song adds at the door, in today's money. Songs are not saved with the drive. */
+   Song names, jokes and money are PLACEHOLDERS for the user to change. each is what one learned song adds at the door, in today's money. A saved drive keeps the songs, not the one they were in the middle of. */
 export const REHEARSE = { time: 40, moving: 5, each: 12 };
 export const SONGS = {
   1990: [
@@ -21,7 +21,7 @@ export const SONGS = {
 };
 export const FLUBS = ['The drummer hit the brakes first', 'Everybody stopped except the guitarist', 'The snare is in the front seat now', 'That was not the bridge. You nearly hit the bridge'];
 export class Practice {
-  constructor(rng = Math.random) { this.rng = rng; this.reset(); }
+  constructor(rng = Math.random, known = 0) { this.rng = rng; this.reset(); this.known = known; }
   reset() { this.known = 0; this.t = 0; }
   /** ready: is the whole band in the van? Returns {song, left} when they have learned one, or null. */
   update(dt, speed, decade, ready) {

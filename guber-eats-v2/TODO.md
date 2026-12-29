@@ -337,8 +337,10 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L238. Neighborhood names on the street signs: the North Market says Vic Village and the downtown stadium says Franklinton. Check every area's edges against real ones (Arena District, Vic Village, Short North, Italian Village, Franklinton)
 - [x] L239. Other neighborhood edges worth a check against the city's map: Harrison West west of the Olentangy (Grandview side), Milo-Grogan and Linden, Franklinton west of Souder
 - (waiting for the user, with L202: no sources found) L240. Real musicians' errands by decade: where a band got strings, drums fixed and posters copied (needs sources; no invented shops at real addresses)
-- [ ] L241. Songs learned in the van are lost when a drive is saved and opened again: keep them, with the van's load
-- [ ] L242. Look in Chrome at what was not looked at since 200: paper boxes, Save the Crew at the old stadium, the 2010s demolition scenes
+- [x] L241. Songs learned in the van are lost when a drive is saved and opened again: keep them, with the van's load
+- [x] L242. Look in Chrome at what was not looked at since 200: paper boxes, Save the Crew at the old stadium, the 2010s demolition scenes
+- [ ] L243. More real rebuilds: the State Library/old Fort Hayes edge, Poindexter Village (respectfully, facts only), Union Station itself (the arch, torn down in the 1970s), the old Lazarus building
+- [ ] L244. Real recording studios and radio by decade, with sources, as scenes on their streets
 - (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -505,3 +507,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L237: Save the Crew (2017 to 2018), the downtown stadium's groundbreaking and first game, and the North Market lot turning into a tower.
 - 2026-12-28: L238: the Arena District now runs from I-670 to the Scioto and west to the Olentangy, so the North Market, the arena, the stage on Neil and the new stadium say Arena District, not Vic Village or Franklinton.
 - 2026-12-28: L239: Franklinton ends at the Scioto, Linden starts at Eighth Avenue east of the tracks, Old North stops at the Olentangy. The Grandview side of the river still says Harrison West or Campus (it has no name of its own in the game).
+- 2026-12-28: L241: learned songs are kept in a saved drive.
+- 2026-12-28: L242: paper boxes, Save the Crew, the Vets Memorial crane and the dam removal sign looked at in Chrome, all fine.

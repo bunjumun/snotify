@@ -2,6 +2,7 @@
 import { AMENITIES } from './amenities.js';
 import { BACK_KINDS } from './back-doors.js';
 import { AFTER, PLACE } from './band-lines.js';
+import { WEAR } from './van-wear.js';
 import { BIKE_CREWS } from './bike-crews.js';
 import { LOADS } from './car-loads.js';
 import { CREWS } from './crew-kinds.js';
@@ -32,6 +33,7 @@ export const PAGES = [
   { id: 'roof', name: 'Highrise amenities', full: 'You have seen every amenity. You built them all', items: kinds(AMENITIES) },
   { id: 'back', name: 'Behind the venues', full: 'You have loaded in everywhere. Nobody carried anything for you', items: kinds(BACK_KINDS) },
   { id: 'band', name: 'What the band said', full: 'You have heard them out. They will start over', items: Object.entries({ ...PLACE, 'About the highrises': AFTER.tower, 'About a lost venue': AFTER.venue, 'About the money': AFTER.paid, 'About your driving': AFTER.hit }).map(([name, list]) => ({ id: name, name, lines: list.map((l) => l.split('|')[1]) })) },
+  { id: 'wear', name: 'Repairs', full: 'Every repair there is. None of them are repairs', items: WEAR.map((w) => ({ id: w.name, name: w.name, lines: [w.line] })) },
   { id: 'car', name: 'What people strap to cars', full: 'You have seen every bad idea and a rope to go with it', items: said(LOADS) },
 ];
 const WHERE = new Map(PAGES.flatMap((p) => p.items.flatMap((it) => it.lines.map((l) => [l, `${p.id}/${it.id}`]))));

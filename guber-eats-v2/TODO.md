@@ -271,7 +271,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L173. Things in the river that change by decade? (check what drifts already)
 - [x] L174. Venue back doors: load-in scenes at the real venues, by decade
 - [x] L175. More shouts and more order notes for the newest things (garages, cyclists, porches)
-- [ ] L176. The van changes as the run goes on: roof load, stickers, dents and tape by deliveries and crashes
+- [x] L176. The van changes as the run goes on: roof load, stickers, dents and tape by deliveries and crashes
 - [ ] L177. Street musicians you can tip by stopping: each plays one line of a song in words
 - [ ] L178. Things that only happen once a run: a runaway parade balloon, a couch on the freeway, a loose horse
 - [ ] L179. What is written in the dust and frost of parked cars' back windows
@@ -379,3 +379,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L173: twelve more things on the rivers by decade (TV raft, waterbed, a jazz trio on a pontoon, a Guber bag, a smart fridge); 740 afloat.
 - 2026-12-28: L175: 57 more shouts by neighborhood and 16 by decade, 57 more order notes, 24 more things to order. L170 was already there (cats, dogs in lit windows).
 - 2026-12-28: L163: 76 finds from north to south looked at in place with a contact sheet, all standing right. Fixed on the way: neon TACOS signs in the windows of churches, schools and campus halls, tire swings hanging into finds.
+- 2026-12-28: L176: the van's repairs pile up with hard hits this run, 13 of them (tape, a red door off another van, googly eyes, a record for a hubcap); highrises count for two, so a saved run keeps some. Scrapbook page.

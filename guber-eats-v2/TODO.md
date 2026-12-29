@@ -351,7 +351,8 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L252. Other full-size landmarks still missing or plain: check the Main Street Bridge's leaning arch, the Rich Street arches, the stadium, the LeVeque Tower's lights, the old Battelle and Jeffrey stacks
 - [x] L253. Look in Chrome at what was not looked at in 206 to 213: the plaques, University Square, the streetcar board, the bus lane sign, both Kroger signs, Betty's
 - [x] L254. Bike share docks (CoGo, 2013 to 2025) and the summer the scooters landed
-- [ ] L255. More from the old list, with sources: what became of Ace of Cups, the Franklinton rebuild (Gravity, 400 West Rich), Used Kids moving upstairs and away
+- [x] L255. More from the old list, with sources: what became of Ace of Cups, the Franklinton rebuild (Gravity, 400 West Rich), Used Kids moving upstairs and away
+- [ ] L256. Finds that a driver would never see: list the ones far from every street and move those that belong at the curb
 - (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -530,3 +531,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L252: the Main Street Bridge's leaning arch at full size (2010s on; its height is an estimate). LeVeque and the stadium were already there; Rich Street's arches are under the road, where nobody can see them.
 - 2026-12-28: L253: looked at in Chrome: bus lane board, University Square, Rich and Broad plaques, streetcar, Betty's, Kroger, Lazarus. Two boards stood 25 m off the road and moved to the sidewalk.
 - 2026-12-28: L254: six finds, tools/dock-src.mjs. Dock positions are made up.
+- 2026-12-28: L255: eight finds, tools/rebuild-src.mjs: 400 West Rich before and after the rent rise, Gravity, Used Kids' three homes, Ace of Cups.

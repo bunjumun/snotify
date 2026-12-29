@@ -15,4 +15,18 @@ comingsoon|Seven Parking Spaces|72|640|2020 -|What took the place of Main Bar, f
 lastcall|The Trolley Is Still Inside|-836|250|2020 -|Spaghetti Warehouse, 397 West Broad. The roof gave out in 2022. There is a whole streetcar in there and it is still not running|t=SPAGHETTI/WAREHOUSE/mind the roof,k=7a2f2a
 lastcall|Johnny Go's, Half Off|-632|-4345|2010 - 2019|Closing December 31, 2015, for the new 15th and High. You bought your own record back. It was a dollar|t=JOHNNY GO'S/all must go/up the stairs,k=2f3a5a
 comingsoon|Patrick J's, Formerly|-1010|-6140|2020 -|An empty lot where Patrick J's was, and a plan for six and a half floors. Nobody will say what the half is|t=APARTMENTS/six and/a half floors,k=5f6f7a
+lastcall|Long's Is Coming Down|-598|-4190|2010 - 2019|Long's Bookstore, 1836 N High, down in fall 2016 for the new 15th and High. They bought your textbooks back for a sandwich|t=LONG'S/bookstore/used,k=7a2f2a
+lastcall|Last Slice Of Pies & Pints|-326|-2322|2010 - 2019|Pies & Pints, 1020 N High, 2015 to August 2018. The rent wanted a bigger slice. The building has been there since 1909|t=PIES & PINTS/2015 to 2018/to go,k=5a4a2f
+lastcall|Flower Child Moves Out|-364|-2250|2010 - 2019|Flower Child Vintage left 989 N High in September 2018 for Fifth Avenue. The past had to move. The building was due an update|t=FLOWER CHILD/gone to/E. Fifth,k=6a3a5a
+lastcall|The Parlor Room, Twelve Months|-361|-2567|2010 - 2019|1126 N High: Surly Girl Saloon, then the Parlor Room for about a year, then sushi. Your band has had more drummers, but not by much|t=PARLOR ROOM/12 months/next,k=2f4a4a
+lastcall|Opa, And Out|-203|-1507|2020 -|Happy Greek, 660 N High. About twenty years, then February 2025 and no new lease. The hummus was ready to sign|t=HAPPY GREEK/20 years/efharisto,k=27406a
+lastcall|Mouton, Last Round|-300|-2170|2020 -|Mouton, 954 N High. The lease was not renewed in 2024, to make way. You asked what for. They said way|t=MOUTON/last round/make way,k=2f3a2a
+lastcall|Sherrie Gallerie, Bubble Wrap|-216|-1590|2020 -|A glass and clay gallery at 694 N High until July 30, 2022. You were asked, every single time, to leave the amp outside|t=GALLERIE/2004 to 2022/fragile,k=4a4a5a
+lastcall|Lemongrass, 28 Years|-236|-1458|2020 -|Lemongrass, 641 N High, 1998 to June 28, 2026. You had one first date there in every decade. The noodles were never the problem|t=LEMONGRASS/1998 to 2026/thank you,k=2f5a3a
+comingsoon|A Nightclub That Does Lunch|-245|-1475|2020 -|The plan for the old Lemongrass: a restaurant and an upscale nightclub. There is a dress code. You are wearing the reason for it|t=NIGHTCLUB/coming soon/no van parking,k=5a3a6a
+lastcall|Forty Years Of Sushi And Bulgogi|-804|-5174|2020 -|Japanese Oriental Restaurant, 2283 N High, over forty years. The plan was apartments, with the dining room as a common area|t=JAPANESE/ORIENTAL REST./40 years,k=6a2f2f
+lastcall|Homage To Homage|-300|-1780|2020 -|HOMAGE sold old Ohio on soft shirts at 783 N High until March 2026. Now somebody has to make the shirt about HOMAGE|t=HOMAGE/last shirt/size small,k=6a3a2f
+lastcall|Even The Starbucks|-322|-2300|2020 -|The one at 1014 N High opened in April 2025 and closed in September 2026. You had a band that lasted longer, and it was a jam band|t=STARBUCKS/17 months/even us,k=2f4f3f
+lastcall|Mitchell's, Table For None|195|-146|2020 -|Mitchell's Steakhouse, 45 N Third, nearly thirty years, last dinner May 25, 2026. You ate there once, standing up, in the kitchen|t=MITCHELL'S/since the 90s/well done,k=4a2a2a
+lastcall|Due Amici, Two Fewer Friends|140|-150|2020 -|Due Amici on Gay Street, New Year's Eve 2004 to June 8, 2026. It means two friends. That was your usual crowd|t=DUE AMICI/22 years/ciao,k=2f4a3a
 `.trim();

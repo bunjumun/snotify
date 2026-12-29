@@ -310,9 +310,11 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L210. The real arches over High Street: first ones 1888 with gas lights, gone by 1912 to 1916 (sources differ), new ones 2002 (en.wikipedia.org/wiki/Columbus_streetcar_arches, hmdb.org/m.asp?m=205439): workers putting them up in the 2000s
 - [x] L212. Weekly nights at real venues by decade, as a line on the venue's sign or a radio notice (Writers' Block poetry 1998 on, the Poetry Forum on Mondays), facts first
 - [x] L213. The band packs up: after the gig, a line for who left what at the venue, and that piece of gear is the first to find next decade
-- [ ] L214. More real closings on High Street and what stands there now, as boards at the real address, 2010s and 2020s, sources first
-- [ ] L215. Sound check: at a venue you played before, the sound person remembers you (a line by how the last gig went)
+- [x] L214. More real closings on High Street and what stands there now, as boards at the real address, 2010s and 2020s, sources first
+- [x] L215. Sound check: at a venue you played before, the sound person remembers you (a line by how the last gig went)
 - [ ] L216. Frame rate check from the box after ships 177 to 183
+- [ ] L217. What the rent was: a card in the window at a few real corners with a typical Columbus rent by decade (census or housing data, sources first), next to what your gig pays
+- [ ] L218. The poster wall: gig posters for your own band outside the venue you play tonight, one more name on it every decade
 - (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -455,3 +457,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L210 The arches: crews in the 2000s for 2002 and the 2007 bulbs, and a plaque for 1888. Same commit as L209.
 - 2026-12-28: L212 Real weekly nights: Bernie's hip hop (Sunday, 2000s), Ladies '80s at Skully's (Thursday, 2010s), Writers' Block at Kafe Kerouac (Wednesday, 2010s), Poetry Forum at Bossy Grrls (Monday, 2020s).
 - 2026-12-28: L213 After each gig one piece of gear stays behind, and it is the closest one to find in the next decade. Same commit as L212.
+- 2026-12-28: L214 14 more real closings and what came next: Long's, Pies & Pints, Flower Child, Parlor Room (2010s); Happy Greek, Mouton, Sherrie Gallerie, Lemongrass and the nightclub plan, Japanese Oriental, HOMAGE, Starbucks, Mitchell's, Due Amici (2020s).
+- 2026-12-28: L215 The sound person: a line at every load-in, by how many came last time you played that room. Also: open mics do not start while your own gig is due.

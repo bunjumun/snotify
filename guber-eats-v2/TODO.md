@@ -282,7 +282,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L184. The regulars: people you meet again in every decade
 - [x] L185. Legends: two rare sights a run out of a long list, so no run shows them all
 - [x] L186. The stolen amp: a trail of witnesses across town, a different thief each decade
-- [ ] L187. A seventh helping of finds in the emptiest corners, by decade
+- [x] L187. A seventh helping of finds in the emptiest corners, by decade
 - [ ] L188. Frame check of the box version after ship 165
 - [x] L189. Messages, news and radio that mention the regulars, the enormous things and the mysteries
 - [x] L190. Pause screen: which mystery you are on, and which regulars you have met in how many decades
@@ -403,3 +403,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L191: 89 keepsakes handed over with the tip (three per neighborhood, eight per decade), new ones first, with a scrapbook page.
 - 2026-12-28: L189: 48 more messages from the regulars, and radio lines about enormous things nearby, open mysteries and people you know.
 - 2026-12-28: L190: a People page on the pause screen: last clue of each mystery, which regulars you have met and in which decades.
+- 2026-12-28: The user asked for the demo back in the menu: a Demo button, any key or touch returns to the menu, M still does the sound, and nothing you have found or saved changes while it runs.
+- 2026-12-28: L187: 128 more finds in the emptiest corners, with 14 new shapes (tube man, fork in the road, van snail, vinyl tree, giant mousetrap).

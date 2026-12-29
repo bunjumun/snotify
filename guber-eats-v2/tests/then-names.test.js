@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { map } from './world.js';
+import { NAMES } from '../src/name-list.js';
+import { DECADES, FIRST, THEN, boardsOf, nameIn } from '../src/then-names.js';
+import { OrderBook } from '../src/orders.js';
+import { city, graph } from './world.js';
+import { mulberry32 } from '../src/util.js';
+test('every name on the list is really on the map, in the right half, and only once', () => { const food = new Set(map.food.map((f) => f[2])), shop = new Set(NAMES.map((n) => n[2])), all = Object.values(FIRST).flatMap((by) => Object.values(by).flat()); for (const n of Object.values(FIRST.food).flat()) assert.ok(food.has(n), n); for (const n of Object.values(FIRST.shop).flat()) assert.ok(shop.has(n), n); assert.equal(new Set(all).size, all.length); });
+test('no kratom in the 1990s', () => { assert.ok(THEN.shop[1990].includes(nameIn('Life of Kratom', 1990))); assert.ok(THEN.shop[2010].includes(nameIn('Life of Kratom', 2010))); assert.equal(nameIn('Life of Kratom', 2020), 'Life of Kratom'); assert.equal(nameIn("Dick's Den", 1990), "Dick's Den"); });
+test('every board covers every decade once, and older signs are short enough to paint', () => { for (const n of [...Object.values(FIRST).flatMap((by) => Object.values(by).flat())]) { const b = boardsOf(n); for (const d of DECADES) assert.equal(b.filter((x) => x.from <= d && x.to >= d).length, 1, n); assert.equal(b.at(-1).name, n); } for (const l of Object.values(THEN).flatMap((by) => Object.values(by).flat())) assert.ok(l.length < 25 && !/[—–]/.test(l), l); });
+test('an order picks up from the name on the board', () => { const run = { wage: 1, era: { decade: 1990 } }, b = new OrderBook({ food: map.food, graph, city, rng: mulberry32(2), run }), p = b.places.find((q) => q.real === 'Condado Tacos'); assert.ok(p); assert.ok(THEN.food[1990].includes(p.name)); run.era = { decade: 2010 }; assert.equal(p.name, 'Condado Tacos'); });

@@ -275,7 +275,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L177. Street musicians you can tip by stopping: each plays one line of a song in words
 - [x] L178. Things that only happen once a run: a runaway parade balloon, a couch on the freeway, a loose horse
 - [x] L179. What is written in the dust and frost of parked cars' back windows
-- [ ] L180. Billboard, shelter and church words that notice what you did (highrises caused, shows played)
+- [x] L180. Billboard, shelter and church words that notice what you did (highrises caused, shows played)
 - [x] L181. Photo spots: a place in each neighborhood where stopping takes a postcard with a joke caption
 - [ ] L182. A sixth helping of finds in the emptiest corners, by decade
 - [ ] L183. Frame check of the box version after ship 155
@@ -384,3 +384,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L177: 240 street musicians, 60 a decade, 16 kinds, each with a made-up tune that fades with distance. Stop beside one and a dollar goes in the case; every sixth passes a hat back for $25. Scrapbook page.
 - 2026-12-28: L178: 19 things that get loose and come down your street, each at most once a run (a horse, a parade pickle, a couch, a wedding, nine scooters); pull up beside one to catch it. First after 75 s of driving, then every 2.5 minutes.
 - 2026-12-28: L179: about one parked car in four has something written in the dirt on its back window, 32 for each decade.
+- 2026-12-28: L180: ads notice you. 26 things about your run (first delivery, dents, tipping, missed orders, savings) change one bus shelter panel and the nearest billboard you are not looking at; so does which ride you took.

@@ -14,9 +14,12 @@ function hell(g) { board(g); g.font = `900 210px ${FONT}`; g.textAlign = 'left';
 function lease(g) { board(g); g.fillStyle = WHITE; g.font = `900 104px ${FONT}`; g.fillText('IF YOU DIED TONIGHT', W / 2, 150, W - 60); g.font = `900 128px ${FONT}`; g.fillText('WHO WOULD GET', W / 2, 295, W - 60); g.fillStyle = ROSE; g.fillText('YOUR LEASE?', W / 2, 440, W - 60); weather(g); }
 const parts = once(() => ({ face: new THREE.PlaneGeometry(SIZE.w, SIZE.h), slab: new THREE.BoxGeometry(SIZE.w, SIZE.h, DEEP), leg: new THREE.BoxGeometry(0.4, SIZE.leg + 0.4, 0.4), dark: new THREE.MeshStandardMaterial({ color: 0x1c1c20, roughness: 0.9 }), looks: [hell, lease].map((paint) => litTexture(W, H, paint, 0.5)) }));
 
-const looks = new Map();
+const looks = new Map(), changed = new Map();
 /** Any other board: a big line, a second one in the accent color's bar, small print. */
-const look = (i) => { if (!looks.has(i)) looks.set(i, litTexture(W / 2, H / 2, (g) => { const [bg, ink, pop, a, b, small] = BOARDS[i % BOARDS.length]; g.save(); g.scale(0.5, 0.5); g.fillStyle = bg; g.fillRect(0, 0, W, H); g.textAlign = 'center'; g.fillStyle = ink; g.font = `900 150px ${FONT}`; g.fillText(a, W / 2, 178, W - 70); g.fillStyle = pop; g.fillRect(0, 226, W, 150); g.fillStyle = bg; g.font = `900 112px ${FONT}`; g.fillText(b, W / 2, 340, W - 90); g.fillStyle = ink; g.font = `700 54px ${FONT}`; g.fillText(small, W / 2, 452, W - 90); weather(g); g.restore(); }, 0.22)); return looks.get(i); };
+const painter = (i) => (g) => { const [bg, ink, pop] = BOARDS[i % BOARDS.length], [a, b, small] = changed.get(i) || BOARDS[i % BOARDS.length].slice(3); g.save(); g.scale(0.5, 0.5); g.fillStyle = bg; g.fillRect(0, 0, W, H); g.textAlign = 'center'; g.fillStyle = ink; g.font = `900 150px ${FONT}`; g.fillText(a, W / 2, 178, W - 70); g.fillStyle = pop; g.fillRect(0, 226, W, 150); g.fillStyle = bg; g.font = `900 112px ${FONT}`; g.fillText(b, W / 2, 340, W - 90); g.fillStyle = ink; g.font = `700 54px ${FONT}`; g.fillText(small, W / 2, 452, W - 90); weather(g); g.restore(); };
+const look = (i) => { if (!looks.has(i)) looks.set(i, litTexture(W / 2, H / 2, painter(i), 0.22)); return looks.get(i); };
+/** Paste new words over both sides of a board. */
+export function repaint(i, words) { for (const k of [i, i + 1]) { changed.set(k, words); const m = looks.get(k); if (!m) continue; const c = m.map.image.getContext('2d'); painter(k)(c); m.map.needsUpdate = true; } }
 
 /** spot: {x, z, h}; y: the ground there. */
 export function buildBillboard({ x, z, h, says }, y) {

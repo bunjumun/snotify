@@ -11,6 +11,7 @@ import { LOADS } from './car-loads.js';
 import { CREWS } from './crew-kinds.js';
 import { DJS } from './djs.js';
 import { GARAGE_KINDS } from './garages.js';
+import { LEGENDS } from './legend-kinds.js';
 import { MESSAGES } from './messages.js';
 import { PARTY_KINDS } from './party-kinds.js';
 import { PATIO_KINDS } from './patio-kinds.js';
@@ -40,6 +41,7 @@ export const PAGES = [
   { id: 'busk', name: 'Street musicians', full: 'You have tipped everyone who ever had a hat', items: PLAYERS.map((p) => ({ id: p.id, name: p.name, lines: p.lines })) },
   { id: 'regular', name: 'Regulars, by decade', full: 'You have known them all for forty years. You look great', items: REGULARS.flatMap((r) => r.seen.map(([, line], n) => ({ id: `${r.id}.${DECADES[n]}`, name: `${r.name}, ${DECADES[n]}s`, lines: [line] }))) },
   { id: 'loose', name: 'Things that got loose', full: 'All of it is back where it goes. For now', items: RUNAWAYS.map((k) => ({ id: k.id, name: k.name, lines: [k.got] })) },
+  { id: 'legend', name: 'Enormous things', full: 'You have seen every enormous thing. The regular sized ones are next', items: said(LEGENDS.map((k) => ({ id: k.id, said: k.line }))) },
   { id: 'car', name: 'What people strap to cars', full: 'You have seen every bad idea and a rope to go with it', items: said(LOADS) },
 ];
 const WHERE = new Map(PAGES.flatMap((p) => p.items.flatMap((it) => it.lines.map((l) => [l, `${p.id}/${it.id}`]))));

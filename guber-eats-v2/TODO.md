@@ -280,7 +280,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L182. A sixth helping of finds in the emptiest corners, by decade
 - [x] L183. Frame check of the box version after ship 155
 - [x] L184. The regulars: people you meet again in every decade
-- [ ] L185. Legends: two rare sights a run out of a long list, so no run shows them all
+- [x] L185. Legends: two rare sights a run out of a long list, so no run shows them all
 - [ ] L186. The stolen amp: a trail of witnesses across town, a different thief each decade
 - [ ] L187. A seventh helping of finds in the emptiest corners, by decade
 - [ ] L188. Frame check of the box version after ship 165
@@ -393,3 +393,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L182: 124 more finds in the emptiest corners, 20 new shapes, most from one decade.
 - 2026-12-28: L183: box version after ship 159, Short North 2010s, demo drive: 1,800 frames, median 16.7 ms, p95 18.6, max 18.8, none over 25 ms, 790 draw calls, 3.1 M triangles, 646 MB.
 - 2026-12-28: L184: 20 made-up regulars, each somewhere else in all four decades, 80 meetings and 80 lines; meet one in all four and the game says so. Kept on the device.
+- 2026-12-28: L185: 24 enormous things (a beached whale, amps stacked like Stonehenge, a dragon asleep on security deposits, a piano tower); three stand somewhere in any one run, ones you have not found first, $50 each and a scrapbook page. 168 open spots in 19 parts of town.

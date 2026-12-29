@@ -50,7 +50,7 @@ photobooth|Four Exes In A Strip|41|-6113|1996 -|Taped to the side by a brave per
 photobooth|Band Photo, $3|-995|-5244|1994 -|Five people, one stool, and a bass player’s elbow
 photobooth|Passport To Dublin, Ohio|598|-524||Not valid for travel. Not valid for anything
 photobooth|Someone Is In There|-150|-4166||The feet have been there since orientation
-escalator|The Last Escalator|270|336|2009 -|All that is left of the mall. It still goes up
+escalator|The Last Escalator|200|470|2009 -|All that is left of the mall. It still goes up
 escalator|Up|975|-602||No second floor. That has never stopped anybody downtown
 escalator|Career Ladder|-603|-447|2000 -|You get on at the bottom. You get off at the bottom
 escalator|Stairway To Section 214|-466|-898|2000 -|And she is paying nine dollars for a pretzel

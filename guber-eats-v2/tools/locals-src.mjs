@@ -105,8 +105,8 @@ ship|Santa Maria|-422|-44|1991 - 2014|A full size Santa Maria, moored on the Sci
 statue|Columbus at City Hall|-222|12|1955 - 2019|A gift from Genoa. The city took it down in 2020|plinth=2.8
 mast|WBNS Radio Tower|-573|-895||This tower has played everybody but you|h=60
 mast|WNCI Tower|-132|-698||The morning zoo lives up there|h=32
-sign|City Center|100|330|1989 - 2009|Three floors of mall, and your mom is still looking for the car. Closed in 2009, torn down after|t=CITY CENTER/Park free with/nothing you can afford,bg=7a2f45
-sign|Columbus Commons|100|330|2011 -|A park where the mall was. The carousel costs less than parking|t=COLUMBUS COMMONS/Formerly a mall/Formerly a neighborhood,bg=2f6b46
+sign|City Center|150|505|1989 - 2009|Three floors of mall, and your mom is still looking for the car. Closed in 2009, torn down after|t=CITY CENTER/Park free with/nothing you can afford,bg=7a2f45
+sign|Columbus Commons|138|505|2011 -|A park where the mall was. The carousel costs less than parking|t=COLUMBUS COMMONS/Formerly a mall/Formerly a neighborhood,bg=2f6b46
 sign|Nationwide Arena, Coming Soon|-462|-779|1990 - 1999|Hockey is on the way. So is a word for this part of town: District|t=COMING IN 2000/AN ARENA/You will not get the gig,bg=1f3a63,far=130
 sign|The Old Ohio Penitentiary|-640|-800|1990 - 1998|The Pen stood on Spring Street until the late nineties. Now it is parking and patios|t=OHIO PENITENTIARY/Closed 1984/Condos pending,bg=55504a,far=90
 sign|COSI, Coming Soon|-504|292|1990 - 1998|The old Central High School, about to fill with field trips|t=COSI/ARRIVING 1999/Ride the high wire bike,bg=b3541e,far=130

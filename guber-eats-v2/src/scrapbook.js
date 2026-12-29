@@ -1,5 +1,6 @@
 /* The scrapbook: everything that has been said to you or drifted past, kept for good like Local Knowledge. Pages fill up when a line is shown on screen. No rendering. */
 import { AMENITIES } from './amenities.js';
+import { BACK_KINDS } from './back-doors.js';
 import { BIKE_CREWS } from './bike-crews.js';
 import { LOADS } from './car-loads.js';
 import { CREWS } from './crew-kinds.js';
@@ -28,6 +29,7 @@ export const PAGES = [
   { id: 'stand', name: 'Trucks, yard sales and corner stores', full: 'You have watched everything in this town get unloaded', items: said(STAND_KINDS) },
   { id: 'garage', name: 'Open garages', full: 'You have looked in every garage in town. They have all looked back', items: kinds(GARAGE_KINDS.filter((k) => k.open)) },
   { id: 'roof', name: 'Highrise amenities', full: 'You have seen every amenity. You built them all', items: kinds(AMENITIES) },
+  { id: 'back', name: 'Behind the venues', full: 'You have loaded in everywhere. Nobody carried anything for you', items: kinds(BACK_KINDS) },
   { id: 'car', name: 'What people strap to cars', full: 'You have seen every bad idea and a rope to go with it', items: said(LOADS) },
 ];
 const WHERE = new Map(PAGES.flatMap((p) => p.items.flatMap((it) => it.lines.map((l) => [l, `${p.id}/${it.id}`]))));

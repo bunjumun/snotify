@@ -269,7 +269,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L171. Rooftop bars and rooftop yoga on 2010s highrises that you caused; what the block says after you gentrify it
 - [ ] L172. Hand painted signs nailed to trees and poles on side streets: firewood, guitar lessons, lost drummer
 - [ ] L173. Things in the river that change by decade? (check what drifts already)
-- [ ] L174. Venue back doors: load-in scenes at the real venues, by decade
+- [x] L174. Venue back doors: load-in scenes at the real venues, by decade
 - [ ] L175. More shouts and more order notes for the newest things (garages, cyclists, porches)
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -365,3 +365,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L166: box version after ship 145, campus 2010s: 1,800 frames, median 16.7 ms, 95% under 18.6, slowest 18.8, none over 25; 1,119 draw calls, 2.8 M triangles.
 - 2026-12-28: L169: 21 kinds of things along the front edge of about 2,300 porches (lights nobody took down, skeletons, chimes, a twelve foot skeleton from 2020). Which porches is made up.
 - 2026-12-28: L171: 16 rooftop amenities, one on each highrise you cause (infinity pool over the bus stop, HOME letters, a relocated dive bar), with a line when it opens and a scrapbook page.
+- 2026-12-28: L174: a back door scene behind about 39 real venues, 19 kinds: load-in while they are open, what got left after they close. The scenes are made up.

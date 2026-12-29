@@ -2,7 +2,7 @@
 import { RoadGraph } from './roads.js';
 import { clamp, dampAngle, lerp } from './util.js';
 
-export const CREW = { home: [6, 10] /* s behind the van between shots */, clear: [0.25, 0.5, 0.75, 1] };
+export const CREW = { home: [6, 10] /* s behind the van between shots */, space: 1.6 /* m between the lens and a car */, clear: [0.25, 0.5, 0.75, 1] };
 const side = (c, h, f, s, y) => [c.x + Math.sin(h) * f - Math.cos(h) * s, c.y + y, c.z + Math.cos(h) * f + Math.sin(h) * s];
 /** dur: seconds. eye(c, h, u, s): where the camera is; h is the van's heading, steadied, u goes 0 to 1, s is -1 or 1. A `stand` stays where it was put. fast: only above this speed. */
 export const SHOTS = [
@@ -17,9 +17,11 @@ export const AIR = [
   { id: 'ahead', dur: 3, eye: (c, h, u, s) => side(c, h, lerp(20, 12, u), s * 3, 3) },
 ];
 export class DemoCam {
-  /** inside(x, z, y): is that in a building? ground(x, z): height of the street. */
-  constructor({ inside, ground, rng = Math.random }) { Object.assign(this, { inside, ground, rng }); this.shot = null; this.wait = CREW.home[0]; this.h = null; this.bag = []; this.air = false; }
-  clear(eye, c) { const y = c.y + 1.4; return CREW.clear.every((k) => !this.inside(lerp(c.x, eye[0], k), lerp(c.z, eye[2], k), lerp(y, eye[1], k))); }
+  /** cars(): the traffic. inside(x, z, y): is that in a building? ground(x, z): height of the street. */
+  constructor({ inside, ground, cars = () => [], rng = Math.random }) { Object.assign(this, { inside, ground, cars, rng }); this.shot = null; this.wait = CREW.home[0]; this.h = null; this.bag = []; this.air = false; }
+  /** A car about to fill the picture. */
+  crowded(eye) { return eye[1] < 4 && this.cars().some((o) => Math.hypot(o.x - eye[0], o.z - eye[2]) < CREW.space + (o.job?.len || 4.7) / 2); }
+  clear(eye, c) { if (this.crowded(eye)) return false; const y = c.y + 1.4; return CREW.clear.every((k) => !this.inside(lerp(c.x, eye[0], k), lerp(c.z, eye[2], k), lerp(y, eye[1], k))); }
   rest(short = false) { this.shot = null; this.wait = short ? 1.2 : lerp(...CREW.home, this.rng()); return null; }
   /** [[eye], [target]], or null to stay behind the van. route, since: where the driver is going. busy: something the usual camera is needed for. */
   update(dt, c, { route = null, since = 0, flying = false, busy = false } = {}) {

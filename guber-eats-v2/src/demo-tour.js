@@ -8,8 +8,8 @@ export const COOL = { stage: 3, float: 3, arch: 2, script: 2, gavel: 2, artsign:
 const ROUND = ['sight', 'order', 'sight', 'sight', 'bags'];
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export class DemoTour {
-  /** stop(x, z): the curb in front of a spot. open(at): is that street loaded? more(): other sights now, [{name, x, z, h, size, worth, stay}]. inside(x, z): is that in a building? */
-  constructor({ graph, orders, doinks, stop, open = () => true, more = () => [], decade = () => 2020, inside = () => false }) { Object.assign(this, { graph, orders, doinks, stop, open, more, decade, inside }); this.list = new Finds({ open: () => null }).list.filter((p) => COOL[p.kind] && !p.o.sky && !p.o.afloat); this.seen = new Set(); this.step = 0; this.goal = null; this.t = 0; this.shot = null; this.wall = undefined; this.rest = 0; }
+  /** stop(x, z): the curb in front of a spot. open(at): is that street loaded? more(): other sights now, [{name, x, z, h, size, worth, stay}]. inside(x, z): is that in a building? fresh(x, z): in one that is still itself? */
+  constructor({ graph, orders, doinks, stop, open = () => true, more = () => [], decade = () => 2020, inside = () => false, fresh = inside }) { Object.assign(this, { graph, orders, doinks, stop, open, more, decade, inside, fresh }); this.list = new Finds({ open: () => null }).list.filter((p) => COOL[p.kind] && !p.o.sky && !p.o.afloat); this.seen = new Set(); this.step = 0; this.goal = null; this.t = 0; this.shot = null; this.wall = undefined; this.rest = 0; }
   /** What the driver heads for: {x, z, place, field, through, direct}, or null to follow the orders. */
   next(car, dt) {
     if (this.doinks.trip > 0) return this.ram(car, dt); if (this.wall !== undefined) { this.wall = undefined; this.goal = null; }
@@ -38,12 +38,12 @@ export class DemoTour {
   }
   /** On a trip: the nearest wall more or less ahead, straight at it. */
   ram(car, dt) {
-    this.shot = null; if (this.wall === null && (this.rest += dt) > 2.5) this.wall = undefined; if (this.wall === undefined) this.rest = 0; if (this.wall === undefined) this.wall = this.ahead(car); if (this.wall && far(this.wall, car) > TOUR.ram * 1.3) this.wall = null; if (!this.wall) return null;
+    this.shot = null; if (this.wall === null && (this.rest += dt) > 1.3) this.wall = undefined; if (this.wall === undefined) this.rest = 0; if (this.wall === undefined) this.wall = this.ahead(car); if (this.wall && far(this.wall, car) > TOUR.ram * 1.3) this.wall = null; if (!this.wall) return null;
     return { kind: 'tour', what: 'ram', direct: true, through: true, place: { name: 'That building', at: this.goal?.place.at || this.wall.at }, field: null, ...this.wall };
   }
   /** One building down: back off a little, then look for the next. */
   hit() { if (this.doinks.trip > 0) this.wall = null; }
-  ahead(car) { let best = null; for (let i = -7; i <= 7; i += 1) { const h = car.h + i * 0.17; for (let d = 8; d < TOUR.ram; d += 2) { const x = car.x + Math.sin(h) * d, z = car.z + Math.cos(h) * d; if (!this.inside(x, z)) continue; const cost = d + Math.abs(i) * 5; if (d > 14 && (!best || cost < best.cost)) best = { x: x + Math.sin(h) * 3, z: z + Math.cos(h) * 3, cost, at: this.stop(car.x, car.z).at }; break; } } return best; }
+  ahead(car) { let best = null; for (let i = -7; i <= 7; i += 1) { const h = car.h + i * 0.17; for (let d = 8; d < TOUR.ram; d += 2) { const x = car.x + Math.sin(h) * d, z = car.z + Math.cos(h) * d; if (!this.inside(x, z)) continue; const cost = d + Math.abs(i) * 5; if (d > 10 && this.fresh(x + Math.sin(h), z + Math.cos(h)) && (!best || cost < best.cost)) best = { x: x + Math.sin(h) * 3, z: z + Math.cos(h) * 3, cost, at: this.stop(car.x, car.z).at }; break; } } return best; }
   /** The camera while it stands and looks: [[eye], [target]], or null when a wall is in the way. */
   framing(groundAt = () => 0) {
     const s = this.shot; if (!s) return null; const { x, z, h, size } = s.at, r = Math.max(8, size * 2 + 5), y = groundAt(x, z) || 0, a = h + (s.t - TOUR.look / 2) * 0.09, tall = Math.max(1.5, size * 0.6), eye = [x + Math.sin(a) * r, y + 1.6 + size * 0.35, z + Math.cos(a) * r];

@@ -5,6 +5,8 @@ import { buildings, city, graph, map } from './world.js';
 import { ERAS, Run } from '../src/eras.js';
 import { OrderBook } from '../src/orders.js';
 import { mulberry32 } from '../src/util.js';
+import { LOCALS } from '../src/local-list.js';
+import { ROWS } from '../src/venue-list.js';
 import { LEASE, VENUES, isOpen, signText, wallAt } from '../src/venues.js';
 
 const named = (name) => VENUES.find((v) => v.name === name), decades = ERAS.map((e) => e.decade);
@@ -13,7 +15,10 @@ test('every venue hangs on a real wall that looks at a street', () => {
 });
 test('the wall finder says no when nothing is near', () => { assert.equal(wallAt([], 0, 0), null); assert.equal(wallAt(buildings, 1e6, 0), null); });
 test('eras are in order and reach the decades in the game', () => { for (const v of VENUES) assert.ok(v.first <= v.last && v.last >= decades[0] && v.last <= decades.at(-1), v.name); for (const e of decades) assert.ok(VENUES.filter((v) => isOpen(v, e)).length >= 8, `era ${e}`); });
-test('a sign goes up with the place, turns into a lease sign after it, and not before', () => { const v = named("Little Brother's"); assert.equal(signText(v, 1980), null); assert.equal(signText(v, 1990), v.name); assert.equal(signText(v, 2000), v.name); assert.equal(signText(v, 2010), LEASE); });
+test('a sign goes up with the place, turns into a lease sign after it, and not before', () => { const v = named("Little Brother's"); assert.equal(signText(v, 1980), null); assert.equal(signText(v, 1990), v.name); assert.equal(signText(v, 2000), v.name); assert.equal(signText(v, 2010), LEASE); assert.equal(signText(v, 2020), null); });
+test('brass plates say what the venue list says', () => {
+  const plates = LOCALS.filter((p) => p[1] === 'stood'); assert.ok(plates.length >= 20); for (const p of plates) { const [name, when] = p[10].t.split('/'), v = named(name), tens = when.match(/\d{4}/g).map(Number); assert.ok(v, name); assert.equal(tens.at(-1), v.last, name); assert.ok(tens[0] === ROWS.find((r) => r[0] === name)[2], name); assert.ok(p[6] > v.last + 10, name); assert.ok(p[9].startsWith(v.address.split(' ')[0]), name); assert.ok(Math.hypot(p[3] - v.x, p[4] - v.z) < 30, `${name} hangs ${Math.hypot(p[3] - v.x, p[4] - v.z).toFixed(0)} m off`); }
+});
 test('the next tenant takes the sign over: Summit Station to the Music Hall', () => { for (const [a, b] of [['Summit Station', 'Summit Music Hall'], ['PromoWest Pavilion', 'KEMBA Live!']]) { const [x, y] = [named(a), named(b)]; assert.equal(signText(x, x.last), a); assert.equal(signText(y, x.last), null); assert.equal(signText(x, y.first), null); assert.equal(signText(y, y.first), b); } });
 test('no two signs hang in the same spot in the same decade', () => { for (const e of decades) { const up = VENUES.filter((v) => signText(v, e)); up.forEach((a, i) => up.slice(i + 1).forEach((b) => assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 2.5, `${e}: ${a.name} and ${b.name}`))); } });
 const book = (index, seed = 7) => new OrderBook({ food: map.food, graph, city, rng: mulberry32(seed), run: index === null ? null : Object.assign(new Run(), { index }) });

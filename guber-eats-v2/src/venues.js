@@ -13,10 +13,11 @@ export const LEASE = 'FOR LEASE|*EXNER REALTY';
 
 /** Open in this decade (1990, 2000...)? */
 export const isOpen = (v, era) => era >= v.first && era <= v.last;
-/** What the sign says in this era: the name, a lease sign once the place has gone, or nothing before it opened or if someone else is in there now. */
+const LET = 10; // years a FOR LEASE sign hangs; after that somebody has moved in, and a brass plate says who was there (tools/stood-src.mjs)
+/** What the sign says in this era: the name, a lease sign in the decade after it closed, or nothing before it opened or if someone else is in there now. */
 export function signText(v, era, list = VENUES) {
   if (isOpen(v, era)) return v.name; if (era < v.first) return null;
-  const near = list.filter((o) => o !== v && Math.hypot(o.x - v.x, o.z - v.z) < 6), later = near.some((o) => era > o.last && (o.last > v.last || (o.last === v.last && o.id > v.id)));
+  const near = list.filter((o) => o !== v && Math.hypot(o.x - v.x, o.z - v.z) < 6), later = near.some((o) => era > o.last && (o.last > v.last || (o.last === v.last && o.id > v.id))); if (era - v.last > LET) return null;
   return later || near.some((o) => isOpen(o, era)) ? null : LEASE;
 }
 /** The wall of `buildings` nearest to a spot, or null if none is within `reach` metres: {b, x, z, nx, nz}, normal pointing out. */

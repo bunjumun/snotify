@@ -9,7 +9,7 @@ const AHEAD = [0, 4, 8, 14, 20, 27, 35, 44, 54, 65, 77, 90];
 export class Ace extends Autopilot {
   constructor(graph, orders, traffic) { super(graph, orders, traffic, ACE.top); this.off = 0; this.since = 0; }
   drive(c, dt) {
-    const T = this.tour?.next(c, dt) || this.orders.target, idle = { throttle: 0, brake: 0, steer: 0, hand: false }; if (!T) return idle; if (T.direct) return this.aim(T, c);
+    const T = this.tour?.next(c, dt) || this.orders.target, idle = { throttle: 0, brake: 0, steer: 0, hand: false }; if (!T) return idle; if (T.direct) return this.lunge(T, c, dt);
     this.t -= dt; this.since += c.speed * dt; if (this.t <= 0 || !this.route || this.for !== T.place) { this.t = 0.12; this.since = 0; this.for = T.place; this.route = this.graph.route(T.field, c.x, c.z, c.h); } if (!this.route) return idle;
     const st = this.route.st; this.held = this.spot && Math.hypot(c.x - this.spot[0], c.z - this.spot[1]) < 14 ? this.held + dt : 0; if (!this.held) this.spot = [c.x, c.z]; if (this.held > 11) { this.spot = null; this.stuck = this.reverse = 0; return { ...idle, reset: true }; }
     const r = this.route, left = Math.hypot(T.x - c.x, T.z - c.z), at = (m) => RoadGraph.ahead(r, Math.min(r.dist, this.since + m)), close = left < 16, near = at(3), look = 5 + c.speed * 0.36, a = at(look);
@@ -20,6 +20,11 @@ export class Ace extends Autopilot {
     this.stuck = c.speed < 1 && left > 6 ? this.stuck + dt : Math.max(0, this.stuck - dt * 0.5); if (this.stuck > 2.5 && this.reverse <= 0) this.reverse = 1.1; if (this.reverse > 0) { this.reverse -= dt; if (this.reverse <= 0) this.stuck = 1; return { throttle: 0, brake: 1, steer: clamp(-want * 2, -1, 1), hand: false }; }
     const hand = Math.abs(want) > ACE.slide[2] && Math.abs(want) < 1.3 && c.speed > ACE.slide[0] && sharp > ACE.slide[1], dash = straight && lane.room >= 200 && left > 140 && r.dist > 130 && Math.abs(want) < 0.06 && c.speed > ACE.dashAt && c.boostCd <= 0 && c.grounded;
     return { throttle: clamp((v - c.speed) * 0.4, 0, 1), brake: c.speed > v + 1 ? clamp((c.speed - v) * 0.22, 0.15, 1) : 0, steer: clamp(want * 2.6, -1, 1), hand, dash };
+  }
+  /** Straight at something, off the road if need be. Nose against a wall: back off, swing round, and go for another. */
+  lunge(T, c, dt) {
+    const want = angDiff(c.h, Math.atan2(T.x - c.x, T.z - c.z)); this.pressed = c.speed < 2 ? (this.pressed || 0) + dt : 0; if (this.pressed > 0.35 && !(this.back > 0)) { this.back = 1.1; this.pressed = 0; if (T.what === 'ram') this.tour?.hit(); }
+    if (this.back > 0) { this.back -= dt; this.pressed = 0; return { throttle: 0, brake: 1, steer: clamp(-want * 2, -1, 1), hand: false }; } const inp = this.aim(T, c); return Math.abs(want) < 0.5 ? { ...inp, throttle: 1, brake: 0, dash: T.what === 'ram' && Math.abs(want) < 0.15 && c.boostCd <= 0 } : inp;
   }
   /** Which side of the road to be on: the right lane, unless something is, or will be, in the way and another line is clear. {off: metres right of the middle, v: how fast that allows, room} */
   line(c, r, p, at, dt) {

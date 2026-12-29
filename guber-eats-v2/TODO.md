@@ -366,3 +366,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L169: 21 kinds of things along the front edge of about 2,300 porches (lights nobody took down, skeletons, chimes, a twelve foot skeleton from 2020). Which porches is made up.
 - 2026-12-28: L171: 16 rooftop amenities, one on each highrise you cause (infinity pool over the bus stop, HOME letters, a relocated dive bar), with a line when it opens and a scrapbook page.
 - 2026-12-28: L174: a back door scene behind about 39 real venues, 19 kinds: load-in while they are open, what got left after they close. The scenes are made up.
+- 2026-12-28: Added: the band rides in the van and the bus. A line for each neighborhood (19, four each), one long conversation per decade in order, and reactions to highrises, lost venues, tips and crashes. Scrapbook page for them.

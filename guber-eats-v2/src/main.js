@@ -8,6 +8,8 @@ import { GarageView } from './garage-view.js';
 import { EavesView } from './eaves-view.js';
 import { amenityOf, edgeOf } from './amenities.js';
 import { BackDoorView } from './back-doors-view.js';
+import { areaOf } from './order-words.js';
+import { BandTalk } from './band.js';
 import { steady } from './steady.js';
 import { BIKE_CREWS } from './bike-crews.js';
 import { Crews } from './crews.js';
@@ -305,13 +307,14 @@ class Game {
     for (const e of this.coffee.update(dt, c)) { if (e.type === 'coffeeEnd') { this.hud.later('The coffee wore off', 'Back to regular tired'); continue; } const price = e.price * O.wage; O.credit(-price); this.sounds.ding(true); this.hud.toast('Caffeinated', `${money(price)} at ${e.shop.name}. ${e.line}.`, 'good'); }
     const near = this.doors.nearest(c), door = this.pilot || this.hunt.on || this.doinks.trip > 0 ? null : this.doors.update(dt, c); if (near && near.m < 90 && !near.d.told && !this.pilot) { near.d.told = true; this.hud.later(`You can skate ${near.d.name}`, 'Stop in the ring under the giant skateboard'); } if (door) { this.enter(door); return; }
     for (const e of this.rivals.update(dt, c, O, this.traffic.cars)) { this.sounds.tune(false); this.hud.toast('Too slow', `A rival took the order from ${e.order.from.name}. Ram it while your hands are empty`, 'bad'); }
+    if (this.ride?.id === 'van' || this.ride?.id === 'bus') { const word = (this.band ||= new BandTalk(Math.random)).update(dt, areaOf(c.x, c.z), this.run.era.decade, this.hunt.on || !!this.pilot || this.hud.queue.length > 0); if (word) this.hud.aside(word.who, word.line); }
     const news = this.hunt.on || this.pilot ? null : this.radio.update(dt, c.x, c.z, this.run.era.decade, () => bulletinsFor(this.now())); if (news) this.hud.aside(news.dj || (news.ad ? 'A word from our sponsor' : `On the radio in ${news.area}`), news.line); const ping = this.messages.update(dt, this.run.era.decade, !!news || this.hunt.on || !!this.pilot || this.hud.queue.length > 0); if (ping) this.hud.aside(...ping); const said = this.hunt.on || this.pilot || this.hud.queue.length ? null : this.busTalk.update(dt, c, this.run.era.decade); if (said) this.hud.aside('Somebody at the bus stop', said); if (!said && !this.hunt.on && !this.pilot && !this.hud.queue.length) for (const [title, talk] of this.talks ||= [['By the water', this.bankTalk], ['By the tracks', this.trackTalk], ['Block party', this.partyTalk], ['At a table', this.patioTalk], ['Outside', this.standTalk], ['Parked here', this.carTalk], ['An open garage', this.garageTalk], ['Out back', this.backTalk]]) { const line = talk.update(dt, c, this.run.era.decade); if (line) { this.hud.later(title, line); break; } }
     for (const e of this.walkers.update(dt, c, { x: this.car.x, z: this.car.z, h: this.chase.yaw })) this.hud.later('Watch it!', e.line); const group = this.crews.update(dt, c, this.run.era.decade, () => happening(this.now())); this.crewsView.update(this.crews.crew, (x, z) => this.query.groundAt(x, z) || 0.12); const riders = this.bikes.update(dt, c, this.run.era.decade); this.bikesView.update(this.bikes.crew, (x, z) => this.query.groundAt(x, z) || 0.12); if (riders) this.hud.aside(riders.title, riders.line); if (group) this.hud.aside(group.title, group.line);
     this.secrets(dt); for (const e of O.update(dt, c)) {
       if (e.type === 'gig') { this.sounds.ding(true); this.hud.toast(`You made the gig +${money(e.share)}`, `${e.venue ? e.venue.name : 'The basement'} paid ${money(e.door)}, split four ways`, 'good'); this.decade(this.run.advance()); continue; }
       const at = e.order.venue?.name; if (e.type === 'deliver') this.sounds.ding(true); else this.sounds.tune(e.type === 'pickup'); if (e.type === 'pickup') this.hud.toast(e.order.item, `Take it to ${e.order.who}${at ? ` at ${at}` : ''}${e.order.note ? `. "${e.order.note}"` : ''}`); else if (e.type === 'late') this.hud.toast('Too late', at ? `${at}: the set started without dinner` : `${e.order.who} cancelled`, 'bad');
       else this.hud.toast(`${e.total < 0 ? '' : '+'}${money(e.total)}`, [`${money(e.order.base)} fare`, `${money(e.bonus)} for speed`, e.tips > 0.005 ? `${money(e.tips)} tip` : '', e.fee ? `${money(e.fee)} scooter rental` : '', at ? 'plus two drink tickets' : ''].filter(Boolean).join(', '), e.total < 0 ? 'bad' : 'good');
-      if (e.type === 'deliver') { this.gigCall(this.run.deliver()); this.saveT = 0; }
+      if (e.type === 'deliver') { this.band?.after('paid'); this.gigCall(this.run.deliver()); this.saveT = 0; }
     }
     this.bills(dt, c);
   }
@@ -343,7 +346,7 @@ class Game {
   /** A mural or a marquee goes when its building does. */
   hangs(p) { if (!outNow(p, this.weather)) return false; return !this.town?.taken.size || !this.town.taken.has(wallOf(p, this.query)?.id); }
   gentrify(b) {
-    const g = this.town.take(b); if (!g) return; this.gentry.replace(b, g.height); this.behind.clear(b); this.porchRoofs.clear(b); this.balconies.clear(b); this.garages.clear(b); this.eaves.clear(b); this.sounds.collapse(); b.h = g.height; this.chase.shake = 0.6; this.saveT = 0; const lost = this.venues.fall(b.id), shows = lost.find((v) => isOpen(v, this.run.era.decade)); const extra = edgeOf(b) && amenityOf(b); if (extra) this.hud.aside(extra.name, extra.line); this.demolish(lost); // the walls stay where they were, only taller
+    const g = this.town.take(b); if (!g) return; this.gentry.replace(b, g.height); this.behind.clear(b); this.porchRoofs.clear(b); this.balconies.clear(b); this.garages.clear(b); this.eaves.clear(b); this.sounds.collapse(); b.h = g.height; this.chase.shake = 0.6; this.saveT = 0; const lost = this.venues.fall(b.id), shows = lost.find((v) => isOpen(v, this.run.era.decade)); this.band?.after(shows ? 'venue' : 'tower'); const extra = edgeOf(b) && amenityOf(b); if (extra) this.hud.aside(extra.name, extra.line); this.demolish(lost); // the walls stay where they were, only taller
     if (g.finished) { const bonus = g.bonus * this.orders.wage; this.orders.credit(bonus); this.hud.toast(`Block bonus +${money(bonus)}`, `Guber Eats thanks you. Tips +${Math.round(this.town.tipBoost * 100)}%, ${this.orders.open} orders open at once`, 'good'); } else this.hud.toast(shows ? `${shows.name} is condos now` : 'Gentrified', `${shows ? 'Last call was tonight. ' : ''}Rent now ${money(this.house.rent)} a month${g.counts ? `, ${g.got} of ${g.need} on this block` : ''}`, 'bad');
   }
   /** You ran into a rival van. */
@@ -355,7 +358,7 @@ class Game {
   /** What the physics reported this step. */
   react(e) {
     if (e.mover?.rival) this.clash(e); if (e.mover?.train && !this.trainHit) { this.trainHit = true; this.hud.later('That was a train', 'It weighs six thousand tons and has the right of way', 'bad'); }
-    if (e.type === 'driftEnd') this.stunt('Drift', Config.order.drift); if (e.type === 'land' && e.vy < -5) this.sounds.crash(-e.vy / 60); if (e.type !== 'impact' && e.type !== 'crash') return; if (e.speed > 4) this.sounds.crash(e.speed / 35); if (e.speed > 6) this.chase.shake = Math.min(0.5, e.speed * 0.02); this.spillCd = this.spillCd || 0; if (this.doinks.trip > 0) { if (e.building && e.speed > Config.gentrify.hitSpeed) this.gentrify(e.building); return; } // nothing spills or breaks during a trip
+    if (e.type === 'driftEnd') this.stunt('Drift', Config.order.drift); if (e.type === 'land' && e.vy < -5) this.sounds.crash(-e.vy / 60); if (e.type !== 'impact' && e.type !== 'crash') return; if (e.speed > 4) this.sounds.crash(e.speed / 35); if (e.speed > 6) this.chase.shake = Math.min(0.5, e.speed * 0.02); if (e.speed > 10) this.band?.after('hit'); this.spillCd = this.spillCd || 0; if (this.doinks.trip > 0) { if (e.building && e.speed > Config.gentrify.hitSpeed) this.gentrify(e.building); return; } // nothing spills or breaks during a trip
     if (e.speed < Config.money.free || this.time <= this.spillCd || e.mover?.rival || this.hunt.trucks.includes(e.mover)) return; this.spillCd = this.time + Config.money.wait; const lost = e.speed > 9 ? this.orders.spill() : 0, b = this.house.crash(e.mover ? 'traffic' : 'building', e.speed);
     if (b.paid > 0.005 || lost > 0.005) this.hud.toast(`Repairs -${money(b.paid)}`, [b.covered > 0.005 ? `insurance paid ${money(b.covered)}, and will remember it` : '', lost > 0.005 ? `${money(lost)} of tip spilled` : ''].filter(Boolean).join('. ').replace(/^./, (l) => l.toUpperCase()), 'bad');
   }

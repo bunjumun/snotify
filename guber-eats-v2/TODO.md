@@ -353,8 +353,8 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L254. Bike share docks (CoGo, 2013 to 2025) and the summer the scooters landed
 - [x] L255. More from the old list, with sources: what became of Ace of Cups, the Franklinton rebuild (Gravity, 400 West Rich), Used Kids moving upstairs and away
 - [x] L256. Finds that a driver would never see: list the ones far from every street and move those that belong at the curb
-- [ ] L257. The last three decades of campus and the Short North in rent: what replaced the old bars at each corner (Bernie's block, Newport's neighbors), only with sources
-- [ ] L258. A final look in Chrome per decade for errors, then the closing notes in HANDOFF
+- (dropped) L257. What replaced the bars on the Bernie's block: one search found no source, so nothing was added.
+- [x] L258. A final look in Chrome per decade for errors, then the closing notes in HANDOFF
 - (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -535,3 +535,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L254: six finds, tools/dock-src.mjs. Dock positions are made up.
 - 2026-12-28: L255: eight finds, tools/rebuild-src.mjs: 400 West Rich before and after the rent rise, Gravity, Used Kids' three homes, Ace of Cups.
 - 2026-12-28: L256: 88 boards and street scenes moved from courtyards to the curb. tools/locals.mjs tries within 12 m of a street edge first (CURB) for lettered kinds and for the kinds in CURBSIDE.
+- 2026-12-28: L258: 2026-12-29 10:15, demo mode loaded in Chrome in all four decades at four start areas, no console errors, 2,500 finds.

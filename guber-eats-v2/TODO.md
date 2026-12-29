@@ -267,7 +267,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L169. Holiday decorations left up too long, a few houses each
 - [ ] L170. Birds, cats and dogs in windows and on sills
 - [x] L171. Rooftop bars and rooftop yoga on 2010s highrises that you caused; what the block says after you gentrify it
-- [ ] L172. Hand painted signs nailed to trees and poles on side streets: firewood, guitar lessons, lost drummer
+- [x] L172. Hand painted signs nailed to trees and poles on side streets: firewood, guitar lessons, lost drummer
 - [ ] L173. Things in the river that change by decade? (check what drifts already)
 - [x] L174. Venue back doors: load-in scenes at the real venues, by decade
 - [ ] L175. More shouts and more order notes for the newest things (garages, cyclists, porches)
@@ -367,3 +367,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L171: 16 rooftop amenities, one on each highrise you cause (infinity pool over the bus stop, HOME letters, a relocated dive bar), with a line when it opens and a scrapbook page.
 - 2026-12-28: L174: a back door scene behind about 39 real venues, 19 kinds: load-in while they are open, what got left after they close. The scenes are made up.
 - 2026-12-28: Added: the band rides in the van and the bus. A line for each neighborhood (19, four each), one long conversation per decade in order, and reactions to highrises, lost venues, tips and crashes. Scrapbook page for them.
+- 2026-12-28: L172: 810 hand painted signs nailed to trees on the side streets, 48 a decade (LOST CAT, HE IS NOT LOST, HE LEFT).

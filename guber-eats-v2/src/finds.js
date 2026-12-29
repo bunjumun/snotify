@@ -22,6 +22,8 @@ const CELL = 16, onGround = new Map(), cellOf = (x, z) => `${Math.floor(x / CELL
 for (const p of PLACES) if (!SHAPES[p.kind].wall && !p.o.h0 && !p.o.afloat) { const k = cellOf(p.x, p.z); if (!onGround.has(k)) onGround.set(k, []); onGround.get(k).push(p); }
 export const clearOfFinds = (x, z, r) => { for (let i = -1; i <= 1; i += 1) for (let j = -1; j <= 1; j += 1) for (const p of onGround.get(cellOf(x + i * CELL, z + j * CELL)) || []) if (Math.hypot(p.x - x, p.z - z) < r + Math.min(p.size, 6)) return false; return true; };
 
+/** Things of this decade you can lean something on and drive up to: {x, z, h, name, size, area, reach}. */
+export const landmarks = (decade) => PLACES.filter((p) => standing(p, decade) && p.name && !SHAPES[p.kind].wall && !p.o.h0 && !p.o.afloat && !p.o.sky && p.size < 5).map((p) => ({ x: p.x, z: p.z, h: p.h, name: p.name, size: p.size, area: p.area, reach: p.o.near || F.radius + p.size }));
 const VIEW = { deep: 11, wide: 4.4 };
 /** Would a parked car here stand between something on the list and the street it faces? */
 export const hidesFind = (x, z) => { for (let i = -1; i <= 1; i += 1) for (let j = -1; j <= 1; j += 1) for (const p of onGround.get(cellOf(x + i * CELL, z + j * CELL)) || []) { const dx = x - p.x, dz = z - p.z, s = Math.sin(p.h), c = Math.cos(p.h), out = dx * s + dz * c; if (out > 0 && out < VIEW.deep && Math.abs(dx * c - dz * s) < VIEW.wide) return true; } return false; };

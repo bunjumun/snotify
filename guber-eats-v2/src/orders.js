@@ -61,7 +61,7 @@ export class OrderBook {
   }
   /** On the way to the gig. The place can be torn down, or replaced, before you get there. */
   loadIn(dt, car) {
-    this.board = []; if (!this.gig || (this.gig.venue && !this.gigs().includes(this.gig))) this.gig = this.booking(car); this.aim(this.gig, 'gig'); const t = this.target, here = Math.hypot(t.x - car.x, t.z - car.z) < O.radius && car.speed < O.stopSpeed && car.grounded; this.hold = here ? this.hold + dt : 0;
+    this.board = []; if (!this.gig || (this.gig.venue && !this.gigs().includes(this.gig))) this.gig = this.booking(car); const first = this.first?.(car); if (first) { this.aim(first, 'mate'); this.hold = 0; return []; } /* no band, no gig: load-in.js */ this.aim(this.gig, 'gig'); const t = this.target, here = Math.hypot(t.x - car.x, t.z - car.z) < O.radius && car.speed < O.stopSpeed && car.grounded; this.hold = here ? this.hold + dt : 0;
     if (this.hold < O.hold) return []; const g = this.gig, door = G.pay * this.wage; this.gig = null; this.clear(); this.wallet += door / G.split; return [{ type: 'gig', venue: g.venue || null, door, share: door / G.split }];
   }
   /** Returns what happened: pickup, deliver, late, gig. */

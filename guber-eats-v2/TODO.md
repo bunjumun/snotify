@@ -339,8 +339,9 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - (waiting for the user, with L202: no sources found) L240. Real musicians' errands by decade: where a band got strings, drums fixed and posters copied (needs sources; no invented shops at real addresses)
 - [x] L241. Songs learned in the van are lost when a drive is saved and opened again: keep them, with the van's load
 - [x] L242. Look in Chrome at what was not looked at since 200: paper boxes, Save the Crew at the old stadium, the 2010s demolition scenes
-- [ ] L243. More real rebuilds: the State Library/old Fort Hayes edge, Poindexter Village (respectfully, facts only), Union Station itself (the arch, torn down in the 1970s), the old Lazarus building
-- [ ] L244. Real recording studios and radio by decade, with sources, as scenes on their streets
+- [x] L243. More real rebuilds: the State Library/old Fort Hayes edge, Poindexter Village (respectfully, facts only), Union Station itself (the arch, torn down in the 1970s), the old Lazarus building
+- [ ] L244. More real recording studios and radio by decade, with sources (Musicol is in, in tools/station-src.mjs)
+- [ ] L245. Poindexter Village (respectful, facts only) and Fort Hayes, if they are inside the map
 - (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -509,3 +510,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L239: Franklinton ends at the Scioto, Linden starts at Eighth Avenue east of the tracks, Old North stops at the Olentangy. The Grandview side of the river still says Harrison West or Campus (it has no name of its own in the game).
 - 2026-12-28: L241: learned songs are kept in a saved drive.
 - 2026-12-28: L242: paper boxes, Save the Crew, the Vets Memorial crane and the dam removal sign looked at in Chrome, all fine.
+- 2026-12-28: L243: Union Station arch in its first park in the 1990s and at McFerson from the 2000s, the arcade plaque, Lazarus between store and offices. Poindexter Village and Fort Hayes not done.

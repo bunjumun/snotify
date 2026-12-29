@@ -8,7 +8,7 @@
 export const ROWS = `
 flex|Arnold Schwarzenegger Statue|-136|-1089|2014 -|He has been flexing at the Convention Center since before your last raise|
 gavel|Hammer of Justice|-132|309|2008 -|A gavel the size of a bus. Your lease is still binding|
-arch|Union Station Arch|-573|-652|1999 -|All that is left of the station front. It had to move across town, like everybody|
+arch|Union Station Arch|-573|-652|2000 -|All that is left of the station front. It had to move across town, like everybody|
 head|As We Are|-151|-1262|2017 -|A giant head that shows anybody's face. Tonight it is showing yours, and you look tired|
 stag|Scioto Lounge Stag|-378|536|2014 -|A bronze deer looking at the skyline. He remembers when it was cheap|
 cannon|Northeast Cannon|186|39||Statehouse cannon 1 of 4. Pointed at Broad Street traffic, correctly|

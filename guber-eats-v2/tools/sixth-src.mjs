@@ -1,6 +1,6 @@
 /* 124 more things on the corners that were still emptiest (node tools/spots.mjs 30), most of them from one decade. All made up. Same row format as locals-src.mjs. */
 export const SIXTH_FINDS = `
-giantveg|Hudson Street Pumpkin|1096|-7416||It came in second. First place was also from this yard
+giantveg|Hudson Street Pumpkin|1098|-5823||It came in second. First place was also from this yard
 haircut|Sidewalk Fade, $6|1704|-3749|1990 - 1999|He has one chair and a waiting list
 seesaw|Even Trade|604|-7470||The amp weighs more than the bass player. It always has
 mattresses|Mattress Sale, Day 900|1082|-5578|2000 - 2009|Everything must go. Nothing has gone
@@ -53,7 +53,7 @@ hotair|Leaving For Portland|-568|-6148|2010 - 2019|This is his third time leavin
 menuboard|Menu For A Place That Moved|297|-2862|2010 - 2019|The prices did not move with it
 raccoons|Alley Trio|131|-3480|2000 - 2009|They do standards
 seesaw|Landlord And Tenant|13|-3198||One of them is an amp. Guess which
-gokart|The Fifth Avenue Grand Prix|-410|-3709|2000 - 2009|One lap. There is a bus in it
+gokart|The Fifth Avenue Grand Prix|-475|-2772|2000 - 2009|One lap. There is a bus in it
 mattresses|Studio Apartment, Stacked|-369|-3115|2020 -|From $1,300. Ladder is an amenity
 dronepad|Package Pad|-309|-3703|2020 -|It delivers to the pad. The thieves have a pad too
 haircut|Outdoor Barber, 2020 And On|-204|-3385|2020 -|It started as a rule. It turned into a porch

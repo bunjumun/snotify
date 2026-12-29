@@ -23,7 +23,7 @@ export const MORE = [
   row('plaque', 'The Second Show', 1560, -300, '', 'Stars who were barred from the white hotels downtown played there, then came here and really played', near),
   row('plaque', 'Four Theaters', 1650, -330, '', 'The Lincoln, the Empress, the Cameo and the Pythian. All on this side of town', near),
   row('plaque', 'It Opened As The Ogden', 1600, -420, '', 'The Lincoln Theatre opened in 1928 as the Ogden. It took the name Lincoln in 1939', near),
-  row('plaque', 'The Wall Of Faces', 1370, -330, '2014 -', 'The Long Street bridge got its wall of neighborhood faces in 2014, over the freeway that cut through in 1962', near),
+  row('plaque', 'The Wall Of Faces', 1432, -507, '2014 -', 'The Long Street bridge got its wall of neighborhood faces in 2014, over the freeway that cut through in 1962', near),
   row('piano', 'The Porch Piano', 1700, -520, '', 'Out of tune since 1961. Nobody will let you fix it', near),
   row('chairs', 'Sunday Jazz, Bring A Chair', 1540, -520, '', 'The chairs come out at two. The horns come out when they are ready', near),
   row('sign', 'The Barber Knows', 1460, -520, '', 'He called every election since Truman and will not write any of it down', 't=THE BARBER KNOWS/cuts $12/opinions free,bg=7a2f35,' + near),

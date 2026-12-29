@@ -54,6 +54,7 @@ h1 { font: 900 clamp(52px, 8vw, 104px)/.86 "Avenir Next Condensed", "Arial Narro
 @media (max-height: 960px) and (min-width: 900px) { [data-state=title] #title { max-width: min(760px, 64vw); bottom: 16px; } #title h1 { font-size: 54px; } #title p { max-width: none; } .panel h2 { margin: 10px 0 6px; } #starts button, #rides button, #eras button, #homes button { padding: 9px 13px; font-size: 15px; } }
 @media (max-height: 480px) and (orientation: landscape) { #intro { display: none; } [data-state=title] #title { max-width: 74vw; bottom: 8px; } #title h1 { font-size: 26px; } .panel h2 { margin: 6px 0 4px; font-size: 12px; } #starts, #rides, #eras, #homes { gap: 5px; } #starts button, #rides button, #eras button, #homes button { padding: 6px 9px; font-size: 12px; } #title #bonus, #demo { padding: 6px 9px; font-size: 12px; } }
 @media (pointer: coarse) and (orientation: portrait) { #marchWay { left: auto; right: 14px; transform: none; width: 40vw; } [data-state=title] #title { max-width: calc(100vw - 28px); left: 14px; } #cityMap { opacity: .3; } #toast { width: 86vw; text-align: center; } .wallet { max-width: calc(60vw - 34px); } #pads #pad-pause, #pads #pad-mute, #pads #pad-reset, #pads #pad-horn { top: 184px; } #nav { top: 236px; } #toast { top: 342px; } #skateMid { left: 0; right: 0; bottom: 236px; } #skateClock { left: auto; right: 14px; transform: none; } }
+@media (max-width: 1300px) and (pointer: fine) { #toast { top: max(31%, 306px); /* clear of the list on the left */ } #toast span { max-width: 560px; text-align: center; } }
 @media (max-height: 480px) { [data-state=pause] .hud { display: none !important; } #pause { max-width: calc(100vw - 48px); } #pause h1 { font-size: 40px; } #pause p { max-width: none; font-size: 13px; line-height: 1.35; margin: 6px 0; } }
 .fx { display: flex; align-items: center; gap: 12px; margin: 14px 0; font-weight: 800; font-size: 15px; } .fx input { flex: 0 1 220px; min-height: 28px; accent-color: #ffb35c; cursor: pointer; } .fx output { min-width: 3.2em; }
 </style>
@@ -77,6 +78,6 @@ h1 { font: 900 clamp(52px, 8vw, 104px)/.86 "Avenir Next Condensed", "Arial Narro
 <div class="hud" id="job" data-kind="pickup"><div id="jobTitle"></div><div id="clock"></div><div id="jobSub"></div><div class="fuse"><div id="fuse"></div></div><div id="tip"></div></div>
 <div class="hud" id="toast"></div>
 <div id="credit">© OpenStreetMap contributors</div>
-<script type="module" src="src/main.js?v=196"></script>
+<script type="module" src="src/main.js?v=197"></script>
 </body>
 </html>

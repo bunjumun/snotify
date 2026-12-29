@@ -27,7 +27,7 @@ drumstack|Last Call Tower|-216|1409||He set up during your last song
 openmic|Polka Open Mic|-285|1179||Bring your own accordion. They mean it
 benchseat|Waiting On The Jump|36|1756||A guy said he had cables. That was at nine
 soundguy|The Good Sound Man|1413|-605||He asked what you wanted in the monitor. You wept
-bigplug|Plugged Into Long Street|1563|-714||Unplug it and the whole city goes flat|k=5a3a78
+bigplug|Plugged Into Long Street|1561|-547||Unplug it and the whole city goes flat|k=5a3a78
 setlist|Requests, 1949 To Now|1535|-377||Everybody wants the slow one
 earplugs|Do Not Use These Here|1626|-209||You came to listen|k=d9b04a
 openmic|Open Mic For Geese|-498|693||Tough room. They hiss and then they leave|k=27508f
@@ -60,7 +60,7 @@ aprons|Work Study|326|-4147||The pizza place, the other pizza place, the library
 openmic|Open Mic, Student Union|-1686|-3240||Eleven versions of the same song. It is that song|k=3f7a4a
 bigknob|The Physics Department Knob|-1453|-3116||For demonstration only. The windows were replaced
 cablenest|The Practice House Yard|310|-3028||It grew back
-benchseat|Third Row, Fourth Street|296|-3259||They sold the van and kept the good part|k=3f7a4a
+benchseat|Third Row, Fourth Street|130|-3260||They sold the van and kept the good part|k=3f7a4a
 soundguy|He Used To Do Sound For Them|-229|-2899||You would know who. He will tell you who
 earplugs|One Lost Pair|-235|-3216||Enormous guy. Very polite
 drumstack|Porch Percussion|218|-5147||The recycling truck keeps better time|k=d9b04a
@@ -79,6 +79,6 @@ grocerygear|Band Yard Sale|-1559|-6811||Everything must go. Not the pedal. Not t
 bigknob|The Big Volume|1220|-4159||Church on one side, church on the other. It stays up
 benchseat|Garage Waiting Room|967|-6724||Your van is third. It has been third since Tuesday
 setlist|The Wedding Set|1414|-4729||Do not skip the line dance. Do not ever skip the line dance
-tapeball|Found On Cleveland Avenue|1717|-4575||It rolled uphill
+tapeball|Found On Cleveland Avenue|1594|-3478||It rolled uphill
 grocerygear|Everybody Out, Amp First|1422|-7804||The band broke up between the store and here
 `.trim();

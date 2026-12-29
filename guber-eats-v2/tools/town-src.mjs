@@ -57,7 +57,7 @@ cone|Two Scoops, One Parking Spot|-1240|-7300||People have ended friendships ove
 donut|Donut of Glen Echo|-452|-6260||It has a hole in it, like your schedule|
 soccer|Crew Stadium|790|-5110|1999 -|24,741 people came to the first game here in 1999. The Crew won two to nothing|
 playset|Linden Swings|1572|-5600||Highest swing in the neighborhood holds the record since recess|
-boombox|Cleveland Avenue Boombox|1500|-5760|1990 - 2009|You could hear it from the 71 on ramp|
+boombox|Cleveland Avenue Boombox|1512|-3382|1990 - 2009|You could hear it from the 71 on ramp|
 hoop|Linden Half Court|1640|-4985||Next game is always next game|
 washers|Weber Road Wash|1470|-6800||Quarters only. Change machine only takes hope|
 van|Auto Row Special|1620|-6740||Runs great. Ask about the word runs|c=b3a24a
@@ -72,9 +72,9 @@ dumpsterfire|Dumpster Fire No. 2|1080|-2020||The sequel. Bigger budget|
 barrels|Pilot Batch|1008|-2770|2010 -|Somebody is always starting a brewery. It is a law here|
 pretzel|Bakery Row Knot|1207|-3600||Untie it and win a bakery|
 bookcase|Little Free Library, Milo-Grogan|1539|-1040||The sun faded every cover the same blue|
-gazebo|The Long Street Bandstand|1739|-869||This street had more jazz than parking. Now it has some parking|
+gazebo|The Long Street Bandstand|1640|-548||This street had more jazz than parking. Now it has some parking|
 record|Bronzeville Blue|1711|-560||The big names played Long Street when the big hotels downtown would not have them|c=2f4fa0
-piano|Long Street Upright|1690|-440||Three keys stick. Good players write around them|
+piano|Long Street Upright|1691|-544||Three keys stick. Good players write around them|
 cart|Barber Shop Philosophy|1609|-60||The haircut takes twenty minutes. The argument takes two hours|c=5a3f8a
 gear|Jeffrey Works|400|-1830||Jeffrey made coal mining machines here by the thousands. Now it makes one bedrooms|c=5c6a72
 chimney|Jeffrey Smokestack|470|-2000|1990 - 2009|The factory quit first. The smokestack took a while|h=19
@@ -93,7 +93,7 @@ hoop|Harrison West Half Court|-1700|-2090||The rim is bent. So is the ref|
 playset|Funk-ee Town|-1693|-2113||A playground that is really called this. Really|
 gear|Battelle Blocks|-1640|-2990||Scientists in there helped turn dry copying into the office copier. Your flyers say thanks|c=6f7f8a
 stein|River Haus Stein|-1960|-1390||Holds a gallon. Spills a quart|
-flamingos|Neil Avenue Flock|-760|-2250||Victorian. Look at the posture|
+flamingos|Neil Avenue Flock|-964|-2253||Victorian. Look at the posture|
 gazebo|Goodale Park Gazebo|-520|-1440||A thousand weddings, and one drum circle that has not technically ended|
 chess|Goodale Park Chess|-610|-1560||The guy in the hat has never lost. Nobody has seen him arrive|
 piano|Victorian Upright|-930|-1830||It came with the house. The house came with a ghost. The ghost plays ragtime|

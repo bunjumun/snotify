@@ -1,5 +1,6 @@
 /* Draws venue-line.js on the sidewalk by the door of every venue that is open. */
 import { placed } from './behind.js';
+import { NAME, sideDoor } from './bernies.js';
 import { NearView } from './near-view.js';
 import { lineAt } from './venue-line.js';
 import { isOpen } from './venues.js';
@@ -15,7 +16,7 @@ export class VenueLineView extends NearView {
     this.known = new Set();
   }
   /** venues with a wall by now, and where: the spots of VenueView. */
-  open(venues, spots) { for (const v of venues) { const s = spots.get(v.id); if (!s || this.known.has(v.id)) continue; this.known.add(v.id); this.add({ x: s.x, z: s.z, v, s }); } }
+  open(venues, spots) { for (const v of venues) { const front = spots.get(v.id), s = (v.name === NAME && front && sideDoor(front)) || front; if (!s || this.known.has(v.id)) continue; this.known.add(v.id); this.add({ x: s.x, z: s.z, v, s }); } }
   /** A building fell: whoever stood there has gone home. */
   fall() { this.redo((it) => it.s.gone); }
 }

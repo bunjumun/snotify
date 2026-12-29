@@ -405,3 +405,5 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L190: a People page on the pause screen: last clue of each mystery, which regulars you have met and in which decades.
 - 2026-12-28: The user asked for the demo back in the menu: a Demo button, any key or touch returns to the menu, M still does the sound, and nothing you have found or saved changes while it runs.
 - 2026-12-28: L187: 128 more finds in the emptiest corners, with 14 new shapes (tube man, fork in the road, van snail, vinyl tree, giant mousetrap).
+- 2026-12-28: The user: choosing a place on the menu only selects it now; Start driving and Demo are their own buttons, always in view. The box lets browsers keep files for an hour, so the script carries a version number (ship.sh sets it) and an old script is never paired with a new page.
+- 2026-12-28: The user: Bernie's had a side entrance on the right with a patio, leading down to the basement. Built on E 16th (lovelettertocolumbus.com puts a patio along 16th), with the show line at that door. Furniture and exact spot are guesses; the building itself is today's, taller one.

@@ -22,6 +22,10 @@ const CELL = 16, onGround = new Map(), cellOf = (x, z) => `${Math.floor(x / CELL
 for (const p of PLACES) if (!SHAPES[p.kind].wall && !p.o.h0 && !p.o.afloat) { const k = cellOf(p.x, p.z); if (!onGround.has(k)) onGround.set(k, []); onGround.get(k).push(p); }
 export const clearOfFinds = (x, z, r) => { for (let i = -1; i <= 1; i += 1) for (let j = -1; j <= 1; j += 1) for (const p of onGround.get(cellOf(x + i * CELL, z + j * CELL)) || []) if (Math.hypot(p.x - x, p.z - z) < r + Math.min(p.size, 6)) return false; return true; };
 
+const VIEW = { deep: 11, wide: 4.4 };
+/** Would a parked car here stand between something on the list and the street it faces? */
+export const hidesFind = (x, z) => { for (let i = -1; i <= 1; i += 1) for (let j = -1; j <= 1; j += 1) for (const p of onGround.get(cellOf(x + i * CELL, z + j * CELL)) || []) { const dx = x - p.x, dz = z - p.z, s = Math.sin(p.h), c = Math.cos(p.h), out = dx * s + dz * c; if (out > 0 && out < VIEW.deep && Math.abs(dx * c - dz * s) < VIEW.wide) return true; } return false; };
+
 const MURALS = PLACES.filter((p) => SHAPES[p.kind].wall && p.kind !== 'roofsign');
 /** Would a tree here stand between a mural and whoever looks at it? */
 export const hidesMural = (x, z) => MURALS.some((p) => { const dx = x - p.x, dz = z - p.z, s = Math.sin(p.h), c = Math.cos(p.h), out = dx * s + dz * c; return out > -1 && out < 18 && Math.abs(dx * c - dz * s) < SHAPES[p.kind].wall(p.o).w / 2 + (p.kind === 'mural' ? 3 : 6); });

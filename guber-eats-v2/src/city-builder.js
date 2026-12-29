@@ -7,7 +7,7 @@ import { buildBillboard } from './billboards-view.js';
 import { Config } from './config.js';
 import { buildGroundTile, groundMaterial, newSheet, paintStreet } from './ground.js';
 import { archSpots, buildArches, buildLamps, buildParkedCars, buildRailings, buildTrees, setParkedEra, treeSpots } from './props.js';
-import { hidesMural } from './finds.js';
+import { hidesFind, hidesMural } from './finds.js';
 import { onTrack } from './train.js';
 import { clearOfShops } from './shop-spots.js';
 import { signSpots } from './sign-spots.js';
@@ -59,7 +59,7 @@ export class CityBuilder {
   /** Street furniture waits for the neighbours' buildings, so nothing is put inside one. */
   *furnish(key) {
     const streets = this.streets.get(key) || [], { query } = this, blocked = (x, z, r) => query.pointInBuilding(x, z, 1, r) || !!query.freeway?.ramp(x, z);
-    const cars = buildParkedCars(streets, blocked, seedOf(key), this.lots?.cars(key)); this.addProps(cars.meshes); for (const c of cars.solids) for (const o of [-1.25, 0, 1.25]) query.post(c.x + Math.sin(c.h) * o, c.z + Math.cos(c.h) * o, 0.9, 1.4); this.onParked?.(cars.solids); const worn = this.bumpers?.build(cars.solids); if (worn) this.add(worn); yield;
+    const cars = buildParkedCars(streets, (x, z, r) => blocked(x, z, r) || hidesFind(x, z), seedOf(key), this.lots?.cars(key)); this.addProps(cars.meshes); for (const c of cars.solids) for (const o of [-1.25, 0, 1.25]) query.post(c.x + Math.sin(c.h) * o, c.z + Math.cos(c.h) * o, 0.9, 1.4); this.onParked?.(cars.solids); const worn = this.bumpers?.build(cars.solids); if (worn) this.add(worn); yield;
     this.addProps(buildLamps(streets, blocked)); yield;
     const blds = this.blds.get(key), spots = []; this.blds.delete(key); const taken = this.venues.add(blds), names = this.shops.build(key); if (names) { this.add(names); this.onSigns(names); } yield; for (const more of this.extras) { const m = more.build(key, blds); if (m) { this.add(m); this.onSigns(m); yield; } } for (let i = 0; i < blds.length; i += 30) { spots.push(...signSpots(blds.slice(i, i + 30).filter((b) => !taken.has(b.id)), query)); yield; } const signs = buildSigns(clearOfShops(spots, blds, this.shops.hung)); if (signs) { this.add(signs); this.onSigns(signs); } yield; this.onFurnished(blds); yield;
     for (const b of this.boards.get(key) || []) { this.add(buildBillboard(b, query.groundAt(b.x, b.z))); for (const [x, z] of legsOf(b)) query.post(x, z, 0.25, 6); yield; }

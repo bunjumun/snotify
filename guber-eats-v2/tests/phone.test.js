@@ -15,7 +15,7 @@ test('playlist: Currency first, fast copies win, non-audio dropped, empty is emp
 const fake = () => ({ paused: true, on: {}, addEventListener(t, f) { this.on[t] = f; }, play() { this.paused = false; return Promise.resolve(); }, pause() { this.paused = true; } });
 test('plays through the list, pauses, and stays silent off the box or muted', async () => {
   const el = fake(), m = new Music({ audio: () => el, fetchFn: async () => ({ ok: true, status: 200, json: async () => ({ files: [{ name: 'b.wav' }, { name: 'Currency.wav' }] }) }) });
-  m.play(); await m.ready; assert.equal(el.src, '/sd/Currency.wav'); assert.equal(el.paused, false);
+  m.play(); await m.ready; assert.equal(el.src, '/sd/Currency.wav#t=4', 'the opening song starts 4 seconds in'); assert.equal(el.paused, false);
   el.paused = true; el.on.ended(); assert.equal(el.src, '/sd/b.wav'); m.pause(); assert.equal(el.paused, true);
   const off = new Music({ audio: fake, fetchFn: async () => ({ ok: false, status: 404 }) }); await off.ready; off.play(); assert.equal(off.el.paused, true);
   assert.equal(new Music({ muted: true }).el, null);

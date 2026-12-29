@@ -1,6 +1,8 @@
 /* The soundtrack is the songs on the radio box's SD card: Currency first, then Jupiter Gold, then the rest, round and round.
    Anywhere else there is no list and the game stays silent. ?mute turns it off. */
 const AUDIO = /\.(wav|mp3|m4a|aac|flac|ogg)$/i;
+/** The song that opens the game starts this many seconds in. The songs after it play from the top. */
+export const INTRO = 4;
 const stem = (n) => n.replace(/\.[^.]+$/, '').toLowerCase();
 
 /** A song with a fast copy (Song.m4a beside Song.wav) plays the copy: the box's Wi-Fi is slow for WAV. */
@@ -12,7 +14,7 @@ export function playlist(files) {
 
 export class Music {
   constructor({ muted = false, fetchFn = (u) => fetch(u, { cache: 'no-store' }), audio = () => new Audio(), after = null } = {}) {
-    this.muted = muted; this.wanted = false; this.list = []; this.i = 0; this.fails = 0; this.el = null; if (muted) return;
+    this.muted = muted; this.opened = false; this.wanted = false; this.list = []; this.i = 0; this.fails = 0; this.el = null; if (muted) return;
     this.el = audio(); this.el.addEventListener('ended', () => this.next()); this.el.addEventListener('error', () => { this.fails += 1; if (this.fails < this.list.length) this.next(); }); this.el.addEventListener('playing', () => { this.fails = 0; });
     this.ready = Promise.resolve(after).catch(() => { /* the city's own error is shown elsewhere */ }).then(() => this.load(fetchFn));
   }
@@ -22,7 +24,7 @@ export class Music {
       await new Promise((done) => setTimeout(done, 800));
     }
   }
-  cue() { if (!this.list.length) return; this.el.src = this.list[this.i]; if (this.wanted) this.play(); }
+  cue() { if (!this.list.length) return; this.el.src = this.list[this.i] + (this.opened ? '' : `#t=${INTRO}`); this.opened = true; if (this.wanted) this.play(); }
   next() { this.i = (this.i + 1) % this.list.length; this.cue(); }
   /** Call from a tap or key: phones only start sound inside one. */
   play() { this.wanted = true; if (this.el && this.list.length && this.el.paused) this.el.play()?.catch(() => { /* blocked until the next tap */ }); }

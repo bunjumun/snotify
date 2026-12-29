@@ -312,7 +312,7 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L213. The band packs up: after the gig, a line for who left what at the venue, and that piece of gear is the first to find next decade
 - [x] L214. More real closings on High Street and what stands there now, as boards at the real address, 2010s and 2020s, sources first
 - [x] L215. Sound check: at a venue you played before, the sound person remembers you (a line by how the last gig went)
-- [ ] L216. Frame rate check from the box after ships 177 to 183
+- [x] L216. Frame rate check from the box after ships 177 to 183
 - [ ] L217. What the rent was: a card in the window at a few real corners with a typical Columbus rent by decade (census or housing data, sources first), next to what your gig pays
 - [ ] L218. The poster wall: gig posters for your own band outside the venue you play tonight, one more name on it every decade
 - (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
@@ -459,3 +459,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L213 After each gig one piece of gear stays behind, and it is the closest one to find in the next decade. Same commit as L212.
 - 2026-12-28: L214 14 more real closings and what came next: Long's, Pies & Pints, Flower Child, Parlor Room (2010s); Happy Greek, Mouton, Sherrie Gallerie, Lemongrass and the nightclub plan, Japanese Oriental, HOMAGE, Starbucks, Mitchell's, Due Amici (2020s).
 - 2026-12-28: L215 The sound person: a line at every load-in, by how many came last time you played that room. Also: open mics do not start while your own gig is due.
+- 2026-12-28: L216 Box frame check after ship 184 (demo from the Short North, 2010s, after 90 s): 1,799 frames, median 16.7 ms, p95 16.8, max 18.5, none over 25 ms, 1,147 calls, 2.8 M triangles, heap 931 MB. The demo drives, so the view differs from the last check.

@@ -346,8 +346,10 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - [x] L247. Getting around by decade: streetcar vote (2000s), two-seat rental cars (2010s), Linden shuttle and bus lanes (2020s); the 2008 windstorm
 - [x] L248. Grocery and corner store history on High (Big Bear, Kroger, the campus stores), with sources
 - [x] L249. More gig life: the late shift after the gig, the day job, the van repair, all placed by real streets
-- [ ] L250. Real bridges and their openings: Rich Street, Main Street, Lane Avenue, the Third Avenue rebuild, the Hilliard-Rome jokes stay out (off the map)
+- [x] L250. Real bridges and their openings: Rich Street, Main Street, Lane Avenue, the Third Avenue rebuild, the Hilliard-Rome jokes stay out (off the map)
 - [x] L251. More gig life in play, not objects: what the promoter says on settling up, by decade
+- [ ] L252. Other full-size landmarks still missing or plain: check the Main Street Bridge's leaning arch, the Rich Street arches, the stadium, the LeVeque Tower's lights, the old Battelle and Jeffrey stacks
+- [ ] L253. Look in Chrome at what was not looked at in 206 to 213: the plaques, University Square, the streetcar board, the bus lane sign, both Kroger signs, Betty's
 - (dropped) L211. A parking ticket at load-in: the load-in takes a set 4.5 seconds, so there is nothing to be late for
 - [x] L154. Frame check of the box version after ships 131 to 140
 - [x] L88. Third helping of finds: working musician's Columbus, 80 more
@@ -522,3 +524,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L248: the first Big Bear on West Lane (a masked bear with a cart), store number 17 at 1101 N High, the Kroger that took fourteen years.
 - 2026-12-28: L249: closing shift scenes, one per decade, by High Street.
 - 2026-12-28: L251: settling up with the promoter, 6 nights per decade, about 6 gigs in 10, takes up to a quarter of the door or adds up to a fifth.
+- 2026-12-28: L250: the Lane Avenue Bridge at full size (2003 on), and plaques for the bridges at Broad, Town, Rich and the old Lane.

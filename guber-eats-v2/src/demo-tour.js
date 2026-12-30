@@ -6,8 +6,10 @@ export const TOUR = { near: 45, far: 950, seek: 1000 /* m to a lit DOINK worth t
 export const COOL = { stage: 3, float: 3, arch: 2, script: 2, gavel: 2, artsign: 2, wave: 2, truckrow: 1.5, archcrew: 2, lastcall: 1.5, comingsoon: 1, clubnight: 2, recordboard: 2, mallhall: 3, commonscarousel: 3, washpit: 3, sawtooth: 3, scarfcrowd: 3, strongman: 2, trolleytour: 1.5, hotair: 2, soccer: 2, crane: 1, tapestack: 1, buttercow: 2, fieldtrip: 1, marathon: 1.5, drumcircle: 1.5, onemanband: 1.5, garageband: 2, minirail: 1.5 };
 /** Metres of luck: how far out of its way a sight may be and still win, so no two demos go the same round. */
 export const LUCK = 420;
-/** One round: a sight, a delivery, two more sights, then baggies until the stash is full. A lit DOINK goes before all of it. */
-const ROUND = ['sight', 'order', 'sight', 'sight', 'bags'];
+/** One round: baggies until the stash is full, then a sight, a delivery and two more sights. The stash starts empty, like a player's. A lit DOINK goes before all of it. */
+const ROUND = ['bags', 'sight', 'order', 'sight', 'sight'];
+/** Does this end the demo? Anything a person does, except the sound key. Never what the demo's own driver does. */
+export const endsDemo = (action, byDriver) => !byDriver && action !== 'mute' && action !== 'reset';
 const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export class DemoTour {
   /** stop(x, z): the curb in front of a spot. open(at): is that street loaded? more(): other sights now, [{name, x, z, h, size, worth, stay}]. inside(x, z): is that in a building? fresh(x, z): in one that is still itself? */
@@ -24,7 +26,7 @@ export class DemoTour {
   doink(car) { if (!this.doinks.lit) return null; const n = this.doinks.nearest(car); if (!n || n.m > (this.orders.order ? TOUR.onTheWay : TOUR.seek) || this.missed === n.d) return null; return this.target(n.d, 'A lit DOINK', 'doink', { through: true, spot: n.d }); }
   over(g, car, dt) {
     if (this.t > TOUR.giveUp) { if (g.what === 'doink') this.missed = g.spot; if (g.what === 'bag' || g.what === 'sight') this.step += 1; this.shot = null; return true; }
-    if (g.what === 'doink') return g.spot.out > 0 || !this.doinks.lit; if (g.what === 'bag') return g.spot.out > 0 || this.doinks.lit;
+    if (g.what === 'doink') return g.spot.out > 0 || !this.doinks.lit; if (g.what === 'bag') { if (this.doinks.lit) this.step += 1; return g.spot.out > 0 || this.doinks.lit; }
     if (!this.shot && far(g, car) < TOUR.close && car.speed < 1.2) this.shot = { at: g.sight, t: 0 }; if (!this.shot) return false; this.shot.t += dt; if (this.shot.t < (g.sight.stay || TOUR.look)) return false; this.shot = null; this.step += 1; return true;
   }
   plan(car) {

@@ -540,3 +540,4 @@ Later (the user, 2026-12-28): unlock decades by playing. For now all are open in
 - 2026-12-28: L258: 2026-12-29 10:15, demo mode loaded in Chrome in all four decades at four start areas, no console errors, 2,500 finds.
 - 2026-12-28: L259: three coach scenes and a closed sign at 111 East Town, tools/coach-src.mjs. The parked coach is made up; the dates are not.
 - 2026-12-28: L260: tools/paper-src.mjs, and the Dispatch roof sign now stands in every decade (it is still up).
+- 2026-12-28: 2026-12-29: the demo no longer quits by itself (its own boost counted as a key press) and starts with an empty stash, baggies first (v221)
